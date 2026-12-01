@@ -123,6 +123,9 @@ The Emancipation Grill is a new paired security field based on the Portal 2 fizz
   first clearing the old session.
 - The Redstone Monocle now draws direct sensor links and speaker targets: amber for doors, cyan for
   grills, green for speakers and blue for device-to-gate links.
+- Fixed the Emancipation field painting over glass and other translucent blocks. Nearby translucent
+  geometry is depth-tested against its texture alpha before the field is drawn, so glass frames and
+  opaque texels occlude the field while clear pane centres still show it.
 - Marked item tooltip overrides as client-only to avoid dedicated-server class-loading errors.
 - Hardened the Emancipation Relay Key with a reach check and guarded malformed UUID NBT in keycard
   scanner and weapons key data.

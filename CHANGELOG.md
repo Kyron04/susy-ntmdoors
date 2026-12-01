@@ -44,6 +44,9 @@ FEATURES
   signal ends. Turning the latch on holds it until the field or speaker is switched off.
 - The Redstone Monocle now draws direct sensor links and speaker targets: amber for doors, cyan for
   grills, green for speakers and blue for device-to-gate links.
+- Fixed the Emancipation field painting over glass and other translucent blocks. Nearby translucent
+  geometry is depth-tested against its texture alpha before the field is drawn, so glass frames and
+  opaque texels occlude the field while clear pane centres still show it.
 FIXES
 - The Redstone Relay Key now ends the binding session after each successful link. The new link stays
   in place, and the next click starts a fresh session, so another device or gate can be bound

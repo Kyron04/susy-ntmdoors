@@ -2,16 +2,23 @@
 package com.ntmdoors.client;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.block.BlockEmancipationGrill;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
 import com.ntmdoors.tile.TileEntityEmancipationGrill.FieldColour;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BlockRendererDispatcher;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.util.BlockRenderLayer;
+import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -39,7 +46,9 @@ import java.util.Set;
  * <p>The field is collected once per pair during the TESR pass and drawn in the world-last pass,
  * after every door and device renderer. The plane is translucent and does not write depth, so
  * drawing it last makes it blend over the devices behind it instead of being overwritten when the
- * TESR order happens to put one of them after the grill.</p>
+ * TESR order happens to put one of them after the grill. Nearby translucent block geometry is
+ * written to the depth buffer first, using its texture alpha, so glass frames and opaque texels can
+ * still occlude the field.</p>
  */
 @SideOnly(Side.CLIENT)
 public class RenderEmancipationField extends DeviceRenderer<TileEntityEmancipationGrill> {
@@ -181,6 +190,12 @@ public class RenderEmancipationField extends DeviceRenderer<TileEntityEmancipati
 
         World world = te.getWorld();
         if (world == null) return;
+
+        // RenderWorldLastEvent runs after the translucent block pass, and vanilla translucent
+        // blocks do not write depth. Put nearby translucent geometry into the depth buffer first,
+        // using its texture alpha, so a field behind glass cannot paint over the glass frame.
+        renderTranslucentOccluders(world, box);
+
         FieldColour colour = te.getFieldColour();
         int palette = colour == null ? FieldColour.BLUE.ordinal() : colour.ordinal();
 
@@ -302,6 +317,76 @@ public class RenderEmancipationField extends DeviceRenderer<TileEntityEmancipati
         if (depthTest) GlStateManager.enableDepth(); else GlStateManager.disableDepth();
         GlStateManager.setActiveTexture(oldActiveTexture);
         GlStateManager.popMatrix();
+    }
+
+    /**
+     * Writes nearby translucent block geometry into the depth buffer. Vanilla draws those blocks
+     * with depth writes disabled, so a world-last field would otherwise paint over glass. The
+     * texture alpha test keeps clear pane centres see-through while frame texels occlude the field.
+     */
+    private static void renderTranslucentOccluders(World world, AxisAlignedBB fieldBox) {
+        Minecraft mc = Minecraft.getMinecraft();
+        BlockRendererDispatcher dispatcher = mc.getBlockRendererDispatcher();
+        AxisAlignedBB area = fieldBox.grow(3.0D);
+        int minX = (int) Math.floor(area.minX);
+        int minY = (int) Math.floor(area.minY);
+        int minZ = (int) Math.floor(area.minZ);
+        int maxX = (int) Math.floor(area.maxX);
+        int maxY = (int) Math.floor(area.maxY);
+        int maxZ = (int) Math.floor(area.maxZ);
+
+        boolean oldColorMask = GL11.glGetBoolean(GL11.GL_COLOR_WRITEMASK);
+        boolean oldBlend = GL11.glIsEnabled(GL11.GL_BLEND);
+        boolean oldCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        boolean oldLighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+        boolean oldTexture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
+        boolean oldAlphaTest = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
+        boolean oldDepthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        int oldAlphaFunc = GL11.glGetInteger(GL11.GL_ALPHA_TEST_FUNC);
+        float oldAlphaRef = GL11.glGetFloat(GL11.GL_ALPHA_TEST_REF);
+
+        GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
+        GlStateManager.enableTexture2D();
+        GlStateManager.disableBlend();
+        GlStateManager.enableDepth();
+        GlStateManager.depthMask(true);
+        GlStateManager.colorMask(false, false, false, false);
+        GlStateManager.enableAlpha();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+        GlStateManager.disableLighting();
+        GlStateManager.disableCull();
+        GlStateManager.color(1F, 1F, 1F, 1F);
+        mc.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
+
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    IBlockState state = world.getBlockState(pos);
+                    Block block = state.getBlock();
+                    if (block instanceof BlockEmancipationGrill) continue;
+                    if (block.getRenderLayer() != BlockRenderLayer.TRANSLUCENT) continue;
+                    if (block.getRenderType(state) != EnumBlockRenderType.MODEL) continue;
+                    if (block.hasTileEntity(state)) continue;
+
+                    buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.BLOCK);
+                    if (dispatcher.renderBlock(state, pos, world, buffer)) {
+                        tessellator.draw();
+                    }
+                }
+            }
+        }
+
+        GlStateManager.alphaFunc(oldAlphaFunc, oldAlphaRef);
+        if (oldAlphaTest) GlStateManager.enableAlpha(); else GlStateManager.disableAlpha();
+        GlStateManager.colorMask(oldColorMask, oldColorMask, oldColorMask, oldColorMask);
+        GlStateManager.depthMask(oldDepthMask);
+        if (oldBlend) GlStateManager.enableBlend(); else GlStateManager.disableBlend();
+        if (oldCull) GlStateManager.enableCull(); else GlStateManager.disableCull();
+        if (oldLighting) GlStateManager.enableLighting(); else GlStateManager.disableLighting();
+        if (oldTexture) GlStateManager.enableTexture2D(); else GlStateManager.disableTexture2D();
     }
 
     private static void drawHorizontalField(BufferBuilder buffer, Tessellator tessellator,
