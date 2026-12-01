@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45
 
 **File:** `ntmdoors-1.0.82.jar`
-**SHA-256:** `EE6795290E8190A82C9D75D9DF4616CE053DFBC6FBA86B4668055A30FB9BD63F`
+**SHA-256:** `43D7EA48ECDF8F926BC01A08C5FC25437EA18A34DB10DCD67FF1A6F6F21435A0`
 
 This pre-release collects every change since the 1.0.77 CurseForge build, covering the
 1.0.78–1.0.82 development releases. It adds the Emancipation Grill, contraband containment, the
