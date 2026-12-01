@@ -352,7 +352,9 @@ public class RenderEmancipationField extends DeviceRenderer<TileEntityEmancipati
         GlStateManager.depthMask(true);
         GlStateManager.colorMask(false, false, false, false);
         GlStateManager.enableAlpha();
-        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+        // Only near-opaque texels should occlude the field. Clear or tinted window panes have
+        // partial alpha and must remain see-through.
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.9F);
         GlStateManager.disableLighting();
         GlStateManager.disableCull();
         GlStateManager.color(1F, 1F, 1F, 1F);
