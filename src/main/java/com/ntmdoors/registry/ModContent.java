@@ -237,6 +237,12 @@ public class ModContent {
     /** O5 card with the supplied black sprite and fixed flavour text. */
     public static final ItemRfidCard O5_KEYCARD = new ItemNamedRfidCard("o5_keycard",
             "For the 13 most powerful beings in the Foundation");
+    /**
+     * Aperture Science keycard with the supplied sprite and catchphrase; behaves like the colour
+     * cards.
+     */
+    public static final ItemRfidCard APERTURE_SCIENCE_KEYCARD =
+            new ItemNamedRfidCard("aperture_science_keycard", "We're making science!");
     /** Numbered access keycards (Level 1-12). */
     public static final ItemRfidCard LEVEL_1_ACCESS_KEYCARD =
             new ItemNamedRfidCard("level_1_access_keycard", "Level 1 access");
@@ -316,8 +322,8 @@ public class ModContent {
     /**
      * Every non-privileged, non-biometric RFID card the programmer's second page can produce:
      * the seven colours, the three UAC cards, the five Tarkov cards, the six SCP clearance cards,
-     * Googa, the O5 card and the Level 1-12 access keycards. Operator, Creative, Biometric and the
-     * Developer Keycard are deliberately excluded.
+     * Googa, the O5 card, the Aperture Science keycard and the Level 1-12 access keycards.
+     * Operator, Creative, Biometric and the Developer Keycard are deliberately excluded.
      */
     public static final List<ItemRfidCard> PROGRAMMER_CARDS = Collections.unmodifiableList(Arrays.asList(
             RED_RFID_CARD, VIOLET_RFID_CARD, GREEN_RFID_CARD, BLUE_RFID_CARD,
@@ -331,7 +337,8 @@ public class ModContent {
             LEVEL_1_ACCESS_KEYCARD, LEVEL_2_ACCESS_KEYCARD, LEVEL_3_ACCESS_KEYCARD,
             LEVEL_4_ACCESS_KEYCARD, LEVEL_5_ACCESS_KEYCARD, LEVEL_6_ACCESS_KEYCARD,
             LEVEL_7_ACCESS_KEYCARD, LEVEL_8_ACCESS_KEYCARD, LEVEL_9_ACCESS_KEYCARD,
-            LEVEL_10_ACCESS_KEYCARD, LEVEL_11_ACCESS_KEYCARD, LEVEL_12_ACCESS_KEYCARD));
+            LEVEL_10_ACCESS_KEYCARD, LEVEL_11_ACCESS_KEYCARD, LEVEL_12_ACCESS_KEYCARD,
+            APERTURE_SCIENCE_KEYCARD));
 
     /** Blank first, then the colour variants and the themed cards in creative-tab order. */
     public static final List<ItemRfidCard> RFID_CARDS = Collections.unmodifiableList(Arrays.asList(
@@ -547,6 +554,8 @@ public class ModContent {
         e.getRegistry().register(SECURITY_SHROUD_CHESTPLATE);
         e.getRegistry().register(SECURITY_SHROUD_LEGGINGS);
         e.getRegistry().register(SECURITY_SHROUD_BOOTS);
+        // The Aperture Science card is newer still, so it takes the next free numeric item ID.
+        e.getRegistry().register(APERTURE_SCIENCE_KEYCARD);
     }
 
     /** Keeps existing worlds working after registry names moved. */
@@ -581,6 +590,9 @@ public class ModContent {
                     break;
                 case "black_mesa_door_security":
                     remapDoorItem(mapping, "office_door_1_security");
+                    break;
+                case "security_keycard":
+                    mapping.remap(APERTURE_SCIENCE_KEYCARD);
                     break;
                 default:
                     break;

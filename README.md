@@ -386,8 +386,10 @@ pieces from different mods can be mixed. `modid:*` accepts every item from a mod
 The Emancipation Grill is a paired security field based on the Portal 2 fizzler. The vertical item
 places a 1x3x1 column; the horizontal item places a 3x1x1 bar. Two units pair across an opening up
 to 10 blocks apart; the second snaps to the first's bottom Y and wall line, faces it, and mirrors
-its emitter strip. The first unit placed owns the pair; the second adopts that owner. Breaking any
-cell dismantles the whole grill and returns one core item.
+its emitter strip. Pairing stops at the first grill along the facing line, so a unit placed behind an
+existing pair cannot link through it to the far grill; an already paired grill is not offered as a
+snap target. The first unit placed owns the pair; the second adopts that owner. Breaking any cell
+dismantles the whole grill and returns one core item.
 
 ### Field modes
 

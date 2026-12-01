@@ -32,6 +32,11 @@ FEATURES
   Escape returns to the same net.
 - Added Aperture Laboratories, G-Man and SCP wallpapers to the monitor Display task. The Display
   grid now uses five columns, giving eight built-in images alongside the Terminal tile.
+- The Emancipation Grill now carries the four field-mode warning signs below the existing warning
+  label, spaced evenly; the horizontal grill variants include the same labels.
+- Added the Aperture Science Keycard, a standard RFID card using the supplied orange/blue sprite.
+  It shows "We're making science!" and behaves like the other colour cards, appearing in the
+  creative tab and the Keycard Programmer palette.
 - Motion Sensors can now link directly to Redstone Gates, doors, grills and speakers with the
   Redstone Relay Key, without an intermediate gate. A new `PULSE` control on the sensor's redstone
   page sets the event duration from 1 second to 5 minutes; persist-within and persist-out-of-bounds
@@ -51,6 +56,9 @@ FIXES
 - The Redstone Relay Key now ends the binding session after each successful link. The new link stays
   in place, and the next click starts a fresh session, so another device or gate can be bound
   without first clearing the old session.
+- Grill pairing now stops at the first grill along the facing line, and the placement snap refuses
+  a candidate that is already paired. Placing a new grill behind an existing pair no longer creates
+  a field through the old grill or joins the pair.
 - Corrected the Security Shroud armor-stand head pivot and reset the shared body/arm pivots so
   armor-stand renderers and 3D inventory previews such as Obscure Tooltips align correctly.
 - Draw the armor double-sided like vanilla entity layers, so armor-stand previews no longer show the

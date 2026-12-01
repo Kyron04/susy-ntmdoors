@@ -12,7 +12,11 @@ $textureDefs = @(
     @('emitter', 'grill_emitter.png'),
     @('dark', 'grill_dark.png'),
     @('screw', 'grill_screw.png'),
-    @('label', 'grill_label.png')
+    @('label', 'grill_label.png'),
+    @('mode_neutral', 'grill_mode_neutral.png'),
+    @('mode_wall', 'grill_mode_wall.png'),
+    @('mode_filter', 'grill_mode_filter.png'),
+    @('mode_solid', 'grill_mode_solid.png')
 )
 
 $textureIndex = @{}
@@ -74,8 +78,12 @@ $elementDefs = @(
     @{ name = 'bottom_cap_lower';  from = @(1.5, 0.2, 8.5);  to = @(14.5, 1.55, 14.98);  tex = 'housing' },
     @{ name = 'bottom_cap_upper';  from = @(2.5, 1.45, 9.2); to = @(13.5, 2.2, 14.96);   tex = 'housing' },
 
-    # warning sign (supplied 16x16 art)
-    @{ name = 'warning_label';     from = @(4.3, 39, 9.9);   to = @(7.3, 42, 10.05);   tex = 'dark'; north = 'label' }
+    # warning and mode signs (supplied 16x16 art)
+    @{ name = 'warning_label';     from = @(4.3, 40, 9.9);   to = @(7.3, 43, 10.05);   tex = 'dark'; north = 'label' },
+    @{ name = 'mode_neutral';      from = @(4.3, 36, 9.9);   to = @(7.3, 39, 10.05);   tex = 'dark'; north = 'mode_neutral' },
+    @{ name = 'mode_wall';         from = @(4.3, 32, 9.9);   to = @(7.3, 35, 10.05);   tex = 'dark'; north = 'mode_wall' },
+    @{ name = 'mode_filter';       from = @(4.3, 28, 9.9);   to = @(7.3, 31, 10.05);   tex = 'dark'; north = 'mode_filter' },
+    @{ name = 'mode_solid';        from = @(4.3, 24, 9.9);   to = @(7.3, 27, 10.05);   tex = 'dark'; north = 'mode_solid' }
 )
 
 $elements = @()

@@ -68,12 +68,20 @@ Emancipation Grill field sounds:
     sound assets via https://github.com/sourcesounds/portal2.
   * Portal 2 is a property of Valve Corporation. No endorsement is implied.
 
+Apart from the supplied warning and mode sign sprites noted below, the
 Emancipation Grill models and textures are original recreations for this
 project and are released under the LGPL-3.0. They are not extracted from
 Portal 2. The reference screenshots under
 source-art/emancipation-grill/refs/ are used only for visual reference and are
 not packaged in the jar. Portal 2 is a property of Valve Corporation; no
 endorsement is implied.
+
+The Emancipation Grill warning label and four mode sign sprites
+(`grill_label.png` and `grill_mode_*.png` under
+`source-art/emancipation-grill/textures/`, copied to
+`assets/ntmdoors/textures/blocks/`) were supplied for this project by the
+project owner. No external license is recorded; they are released under this
+project's LGPL-3.0 license.
 
 Monitor display wallpapers:
 
@@ -93,6 +101,10 @@ Supplied item and block assets:
     and armor layers under assets/ntmdoors/models/{item,armor}/ and
     assets/ntmdoors/textures/{items,models/armor}/. No external license is
     recorded; they are released under this project's LGPL-3.0 license.
+  * source-art/keycards/aperture_science_keycard.png is the supplied 16x16
+    source sprite for the Aperture Science Keycard. The runtime copy is
+    assets/ntmdoors/textures/items/aperture_science_keycard.png. No external
+    license is recorded; it is released under this project's LGPL-3.0 license.
 
 The Java implementation in this repository is a fresh 1.12.2 implementation
 and is also released under the LGPL-3.0. See LICENSE.LESSER for the full

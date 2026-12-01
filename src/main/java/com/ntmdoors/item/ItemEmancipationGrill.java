@@ -143,8 +143,9 @@ public class ItemEmancipationGrill extends ItemBlock {
     }
 
     /**
-     * Looks for an existing grill on the opposite wall. The scan runs along the new grill's front,
-     * with a small tolerance along the wall and vertically, so the two units can be lined up.
+     * Looks for an existing unpaired grill on the opposite wall. The scan runs along the new grill's
+     * front, with a small tolerance along the wall and vertically, so the two units can be lined up.
+     * A grill already in a pair, or one shielded by a nearer grill, is not a snap target.
      */
     private static Snap findSnap(World world, BlockPos clickedCore, EnumFacing front,
                                  BlockEmancipationGrill.Mount mount) {
@@ -168,21 +169,42 @@ public class ItemEmancipationGrill extends ItemBlock {
                     boolean existingMirrored = state.getValue(BlockEmancipationGrill.MIRRORED);
                     if (!hasParts(world, candidate, front.getOpposite(), existingMirrored, mount)) continue;
 
-                    int score = step * 100 + Math.abs(offset) * 10 + Math.abs(dy);
-                    if (score >= bestScore) continue;
-                    bestScore = score;
-
                     BlockPos pos;
                     if (front.getAxis() == EnumFacing.Axis.X) {
                         pos = new BlockPos(clickedCore.getX(), candidate.getY(), candidate.getZ());
                     } else {
                         pos = new BlockPos(candidate.getX(), candidate.getY(), clickedCore.getZ());
                     }
+
+                    // A nearer grill owns the line. Do not snap through it to a farther unit.
+                    if (hasGrillBetween(world, pos, candidate, front)) continue;
+
+                    // A grill already in a pair is exclusive; do not join it from a clear line.
+                    TileEntity existing = world.getTileEntity(candidate);
+                    if (existing instanceof TileEntityEmancipationGrill
+                            && ((TileEntityEmancipationGrill) existing).getPartner() != null) {
+                        continue;
+                    }
+
+                    int score = step * 100 + Math.abs(offset) * 10 + Math.abs(dy);
+                    if (score >= bestScore) continue;
+                    bestScore = score;
+
                     best = new Snap(pos, !existingMirrored, candidate);
                 }
             }
         }
         return best;
+    }
+
+    /** True when another grill block lies between the new core position and the candidate. */
+    private static boolean hasGrillBetween(World world, BlockPos from, BlockPos to, EnumFacing front) {
+        if (from.equals(to)) return false;
+        BlockPos p = from.offset(front);
+        for (int step = 0; step < MAX_COUPLING_DISTANCE && !p.equals(to); step++, p = p.offset(front)) {
+            if (world.getBlockState(p).getBlock() instanceof BlockEmancipationGrill) return true;
+        }
+        return false;
     }
 
     private static final class Snap {

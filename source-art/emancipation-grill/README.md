@@ -98,7 +98,7 @@ framebuffer and shader work.
 | `refs/` | Portal 2 reference images. |
 | `previews/emancipation_grill_preview.png` | Static model preview. |
 | `preview/field_preview.html` | Interactive field design target. Open it in a browser or the OpenCode Review pane. |
-| `tools/generate_grill_textures.ps1` | Rebuilds the generated source texture set. The warning sign is supplied art. |
+| `tools/generate_grill_textures.ps1` | Rebuilds the generated source texture set. The warning and mode signs are supplied art. |
 | `tools/make_grill_bbmodel.ps1` | Rebuilds the `.bbmodel` from the element table. |
 | `tools/render_grill_preview.ps1` | Optional software preview render. |
 | `tools/inspect_grill_model.ps1` | Checks coplanar face overlaps and UV aspect ratios. |
@@ -143,7 +143,7 @@ Outputs:
 
 - 1 block wide x 3 blocks high x 1 block deep (16 x 48 x 16 model units).
 - Front is north; the wall plate is on the south face.
-- 13 parts, with seven embedded 16x16 textures.
+- 17 parts, with eleven embedded 16x16 textures.
 - The emitter strip is on the inner edge of the unit. The opposite-wall unit uses the mirrored
   model so both strips line up.
 - The 48-unit model is split into three 16-high layer models for Minecraft 1.12's model height

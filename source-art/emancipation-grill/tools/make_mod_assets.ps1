@@ -25,6 +25,10 @@ $copies = @{
     'grill_dark.png'    = 'emancipation_grill_dark.png'
     'grill_screw.png'   = 'emancipation_grill_screw.png'
     'grill_label.png'   = 'emancipation_grill_label.png'
+    'grill_mode_neutral.png' = 'emancipation_grill_mode_neutral.png'
+    'grill_mode_wall.png'    = 'emancipation_grill_mode_wall.png'
+    'grill_mode_filter.png'  = 'emancipation_grill_mode_filter.png'
+    'grill_mode_solid.png'   = 'emancipation_grill_mode_solid.png'
 }
 foreach ($src in $copies.Keys) {
     Copy-Item (Join-Path $texSrc $src) (Join-Path $blockTex $copies[$src]) -Force
@@ -75,6 +79,10 @@ $nameToKey = @{
     'grill_dark.png'    = 'dark'
     'grill_screw.png'   = 'screw'
     'grill_label.png'   = 'label'
+    'grill_mode_neutral.png' = 'mode_neutral'
+    'grill_mode_wall.png'    = 'mode_wall'
+    'grill_mode_filter.png'  = 'mode_filter'
+    'grill_mode_solid.png'   = 'mode_solid'
 }
 $indexToKey = @()
 foreach ($texture in $bb.textures) { $indexToKey += $nameToKey[$texture.name] }
@@ -88,6 +96,10 @@ $textures = [ordered]@{
     dark     = 'ntmdoors:blocks/emancipation_grill_dark'
     screw    = 'ntmdoors:blocks/emancipation_grill_screw'
     label    = 'ntmdoors:blocks/emancipation_grill_label'
+    mode_neutral = 'ntmdoors:blocks/emancipation_grill_mode_neutral'
+    mode_wall    = 'ntmdoors:blocks/emancipation_grill_mode_wall'
+    mode_filter  = 'ntmdoors:blocks/emancipation_grill_mode_filter'
+    mode_solid   = 'ntmdoors:blocks/emancipation_grill_mode_solid'
 }
 
 $faceNames = @('north', 'east', 'south', 'west', 'up', 'down')

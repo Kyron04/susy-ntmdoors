@@ -9,7 +9,11 @@
                      "emitter":  "ntmdoors:blocks/emancipation_grill_emitter",
                      "dark":  "ntmdoors:blocks/emancipation_grill_dark",
                      "screw":  "ntmdoors:blocks/emancipation_grill_screw",
-                     "label":  "ntmdoors:blocks/emancipation_grill_label"
+                     "label":  "ntmdoors:blocks/emancipation_grill_label",
+                     "mode_neutral":  "ntmdoors:blocks/emancipation_grill_mode_neutral",
+                     "mode_wall":  "ntmdoors:blocks/emancipation_grill_mode_wall",
+                     "mode_filter":  "ntmdoors:blocks/emancipation_grill_mode_filter",
+                     "mode_solid":  "ntmdoors:blocks/emancipation_grill_mode_solid"
                  },
     "elements":  [
                      {
@@ -257,6 +261,142 @@
                                                                4.9524,
                                                                0.1143,
                                                                11.0476
+                                                           ],
+                                                    "texture":  "#dark"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4.3,
+                                      12,
+                                      9.9
+                                  ],
+                         "to":  [
+                                    7.3,
+                                    15,
+                                    10.05
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ],
+                                                     "texture":  "#mode_filter"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               0,
+                                                               0,
+                                                               0.8,
+                                                               16
+                                                           ],
+                                                    "texture":  "#dark"
+                                                },
+                                       "south":  {
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ],
+                                                     "texture":  "#dark"
+                                                 },
+                                       "west":  {
+                                                    "uv":  [
+                                                               0,
+                                                               0,
+                                                               0.8,
+                                                               16
+                                                           ],
+                                                    "texture":  "#dark"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             0,
+                                                             0,
+                                                             16,
+                                                             0.8
+                                                         ],
+                                                  "texture":  "#dark"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               0,
+                                                               16,
+                                                               0.8
+                                                           ],
+                                                    "texture":  "#dark"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4.3,
+                                      8,
+                                      9.9
+                                  ],
+                         "to":  [
+                                    7.3,
+                                    11,
+                                    10.05
+                                ],
+                         "faces":  {
+                                       "north":  {
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ],
+                                                     "texture":  "#mode_solid"
+                                                 },
+                                       "east":  {
+                                                    "uv":  [
+                                                               0,
+                                                               0,
+                                                               0.8,
+                                                               16
+                                                           ],
+                                                    "texture":  "#dark"
+                                                },
+                                       "south":  {
+                                                     "uv":  [
+                                                                0,
+                                                                0,
+                                                                16,
+                                                                16
+                                                            ],
+                                                     "texture":  "#dark"
+                                                 },
+                                       "west":  {
+                                                    "uv":  [
+                                                               0,
+                                                               0,
+                                                               0.8,
+                                                               16
+                                                           ],
+                                                    "texture":  "#dark"
+                                                },
+                                       "up":  {
+                                                  "uv":  [
+                                                             0,
+                                                             0,
+                                                             16,
+                                                             0.8
+                                                         ],
+                                                  "texture":  "#dark"
+                                              },
+                                       "down":  {
+                                                    "uv":  [
+                                                               0,
+                                                               0,
+                                                               16,
+                                                               0.8
                                                            ],
                                                     "texture":  "#dark"
                                                 }

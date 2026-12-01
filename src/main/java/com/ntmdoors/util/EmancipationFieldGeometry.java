@@ -60,28 +60,29 @@ public final class EmancipationFieldGeometry {
             IBlockState other = world.getBlockState(p);
             if (!(other.getBlock() instanceof BlockEmancipationGrill)) continue;
 
+            // The first grill in the line owns the opening. Anything beyond it is blocked, even
+            // if it would otherwise match: otherwise a new grill placed behind an existing pair
+            // can see through it and link to the far grill, producing a field through the old one.
             BlockEmancipationGrill otherGrill = (BlockEmancipationGrill) other.getBlock();
-            if (!otherGrill.isCore() || otherGrill.mount() != mount) continue;
-            if (other.getValue(BlockEmancipationGrill.FACING) != facing.getOpposite()) continue;
-            if (other.getValue(BlockEmancipationGrill.MIRRORED) == mirrored) continue;
+            if (!otherGrill.isCore() || otherGrill.mount() != mount) return null;
+            if (other.getValue(BlockEmancipationGrill.FACING) != facing.getOpposite()) return null;
+            if (other.getValue(BlockEmancipationGrill.MIRRORED) == mirrored) return null;
 
             // Horizontal bars have no vertical tolerance: the center cells must line up.
             if (mount == BlockEmancipationGrill.Mount.HORIZONTAL
                     && p.getY() != core.getY()) {
-                continue;
+                return null;
             }
 
             // The two grill centers must share the same line along the wall.
             if (facing.getAxis() == EnumFacing.Axis.X) {
-                if (p.getZ() != core.getZ()) continue;
+                if (p.getZ() != core.getZ()) return null;
             } else if (p.getX() != core.getX()) {
-                continue;
+                return null;
             }
 
             boolean otherMirror = !mirrored;
-            if (!hasParts(world, p, facing.getOpposite(), otherMirror, mount)) {
-                continue;
-            }
+            if (!hasParts(world, p, facing.getOpposite(), otherMirror, mount)) return null;
             return p;
         }
         return null;

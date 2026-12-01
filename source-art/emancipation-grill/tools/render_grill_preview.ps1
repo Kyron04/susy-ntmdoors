@@ -310,7 +310,7 @@ $g.ResetClip()
 $g.DrawString('EMITTER FACE  /  NORTH', $labelFont, $cyanText, (Px 40), (Px 1390))
 $g.DrawString('Cyan cage = 1 x 3 x 1 block volume', $smallFont, $muted, (Px 40), (Px 1414))
 $g.DrawString('mirror one unit across a 3-block gap to form the grill', $smallFont, $dim, (Px 40), (Px 1438))
-$g.DrawString('13 parts  |  wall plate, housing, emitter bezel/panel/strip, caps, warning sign', $smallFont, $dim, (Px 40), (Px 1462))
+$g.DrawString('17 parts  |  wall plate, housing, emitter bezel/panel/strip, caps, warning sign, mode signs', $smallFont, $dim, (Px 40), (Px 1462))
 
 $g.Dispose()
 

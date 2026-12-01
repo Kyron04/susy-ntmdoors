@@ -69,6 +69,7 @@ public class NTMDoors {
             for (ItemRfidCard card : ModContent.UAC_CARDS) items.add(new ItemStack(card));
             for (ItemRfidCard card : ModContent.SCP_CARDS) items.add(new ItemStack(card));
             for (ItemRfidCard card : ModContent.O5_CARDS) items.add(new ItemStack(card));
+            items.add(new ItemStack(ModContent.APERTURE_SCIENCE_KEYCARD));
             items.add(new ItemStack(ModContent.DEVELOPER_KEYCARD));
             for (ItemRfidCard card : ModContent.LEVEL_ACCESS_CARDS) items.add(new ItemStack(card));
             items.add(new ItemStack(ModContent.BIOMETRIC_KEYCARD));
