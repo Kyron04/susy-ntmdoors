@@ -30,8 +30,9 @@ FEATURES
   tab. The terminal session authorizes remote access without holding the Relay Key; key assignment
   still uses an Operator Keycard and contraband binding still uses a Relay Key in the inventory.
   Escape returns to the same net.
-- Added Aperture Laboratories, G-Man and SCP wallpapers to the monitor Display task. The Display
-  grid now uses five columns, giving eight built-in images alongside the Terminal tile.
+- Added Aperture Laboratories, G-Man, SCP and Generic 1-4 wallpapers to the monitor Display task.
+  The Display grid uses five columns and grows to a third row, giving twelve built-in images
+  alongside the Terminal tile.
 - The Emancipation Grill now carries the four field-mode warning signs below the existing warning
   label, spaced evenly; the horizontal grill variants include the same labels.
 - Added the Aperture Science Keycard, a standard RFID card using the supplied orange/blue sprite.

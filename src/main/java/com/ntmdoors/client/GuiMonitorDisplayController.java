@@ -77,8 +77,13 @@ final class GuiMonitorDisplayController {
                 - (COLUMNS - 1) * DISPLAY_TILE_GAP) / COLUMNS);
     }
 
+    private int rows() {
+        int total = MonitorWallpaper.builtins().size() + 1;
+        return Math.max(1, (total + COLUMNS - 1) / COLUMNS);
+    }
+
     private int cellHeight() {
-        int rows = 2;
+        int rows = rows();
         int available = gridBottom() - gridTop();
         int height = (available - (rows - 1) * DISPLAY_TILE_GAP) / rows;
         return Math.max(30, Math.min(DISPLAY_TILE_HEIGHT, height));

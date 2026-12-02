@@ -17,6 +17,10 @@ The built-in display grid expects these file names:
 | `aperture.png` | APERTURE |
 | `gman.png` | G-MAN |
 | `scp.png` | SCP |
+| `generic_1.png` | GENERIC 1 |
+| `generic_2.png` | GENERIC 2 |
+| `generic_3.png` | GENERIC 3 |
+| `generic_4.png` | GENERIC 4 |
 
 The source images are included. Only packaged images are supported; the monitor does not
 download custom URLs. Keep the originals reasonably small because they are packaged directly into

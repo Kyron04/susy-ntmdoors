@@ -46,6 +46,10 @@ public final class MonitorWallpaper {
         builtins.add(new Builtin("aperture", "APERTURE"));
         builtins.add(new Builtin("gman", "G-MAN"));
         builtins.add(new Builtin("scp", "SCP"));
+        builtins.add(new Builtin("generic_1", "GENERIC 1"));
+        builtins.add(new Builtin("generic_2", "GENERIC 2"));
+        builtins.add(new Builtin("generic_3", "GENERIC 3"));
+        builtins.add(new Builtin("generic_4", "GENERIC 4"));
         BUILTINS = Collections.unmodifiableList(builtins);
         Map<String, Builtin> byId = new HashMap<>();
         for (Builtin builtin : builtins) byId.put(builtin.id, builtin);
