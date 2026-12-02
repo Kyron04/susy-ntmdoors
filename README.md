@@ -686,6 +686,9 @@ as are the four Security Shroud pieces, and have no crafting recipes.
 * O5 Keycard (`ntmdoors:o5_keycard`): a black card using the supplied sprite, with the tooltip
   `For the 13 most powerful beings in the Foundation`. It has the same private-key storage, card
   viewer, holder, scanner and programmer-palette behaviour as the other RFID cards.
+* Aperture Science Keycard (`ntmdoors:aperture_science_keycard`): an orange and blue card using the
+  supplied sprite, with the tooltip `We're making science!`. It has the same private-key storage,
+  card viewer, holder, scanner and programmer-palette behaviour as the other RFID cards.
 * Level access keycards (`ntmdoors:level_1_access_keycard` through
   `ntmdoors:level_12_access_keycard`): twelve fixed-name cards with `Level 1 access` through
   `Level 12 access` tooltips. They use the same private-key storage, card viewer, holder, scanner

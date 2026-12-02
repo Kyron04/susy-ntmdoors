@@ -5,6 +5,7 @@ The current CurseForge release note lives at the repository root
 
 | Version | File | Notes |
 |---|---|---|
+| 1.0.82 | [CURSEFORGE-CHANGELOG-1.0.82.md](CURSEFORGE-CHANGELOG-1.0.82.md) | Security Shroud, dark mode and bug-fix release |
 | 1.0.81 | [CURSEFORGE-CHANGELOG-1.0.81.md](CURSEFORGE-CHANGELOG-1.0.81.md) | Contraband containment release |
 | 1.0.80 | [CURSEFORGE-CHANGELOG-1.0.80.md](CURSEFORGE-CHANGELOG-1.0.80.md) | Emancipation Grill and filter release |
 | 1.0.79 | [CURSEFORGE-CHANGELOG-1.0.79.md](CURSEFORGE-CHANGELOG-1.0.79.md) | Documents Folder and Notepad dark mode |

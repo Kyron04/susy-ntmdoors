@@ -96,9 +96,8 @@ The Emancipation Grill is a new paired security field based on the Portal 2 fizz
 
 ## Other fixes and changes
 
-- Added Aperture Laboratories, G-Man, SCP and Generic 1-4 wallpapers to the monitor Display task.
-  The Display grid uses five columns and grows to a third row, so the twelve built-in images and
-  the Terminal tile stay evenly sized.
+- Added Aperture Laboratories, G-Man and SCP wallpapers to the monitor Display task. The Display
+  grid now uses five columns, so the eight built-in images and the Terminal tile keep their height.
 - Office Door 1 now uses the `office_door_1` registry name and assets, previously `black_mesa_door`.
   Existing 1.0.77 items and placed blocks are remapped automatically through Forge's missing
   mappings.

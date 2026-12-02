@@ -4,7 +4,7 @@
 
 NTM Doors is a standalone Forge 1.12.2 port of the multiblock door system, security equipment and concrete building set from HBM's Nuclear Tech Mod. No NTM installation is required. Chisel 1.12.2-1.0.2.45 is required. Every model, texture and sound is bundled.
 
-**Current version: 1.0.82 Pre Release**
+**Current version: 1.0.83 Pre Release**
 
 ## 27 multiblock doors
 
@@ -102,9 +102,9 @@ Screwdriver + sneak + right-click cycles door skins:
 ## Keycard access control
 
 - **Keycard Scanner** — wall-mounted reader with an LCD, security stripe and green/yellow/red lenses. Bind up to nine closed doors within 32 blocks using the screwdriver; bound doors close again after ten seconds. Cards only open a scanner when they carry one of its assigned private keys, and the Creative Keycard opens everything.
-- **Keycard Programmer** - desk console with a card slot, live screen and three GUI pages. Bind Relay Keys to Operator Keycards and RFID cards, restyle a card from the 35-entry palette (seven colours, three UAC cards, five themed cards, six SCP clearance cards, the Googa card, the O5 card and the Level 1-12 access cards) displayed as a six-column grid on page two, and run the Legacy Backup Programmer with its five-stage progress bar.
+- **Keycard Programmer** - desk console with a card slot, live screen and three GUI pages. Bind Relay Keys to Operator Keycards and RFID cards, restyle a card from the 36-entry palette (seven colours, three UAC cards, six themed cards, six SCP clearance cards, the Googa card, the O5 card and the Level 1-12 access cards) displayed as a six-column grid on page two, and run the Legacy Backup Programmer with its five-stage progress bar.
 - **RFID cards** - blank plus red, violet, green, blue, black, orange and yellow variants, plus Yellow, Blue and Red UAC cards and the O5 Keycard.
-- **Themed keycards** — Keycard with Blue Marking, Labyrinth, Engine Room, Terminal and Terragroup Labs Access.
+- **Themed keycards** — Keycard with Blue Marking, Labyrinth, Engine Room, Terminal, Terragroup Labs Access and Aperture Science.
 - **Operator Keycard** - aimed at a bound scanner, opens its security code screen; aimed at a Redstone Gate, opens its settings screen. The Biometric Operator Keycard does the same. Elsewhere it shows its private keys.
 - **Creative Keycard** - bypasses card checks on bound doors, opens every scanner, opens both safes, and sneak + right-clicking a scanner opens its full console without a code or bound doors. It also opens the Redstone Gate screen and the Emancipation Grill console.
 - **Relay Key and Biometric Relay Key** — create named private keys; the biometric version captures the holder's identity instead.

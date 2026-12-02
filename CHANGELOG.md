@@ -1,5 +1,24 @@
-NTM DOORS: 1.0.82 Pre Release
+NTM DOORS: 1.0.83 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.83 Pre Release
+FEATURES
+- Added Generic 1-4 wallpapers to the monitor Display task. The Display grid uses five columns and
+  grows to a third row, giving twelve built-in images alongside the Terminal tile.
+- The Emancipation Grill now carries the four field-mode warning signs below the existing warning
+  label, spaced evenly; the horizontal grill variants include the same labels.
+- Added the Aperture Science Keycard, a standard RFID card using the supplied orange/blue sprite.
+  It shows "We're making science!" and behaves like the other colour cards, appearing in the
+  creative tab and the Keycard Programmer palette.
+FIXES
+- Grill pairing now stops at the first grill along the facing line, and the placement snap refuses
+  a candidate that is already paired. Placing a new grill behind an existing pair no longer creates
+  a field through the old grill or joins the pair.
+COMPATIBILITY
+- Existing 1.0.82 worlds load unchanged; no registry IDs or saved NBT formats moved. The Aperture
+  Science Keycard and the Generic display images are appended registrations and assets.
+- Clients and servers must both update. Chisel 1.12.2-1.0.2.45 remains required; no NTM installation
+  is required.
 
 1.0.82 Pre Release
 FEATURES
@@ -30,14 +49,8 @@ FEATURES
   tab. The terminal session authorizes remote access without holding the Relay Key; key assignment
   still uses an Operator Keycard and contraband binding still uses a Relay Key in the inventory.
   Escape returns to the same net.
-- Added Aperture Laboratories, G-Man, SCP and Generic 1-4 wallpapers to the monitor Display task.
-  The Display grid uses five columns and grows to a third row, giving twelve built-in images
-  alongside the Terminal tile.
-- The Emancipation Grill now carries the four field-mode warning signs below the existing warning
-  label, spaced evenly; the horizontal grill variants include the same labels.
-- Added the Aperture Science Keycard, a standard RFID card using the supplied orange/blue sprite.
-  It shows "We're making science!" and behaves like the other colour cards, appearing in the
-  creative tab and the Keycard Programmer palette.
+- Added Aperture Laboratories, G-Man and SCP wallpapers to the monitor Display task. The Display
+  grid now uses five columns, giving eight built-in images alongside the Terminal tile.
 - Motion Sensors can now link directly to Redstone Gates, doors, grills and speakers with the
   Redstone Relay Key, without an intermediate gate. A new `PULSE` control on the sensor's redstone
   page sets the event duration from 1 second to 5 minutes; persist-within and persist-out-of-bounds
@@ -57,9 +70,6 @@ FIXES
 - The Redstone Relay Key now ends the binding session after each successful link. The new link stays
   in place, and the next click starts a fresh session, so another device or gate can be bound
   without first clearing the old session.
-- Grill pairing now stops at the first grill along the facing line, and the placement snap refuses
-  a candidate that is already paired. Placing a new grill behind an existing pair no longer creates
-  a field through the old grill or joins the pair.
 - Corrected the Security Shroud armor-stand head pivot and reset the shared body/arm pivots so
   armor-stand renderers and 3D inventory previews such as Obscure Tooltips align correctly.
 - Draw the armor double-sided like vanilla entity layers, so armor-stand previews no longer show the
