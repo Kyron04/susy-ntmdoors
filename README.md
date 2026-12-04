@@ -8,6 +8,7 @@ equipment and concrete building set.
 | Minecraft | 1.12.2 |
 | Forge | 14.23.5.2847+ (tested on 14.23.5.2860) |
 | Chisel | 1.12.2-1.0.2.45 (required) |
+| CTM | 1.12.2-1.0.2.31 (required by Chisel on the client) |
 | JEI/HEI | Optional; enables the Grill filter overlay |
 | Java (build) | JDK 8 |
 
@@ -28,14 +29,16 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 
 - Minecraft 1.12.2 with Forge 14.23.5.2847 or newer.
 - Chisel 1.12.2-1.0.2.45. It is required at runtime, not only for building.
+- CTM 1.12.2-1.0.2.31. Chisel requires it on the client at runtime.
 - JEI or HEI is optional. The Emancipation Grill filter overlay loads only when one is present.
 - Building from source requires JDK 8; ForgeGradle 2.3 and Gradle 4.x do not run on newer JDKs.
 
 ## Installation
 
 1. Install Minecraft Forge 14.23.5.2847 or newer for Minecraft 1.12.2.
-2. Put the Chisel 1.12.2-1.0.2.45 jar and `ntmdoors-<version>.jar` in the `mods` folder.
-3. Launch the game. No NTM installation or additional library is required.
+2. Put the Chisel 1.12.2-1.0.2.45 jar, the CTM 1.12.2-1.0.2.31 jar and
+   `ntmdoors-<version>.jar` in the `mods` folder.
+3. Launch the game. No NTM installation is required; CTM is Chisel's required companion.
 4. Install the same jar on both client and server. The Grill console and device packets require both
    sides to run the same version.
 
@@ -821,7 +824,8 @@ for explicit model-space bounds; `.collisionSplits(n)` tightens rotating parts b
 
 ## Not included
 
-Configs and other NTM items are not included. JEI/HEI is optional: without it the Grill console
+HBM/NTM configs and other NTM items are not included. NTM Doors generates its own
+`config/ntmdoors.cfg` for the Security Shroud. JEI/HEI is optional: without it the Grill console
 still opens, but filter patterns can only be cleared, not set, because setting them uses JEI/HEI
 dragging. See [Crafting](#crafting) for which items are recipe-free or creative-only.
 
@@ -909,7 +913,7 @@ committed blockstates use the sorted order.
 
 ## Compatibility
 
-- Existing 1.0.80 and older worlds load normally. The Emancipation Grill and filter lists default
+- Existing 1.0.82 and older worlds load normally. The Emancipation Grill and filter lists default
   safely when absent.
 - Clients and servers must run the same NTM Doors version for Grill console and device packet
   changes.
@@ -921,8 +925,8 @@ included, so:
 
 ```bash
 export JAVA_HOME=/path/to/jdk8
-./gradlew setupDecompWorkspace   # one-time: downloads + decompiles Minecraft
-./gradlew build                  # jar in build/libs
+./gradlew setupDecompWorkspace              # one-time: downloads + decompiles Minecraft
+./gradlew build -PnoVersionBump             # jar in build/libs
 ./gradlew runClient
 ```
 
@@ -935,8 +939,9 @@ for editing.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow and [docs/standards/](docs/standards/)
-for repository layout, Java style, documentation, assets and release rules. Run `./gradlew build`
-before opening a pull request and include the regression checks relevant to the changed area.
+for repository layout, Java style, documentation, assets and release rules. Run
+`./gradlew build -PnoVersionBump` before opening a pull request and include the regression checks
+relevant to the changed area.
 
 ## License and credits
 

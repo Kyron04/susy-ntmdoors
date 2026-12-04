@@ -2,7 +2,7 @@
 
 **HBM's doors, without the rest of the mod.**
 
-NTM Doors is a standalone Forge 1.12.2 port of the multiblock door system, security equipment and concrete building set from HBM's Nuclear Tech Mod. No NTM installation is required. Chisel 1.12.2-1.0.2.45 is required. Every model, texture and sound is bundled.
+NTM Doors is a standalone Forge 1.12.2 port of the multiblock door system, security equipment and concrete building set from HBM's Nuclear Tech Mod. No NTM installation is required. Chisel 1.12.2-1.0.2.45 and its client-side companion CTM 1.12.2-1.0.2.31 are required. Every model, texture and sound is bundled.
 
 **Current version: 1.0.83 Pre Release**
 
@@ -192,7 +192,7 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 - Concrete has recipes and flat Chisel carving groups. Concrete registers under `concrete` and `blockConcrete`; HL Blocks register under `blockhl`. HL Blocks are creative-only.
 - All concrete and HL Blocks are listed in the NTM Doors creative tab.
 - Shift + scroll cycles a held concrete or HL stack through its texture family. The cycle modifier is rebindable under Controls.
-- Chisel 1.12.2-1.0.2.45 is required.
+- Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31 are required.
 
 ## Decorative blocks
 
@@ -241,7 +241,7 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 
 ## Technical
 
-- Minecraft **1.12.2**, Forge **14.23.5.2847+** (tested on 14.23.5.2860), Chisel **1.12.2-1.0.2.45**
+- Minecraft **1.12.2**, Forge **14.23.5.2847+** (tested on 14.23.5.2860), Chisel **1.12.2-1.0.2.45**, CTM **1.12.2-1.0.2.31**
 - OBJ/TESR rendering with per-group translation/rotation, clipping, and 3D inventory/hand/ground items
 - 17 door sound events
 - `config/ntmdoors.cfg` controls the Security Shroud and shared armor item lists; no NTM dependency

@@ -5,10 +5,6 @@ buildscript {
             name = 'forge'
             url = 'https://maven.minecraftforge.net/'
         }
-        maven {
-            name = 'forge-snapshots'
-            url = 'https://maven.minecraftforge.net/releases/'
-        }
     }
     dependencies {
         classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
@@ -48,9 +44,8 @@ repositories {
 }
 
 dependencies {
-    // Chisel is the only required mod dependency; its carving registry supplies the chisel groups.
+    // Chisel supplies the carving registry; CTM is its required runtime companion.
     deobfCompile 'curse.maven:chisel-235279:2915375'
-    // Chisel requires CTM at runtime; keep it on the dev client classpath.
     deobfCompile 'curse.maven:ctm-267602:2915363'
     // JEI/HEI is optional at runtime; the ghost handler only loads when the API is present.
     deobfProvided 'mezz.jei:jei_1.12.2:4.16.1.301'
@@ -73,12 +68,10 @@ processResources {
         exclude '**/*.bak'
     }
 
-    // Cosmetic monitor wallpapers. Drop the source images in source-art/display using the
-    // names listed in its README; they are packaged under textures/display.
+    // Cosmetic monitor wallpapers. Only PNG is supported because MonitorWallpaper resolves
+    // textures/display/<id>.png; drop source images here using the names in its README.
     from('source-art/display') {
         include '*.png'
-        include '*.jpg'
-        include '*.jpeg'
         into 'assets/ntmdoors/textures/display'
         rename { String name -> name.toLowerCase().replace(' ', '_') }
     }

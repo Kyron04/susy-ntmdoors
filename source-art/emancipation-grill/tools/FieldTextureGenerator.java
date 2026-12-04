@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LGPL-3.0-only
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;

@@ -1,4 +1,4 @@
-# NTM Doors 1.0.79 ΓÇö CurseForge Release
+# NTM Doors 1.0.79 — CurseForge Release
 
 Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45
@@ -6,8 +6,8 @@ Requires Chisel 1.12.2-1.0.2.45
 **File:** `ntmdoors-1.0.79.jar`
 **SHA-256:** `4039B2C078680431D1147D64549F6E7853DAB97C1DFC4E8905A893E5822828C6`
 
-This release adds a dark mode toggle to both document editors and fixes the monitor page
-reverting after the toggle.
+This release fixes the monitor Notepad page reverting after the 1.0.78 dark-mode toggle. The
+dark-mode feature itself is described in the 1.0.78 note.
 
 ## Documents Folder
 

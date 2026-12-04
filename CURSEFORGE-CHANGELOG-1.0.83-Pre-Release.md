@@ -1,10 +1,10 @@
 # NTM Doors 1.0.83 Pre Release
 
 Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
-Requires Chisel 1.12.2-1.0.2.45
+Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `E461F1314A40F46B91ADC62959CC3E466ECC6157ECFBA9F1E318DA0DF2B2AED5`
+**SHA-256:** `6A207E08241EBF0C5B8DB7601266438F678A90DD9A2EC5850BD1474DB2E6A496`
 
 This pre-release collects the changes since the published 1.0.82 build. It adds the Aperture Science
 Keycard and four Generic monitor wallpapers, labels the Emancipation Grill field modes, adds
@@ -58,8 +58,8 @@ and interaction. Existing 1.0.82 worlds load normally.
   are appended registrations and assets; no existing registry IDs or saved NBT formats moved.
 - The `security_keycard` test name is remapped automatically; new worlds use
   `aperture_science_keycard`.
-- Clients and servers must both update. Chisel 1.12.2-1.0.2.45 remains required and no NTM
-  installation is required.
+- Clients and servers must both update. Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31 remain
+  required and no NTM installation is required.
 
 ## Pre-release note
 

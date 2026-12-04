@@ -11,6 +11,11 @@ run/
 eclipse/
 .settings/
 .vscode/
+.classpath
+.project
+.factorypath
+*.launch
+local.properties
 
 # Java output
 *.class

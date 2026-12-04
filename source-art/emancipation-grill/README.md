@@ -7,87 +7,12 @@ wisps and bright emitter seams, rather than a solid blue wall.
 
 ## In-game status
 
-- **1x3x1 multiblock.** One item places the bottom, middle and top cells. Breaking any cell removes
-  the whole column.
-- **10-block coupling.** The second grill snaps to the first grill's bottom Y and wall line, faces
-  it, and is placed in the mirrored state so the two emitter strips line up.
-- **Field renderer.** One of four 256x256 seamless wisp textures is drawn as three UV-scrolled
-  layers on a single plane, with a soft edge gradient, a crisp white-cyan core line and 16 drifting
-  sparks. Each pair picks a variant, UV offset and slight scale jitter deterministically so
-  adjacent fields do not repeat the same splash. The plane is drawn in the world-last pass so its
-  transparency correctly blends over doors and devices drawn in the same frame.
-- **Ownership.** The first grill placed owns the pair; the second grill adopts that owner. The
-  field is solid by default. A player passes only with an assigned private key or biometric identity
-  on an RFID/Operator Keycard, or a Creative Keycard. Ownership controls the console and Breaker
-  permissions, not field passage.
-- **Relay key console.** Sneak right-click a grill you own with the Emancipation Relay Key or an
-  Operator Keycard to open the console. Page one assigns keys and IDs from an Operator Keycard in
-  the player's inventory. Page two holds the field modes and access/destruction toggles. Page three
-  sets the field colour. Page four controls redstone event outputs. Page five configures the Filter
-  mode whitelist and blacklist.
-- **Horizontal variant.** A second grill item places a 3x1x1 bar that runs left/right along the
-  wall. Two horizontal bars pair across an opening and create a horizontal field sheet at the
-  emitter line. It shares the console, ownership, Redstone links, terminal device type and detection
-  toggles.
-- **Field modes.** Solid blocks unauthorized players and mobs; Neutral renders the field but has no
-  effect; Lethal kills unauthorized players and mobs, and erases non-living entities such as dropped
-  items, projectiles, vehicles and item frames that touch the field; Wall Mode blocks every detected
-  player and mob with no clearance, no killing and no item erasure; Filter Mode lets everyone pass
-  and applies the page-five item lists. The field can also be enabled or disabled from page two.
-  Ignore Items leaves dropped items alone in Lethal mode.
-- **Access toggles.** Match User makes biometric cards personal; Ignore Private Key and Ignore
-  Biometric ID remove those credentials from the clearance check. Ignore Inventory leaves items and
-  armor alone when the Lethal field kills an unauthorized player. Creative players are unaffected by
-  Lethal contact.
-- **Detection toggles.** Detect Players, Detect Hostile Mobs and Detect Neutral Mobs decide which
-  living entity categories the field acts on. The categories match the Motion Sensor: hostile mobs
-  are `IMob`, neutral covers animals, villagers and NPCs.
-- **Sound.** The field uses the Portal 2 fizzler start, loop and shutdown sounds, with the material
-  emancipation one-shot for lethal disintegration. Sounds have a three-block audible radius and can
-  be muted from the console. The loop follows each active field; start/shutdown play when the field
-  becomes active or stops. A mob killed by Lethal gets one disintegration one-shot, not a loop.
-- **Terminal and gate integration.** A Security terminal can list a grill as a device, toggle its
-  field, bind it with a Terminal Relay Key, and run net-level Drop all fields / Raise all fields
-  actions. A Redstone Gate can also link a grill as an output. Linking an off gate drops the field
-  once so the console can be configured; afterwards gate activation can raise the field, but gate
-  deactivation and the grill's own signal pulses leave the configured field alone.
-- **Redstone event outputs.** Bind gates to the grill with the Redstone Relay Key to receive one-tick
-  event pulses. The fourth console page enables five independent outputs: Solid pass (Y), Solid block
-  (N), Lethal kill, Match User match (Y) and Match User mismatch (N). Match User outputs only apply
-  while Match User is on and Ignore Biometric ID is off. All five default to off and persist.
-- **Filter mode.** Page two includes a `Filter Mode` that lets everyone pass regardless of
-  clearance. Page five configures two 9x6 grids (54 pattern slots each) of whitelist and blacklist
-  patterns. Drag from JEI/HEI to set a pattern; right-click a slot to clear it. Clicking a slot does
-  not take the held hotbar item. When a player contacts a Filter mode field, the inventory is scanned
-  once per contact; crossing the field again rechecks it, even without leaving the wider detection
-  radius. Blacklisted items are deleted, whitelisted items are preserved, and an item in both lists
-  is preserved. Dropped item entities are checked the same way: blacklisted stacks are voided and
-  whitelisted or unlisted stacks pass through. Living mobs are checked too: equipment slots,
-  villager inventories, horse/donkey/llama item handlers and any standard item-handler capability
-  are scanned, independently of the detection toggles. Container items are checked recursively
-  through Forge's item-handler capability and the standard `Items` NBT layout, covering modded
-  backpacks, toolbelts, vanilla shulker boxes and root-list backpack inventories. Whitelisting a
-  container protects the container itself, not its contents; a blacklisted container is voided
-  whole. Each void plays the same disintegration one-shot as Lethal mode, rate-limited by the grill.
-  Matching uses the registered item and subtype metadata; stack size and NBT are ignored. Main
-  inventory, armor and offhand are scanned; creative and spectator players are skipped. Ignore Items
-  remains Lethal-only and does not disable Filter mode. The JEI/HEI overlay is positioned beside the
-  console on page five. Page five warns when the field is disabled, Filter Mode is off, or the player
-  is creative/spectator. Filter mode does not change the existing Lethal inventory wipe.
-- **Barrier.** In Solid mode unauthorized players and mobs are stopped at the field plane; authorized
-  players pass. Wall Mode stops everyone detected, regardless of clearance. Lethal mode kills instead
-  of pushing back, while Neutral and Filter mode do neither. The thin field cell remains exposed by
-  `TileEntityEmancipationGrill#getFieldBox()`.
-- **Breaker and placement guard.** Breaker keys treat an owned grill like an owned security block.
-  Blocks cannot be placed in the one-block doorway slice at the field line while a Solid, Lethal or
-  Wall pair is active.
-- **Performance.** The renderer stays at three layered quads, edge strips and a handful of sparks.
-  The server checks entities near the field each tick; Filter mode scans player and mob inventories
-  and equipment once per contact, checks nearby dropped item entities each tick, and bounds recursive
-  container scans by depth and slot count. There are no shaders or per-frame texture uploads.
-
-The preview's **glass bend** is a preview-only effect. The in-game version deliberately avoids
-framebuffer and shader work.
+The grill is a paired 1x3x1 vertical field or 3x1x1 horizontal bar. It has Solid, Neutral, Lethal,
+Wall and Filter modes, a six-page console, Redstone Gate and Security terminal integration, and an
+optional contraband container. Page five also opens the Filter Toggles submenu for whitelist and
+blacklist isolation. The full behaviour, clearance rules and compatibility notes live in the root
+[README.md](../../README.md#emancipation-grill); this file covers the source model, textures and
+regeneration tools.
 
 ## Files
 

@@ -40,5 +40,5 @@ Run the texture generator to rebuild every texture exactly:
 powershell -ExecutionPolicy Bypass -File scripts\generate_motion_sensor_textures.ps1
 ```
 
-`scripts\generate_motion_sensor_preview.ps1` is kept only as a historical design mockup; it does
-not represent the current thin-slab model.
+The historical design mockup and its old preview script were removed; the current texture generator
+above is the source of truth.

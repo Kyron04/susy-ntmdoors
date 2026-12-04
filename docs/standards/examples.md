@@ -125,8 +125,9 @@ Good:
 | Minecraft | 1.12.2 |
 | Forge | 14.23.5.2847+ |
 | Chisel | 1.12.2-1.0.2.45 |
+| CTM | 1.12.2-1.0.2.31 |
 
-Chisel is required. No NTM installation is required.
+Chisel and CTM are required. No NTM installation is required.
 ```
 
 Avoid:
@@ -169,7 +170,7 @@ Good:
 # NTM Doors 1.0.80 - CurseForge Release
 
 Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
-Requires Chisel 1.12.2-1.0.2.45
+Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.80.jar`
 **SHA-256:** `<hash of the published jar>`

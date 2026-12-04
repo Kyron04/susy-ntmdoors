@@ -28,8 +28,8 @@ gradually rather than reformatted in one pass.
 The standards are also a checklist for the later repository cleanup. Known
 targets are:
 
-- Complete attribution for display wallpapers, Portal 2 reference images and
-  other supplied source material in `NOTICE`.
+- Complete attribution for the remaining supplied UI sounds
+  (`assets/ntmdoors/sounds/ui/`) in `NOTICE`.
 - Replace the remaining monitor composite item models only with a dedicated
   item renderer and full visual testing; they cannot be deduplicated as JSON.
 - Review the remaining code duplication candidates (GUI widgets, facing

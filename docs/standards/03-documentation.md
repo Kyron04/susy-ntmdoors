@@ -17,6 +17,7 @@ One sentence describing the mod.
 | Minecraft | 1.12.2 |
 | Forge | 14.23.5.2847+ |
 | Chisel | 1.12.2-1.0.2.45 |
+| CTM | 1.12.2-1.0.2.31 |
 
 ## Overview
 What the mod adds and who it is for.
@@ -101,7 +102,7 @@ changelog. They are not a second history.
 # NTM Doors <version> - CurseForge Release
 
 Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
-Requires Chisel 1.12.2-1.0.2.45
+Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-<version>.jar`
 **SHA-256:** `<hash of the published jar>`
