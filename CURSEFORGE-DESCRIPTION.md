@@ -253,7 +253,7 @@ HBM GitHub repo: https://github.com/hbmmods/hbm-s-nuclear-tech-git
 HBM CurseForge page: https://www.curseforge.com/minecraft/mc-mods/hbms-nuclear-tech-mod
 
 Concrete assets and reference behaviour: HBM's Nuclear Tech Mod Community Edition.
-HL Blocks assets and original block definitions: NeoRussia's HL Blocks project.
+HL Blocks assets and original block definitions: Kyron04's HL Blocks project.
 Office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included.
 
 Developers of the port:

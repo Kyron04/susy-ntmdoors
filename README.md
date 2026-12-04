@@ -932,8 +932,8 @@ NTM Doors is licensed under the LGPL-3.0. See [LICENSE.LESSER](LICENSE.LESSER) f
 and [NOTICE](NOTICE) for third-party code, model, texture and sound attribution.
 
 The concrete assets come from HBM's Nuclear Tech Mod Community Edition. The HL Blocks assets and
-the original block definitions come from NeoRussia's HL Blocks project. Both are used under
-LGPL-3.0; see [NOTICE](NOTICE) for the exact file lists and links. No endorsement is implied.
+the original block definitions come from Kyron04's HL Blocks project. Both are used under
+LGPL-3.0; see [NOTICE](NOTICE) for the exact file lists and attribution. No endorsement is implied.
 
 ## AI assistance
 

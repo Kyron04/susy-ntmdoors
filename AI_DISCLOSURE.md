@@ -7,7 +7,7 @@ downstream redistributors can judge the contribution.
 
 - **Agent:** OpenCode coding agent
 - **Model:** DeepSeek V4.1 Flash
-- **Session:** supervised by the repository owner, NeoRussia
+- **Session:** supervised by the repository owner, Kyron04
 
 ## Scope of AI assistance
 
@@ -83,13 +83,13 @@ AI assistance was used for:
   (`source-art/emancipation-grill/tools/FieldTextureGenerator.java` and
   `source-art/motion-sensor/scripts/generate_motion_sensor_textures.ps1`); their visual parameters
   were AI-assisted and reviewed. The pre-existing HBM door and concrete assets come from HBM's
-  Nuclear Tech Mod / NTM CE, and the HL Blocks assets come from NeoRussia's HL Blocks project, as
+  Nuclear Tech Mod / NTM CE, and the HL Blocks assets come from Kyron04's HL Blocks project, as
   listed in `NOTICE`.
 - No AI co-author trailers are added to commits. Git history records the human author only.
 
 ## Human review
 
-NeoRussia reviewed the AI-assisted changes, built the mod with the repository's Gradle setup, and
+Kyron04 reviewed the AI-assisted changes, built the mod with the repository's Gradle setup, and
 tested the concrete, slab, stair, Chisel, ore dictionary, recipe, HL Block, Thermite Charge,
 office-door skin and 3x3 door, Redstone Monocle, safe and door-breach behaviour in game, including
 the slab model fix. The security equipment, Keycard Holder and Security Shroud changes are also
