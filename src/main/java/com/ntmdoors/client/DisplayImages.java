@@ -4,6 +4,7 @@ package com.ntmdoors.client;
 import com.ntmdoors.monitor.MonitorWallpaper;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.IResource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -45,8 +46,8 @@ public final class DisplayImages {
         Boolean cached = BUILTIN_EXISTS.get(location);
         if (cached != null) return cached;
         boolean exists;
-        try {
-            Minecraft.getMinecraft().getResourceManager().getResource(location);
+        try (IResource ignored = Minecraft.getMinecraft()
+                .getResourceManager().getResource(location)) {
             exists = true;
         } catch (Exception ex) {
             exists = false;

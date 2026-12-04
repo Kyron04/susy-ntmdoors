@@ -44,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    // Chisel supplies the carving registry; CTM is its required runtime companion.
+    // Chisel supplies the carving registry; its client proxy requires CTM.
     deobfCompile 'curse.maven:chisel-235279:2915375'
     deobfCompile 'curse.maven:ctm-267602:2915363'
     // JEI/HEI is optional at runtime; the ghost handler only loads when the API is present.

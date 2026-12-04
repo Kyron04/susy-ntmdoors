@@ -141,8 +141,6 @@ public final class TerminalKeyData {
     }
 
     public static void clearLink(ItemStack stack) {
-        NBTTagCompound tag = root(stack, LINK_ROOT, false);
-        if (tag == null) return;
         removeRoot(stack, LINK_ROOT);
     }
 

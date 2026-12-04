@@ -57,24 +57,10 @@ public final class ConcreteSet {
         }
     }
 
-    /** A stair block and the cube variant its recipe uses. */
-    public static final class StairSpec {
-        public final Block stairs;
-        public final Block base;
-        public final int baseMeta;
-
-        private StairSpec(Block stairs, Block base, int baseMeta) {
-            this.stairs = stairs;
-            this.base = base;
-            this.baseMeta = baseMeta;
-        }
-    }
-
     private static final List<Block> BLOCKS = new ArrayList<>();
     private static final List<Item> ITEMS = new ArrayList<>();
     private static final List<ItemStack> CREATIVE = new ArrayList<>();
     private static final Map<String, Block> STAIRS = new LinkedHashMap<>();
-    private static final List<StairSpec> STAIR_SPECS = new ArrayList<>();
     private static final List<SlabGroup> SLAB_GROUPS = new ArrayList<>();
 
     // --- grouped cubes -----------------------------------------------------------------------
@@ -125,21 +111,21 @@ public final class ConcreteSet {
                         "UHPC Panel", false));
 
         // Plain stairs.
-        addStairs(CONCRETE, 0, "concrete_stairs", 15F, 94F);
-        addStairs(CONCRETE, 1, "concrete_smooth_stairs", 15F, 94F);
-        addStairs(CONCRETE_ASBESTOS, 0, "concrete_asbestos_stairs", 15F, 94F);
+        addStairs(CONCRETE, "concrete_stairs", 15F, 94F);
+        addStairs(CONCRETE, "concrete_smooth_stairs", 15F, 94F);
+        addStairs(CONCRETE_ASBESTOS, "concrete_asbestos_stairs", 15F, 94F);
         // Brick stairs.
-        addStairs(CONCRETE_BRICKS, 0, "brick_concrete_stairs", 15F, 95F);
-        addStairs(CONCRETE_BRICKS, 1, "brick_concrete_mossy_stairs", 15F, 94F);
-        addStairs(CONCRETE_BRICKS, 2, "brick_concrete_cracked_stairs", 15F, 40F);
-        addStairs(CONCRETE_BRICKS, 3, "brick_concrete_broken_stairs", 15F, 30F);
+        addStairs(CONCRETE_BRICKS, "brick_concrete_stairs", 15F, 95F);
+        addStairs(CONCRETE_BRICKS, "brick_concrete_mossy_stairs", 15F, 94F);
+        addStairs(CONCRETE_BRICKS, "brick_concrete_cracked_stairs", 15F, 40F);
+        addStairs(CONCRETE_BRICKS, "brick_concrete_broken_stairs", 15F, 30F);
         // Coloured stairs.
         for (int meta = 0; meta < DYES.length; meta++) {
-            addStairs(CONCRETE_COLORED, meta, "concrete_colored_stairs_" + DYES[meta], 15F, 94F);
+            addStairs(CONCRETE_COLORED, "concrete_colored_stairs_" + DYES[meta], 15F, 94F);
         }
         // Builder's Choice stairs.
         for (int meta = 0; meta < EXT_TYPES.length; meta++) {
-            addStairs(CONCRETE_COLORED_EXT, meta,
+            addStairs(CONCRETE_COLORED_EXT,
                     "concrete_colored_ext_stairs_" + EXT_TYPES[meta], 15F, 94F);
         }
     }
@@ -220,12 +206,10 @@ public final class ConcreteSet {
         }
     }
 
-    private static void addStairs(Block base, int baseMeta, String name,
-                                  float hardness, float resistance) {
+    private static void addStairs(Block base, String name, float hardness, float resistance) {
         BlockConcreteStairs block = new BlockConcreteStairs(base, name, hardness, resistance);
         BLOCKS.add(block);
         STAIRS.put(name, block);
-        STAIR_SPECS.add(new StairSpec(block, base, baseMeta));
         ItemBlock item = new ItemBlock(block);
         item.setRegistryName(block.getRegistryName());
         ITEMS.add(item);

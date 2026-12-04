@@ -60,9 +60,6 @@ public final class GrillContainmentData {
             return System.currentTimeMillis() > expires;
         }
 
-        public boolean hasContainer() {
-            return stage == AWAIT_CONFIRM && container != null;
-        }
     }
 
     @Nullable

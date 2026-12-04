@@ -41,10 +41,6 @@ public final class WirelessHoldState {
         return true;
     }
 
-    public int getActiveTicks() {
-        return activeTicks;
-    }
-
     public int getActiveSeconds() {
         return Math.max(1, activeTicks / 20);
     }
@@ -116,14 +112,6 @@ public final class WirelessHoldState {
 
     public boolean isActive(long now) {
         return !manualOff && (inputActive || latched || holdUntil > now);
-    }
-
-    public boolean isInputActive() {
-        return inputActive;
-    }
-
-    public boolean isLatched() {
-        return latched;
     }
 
     /** Server side: a manual off suppresses the current signal until it falls. */

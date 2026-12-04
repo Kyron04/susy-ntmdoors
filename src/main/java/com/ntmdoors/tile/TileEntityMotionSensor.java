@@ -285,10 +285,6 @@ public class TileEntityMotionSensor extends TileEntitySynced implements ITickabl
         if (isRedstoneEvent(event)) redstoneBinding.fire(pulseTicks);
     }
 
-    public int getPulseTicks() {
-        return pulseTicks;
-    }
-
     public int getPulseSeconds() {
         return Math.max(1, pulseTicks / 20);
     }

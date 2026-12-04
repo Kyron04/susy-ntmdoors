@@ -809,7 +809,6 @@ public class TileEntitySafe extends TileEntitySynced implements IInventory, ISid
         // TileEntity.readFromNBT rebuilds pos from x/y/z, so the sync tag must carry them.
         super.writeToNBT(tag);
         tag.setBoolean("codeSet", codeSet);
-        tag.setBoolean("biometric", isBiometric());
         redstoneBinding.writeSyncTag(tag);
         writeOptions(tag);
         return tag;
