@@ -405,10 +405,11 @@ dismantles the whole grill and returns one core item.
 * **Wall** blocks every detected player and mob with no clearance checks, no killing and no item
   erasure; it also stops all non-living entities and projectiles.
 * **Filter** lets everyone and every entity pass, and applies the page-five whitelist and blacklist
-  to carried, worn, dropped and mob-held items.
+  to carried, worn, dropped and mob-held items. The `Filter Toggles` submenu can switch between the
+  normal blacklist rule and the two isolation modes.
 * `Detect Players`, `Detect Hostile Mobs` and `Detect Neutral Mobs` decide which living categories
-  Solid, Lethal and Wall act on. Filter mode applies to all living mobs and players; those toggles
-  do not gate it.
+  Solid, Lethal and Wall act on. Filter mode applies to all living mobs and to players without
+  Grill clearance; those toggles do not gate it.
 * The field can be enabled or disabled from page two. Solid, Lethal and Wall reserve the doorway
   against block placement; Neutral and Filter are pass-through and leave it buildable.
 * The field visual uses three scrolling wisp layers, edge lines and drifting sparks. The renderer
@@ -433,8 +434,9 @@ the console. A Creative Keycard also opens it, without an ownership check. It ha
    sensor signal ends; it starts off. With it off, `TIME` sets how long the field stays raised
    after the signal, from 1 second to 5 minutes. Click a pill to step forward; right-click `TIME`
    to step back.
-5. **Filter lists.** Two 9x6 grids of ghost patterns, one whitelist and one blacklist.
-6. **Contraband containment.** Optional storage for blacklisted Filter Mode items, with the
+5. **Filter lists.** Two 9x6 grids of ghost patterns, one whitelist and one blacklist. A
+   `Filter Toggles` button opens the Advanced Filter submenu for whitelist/blacklist isolation.
+6. **Contraband containment.** Optional storage for removed Filter Mode items, with the
    container-binding session started from this page.
 
 ### Filter mode
@@ -447,9 +449,19 @@ ghost patterns each; they are matching patterns, not item storage.
 * Matching uses the registered item and subtype metadata; stack size and NBT are ignored, except
   spawn eggs match their entity type so the ghost icon keeps its colours. Whole stacks are stored
   in the page-six container when possible, otherwise voided.
-* The whitelist wins. An item on both lists is preserved. A blacklisted stack is stored in the
-  bound contraband container when containment is enabled and the container can accept it;
+* By default the whitelist wins. An item on both lists is preserved. A blacklisted stack is stored
+  in the bound contraband container when containment is enabled and the container can accept it;
   otherwise it is voided.
+* Page five's `Filter Toggles` button opens the Advanced Filter submenu:
+  - **Isolate Whitelist:** only whitelisted items pass. Everything else is stored or voided.
+  - **Isolate Blacklist:** only blacklisted items are removed. Everything else passes.
+  - The two modes are mutually exclusive. Turning one on turns the other off; turning the active
+    one off returns to the default blacklist rule.
+  - `Isolate Whitelist` is refused while the whitelist is empty. If the last whitelist entry is
+    cleared while it is active, the mode turns itself off.
+* A player carrying an assigned private key, an assigned biometric ID or a Creative Keycard is
+  skipped by Filter Mode entirely. `Ignore Private Key` and `Ignore Biometric ID` still decide
+  which credentials count; the Creative Keycard always bypasses.
 * Main inventory, armor and offhand are scanned; creative and spectator players are skipped.
 * Dropped item entities are checked too. Mob equipment, villager inventories,
   horse/donkey/llama item handlers and standard mob `IInventory`/`IItemHandler` inventories are
@@ -457,7 +469,7 @@ ghost patterns each; they are matching patterns, not item storage.
 * Container items are checked recursively through Forge's item-handler capability and the standard
   `Items` NBT layout, covering modded backpacks, toolbelts, vanilla shulker boxes and root-list
   backpack inventories. Whitelisting a container protects the container itself, not its contents;
-  a blacklisted container is stored or voided whole. Recursion is bounded by depth and slot count.
+  a removed container is stored or voided whole. Recursion is bounded by depth and slot count.
 * Inventories that do not expose `IItemHandler` or the standard `Items` layout are not scanned.
   Worn backpacks in custom slots are outside the main/armor/offhand scan.
 * A player or mob is checked once per contact; crossing the field again rechecks it. An item picked
@@ -465,7 +477,7 @@ ghost patterns each; they are matching patterns, not item storage.
 * Stored items play a short click. Voided items play the same disintegration one-shot as Lethal
   mode, rate-limited by the grill and respecting the `Audio` toggle. `Ignore Items` remains
   Lethal-only and does not disable Filter mode.
-* When a player's blacklisted items are removed, that player sees `Contraband confiscated` if the
+* When a player's contraband items are removed, that player sees `Contraband confiscated` if the
   bound container accepted every removed stack, or `Contraband eliminated` if any part was voided
   because no container was bound, the container was full, or part of the stack was rejected.
 * Page five warns when the field is disabled, Filter Mode is off, or the player is creative or a
@@ -473,8 +485,8 @@ ghost patterns each; they are matching patterns, not item storage.
 
 ### Contraband containment
 
-Page six configures an optional storage container for blacklisted Filter Mode items. The feature
-only runs while Filter Mode is active.
+Page six configures an optional storage container for removed Filter Mode items. The feature only
+runs while Filter Mode is active.
 
 * Enable `Contraband Containment`, then press `Begin Binding Session`. The server moves the
   Emancipation Relay Key to the main hand, swapping the displaced stack into the key's old slot so
@@ -484,11 +496,11 @@ only runs while Filter Mode is active.
   confirm. The final binding is stored on the Grill's security core, not on the key.
 * Containers must expose Forge's `IItemHandler` capability. Vanilla chests, hoppers and furnaces
   work. Automation-blocked containers such as the mod's safes, and locked containers, are rejected.
-* Blacklisted stacks from the player's main inventory, armor, offhand, nested container items and
+* Removed stacks from the player's main inventory, armor, offhand, nested container items and
   mob equipment/inventories are inserted into the bound container. Whatever the container cannot
   accept is voided.
 * When no container is bound, or the bound container is full, looted, unloaded, out of range, in
-  another dimension or has lost its item handler, blacklisted items are voided instead.
+  another dimension or has lost its item handler, removed items are voided instead.
 * Loose dropped items keep the normal Filter Mode void behavior; they are not routed into the
   container.
 * The key carries only the pending session, which expires after five minutes. The Grill's binding

@@ -5,10 +5,12 @@ import com.ntmdoors.monitor.MonitorAccess;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
 import com.ntmdoors.tile.TileEntityEmancipationGrill.FieldColour;
 import com.ntmdoors.tile.TileEntityEmancipationGrill.FieldMode;
+import com.ntmdoors.tile.TileEntityEmancipationGrill.FilterIsolation;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
@@ -49,7 +51,9 @@ public class MessageGrillOption implements IMessage {
     public static final int REMAIN_ACTIVE = 25;
     public static final int TIME_NEXT = 26;
     public static final int TIME_PREV = 27;
-    public static final int OPTION_COUNT = 28;
+    public static final int FILTER_ISOLATE_WHITELIST = 28;
+    public static final int FILTER_ISOLATE_BLACKLIST = 29;
+    public static final int OPTION_COUNT = 30;
 
     private BlockPos pos;
     private int option;
@@ -134,6 +138,21 @@ public class MessageGrillOption implements IMessage {
                     break;
                 case TIME_PREV:
                     grill.cycleActiveTicks(-1);
+                    break;
+                case FILTER_ISOLATE_WHITELIST:
+                    if (grill.getFilterIsolation() == FilterIsolation.WHITELIST) {
+                        grill.setFilterIsolation(FilterIsolation.NONE);
+                    } else if (!grill.setFilterIsolation(FilterIsolation.WHITELIST)) {
+                        player.sendStatusMessage(new TextComponentTranslation(
+                                "ntmdoors.msg.grill_whitelist_empty"), true);
+                    }
+                    break;
+                case FILTER_ISOLATE_BLACKLIST:
+                    if (grill.getFilterIsolation() == FilterIsolation.BLACKLIST) {
+                        grill.setFilterIsolation(FilterIsolation.NONE);
+                    } else {
+                        grill.setFilterIsolation(FilterIsolation.BLACKLIST);
+                    }
                     break;
                 case MATCH_USER:
                     grill.setMatchUser(message.value);

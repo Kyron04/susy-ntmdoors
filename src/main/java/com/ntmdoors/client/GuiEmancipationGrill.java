@@ -101,6 +101,14 @@ public class GuiEmancipationGrill extends GuiScreen {
     };
 
     private static final int FILTER_PAGE = 4;
+    private static final int FILTER_TOGGLES_PAGE = 6;
+    private static final int[] FILTER_TOGGLE_OPTIONS = {
+            MessageGrillOption.FILTER_ISOLATE_WHITELIST,
+            MessageGrillOption.FILTER_ISOLATE_BLACKLIST
+    };
+    private static final int FILTER_TOGGLES_BUTTON_WIDTH = 92;
+    private static final int FILTER_TOGGLES_BUTTON_HEIGHT = 15;
+    private static final int FILTER_TOGGLE_TOP = 68;
     private static final int FILTER_COLUMNS = TileEntityEmancipationGrill.FILTER_COLUMNS;
     private static final int FILTER_ROWS = TileEntityEmancipationGrill.FILTER_ROWS;
     private static final int FILTER_SLOT = 16;
@@ -260,6 +268,10 @@ public class GuiEmancipationGrill extends GuiScreen {
                 return grill == null || grill.isDetectHostile();
             case MessageGrillOption.DETECT_NEUTRAL:
                 return grill == null || grill.isDetectNeutral();
+            case MessageGrillOption.FILTER_ISOLATE_WHITELIST:
+                return grill != null && grill.isIsolateWhitelist();
+            case MessageGrillOption.FILTER_ISOLATE_BLACKLIST:
+                return grill != null && grill.isIsolateBlacklist();
             case MessageGrillOption.REDSTONE_SOLID_PASS:
                 return grill != null
                         && grill.isRedstoneEvent(TileEntityEmancipationGrill.RS_SOLID_PASS);
@@ -331,6 +343,31 @@ public class GuiEmancipationGrill extends GuiScreen {
                 ModNetwork.INSTANCE.sendToServer(new MessageGrillBindStart(pos));
                 return;
             }
+        }
+
+        if (page == FILTER_PAGE && mouseButton == 0 && inFilterTogglesButton(mouseX, mouseY)) {
+            page = FILTER_TOGGLES_PAGE;
+            return;
+        }
+
+        if (page == FILTER_TOGGLES_PAGE) {
+            if (mouseButton == 0 && inFilterTogglesBack(mouseX, mouseY)) {
+                page = FILTER_PAGE;
+                return;
+            }
+            if (mouseButton == 0) {
+                for (int i = 0; i < FILTER_TOGGLE_OPTIONS.length; i++) {
+                    if (!inFilterToggle(i, mouseX, mouseY)) continue;
+                    int option = FILTER_TOGGLE_OPTIONS[i];
+                    if (option == MessageGrillOption.FILTER_ISOLATE_WHITELIST
+                            && !hasWhitelistEntries(grill())) {
+                        return;
+                    }
+                    sendOption(option);
+                    return;
+                }
+            }
+            return;
         }
 
         if (mouseButton == 0) {
@@ -512,6 +549,7 @@ public class GuiEmancipationGrill extends GuiScreen {
         else if (page == 2) drawColourPage(mouseX, mouseY);
         else if (page == 3) drawRedstonePage(mouseX, mouseY);
         else if (page == FILTER_PAGE) drawFilterPage(mouseX, mouseY);
+        else if (page == FILTER_TOGGLES_PAGE) drawFilterTogglesPage(mouseX, mouseY);
         else drawContainmentPage(mouseX, mouseY);
 
         drawFooter(mouseX, mouseY);
@@ -583,9 +621,84 @@ public class GuiEmancipationGrill extends GuiScreen {
         drawString(fontRenderer, "WHITELIST", left + FILTER_LEFT_X, top + 29, 0xFFB8D8B8);
         drawString(fontRenderer, "BLACKLIST", left + FILTER_RIGHT_X, top + 29, 0xFFD8B8B8);
         drawRect(left + 12, top + 40, left + PANEL_WIDTH - 12, top + 41, RULE);
+        drawFilterTogglesButton(mouseX, mouseY);
 
         drawFilterGrid(FILTER_LEFT_X, filterStacks(true), mouseX, mouseY);
         drawFilterGrid(FILTER_RIGHT_X, filterStacks(false), mouseX, mouseY);
+    }
+
+    private void drawFilterTogglesButton(int mouseX, int mouseY) {
+        int x = left + PANEL_WIDTH - 12 - FILTER_TOGGLES_BUTTON_WIDTH;
+        int y = top + 25;
+        boolean hovered = inFilterTogglesButton(mouseX, mouseY);
+        int fill = hovered ? HOVER : 0xFF232326;
+        int edge = hovered ? COLOUR : RULE;
+        drawRect(x, y, x + FILTER_TOGGLES_BUTTON_WIDTH, y + FILTER_TOGGLES_BUTTON_HEIGHT, fill);
+        drawRect(x, y, x + FILTER_TOGGLES_BUTTON_WIDTH, y + 1, edge);
+        drawRect(x, y + FILTER_TOGGLES_BUTTON_HEIGHT - 1,
+                x + FILTER_TOGGLES_BUTTON_WIDTH, y + FILTER_TOGGLES_BUTTON_HEIGHT, 0xFF151517);
+        drawCenteredString(fontRenderer, "Filter Toggles",
+                x + FILTER_TOGGLES_BUTTON_WIDTH / 2, y + 4, hovered ? COLOUR : MUTED);
+    }
+
+    private boolean inFilterTogglesButton(int mouseX, int mouseY) {
+        int x = left + PANEL_WIDTH - 12 - FILTER_TOGGLES_BUTTON_WIDTH;
+        int y = top + 25;
+        return mouseX >= x && mouseX < x + FILTER_TOGGLES_BUTTON_WIDTH
+                && mouseY >= y && mouseY < y + FILTER_TOGGLES_BUTTON_HEIGHT;
+    }
+
+    private void drawFilterTogglesPage(int mouseX, int mouseY) {
+        drawTitle("FILTER TOGGLES");
+        drawFilterTogglesBackButton(mouseX, mouseY);
+        drawString(fontRenderer, "ADVANCED FILTER", left + 12, top + 29, HEADING);
+        drawString(fontRenderer, "Allows grills to isolate their white and black lists.",
+                left + 12, top + 41, MUTED);
+        drawRect(left + 12, top + 52, left + PANEL_WIDTH - 12, top + 53, RULE);
+
+        for (int i = 0; i < FILTER_TOGGLE_OPTIONS.length; i++) {
+            int y = top + FILTER_TOGGLE_TOP + i * OPTION_HEIGHT;
+            drawFilterToggleOption(FILTER_TOGGLE_OPTIONS[i], i, y, mouseX, mouseY);
+        }
+
+        if (!hasWhitelistEntries(grill())) {
+            drawString(fontRenderer, "Whitelist is empty - add entries first",
+                    left + 16, top + 116, 0xFFE6A0A0);
+        }
+        drawString(fontRenderer, "Assigned keys/IDs bypass the filter.",
+                left + 16, top + 132, MUTED);
+    }
+
+    private void drawFilterToggleOption(int option, int index, int y,
+                                        int mouseX, int mouseY) {
+        boolean on = optionValue(option);
+        boolean hovered = inFilterToggle(index, mouseX, mouseY);
+        if (hovered) {
+            drawRect(left + 8, y - 3, left + PANEL_WIDTH - 8, y + OPTION_HEIGHT - 5, HOVER);
+        }
+        drawString(fontRenderer, optionLabel(option), left + 16, y, COLOUR);
+        drawString(fontRenderer, optionHint(option), left + 16, y + 10, MUTED);
+        drawPill(left + PANEL_WIDTH - 12 - PILL_WIDTH, y + 1, on);
+    }
+
+    private boolean inFilterToggle(int index, int mouseX, int mouseY) {
+        int y = top + FILTER_TOGGLE_TOP + index * OPTION_HEIGHT;
+        return mouseX >= left + 8 && mouseX < left + PANEL_WIDTH - 8
+                && mouseY >= y - 3 && mouseY < y + OPTION_HEIGHT - 5;
+    }
+
+    private boolean inFilterTogglesBack(int mouseX, int mouseY) {
+        int x = left + PANEL_WIDTH - 12 - 54;
+        int y = top + 25;
+        return mouseX >= x && mouseX < x + 54 && mouseY >= y && mouseY < y + 15;
+    }
+
+    private boolean hasWhitelistEntries(TileEntityEmancipationGrill grill) {
+        if (grill == null) return false;
+        for (ItemStack stack : grill.getFilterStacks(true)) {
+            if (!stack.isEmpty()) return true;
+        }
+        return false;
     }
 
     private void drawContainmentPage(int mouseX, int mouseY) {
@@ -957,6 +1070,10 @@ public class GuiEmancipationGrill extends GuiScreen {
                 return "Match User: Match";
             case MessageGrillOption.REDSTONE_MATCH_USER_FAIL:
                 return "Match User: Mismatch";
+            case MessageGrillOption.FILTER_ISOLATE_WHITELIST:
+                return "Isolate Whitelist";
+            case MessageGrillOption.FILTER_ISOLATE_BLACKLIST:
+                return "Isolate Blacklist";
             default:
                 return "";
         }
@@ -1012,6 +1129,10 @@ public class GuiEmancipationGrill extends GuiScreen {
                 return "Pulse when ID matches carrier";
             case MessageGrillOption.REDSTONE_MATCH_USER_FAIL:
                 return "Pulse when ID does not match";
+            case MessageGrillOption.FILTER_ISOLATE_WHITELIST:
+                return "Only whitelisted items pass";
+            case MessageGrillOption.FILTER_ISOLATE_BLACKLIST:
+                return "Only blacklisted items are removed";
             default:
                 return "";
         }
@@ -1086,7 +1207,9 @@ public class GuiEmancipationGrill extends GuiScreen {
 
     private void drawFooter(int mouseX, int mouseY) {
         drawRect(left + 12, top + 152, left + PANEL_WIDTH - 12, top + 153, RULE);
-        drawPageArrows(mouseX, mouseY);
+        if (page != FILTER_TOGGLES_PAGE) {
+            drawPageArrows(mouseX, mouseY);
+        }
 
         String hint;
         int colour = MUTED;
@@ -1098,6 +1221,8 @@ public class GuiEmancipationGrill extends GuiScreen {
             hint = "Click a colour to apply it - ESC to close";
         } else if (page == 3) {
             hint = "Click a signal to enable it - pulses linked gates";
+        } else if (page == FILTER_TOGGLES_PAGE) {
+            hint = "Choose one isolation mode - Back returns to the lists";
         } else if (page == FILTER_PAGE) {
             TileEntityEmancipationGrill grill = grill();
             if (grill == null || !grill.isFieldEnabled()) {
@@ -1131,8 +1256,19 @@ public class GuiEmancipationGrill extends GuiScreen {
             }
         }
         drawCenteredString(fontRenderer, hint, left + PANEL_WIDTH / 2, top + 164, colour);
-        drawCenteredString(fontRenderer, (page + 1) + "/" + PAGE_COUNT,
+        int shownPage = page == FILTER_TOGGLES_PAGE ? FILTER_PAGE + 1 : page + 1;
+        drawCenteredString(fontRenderer, shownPage + "/" + PAGE_COUNT,
                 left + PANEL_WIDTH / 2, top + 180, DIM);
+    }
+
+    private void drawFilterTogglesBackButton(int mouseX, int mouseY) {
+        int x = left + PANEL_WIDTH - 12 - 54;
+        int y = top + 25;
+        boolean hovered = inFilterTogglesBack(mouseX, mouseY);
+        drawRect(x, y, x + 54, y + 15, hovered ? HOVER : 0xFF232326);
+        drawRect(x, y, x + 54, y + 1, RULE);
+        drawRect(x, y + 14, x + 54, y + 15, 0xFF151517);
+        drawCenteredString(fontRenderer, "BACK", x + 27, y + 4, hovered ? COLOUR : MUTED);
     }
 
     private void drawPageArrows(int mouseX, int mouseY) {

@@ -84,6 +84,18 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
         }
     }
 
+    /** How Filter mode treats unlisted items. The two isolation modes are mutually exclusive. */
+    public enum FilterIsolation {
+        NONE,
+        WHITELIST,
+        BLACKLIST;
+
+        public static FilterIsolation byId(int id) {
+            FilterIsolation[] values = values();
+            return id >= 0 && id < values.length ? values[id] : NONE;
+        }
+    }
+
     /** Palette applied to the energy field. Blue preserves the original look. */
     public enum FieldColour {
         RED,
@@ -157,6 +169,7 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
     private boolean fieldEnabled = true;
     private FieldMode fieldMode = FieldMode.SOLID;
     private FieldColour fieldColour = FieldColour.BLUE;
+    private FilterIsolation filterIsolation = FilterIsolation.NONE;
     private final List<ItemStack> filterWhitelist =
             new ArrayList<>(Collections.nCopies(FILTER_SLOTS, ItemStack.EMPTY));
     private final List<ItemStack> filterBlacklist =
@@ -576,6 +589,37 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
         List<ItemStack> list = whitelist ? filterWhitelist : filterBlacklist;
         if (ItemStack.areItemStacksEqual(list.get(slot), pattern)) return false;
         list.set(slot, pattern);
+        // An empty whitelist must never be able to isolate (and therefore void) everything.
+        if (whitelist && filterIsolation == FilterIsolation.WHITELIST
+                && !hasFilterEntries(filterWhitelist)) {
+            filterIsolation = FilterIsolation.NONE;
+        }
+        clearFilterTracking();
+        sync();
+        return true;
+    }
+
+    public FilterIsolation getFilterIsolation() {
+        TileEntityEmancipationGrill core = getSecurityCore();
+        return core == this ? filterIsolation : core.getFilterIsolation();
+    }
+
+    public boolean isIsolateWhitelist() {
+        return getFilterIsolation() == FilterIsolation.WHITELIST;
+    }
+
+    public boolean isIsolateBlacklist() {
+        return getFilterIsolation() == FilterIsolation.BLACKLIST;
+    }
+
+    /** Server side: selects one isolation mode, or NONE for the original filter behavior. */
+    public boolean setFilterIsolation(FilterIsolation value) {
+        if (world == null || world.isRemote || value == null) return false;
+        TileEntityEmancipationGrill core = getSecurityCore();
+        if (core != this) return core.setFilterIsolation(value);
+        if (value == FilterIsolation.WHITELIST && !hasFilterEntries(filterWhitelist)) return false;
+        if (filterIsolation == value) return false;
+        filterIsolation = value;
         clearFilterTracking();
         sync();
         return true;
@@ -1219,6 +1263,10 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
             boolean crossing = crossesField(player, box);
             boolean contact = crossing || player.getEntityBoundingBox().intersects(box);
             if (!contact) continue;
+            // A player carrying a valid assigned key, assigned ID or Creative Keycard is outside
+            // the filter entirely. The existing Ignore Private Key / Ignore Biometric ID toggles
+            // still decide which credentials count.
+            if (hasClearance(player)) continue;
 
             UUID id = player.getUniqueID();
             contacting.add(id);
@@ -1335,8 +1383,8 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
             ItemStack stack = mob.getItemStackFromSlot(slot);
             if (stack.isEmpty()) continue;
 
-            boolean blacklisted = isBlacklisted(stack) && !isWhitelisted(stack);
-            if (blacklisted) {
+            boolean contraband = isContraband(stack);
+            if (contraband) {
                 containOrVoid(stack);
                 mob.setItemStackToSlot(slot, ItemStack.EMPTY);
                 changed = true;
@@ -1370,8 +1418,8 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
             ItemStack stack = inventory.getStackInSlot(slot);
             if (stack.isEmpty()) continue;
 
-            boolean blacklisted = isBlacklisted(stack) && !isWhitelisted(stack);
-            if (blacklisted) {
+            boolean contraband = isContraband(stack);
+            if (contraband) {
                 containOrVoid(stack);
                 inventory.setInventorySlotContents(slot, ItemStack.EMPTY);
                 changed = true;
@@ -1411,8 +1459,8 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
             ItemStack stack = entity.getItem();
             if (stack.isEmpty()) continue;
 
-            boolean blacklisted = isBlacklisted(stack) && !isWhitelisted(stack);
-            if (blacklisted) {
+            boolean contraband = isContraband(stack);
+            if (contraband) {
                 entity.setDead();
                 filteredItemsInside.remove(entity.getUniqueID());
                 playDisintegrateSound(entity, true);
@@ -1437,8 +1485,8 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
             ItemStack stack = stacks.get(i);
             if (stack.isEmpty()) continue;
 
-            boolean blacklisted = isBlacklisted(stack) && !isWhitelisted(stack);
-            if (blacklisted) {
+            boolean contraband = isContraband(stack);
+            if (contraband) {
                 containOrVoid(stack);
                 stacks.set(i, ItemStack.EMPTY);
                 changed = true;
@@ -1488,8 +1536,8 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
             ItemStack stack = handler.getStackInSlot(slot);
             if (stack.isEmpty()) continue;
 
-            boolean blacklisted = isBlacklisted(stack) && !isWhitelisted(stack);
-            if (blacklisted && removeFromHandler(handler, slot, stack)) {
+            boolean contraband = isContraband(stack);
+            if (contraband && removeFromHandler(handler, slot, stack)) {
                 containOrVoid(stack);
                 changed = true;
                 continue;
@@ -1534,8 +1582,8 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
             ItemStack stack = new ItemStack(entry);
             if (stack.isEmpty()) continue;
 
-            boolean blacklisted = isBlacklisted(stack) && !isWhitelisted(stack);
-            if (blacklisted) {
+            boolean contraband = isContraband(stack);
+            if (contraband) {
                 items.removeTag(i);
                 containOrVoid(stack);
                 changed = true;
@@ -1591,6 +1639,22 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
             if (matchesFilter(filter, stack)) return true;
         }
         return false;
+    }
+
+    /**
+     * True when Filter mode should remove this stack. NONE keeps the original behavior: the
+     * blacklist removes entries unless the whitelist also matches. WHITELIST allows only
+     * whitelisted stacks; BLACKLIST removes only blacklisted stacks.
+     */
+    private boolean isContraband(ItemStack stack) {
+        switch (filterIsolation) {
+            case WHITELIST:
+                return !isWhitelisted(stack);
+            case BLACKLIST:
+                return isBlacklisted(stack);
+            default:
+                return isBlacklisted(stack) && !isWhitelisted(stack);
+        }
     }
 
     private boolean isBlacklisted(ItemStack stack) {
@@ -1849,8 +1913,14 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
         fieldMode = FieldMode.byId(tag.hasKey("fieldMode") ? tag.getByte("fieldMode") : 0);
         fieldColour = tag.hasKey("fieldColour", Constants.NBT.TAG_BYTE)
                 ? FieldColour.byId(tag.getByte("fieldColour")) : FieldColour.BLUE;
+        filterIsolation = tag.hasKey("filterIsolation", Constants.NBT.TAG_BYTE)
+                ? FilterIsolation.byId(tag.getByte("filterIsolation")) : FilterIsolation.NONE;
         readFilterList(tag, "filterWhitelist", filterWhitelist);
         readFilterList(tag, "filterBlacklist", filterBlacklist);
+        if (filterIsolation == FilterIsolation.WHITELIST
+                && !hasFilterEntries(filterWhitelist)) {
+            filterIsolation = FilterIsolation.NONE;
+        }
 
         contrabandEnabled = tag.getBoolean("contrabandEnabled");
         if (tag.hasKey("contrabandPos", Constants.NBT.TAG_LONG)) {
@@ -1902,6 +1972,7 @@ public class TileEntityEmancipationGrill extends TileEntitySynced implements ITi
         tag.setBoolean("fieldEnabled", fieldEnabled);
         tag.setByte("fieldMode", (byte) fieldMode.ordinal());
         tag.setByte("fieldColour", (byte) fieldColour.ordinal());
+        tag.setByte("filterIsolation", (byte) filterIsolation.ordinal());
         tag.setTag("filterWhitelist", writeFilterList(filterWhitelist));
         tag.setTag("filterBlacklist", writeFilterList(filterBlacklist));
 

@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
@@ -72,7 +73,12 @@ public class MessageGrillFilter implements IMessage {
             if (grill == null || (!remote && !grill.hasConsoleAccess(player))) return;
             if (message.slot < 0 || message.slot >= TileEntityEmancipationGrill.FILTER_SLOTS) return;
 
+            boolean isolatingWhitelist = grill.isIsolateWhitelist();
             grill.setFilterStack(message.whitelist, message.slot, message.stack);
+            if (isolatingWhitelist && !grill.isIsolateWhitelist()) {
+                player.sendStatusMessage(new TextComponentTranslation(
+                        "ntmdoors.msg.grill_whitelist_isolation_off"), true);
+            }
         }
     }
 }

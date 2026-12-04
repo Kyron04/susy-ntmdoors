@@ -69,6 +69,8 @@ AI assistance was used for:
   exclusive first-grill pairing fix;
 - the Aperture Science Keycard: its supplied 16x16 sprite, registration, tooltip, creative-tab and
   Keycard Programmer entries, and the `security_keycard` rename remap;
+- the Grill Filter Toggles submenu, its whitelist/blacklist isolation modes and the filter
+  clearance bypass;
 - the QE sliding door glass alpha-test and collision-clip fixes, and the closed-door interaction
   guard;
 - this disclosure and the concrete/HL Blocks section of `README.md`.

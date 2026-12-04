@@ -7,6 +7,10 @@ FEATURES
   grows to a third row, giving twelve built-in images alongside the Terminal tile.
 - The Emancipation Grill now carries the four field-mode warning signs below the existing warning
   label, spaced evenly; the horizontal grill variants include the same labels.
+- Added the Filter Toggles submenu to the Grill's page five. Isolate Whitelist makes the whitelist
+  the allowlist; Isolate Blacklist removes only blacklisted items. The modes are mutually exclusive,
+  and Isolate Whitelist cannot be enabled with an empty whitelist. Players carrying an assigned
+  key, assigned ID or Creative Keycard are skipped by Filter mode entirely.
 - Added the Aperture Science Keycard, a standard RFID card using the supplied orange/blue sprite.
   It shows "We're making science!" and behaves like the other colour cards, appearing in the
   creative tab and the Keycard Programmer palette.

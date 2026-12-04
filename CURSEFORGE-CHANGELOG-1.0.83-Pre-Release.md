@@ -4,12 +4,12 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `99C5D791EC6182C2D261050E1F84F51540C4B27A0584056EF38DF60693EE7C14`
+**SHA-256:** `E461F1314A40F46B91ADC62959CC3E466ECC6157ECFBA9F1E318DA0DF2B2AED5`
 
 This pre-release collects the changes since the published 1.0.82 build. It adds the Aperture Science
-Keycard and four Generic monitor wallpapers, labels the Emancipation Grill field modes, tightens
-grill pairing, and fixes the QE sliding door glass and interaction. Existing 1.0.82 worlds load
-normally.
+Keycard and four Generic monitor wallpapers, labels the Emancipation Grill field modes, adds
+advanced Grill filter isolation modes, tightens grill pairing, and fixes the QE sliding door glass
+and interaction. Existing 1.0.82 worlds load normally.
 
 ## Emancipation Grill
 
@@ -27,6 +27,14 @@ normally.
   support, and an entry in the Keycard Programmer palette.
 - The earlier test registry name `security_keycard` is remapped to the new card, so existing test
   items keep working.
+
+## Filter Toggles
+
+- Added a `Filter Toggles` submenu to page five of the Grill console. **Isolate Whitelist** makes the
+  whitelist the allowlist; **Isolate Blacklist** removes only blacklisted items. The two modes are
+  mutually exclusive, and Isolate Whitelist is refused while the whitelist is empty.
+- Players carrying an assigned Grill key, an assigned biometric ID or a Creative Keycard are skipped
+  by Filter mode. `Ignore Private Key` and `Ignore Biometric ID` still disable those credentials.
 
 ## Monitor Display
 
