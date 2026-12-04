@@ -39,7 +39,7 @@ public final class DoorGeometry {
      * @param ox     model offset X (applied in model space)
      * @param oy     model offset Y
      * @param oz     model offset Z
-     * @param clip   clip volume in model space (after the model offset), or null
+     * @param clip   clip volume in raw model space (before the model offset), or null
      * @return boxes in door-local space, relative to the core cell's bottom centre
      */
     public static AxisAlignedBB[] transform(List<PartAnim> steps, float open, AxisAlignedBB box,
@@ -63,11 +63,10 @@ public final class DoorGeometry {
         }
 
         Mat mat = new Mat();
-        // The renderer translates by modelOffset before it applies the part steps, and OpenGL
-        // post-multiplies, so the offset ends up to the left of the animation matrices. Applying it
-        // here (before the loop) reproduces that order; doing it afterwards would rotate the offset
-        // together with the part instead of moving the part's result.
-        mat.translate(ox, oy, oz);
+        // The renderer's clip planes are fixed in raw model space: they are specified before the
+        // animated group matrix, so the model offset must not move the clip volume. Apply the part
+        // steps first, clip the animated box in raw model space, then add the offset before the
+        // facing rotation.
         if (steps != null) {
             for (PartAnim a : steps) {
                 double p = a.progress(open);
@@ -87,9 +86,9 @@ public final class DoorGeometry {
         List<AxisAlignedBB> result = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             AxisAlignedBB slice = slice(box, splitAxis, i, n);
-            // Animate the slice into model space first. The renderer's clip planes live in this
-            // space (after the model offset, before the facing rotation), so clipping here keeps
-            // the collision box consistent with what is actually drawn.
+            // Animate the slice into raw model space first. The renderer's clip planes are fixed
+            // there, before the model offset, so clipping here keeps the collision box consistent
+            // with what is actually drawn.
             double mx1 = Double.POSITIVE_INFINITY, my1 = Double.POSITIVE_INFINITY, mz1 = Double.POSITIVE_INFINITY;
             double mx2 = Double.NEGATIVE_INFINITY, my2 = Double.NEGATIVE_INFINITY, mz2 = Double.NEGATIVE_INFINITY;
             for (int corner = 0; corner < 8; corner++) {
@@ -113,6 +112,12 @@ public final class DoorGeometry {
                 mz2 = Math.min(mz2, clip.maxZ);
             }
             if (mx2 - mx1 <= EPS || my2 - my1 <= EPS || mz2 - mz1 <= EPS) continue;
+
+            // The renderer translates by the model offset after the fixed clip planes, so the
+            // offset moves the animated box without moving the clip volume.
+            mx1 += ox; mx2 += ox;
+            my1 += oy; my2 += oy;
+            mz1 += oz; mz2 += oz;
 
             // Rotate the clipped model-space box into door space.
             double x1 = Double.POSITIVE_INFINITY, y1 = Double.POSITIVE_INFINITY, z1 = Double.POSITIVE_INFINITY;

@@ -74,6 +74,7 @@ public class RenderDoorItem extends TileEntityItemStackRenderer {
         // here only affects the item preview; the placed TESR still uses normal world lighting.
         boolean lighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
         boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        boolean alpha = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         if (lighting) GlStateManager.disableLighting();
         if (cull) GlStateManager.disableCull();
 
@@ -82,6 +83,8 @@ public class RenderDoorItem extends TileEntityItemStackRenderer {
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        GlStateManager.enableAlpha();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
 
         // RenderItem translates items by (-0.5, -0.5, -0.5). Put the model's centre at (0.5, 0.5, 0.5)
         // so that a door of any footprint ends up centred on the item's origin.
@@ -93,6 +96,7 @@ public class RenderDoorItem extends TileEntityItemStackRenderer {
         RenderDoor.drawParts(d, model, 0F, groups, false, 0, false);
 
         GlStateManager.disableBlend();
+        if (!alpha) GlStateManager.disableAlpha();
         GlStateManager.popMatrix();
 
         if (cull) GlStateManager.enableCull();

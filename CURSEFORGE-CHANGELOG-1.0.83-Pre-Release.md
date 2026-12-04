@@ -4,11 +4,12 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `B5909DBF13F4A7AE0E9D58F73FD8792D5D15EEA9CE59CBC0C26143435A6F7862`
+**SHA-256:** `54C143EEB663DB4D6113F1F57ABD5831A3FD0124A7D3B8675337FBC9036EB0E2`
 
 This pre-release collects the changes since the published 1.0.82 build. It adds the Aperture Science
-Keycard and four Generic monitor wallpapers, labels the Emancipation Grill field modes and tightens
-grill pairing. Existing 1.0.82 worlds load normally.
+Keycard and four Generic monitor wallpapers, labels the Emancipation Grill field modes, tightens
+grill pairing, and fixes the QE sliding door glass and interaction. Existing 1.0.82 worlds load
+normally.
 
 ## Emancipation Grill
 
@@ -33,6 +34,15 @@ grill pairing. Existing 1.0.82 worlds load normally.
   Terminal tile.
 - The Display grid still uses five columns; it now grows to a third row and sizes its tiles to fit.
   Only packaged images are offered, so the monitor never makes an outbound request.
+
+## Fixes
+
+- QE sliding door glass now uses cutout alpha, so a closed panel no longer writes depth over the
+  room behind it.
+- The 1x2 QE sliding panel's collision is now clipped in raw model space before the model offset,
+  giving the full panel a solid box instead of half. Clicks can no longer reach blocks or entities
+  through the missing half.
+- Closed doors now reject block and entity interactions that would reach through the panel.
 
 ## Compatibility
 

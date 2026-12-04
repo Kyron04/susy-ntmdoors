@@ -69,6 +69,10 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        // Door textures use binary cutout alpha for glass and windows. Without alpha test the
+        // transparent texels still write depth, so the closed QE glass hides the room behind it.
+        GlStateManager.enableAlpha();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
         // HBM doors are single-sided in a few places; culling them makes them look invisible
         // from one side, which is exactly the symptom we want to avoid.
         GlStateManager.disableCull();
@@ -76,6 +80,7 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
         drawParts(d, model, open, null, true, te.getSkinIndex(), te.isBreached());
 
         GlStateManager.enableCull();
+        GlStateManager.disableAlpha();
         GlStateManager.disableBlend();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();

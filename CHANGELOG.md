@@ -14,6 +14,13 @@ FIXES
 - Grill pairing now stops at the first grill along the facing line, and the placement snap refuses
   a candidate that is already paired. Placing a new grill behind an existing pair no longer creates
   a field through the old grill or joins the pair.
+- QE sliding door glass now uses cutout alpha, so a closed panel no longer writes depth over the
+  room behind it.
+- Clipped door collision is now built in raw model space before the model offset. The 1x2 QE
+  sliding panel therefore has a full-width collision box instead of half, so clicks cannot reach
+  blocks or entities through the missing half.
+- Closed doors now refuse right-click, left-click and entity interactions that would reach through
+  the panel, including packets aimed at a block behind it.
 COMPATIBILITY
 - Existing 1.0.82 worlds load unchanged; no registry IDs or saved NBT formats moved. The Aperture
   Science Keycard and the Generic display images are appended registrations and assets.

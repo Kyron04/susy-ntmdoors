@@ -33,6 +33,7 @@ import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.entity.EntityMountEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -75,6 +76,55 @@ public final class GuardEvents {
             return;
         }
         event.setCanceled(true);
+    }
+
+    /**
+     * Refuses block interactions that would reach through a closed door. The client normally stops
+     * its own ray at the panel, but a packet can still target the block behind it, and a partially
+     * clipped panel can leave a gap on the client. The click is re-traced against the door's current
+     * shape before it is accepted.
+     */
+    @SubscribeEvent
+    public static void onRightClickThroughDoor(PlayerInteractEvent.RightClickBlock event) {
+        if (event.isCanceled()) return;
+        if (blocksThroughDoor(event.getEntityPlayer(), event.getPos(), event.getHitVec(),
+                event.getWorld())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLeftClickThroughDoor(PlayerInteractEvent.LeftClickBlock event) {
+        if (event.isCanceled()) return;
+        if (blocksThroughDoor(event.getEntityPlayer(), event.getPos(), event.getHitVec(),
+                event.getWorld())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityInteractThroughDoor(PlayerInteractEvent.EntityInteract event) {
+        if (event.isCanceled()) return;
+        if (entityBehindClosedDoor(event.getEntityPlayer(), event.getTarget())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityInteractSpecificThroughDoor(
+            PlayerInteractEvent.EntityInteractSpecific event) {
+        if (event.isCanceled()) return;
+        if (entityBehindClosedDoor(event.getEntityPlayer(), event.getTarget())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAttackEntityThroughDoor(AttackEntityEvent event) {
+        if (event.isCanceled()) return;
+        if (entityBehindClosedDoor(event.getEntityPlayer(), event.getTarget())) {
+            event.setCanceled(true);
+        }
     }
 
     /**
@@ -134,6 +184,45 @@ public final class GuardEvents {
         RayTraceResult hit = rider.world.rayTraceBlocks(from, to, false, true, false);
         if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK) return;
         if (isSolidDoor(rider.world, hit.getBlockPos())) event.setCanceled(true);
+    }
+
+    private static boolean blocksThroughDoor(EntityPlayer player, BlockPos target, Vec3d hitVec,
+                                             World world) {
+        if (player == null || world == null || hitVec == null) return false;
+        RayTraceResult hit = world.rayTraceBlocks(player.getPositionEyes(1F), hitVec,
+                false, true, false);
+        if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK) return false;
+        BlockPos hitPos = hit.getBlockPos();
+        if (hitPos.equals(target) || sameDoor(world, hitPos, target)) return false;
+        return isClosedDoor(world, hitPos);
+    }
+
+    private static boolean entityBehindClosedDoor(EntityPlayer player, Entity target) {
+        if (player == null || target == null || player.world == null) return false;
+        Vec3d end = new Vec3d(target.posX, target.posY + target.height * 0.5D, target.posZ);
+        RayTraceResult hit = player.world.rayTraceBlocks(player.getPositionEyes(1F), end,
+                false, true, false);
+        return hit != null && hit.typeOfHit == RayTraceResult.Type.BLOCK
+                && isClosedDoor(player.world, hit.getBlockPos());
+    }
+
+    private static boolean sameDoor(World world, BlockPos a, BlockPos b) {
+        IBlockState sa = world.getBlockState(a);
+        IBlockState sb = world.getBlockState(b);
+        if (!(sa.getBlock() instanceof BlockDoorGeneric)
+                || !(sb.getBlock() instanceof BlockDoorGeneric)) {
+            return false;
+        }
+        TileEntityDoorGeneric ca = ((BlockDoorGeneric) sa.getBlock()).getCore(world, a, sa);
+        TileEntityDoorGeneric cb = ((BlockDoorGeneric) sb.getBlock()).getCore(world, b, sb);
+        return ca != null && ca == cb;
+    }
+
+    private static boolean isClosedDoor(World world, BlockPos pos) {
+        IBlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof BlockDoorGeneric)) return false;
+        TileEntityDoorGeneric core = ((BlockDoorGeneric) state.getBlock()).getCore(world, pos, state);
+        return core != null && !core.isBreached() && core.getOpenFraction(1F) < 0.5F;
     }
 
     private static boolean isGuardedBlock(Block block) {
