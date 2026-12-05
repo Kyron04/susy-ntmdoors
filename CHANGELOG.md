@@ -3,19 +3,22 @@ Minecraft 1.12.2 / Forge 14.23.5.2847
 
 1.0.83 Pre Release
 FEATURES
-- Added Generic 1-4 wallpapers to the monitor Display task. The Display grid uses five columns and
-  grows to a third row, giving twelve built-in images alongside the Terminal tile.
+- Added Generic 1-4 wallpapers to the monitor Display task. The Display grid uses five columns,
+  grows to a third row, and sizes its tiles to fit smaller windows, giving twelve built-in images
+  alongside the Terminal tile.
 - The Emancipation Grill now carries the four field-mode warning signs below the existing warning
   label, spaced evenly; the horizontal grill variants include the same labels.
 - Added the Filter Toggles submenu to the Grill's page five. Isolate Whitelist makes the whitelist
-  the allowlist; Isolate Blacklist removes only blacklisted items. The modes are mutually exclusive,
-  and Isolate Whitelist cannot be enabled with an empty whitelist. Players carrying an assigned
-  key, assigned ID or Creative Keycard are skipped by Filter mode entirely.
+  the allowlist; Isolate Blacklist removes only blacklisted items. The modes are mutually exclusive.
+  Isolate Whitelist cannot be enabled with an empty whitelist, and turns itself off if the last
+  whitelist entry is cleared. Players carrying an assigned key, assigned ID or Creative Keycard are
+  skipped by Filter mode entirely; mobs, dropped items and nested container contents use the same
+  rule.
 - The Undefined Relay Key picker now includes the Emancipation Relay Key, and the Keycard Holder
   accepts it as a relay/utility key.
 - Added the Aperture Science Keycard, a standard RFID card using the supplied orange/blue sprite.
   It shows "We're making science!" and behaves like the other colour cards, appearing in the
-  creative tab and the Keycard Programmer palette.
+  creative tab and the 36-entry Keycard Programmer palette.
 FIXES
 - Grill pairing now stops at the first grill along the facing line, and the placement snap refuses
   a candidate that is already paired. Placing a new grill behind an existing pair no longer creates
@@ -26,12 +29,16 @@ FIXES
   sliding panel therefore has a full-width collision box instead of half, so clicks cannot reach
   blocks or entities through the missing half.
 - Closed doors now refuse right-click, left-click and entity interactions that would reach through
-  the panel, including packets aimed at a block behind it.
+  the panel. The server re-traces to the target block's centre instead of trusting the client's
+  hit vector.
 COMPATIBILITY
-- Existing 1.0.82 worlds load unchanged; no registry IDs or saved NBT formats moved. The Aperture
-  Science Keycard and the Generic display images are appended registrations and assets.
-- Clients and servers must both update. Chisel 1.12.2-1.0.2.45 remains required; no NTM installation
-  is required.
+- Existing 1.0.82 worlds load unchanged; no registry IDs or existing saved NBT formats moved. The
+  Aperture Science Keycard and the Generic display images are appended registrations and assets;
+  Filter Toggles adds a new NBT byte with a safe NONE default.
+- The `security_keycard` test name is remapped automatically; new worlds use
+  `aperture_science_keycard`.
+- Clients and servers must both update. Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31 are
+  required; no NTM installation is required.
 
 1.0.82 Pre Release
 FEATURES

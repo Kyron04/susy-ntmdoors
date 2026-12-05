@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `B4141250814575848782A0A6A8AFD9DB2E32EF8CDD38BC5DFF675C8F293F2928`
+**SHA-256:** `08674A2708E367F629F83D6AD9025689663481066EA2AC98715A62CE82CCABE8`
 
 This pre-release collects the changes since the published 1.0.82 build. It adds advanced Grill
 filter isolation, the Aperture Science Keycard and four Generic monitor wallpapers, labels the Grill
@@ -42,7 +42,7 @@ field modes, tightens grill pairing, and fixes the QE sliding door glass and int
 - Added the Aperture Science Keycard, a standard RFID card using the supplied orange and blue
   sprite. Its tooltip reads `We're making science!`.
 - It behaves like the other colour cards: private-key storage, card viewer, holder and scanner
-  support, and an entry in the Keycard Programmer palette.
+  support, and an entry in the 36-entry Keycard Programmer palette.
 - The earlier test registry name `security_keycard` is remapped to the new card, so existing test
   items keep working.
 
