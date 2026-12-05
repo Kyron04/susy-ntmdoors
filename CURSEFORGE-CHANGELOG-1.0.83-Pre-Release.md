@@ -21,7 +21,7 @@ load normally.
   while it is active turns the mode off.
 - Players carrying an assigned Grill key or biometric ID, or a Creative Keycard, are skipped by
   Filter mode. `Ignore Private Key` and `Ignore Biometric ID` still disable those credentials.
-- Mobs, dropped items and nested container contents use the same filter rule as players.
+- Mobs, dropped items and items inside containers use the same filter rule as players.
 - Added the Aperture Science Keycard with the supplied orange and blue sprite. Its tooltip reads
   `We're making science!`, and it behaves like the other colour cards.
 - Added Generic 1-4 wallpapers to the monitor Display task, giving twelve built-in images plus the
@@ -34,8 +34,8 @@ load normally.
 ## Fixes
 
 - QE sliding door glass now renders the room behind it correctly when closed.
-- The 1x2 QE sliding panel now has a full-width solid collision box, so you can no longer interact
-  with blocks or entities through the missing half.
+- The 1x2 QE sliding panel is now solid across its full width, so you can no longer interact with
+  blocks or entities through the missing half.
 - Closed doors now block interactions that would reach through them.
 - Grill pairing now stops at the first grill along the facing line. A grill placed behind an existing
   pair no longer creates a field through the old grill or joins the pair.
