@@ -115,9 +115,12 @@ public final class DoorGeometry {
 
             // The renderer translates by the model offset after the fixed clip planes, so the
             // offset moves the animated box without moving the clip volume.
-            mx1 += ox; mx2 += ox;
-            my1 += oy; my2 += oy;
-            mz1 += oz; mz2 += oz;
+            mx1 += ox;
+            mx2 += ox;
+            my1 += oy;
+            my2 += oy;
+            mz1 += oz;
+            mz2 += oz;
 
             // Rotate the clipped model-space box into door space.
             double x1 = Double.POSITIVE_INFINITY, y1 = Double.POSITIVE_INFINITY, z1 = Double.POSITIVE_INFINITY;

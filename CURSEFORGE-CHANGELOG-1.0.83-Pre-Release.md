@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `60E1BE949972379FFAA954F1E35F9896D32534BCFCDC7A96A8EF213570AC45AE`
+**SHA-256:** `ED801EB1F83C900D78CBA4788ADF2738A87D8007C14B0FF19A7A6C4D728EFE58`
 
 This pre-release collects the changes since the published 1.0.82 build. It adds the Aperture Science
 Keycard and four Generic monitor wallpapers, labels the Emancipation Grill field modes, adds
