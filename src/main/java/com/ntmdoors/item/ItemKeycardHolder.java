@@ -93,7 +93,8 @@ public class ItemKeycardHolder extends Item {
                 || item instanceof ItemSafeBindingKey
                 || item instanceof ItemTerminalBackupKey
                 || item instanceof ItemUndefinedRelayKey
-                || item instanceof ItemBreakerRelayKey;
+                || item instanceof ItemBreakerRelayKey
+                || item instanceof ItemEmancipationRelayKey;
     }
 
     /** Checks the slot's section: keycards first, relay/utility keys second. */

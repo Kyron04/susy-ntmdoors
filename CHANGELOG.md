@@ -11,6 +11,8 @@ FEATURES
   the allowlist; Isolate Blacklist removes only blacklisted items. The modes are mutually exclusive,
   and Isolate Whitelist cannot be enabled with an empty whitelist. Players carrying an assigned
   key, assigned ID or Creative Keycard are skipped by Filter mode entirely.
+- The Undefined Relay Key picker now includes the Emancipation Relay Key, and the Keycard Holder
+  accepts it as a relay/utility key.
 - Added the Aperture Science Keycard, a standard RFID card using the supplied orange/blue sprite.
   It shows "We're making science!" and behaves like the other colour cards, appearing in the
   creative tab and the Keycard Programmer palette.

@@ -306,8 +306,8 @@ public class ModContent {
     public static final List<Item> UNDEFINED_KEY_TYPES = Collections.unmodifiableList(Arrays.asList(
             RELAY_KEY, BIOMETRIC_RELAY_KEY, REDSTONE_RELAY_KEY, MOTION_RELAY_KEY,
             TERMINAL_RELAY_KEY, WEAPONS_RELAY_KEY, SAFE_BINDING_KEY, TERMINAL_BACKUP_KEY,
-            BREAKER_RELAY_KEY));
-    /** Programming key that converts into one of the nine relay/utility key types. */
+            BREAKER_RELAY_KEY, EMANCIPATION_RELAY_KEY));
+    /** Programming key that converts into one of the ten relay/utility key types. */
     public static final ItemUndefinedRelayKey UNDEFINED_RELAY_KEY = new ItemUndefinedRelayKey();
     /** Plain crafting components for the new desk recipes. */
     public static final ItemCraftingPart ID_CHIP = new ItemCraftingPart("id_chip");

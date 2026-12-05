@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `72BB1145BD07F3ACEACDA6F855EB28BBAF8F897AC9CBA760C56DE3442E3AC4D1`
+**SHA-256:** `60E1BE949972379FFAA954F1E35F9896D32534BCFCDC7A96A8EF213570AC45AE`
 
 This pre-release collects the changes since the published 1.0.82 build. It adds the Aperture Science
 Keycard and four Generic monitor wallpapers, labels the Emancipation Grill field modes, adds
@@ -35,6 +35,8 @@ and interaction. Existing 1.0.82 worlds load normally.
   mutually exclusive, and Isolate Whitelist is refused while the whitelist is empty.
 - Players carrying an assigned Grill key, an assigned biometric ID or a Creative Keycard are skipped
   by Filter mode. `Ignore Private Key` and `Ignore Biometric ID` still disable those credentials.
+- The Undefined Relay Key picker now includes the Emancipation Relay Key, and the Keycard Holder
+  accepts it as a relay/utility key.
 
 ## Monitor Display
 

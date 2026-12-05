@@ -620,10 +620,10 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   door refuse placement. The placed block uses the supplied 3D model, while the item form uses its
   flat 16x16 sprite.
 * Undefined Relay Key (`ntmdoors:undefined_relay_key`): a grey programming key. Sneak + right-click
-  opens a nine-entry picker for the Relay, Biometric, Redstone, Motion, Terminal and Weapons Relay
-  Keys plus the Safe Binding, Terminal Backup and Breaker Relay Keys. Choosing a row replaces the
-  held key with a fresh blank key of that type. It is crafted shapeless from a Circuit Board, an
-  Uncased USB and an ID Chip.
+  opens a ten-entry picker for the Relay, Biometric, Redstone, Motion, Terminal, Weapons and
+  Emancipation Relay Keys plus the Safe Binding, Terminal Backup and Breaker Relay Keys. Choosing a
+  row replaces the held key with a fresh blank key of that type. It is crafted shapeless from a
+  Circuit Board, an Uncased USB and an ID Chip.
 * Motion Relay Key (`ntmdoors:motion_relay_key`) and Terminal Relay Key
   (`ntmdoors:terminal_relay_key`): blue and orange/grey relay keys. The Motion Relay Key opens a
   Motion Sensor's console, where page three defines the 5x5x5 area it watches; sneak +

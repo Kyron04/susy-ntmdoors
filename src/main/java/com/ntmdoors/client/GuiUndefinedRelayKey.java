@@ -30,7 +30,7 @@ import java.util.List;
 public class GuiUndefinedRelayKey extends GuiScreen {
 
     private static final int PANEL_WIDTH = 300;
-    private static final int PANEL_HEIGHT = 220;
+    private static final int PANEL_HEIGHT = 240;
     private static final int ROW_TOP = 30;
     private static final int ROW_HEIGHT = 18;
 

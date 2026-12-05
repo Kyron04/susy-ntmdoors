@@ -74,6 +74,7 @@ public class ItemUndefinedRelayKey extends Item {
         if (item == ModContent.SAFE_BINDING_KEY) return "Links a safe to doors.";
         if (item == ModContent.TERMINAL_BACKUP_KEY) return "Uploads and restores terminal backup data.";
         if (item == ModContent.BREAKER_RELAY_KEY) return "Breaks security doors and safes you own.";
+        if (item == ModContent.EMANCIPATION_RELAY_KEY) return "Opens the Emancipation Grill console.";
         return "";
     }
 }
