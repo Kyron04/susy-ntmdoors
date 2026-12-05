@@ -108,6 +108,7 @@ public class GuiEmancipationGrill extends GuiScreen {
     };
     private static final int FILTER_TOGGLES_BUTTON_WIDTH = 92;
     private static final int FILTER_TOGGLES_BUTTON_HEIGHT = 15;
+    private static final int FILTER_TOGGLES_BACK_WIDTH = 54;
     private static final int FILTER_TOGGLE_TOP = 68;
     private static final int FILTER_COLUMNS = TileEntityEmancipationGrill.FILTER_COLUMNS;
     private static final int FILTER_ROWS = TileEntityEmancipationGrill.FILTER_ROWS;
@@ -688,9 +689,10 @@ public class GuiEmancipationGrill extends GuiScreen {
     }
 
     private boolean inFilterTogglesBack(int mouseX, int mouseY) {
-        int x = left + PANEL_WIDTH - 12 - 54;
+        int x = left + PANEL_WIDTH - 12 - FILTER_TOGGLES_BACK_WIDTH;
         int y = top + 25;
-        return mouseX >= x && mouseX < x + 54 && mouseY >= y && mouseY < y + 15;
+        return mouseX >= x && mouseX < x + FILTER_TOGGLES_BACK_WIDTH
+                && mouseY >= y && mouseY < y + FILTER_TOGGLES_BUTTON_HEIGHT;
     }
 
     private boolean hasWhitelistEntries(TileEntityEmancipationGrill grill) {
@@ -1262,13 +1264,16 @@ public class GuiEmancipationGrill extends GuiScreen {
     }
 
     private void drawFilterTogglesBackButton(int mouseX, int mouseY) {
-        int x = left + PANEL_WIDTH - 12 - 54;
+        int x = left + PANEL_WIDTH - 12 - FILTER_TOGGLES_BACK_WIDTH;
         int y = top + 25;
         boolean hovered = inFilterTogglesBack(mouseX, mouseY);
-        drawRect(x, y, x + 54, y + 15, hovered ? HOVER : 0xFF232326);
-        drawRect(x, y, x + 54, y + 1, RULE);
-        drawRect(x, y + 14, x + 54, y + 15, 0xFF151517);
-        drawCenteredString(fontRenderer, "BACK", x + 27, y + 4, hovered ? COLOUR : MUTED);
+        drawRect(x, y, x + FILTER_TOGGLES_BACK_WIDTH, y + FILTER_TOGGLES_BUTTON_HEIGHT,
+                hovered ? HOVER : 0xFF232326);
+        drawRect(x, y, x + FILTER_TOGGLES_BACK_WIDTH, y + 1, RULE);
+        drawRect(x, y + FILTER_TOGGLES_BUTTON_HEIGHT - 1, x + FILTER_TOGGLES_BACK_WIDTH,
+                y + FILTER_TOGGLES_BUTTON_HEIGHT, 0xFF151517);
+        drawCenteredString(fontRenderer, "BACK", x + FILTER_TOGGLES_BACK_WIDTH / 2, y + 4,
+                hovered ? COLOUR : MUTED);
     }
 
     private void drawPageArrows(int mouseX, int mouseY) {
