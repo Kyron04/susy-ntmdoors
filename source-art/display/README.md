@@ -1,9 +1,8 @@
 # Monitor display wallpapers
 
 Drop the source images for the cosmetic monitor Display module here. The build copies
-`*.png`, `*.jpg` and `*.jpeg` from this directory into
-`assets/ntmdoors/textures/display/`; spaces are replaced with underscores and names are
-lowercased.
+`*.png` from this directory into `assets/ntmdoors/textures/display/`; JPEG files are not
+packaged. Spaces are replaced with underscores and names are lowercased.
 
 The built-in display grid expects these file names:
 

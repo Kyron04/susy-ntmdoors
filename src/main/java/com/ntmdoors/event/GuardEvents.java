@@ -87,8 +87,7 @@ public final class GuardEvents {
     @SubscribeEvent
     public static void onRightClickThroughDoor(PlayerInteractEvent.RightClickBlock event) {
         if (event.isCanceled()) return;
-        if (blocksThroughDoor(event.getEntityPlayer(), event.getPos(), event.getHitVec(),
-                event.getWorld())) {
+        if (blocksThroughDoor(event.getEntityPlayer(), event.getPos(), event.getWorld())) {
             event.setCanceled(true);
         }
     }
@@ -96,8 +95,7 @@ public final class GuardEvents {
     @SubscribeEvent
     public static void onLeftClickThroughDoor(PlayerInteractEvent.LeftClickBlock event) {
         if (event.isCanceled()) return;
-        if (blocksThroughDoor(event.getEntityPlayer(), event.getPos(), event.getHitVec(),
-                event.getWorld())) {
+        if (blocksThroughDoor(event.getEntityPlayer(), event.getPos(), event.getWorld())) {
             event.setCanceled(true);
         }
     }
@@ -186,10 +184,12 @@ public final class GuardEvents {
         if (isSolidDoor(rider.world, hit.getBlockPos())) event.setCanceled(true);
     }
 
-    private static boolean blocksThroughDoor(EntityPlayer player, BlockPos target, Vec3d hitVec,
-                                             World world) {
-        if (player == null || world == null || hitVec == null) return false;
-        RayTraceResult hit = world.rayTraceBlocks(player.getPositionEyes(1F), hitVec,
+    private static boolean blocksThroughDoor(EntityPlayer player, BlockPos target, World world) {
+        if (player == null || world == null || target == null) return false;
+        // Do not trust the client's hit vector: trace to the target block's centre instead. A
+        // packet that claims to target a block behind a closed door still crosses the panel here.
+        Vec3d end = new Vec3d(target.getX() + 0.5D, target.getY() + 0.5D, target.getZ() + 0.5D);
+        RayTraceResult hit = world.rayTraceBlocks(player.getPositionEyes(1F), end,
                 false, true, false);
         if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK) return false;
         BlockPos hitPos = hit.getBlockPos();

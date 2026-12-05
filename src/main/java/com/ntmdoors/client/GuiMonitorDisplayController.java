@@ -29,6 +29,8 @@ import static com.ntmdoors.client.GuiMonitor.TEXT;
 final class GuiMonitorDisplayController {
 
     private static final int COLUMNS = 5;
+    /** Small enough that three rows still fit above the Back button at 320x240. */
+    private static final int MIN_DISPLAY_TILE_HEIGHT = 20;
 
     private final GuiMonitor gui;
 
@@ -86,7 +88,7 @@ final class GuiMonitorDisplayController {
         int rows = rows();
         int available = gridBottom() - gridTop();
         int height = (available - (rows - 1) * DISPLAY_TILE_GAP) / rows;
-        return Math.max(30, Math.min(DISPLAY_TILE_HEIGHT, height));
+        return Math.max(MIN_DISPLAY_TILE_HEIGHT, Math.min(DISPLAY_TILE_HEIGHT, height));
     }
 
     private int tileX(int index) {

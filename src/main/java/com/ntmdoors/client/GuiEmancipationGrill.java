@@ -457,6 +457,7 @@ public class GuiEmancipationGrill extends GuiScreen {
     }
 
     private void changePage(int delta) {
+        if (page == FILTER_TOGGLES_PAGE) return;
         page = (page + delta + PAGE_COUNT) % PAGE_COUNT;
     }
 
