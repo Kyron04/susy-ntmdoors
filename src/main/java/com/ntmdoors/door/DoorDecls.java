@@ -835,6 +835,54 @@ public final class DoorDecls {
             "textures/models/doors/office_door_3_4b6982.png",
             "textures/models/doors/office_door_3_212121.png"));
 
+    /**
+     * 5x5 Bank Vault Door. The wheel unlocks first, then the leaf and wheel swing 180 degrees
+     * around the right-hand hinge and park in open space; the parking-side backplate is deliberately
+     * not part of the model. The remaining doorway bulkhead has a flat back at z=0.5 so blocks can be
+     * placed directly behind it. The moving hardware is scaled 0.75 against the fixed 3x3 doorway:
+     * a 4.5-wide leaf over a 5x5 wall. This is a security-only door: a bound Keycard Scanner or the
+     * Creative Keycard opens it, with no normal or locked twins.
+     */
+    public static final DoorDecl CIRCULAR_VAULT_DOOR = regLate(reg(new DoorDecl("circular_vault_door")
+            .displayName("Bank Vault Door")
+            .securityOnly()
+            .footprint(-2, 2, 0, 4, 0, 0).times(200, 200).strength(20F, 3000F)
+            // Same movement audio as the existing security doors.
+            .sounds(null, SND_GARAGE_MOVE, SND_GARAGE_STOP)
+            // The wheel spins first; the hinge swing is the outermost transform for both the
+            // leaf and the wheel, so the wheel rides the door to the parked position.
+            .anim("Door", PartAnim.rotate(180, 0, 1, 0, -2.5125, 1.7875, -1.05, 0.3F, 1F))
+            .anim("Wheel",
+                    PartAnim.rotate(180, 0, 1, 0, -2.5125, 1.7875, -1.05, 0.3F, 1F),
+                    PartAnim.rotate(360, 0, 0, 1, 0, 1.7875, -1.84, 0F, 0.3F))
+            // The leaf follows the hinge rotation. The explicit box is the scaled 4.5-wide disc
+            // plus its face hardware; eight slices keep the sweeping AABB close to the door.
+            .collisionSplits(8)
+            .movingBox("Door", box(-2.27, 0.10, -1.95, 2.27, 4.06, 0.05), 8)
+            // Fixed 5x5 doorway bulkhead with a straight 3x3 opening and sharp top corners. The
+            // opening ceiling is flush with the block line at y=3.0.
+            // The parking-side backplate is gone, so the parked leaf sits in open space behind the hinge.
+            .open(box(-2.5, 0, -0.5, -1.5, 5.0, 0.5),
+                    box(1.5, 0, -0.5, 2.5, 5.0, 0.5),
+                    box(-1.5, 3.0, -0.5, 1.5, 5.0, 0.5),
+                    box(-1.5, 0, -0.5, 1.5, 0.10, 0.5))
+            // The scaled static hinge column sits in front of the wall, outside the leaf box.
+            .open(box(-2.88, 0, -1.38, -2.16, 4.17, -0.72))
+            // The 5x5 footprint is the doorway wall only. The former backplate/top-row areas and
+            // the park/rail floor are left free for normal block placement. The moving leaf still
+            // guards its own sweep while open or moving.
+            .modelPath("models/doors/circular_vault_door.obj",
+                    "textures/models/doors/circular_vault_door_steel.png")
+            .modelOffset(0, 0, 0)
+            .modelYaw(0F)
+            .renderRadius(11.0)
+            .itemGroups("Door", "Wheel")
+            .partTexture("Frame", "textures/models/doors/circular_vault_door_steel.png")
+            .partTexture("Door", "textures/models/doors/circular_vault_door_steel.png")
+            .partTexture("Wheel", "textures/models/doors/circular_vault_door_wheel.png")
+            .partTexture("RailOuter", "textures/models/doors/circular_vault_door_rail_outer.png")
+            .partTexture("RailInner", "textures/models/doors/circular_vault_door_rail_inner.png")));
+
     private DoorDecls() {
     }
 }

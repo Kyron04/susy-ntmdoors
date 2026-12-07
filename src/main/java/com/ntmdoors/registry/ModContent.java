@@ -379,8 +379,11 @@ public class ModContent {
             new ItemSecurityShroudBoots();
 
     static {
-        for (DoorDecl d : DoorDecls.ALL) NORMAL_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.NORMAL));
-        for (DoorDecl d : DoorDecls.ALL) LOCKED_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.LOCKED));
+        for (DoorDecl d : DoorDecls.ALL) {
+            if (d.securityOnly) continue;
+            NORMAL_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.NORMAL));
+            LOCKED_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.LOCKED));
+        }
         for (DoorDecl d : DoorDecls.ALL) {
             SECURITY_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.SECURITY));
         }

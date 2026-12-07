@@ -3,6 +3,19 @@ Minecraft 1.12.2 / Forge 14.23.5.2847
 
 1.0.83 Pre Release
 FEATURES
+- Added the Bank Vault Door: a 5x5 doorway bulkhead with a straight 3x3 passage and sharp top
+  corners, a 4.5-block circular leaf, a 360-degree wheel unlock followed by a 180-degree park, and
+  four part textures. The leaf, hinge and hinge pillar are scaled 0.75 against the fixed 3x3
+  passage, so the hardware stays larger than the threshold without dominating it. The old arch
+  liner and separate threshold are gone. The door panel and backplate share a medium steel-grey
+  bank-vault finish with very faint grain and no obvious noise. The base is flat, trimmed to the
+  4.5-block leaf, with the twin feet removed and no protruding plates.
+  The parking-side backplate, top cell row and dashed floor outline were removed; only the three
+  rails remain on the floor. The rail beds/flanges are medium grey and the inner
+  heads/grooves are darker grey, both with opaque noise. The 5x5 doorway footprint no longer
+  claims the former backplate, top-row or rail-floor cells, so normal blocks can be placed there.
+  It is security-only: a bound Keycard Scanner or the Creative Keycard opens it, and there are no
+  normal or locked versions.
 - Added Generic 1-4 wallpapers to the monitor Display task. The Display grid uses five columns,
   grows to a third row, and sizes its tiles to fit smaller windows, giving twelve built-in images
   alongside the Terminal tile.

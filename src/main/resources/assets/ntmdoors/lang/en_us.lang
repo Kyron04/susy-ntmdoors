@@ -490,3 +490,5 @@ ntmdoors.msg.grill_bind_too_far=The container must be within 8 chunks of the Gri
 ntmdoors.msg.grill_bind_wrong_dimension=The container must be in the same dimension as the Grill.
 ntmdoors.msg.grill_bind_confirm_first=Return to the original Grill and sneak + right-click it to confirm.
 ntmdoors.msg.grill_bind_select_first=Sneak + right-click a compatible container first.
+
+tile.ntmdoors.circular_vault_door_security.name=Bank Vault Door

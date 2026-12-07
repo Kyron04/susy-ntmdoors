@@ -336,7 +336,7 @@ public class BlockDoorGeneric extends Block {
     /** Prefer the language file, but never show a raw translation key if a line is missing. */
     @Override
     public String getLocalizedName() {
-        String fallback = decl.displayName + variant.displaySuffix;
+        String fallback = decl.securityOnly ? decl.displayName : decl.displayName + variant.displaySuffix;
         return Names.translationOr(getTranslationKey() + ".name", fallback);
     }
 
@@ -351,10 +351,34 @@ public class BlockDoorGeneric extends Block {
         return super.getMaterial(state);
     }
 
-    /** Never let players replace the open hatch cells while they are reporting air. */
+    /** Never let players replace a live door cell while it is reporting air. */
     @Override
     public boolean isReplaceable(IBlockAccess worldIn, BlockPos pos) {
-        return false;
+        IBlockState state = worldIn.getBlockState(pos);
+        return state.getBlock() == this && isStalePart(worldIn, pos, state);
+    }
+
+    /**
+     * True for a dummy cell that no longer belongs to its door: its core is gone, or the cell is
+     * outside the current footprint (a leftover from an older, larger declaration). These cells
+     * are invisible and would otherwise block normal block placement indefinitely.
+     */
+    private boolean isStalePart(IBlockAccess world, BlockPos pos, IBlockState state) {
+        if (state.getValue(PART) != Part.DUMMY) return false;
+        TileEntity te = world.getTileEntity(pos);
+        if (!(te instanceof TileEntityDoorPart)) return true;
+        BlockPos corePos = ((TileEntityDoorPart) te).corePos;
+        if (corePos == null) return true;
+        // Do not force-load the core chunk just to validate a cell on a chunk boundary.
+        if (world instanceof World && !((World) world).isBlockLoaded(corePos)) return false;
+        IBlockState coreState = world.getBlockState(corePos);
+        if (coreState.getBlock() != this || coreState.getValue(PART) != Part.CORE) return true;
+        EnumFacing facing = coreState.getValue(FACING);
+        BlockPos rel = pos.subtract(corePos);
+        for (BlockPos off : decl.getCells(facing)) {
+            if (off.equals(rel)) return false;
+        }
+        return true;
     }
 
     /**
@@ -439,6 +463,18 @@ public class BlockDoorGeneric extends Block {
                 for (BlockPos off : decl.getCells(state.getValue(FACING))) {
                     BlockPos p = corePos.add(off);
                     if (!p.equals(pos) && world.getBlockState(p).getBlock() == this) {
+                        world.setBlockState(p, Blocks.AIR.getDefaultState(), 2);
+                    }
+                }
+                // A footprint change can leave dummy cells outside the current declaration. They
+                // still point at this core, so remove them as well instead of orphaning them.
+                for (TileEntity te : new ArrayList<>(world.loadedTileEntityList)) {
+                    if (!(te instanceof TileEntityDoorPart)) continue;
+                    TileEntityDoorPart part = (TileEntityDoorPart) te;
+                    if (!corePos.equals(part.corePos)) continue;
+                    BlockPos p = part.getPos();
+                    if (p.equals(pos) || !world.isBlockLoaded(p)) continue;
+                    if (world.getBlockState(p).getBlock() == this) {
                         world.setBlockState(p, Blocks.AIR.getDefaultState(), 2);
                     }
                 }

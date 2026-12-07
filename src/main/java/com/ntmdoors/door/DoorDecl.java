@@ -110,6 +110,11 @@ public class DoorDecl {
     public int passRadius = 1;
     /** Adjacent doors of this type along their width axis share a single open/close request. */
     public boolean linkAdjacent;
+    /**
+     * Registers only the scanner-controlled security variant. Used by doors that intentionally have
+     * no normal or locked forms, so the creative menu and item list show a single block.
+     */
+    public boolean securityOnly;
 
     /**
      * Whole-door skin list. Index 0 is the default texture. A door with more than one entry can be
@@ -258,6 +263,12 @@ public class DoorDecl {
     /** Adjacent copies of this door along its width axis move as one. */
     public DoorDecl linkAdjacent() {
         this.linkAdjacent = true;
+        return this;
+    }
+
+    /** Registers only the scanner-controlled security variant; no normal or locked twins. */
+    public DoorDecl securityOnly() {
+        this.securityOnly = true;
         return this;
     }
 

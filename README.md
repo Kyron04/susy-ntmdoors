@@ -14,7 +14,7 @@ equipment and concrete building set.
 
 ## Overview
 
-NTM Doors adds 27 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
+NTM Doors adds 28 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
 motion sensors, speakers, the Emancipation Grill, the concrete and HL Blocks building sets and the
 configurable Security Shroud armor set. It is a standalone port: no NTM installation is required, and
 every model, texture and sound is bundled.
@@ -77,18 +77,20 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   security door records the player who placed it as its owner; that owner can sneak + right-click
   it with the Redstone Monocle to opt it in to redstone and Redstone Gate links. Security doors
   placed before this owner tracking was added have no recorded owner and cannot be enabled until
-  they are replaced. All 27 doors, including both silo hatches, the office-door family and the
-  Test Door, now have a security variant.
+  they are replaced. All 28 doors, including both silo hatches, the office-door family and the
+  Test Door, now have a security variant; the Bank Vault Door is security-only and has no normal
+  or locked form.
   Security doors take three real hours to mine with any tool, and keypads may bind and drive locked
   doors exactly like normal ones; security doors are off limits to keypads.
 * State dependent collision and selection boxes that follow the door animation continuously
   (walk through when open, click-through gaps)
 * OBJ renderer (TESR) with per-group translate/rotate animations, X/Y/Z clipping and sounds
 * 3D door item rendering (inventory, hand, ground) from the same OBJ model, matching HBM's door item renderer
-* 27 multiblock OBJ doors: the 17 classic HBM doors, the public `test_door` 3x3 containment door,
-  and Office Doors 1-3 in single, 2x2 double and 3x3 double forms, plus a `_locked` and `_security`
-  copy of each. See [Included door assets](#included-door-assets) for the full door list and
-  animated groups.
+* 28 multiblock OBJ doors: the 17 classic HBM doors, the public `test_door` 3x3 containment door,
+  the Bank Vault Door, and Office Doors 1-3 in single, 2x2 double and 3x3 double forms. Most also
+  have a `_locked` and `_security` copy; the Bank Vault Door is registered only as its
+  scanner-controlled security form. See [Included door assets](#included-door-assets) for the full
+  door list and animated groups.
 * Screwdriver: sneak + right click on a door with alternate skins cycles through them; right click
   a keypad to start its code-reset sequence; sneak + right click an unused keypad cycles its
   binding mode. Every interaction the tool handles plays `button9`, so nearby players hear the
@@ -537,8 +539,9 @@ runs while Filter Mode is active.
 
 Most content has a crafting recipe, registered in `ModRecipes`: the six components, craftable
 keycards, craftable utility keys, Keycard Holder, Documents Folder, security machines, monitor
-desks, decorative desks, monitor-only blocks and all 27 doors. Office doors use framed vanilla
-doors; the other doors use iron doors, iron bars, ingots, glass, iron blocks and pistons. Both
+desks, decorative desks, monitor-only blocks and all 28 doors. Office doors use framed vanilla
+doors; the other doors use iron doors, iron bars, ingots, glass, iron blocks and pistons. The Bank
+Vault Door crafts directly as its security-only form. Both
 Silo Hatches replace the iron-door core with iron blocks and an empty center (the smaller hatch
 also uses iron bars), and the Fire Door uses iron ingots instead of glass.
 Locked and security door variants are upgrades from the normal door using two redstone or two
@@ -794,6 +797,7 @@ derived from its model, and the keycard scanner uses a flat 16x16 icon while its
 | `blast_shutter` | `plate` | 3x3 flush-mounted blast shutter; moving plate with static jambs and header |
 | `blast_door` | `Tooth`, `Slider1`-`Slider4` | 1x7 roller shutter (Roller Blast Door) |
 | `water_door` | `Door_Cube.003`, `Bolts`, `Top`, `Bottom` | 3x3 swinging water-tight door |
+| `circular_vault_door` | `Frame`, `Door`, `Wheel`, `RailOuter`, `RailInner` | 5x5 Bank Vault Door with a 4.5-wide leaf; security-only (no normal/locked twin); leaf, hinge and hinge pillar scaled 0.75 against the fixed 3x3 passage; door panel and backplate share a medium steel-grey bank-vault finish with very faint grain; parking backplate and top cell row removed; wheel spins 360 degrees, then the leaf and wheel swing 180 degrees into open space; three rails with medium-grey outer beds/flanges, darker inner heads and opaque noise; only the 5x5 doorway is claimed, leaving the former backplate/top-row areas and rail floor buildable |
 | `transition_seal` | 20 rigid keyframed groups | converted from HBM `seal.dae`; full Collada action replayed as per-group matrices |
 | `office_door_1` | `Door`, `Handle` | 1x2 office door with straight front/back levers, dark frame and static hinges |
 | `office_door_2` | `Door` | 1x2 red office door with a wire-glass window, panic bar and vertical latch rod |
