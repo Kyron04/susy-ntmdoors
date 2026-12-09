@@ -15,7 +15,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
  * Subtle red HUD wash while the Cognitive Dampener's Chaos effect is active. The tint is drawn
- * after the vanilla HUD so it covers the hotbar and status bars as well as the world view.
+ * before the vanilla HUD so item names, status text and other HUD labels remain readable on top
+ * of it.
  */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = NTMDoors.MODID, value = Side.CLIENT)
@@ -25,7 +26,7 @@ public final class ChaosOverlay {
     private static final int TINT = 0x26FF1A00;
 
     @SubscribeEvent
-    public static void onRenderOverlay(RenderGameOverlayEvent.Post event) {
+    public static void onRenderOverlay(RenderGameOverlayEvent.Pre event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
 
         Minecraft mc = Minecraft.getMinecraft();
