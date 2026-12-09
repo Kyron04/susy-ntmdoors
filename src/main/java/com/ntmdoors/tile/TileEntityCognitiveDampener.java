@@ -7,6 +7,7 @@ import com.ntmdoors.item.ItemOperatorKeycard;
 import com.ntmdoors.item.ItemRfidCard;
 import com.ntmdoors.network.MessageDampenerOpen;
 import com.ntmdoors.network.ModNetwork;
+import com.ntmdoors.potion.PotionAmnestisised;
 import com.ntmdoors.potion.PotionChaos;
 import com.ntmdoors.util.Biometrics;
 import com.ntmdoors.util.HeldItems;
@@ -26,6 +27,7 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
@@ -189,6 +191,29 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
     private static void sendOpen(EntityPlayer player, BlockPos pos) {
         if (player instanceof EntityPlayerMP) {
             ModNetwork.INSTANCE.sendTo(new MessageDampenerOpen(pos), (EntityPlayerMP) player);
+        }
+    }
+
+    /**
+     * Immediately removes every status effect the dampener can apply and clears any active Chaos
+     * countdown. Called when an Amnestic Pill is consumed.
+     */
+    public static void clearEffects(@Nullable EntityPlayer player) {
+        if (player == null) return;
+        player.removePotionEffect(MobEffects.BLINDNESS);
+        player.removePotionEffect(MobEffects.SLOWNESS);
+        player.removePotionEffect(MobEffects.MINING_FATIGUE);
+        player.removePotionEffect(MobEffects.NAUSEA);
+        player.removePotionEffect(MobEffects.WEAKNESS);
+        player.removePotionEffect(MobEffects.HUNGER);
+        player.removePotionEffect(PotionChaos.INSTANCE);
+        if (player.world == null) return;
+
+        UUID id = player.getUniqueID();
+        for (TileEntity tile : player.world.loadedTileEntityList) {
+            if (tile instanceof TileEntityCognitiveDampener) {
+                ((TileEntityCognitiveDampener) tile).chaosTicks.remove(id);
+            }
         }
     }
 
@@ -371,6 +396,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
     }
 
     private void onEnter(EntityPlayer player) {
+        boolean amnestic = player.isPotionActive(PotionAmnestisised.INSTANCE);
         if (SecurityShroudLogic.hasFullSet(player)) {
             sendMessage(player, "ntmdoors.msg.cognito_hazard_protected", TextFormatting.AQUA);
             playImpact(player);
@@ -378,22 +404,25 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
             return;
         }
         if (player.isCreative()) {
-            sendMessage(player, "ntmdoors.msg.cognito_hazard_creative", TextFormatting.YELLOW);
+            sendHazardMessage(player, "ntmdoors.msg.cognito_hazard_creative",
+                    TextFormatting.YELLOW, amnestic);
             playImpact(player);
             return;
         }
         if (player.isSpectator()) {
-            sendMessage(player, "ntmdoors.msg.cognito_hazard_spectator", TextFormatting.GRAY);
+            sendHazardMessage(player, "ntmdoors.msg.cognito_hazard_spectator",
+                    TextFormatting.GRAY, amnestic);
             playImpact(player);
             return;
         }
-        sendMessage(player, "ntmdoors.msg.cognito_hazard", TextFormatting.RED);
+        sendHazardMessage(player, "ntmdoors.msg.cognito_hazard", TextFormatting.RED, amnestic);
         playImpact(player);
     }
 
     private void applyEffects(EntityPlayer player) {
         if (!enabled || player.isCreative() || player.isSpectator()) return;
         if (SecurityShroudLogic.hasFullSet(player)) return;
+        if (player.isPotionActive(PotionAmnestisised.INSTANCE)) return;
         if (bypassesWithKey(player)) return;
 
         if (effects[EFFECT_BLINDNESS]) addEffect(player, MobEffects.BLINDNESS);
@@ -435,7 +464,9 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
 
             if (!active || player == null || !player.isEntityAlive() || player.isDead
                     || !isInChunk(player) || player.isCreative() || player.isSpectator()
-                    || SecurityShroudLogic.hasFullSet(player) || bypassesWithKey(player)) {
+                    || SecurityShroudLogic.hasFullSet(player)
+                    || player.isPotionActive(PotionAmnestisised.INSTANCE)
+                    || bypassesWithKey(player)) {
                 if (player != null) player.removePotionEffect(PotionChaos.INSTANCE);
                 iterator.remove();
                 continue;
@@ -521,6 +552,26 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         TextComponentTranslation message = new TextComponentTranslation(key);
         message.getStyle().setColor(color);
         player.sendStatusMessage(message, true);
+    }
+
+    /**
+     * The normal entry message with a green Amnestics line below it. Action-bar messages cannot
+     * hold two lines, so the two-line version is sent to chat.
+     */
+    private static void sendHazardMessage(EntityPlayer player, String key, TextFormatting color,
+                                          boolean amnestic) {
+        TextComponentTranslation message = new TextComponentTranslation(key);
+        message.getStyle().setColor(color);
+        if (!amnestic) {
+            player.sendStatusMessage(message, true);
+            return;
+        }
+
+        TextComponentTranslation present =
+                new TextComponentTranslation("ntmdoors.msg.amnestics_present");
+        present.getStyle().setColor(TextFormatting.GREEN);
+        message.appendSibling(new TextComponentString("\n")).appendSibling(present);
+        player.sendMessage(message);
     }
 
     @Override

@@ -27,8 +27,10 @@ HL Blocks assets.
   checks, recipes and integration.
 - The Cognitive Dampener's Chaos effect: the countdown and death handling, the custom status icon
   wiring, and the red HUD tint. The 16x16 Chaos sprite itself was supplied by the repository owner.
-- The Amnestic Pills item stub, model wiring and tooltip. The 16x16 sprite was supplied by the
-  repository owner.
+- The Amnestic Pills item, model wiring and tooltip; the instant consumption and stack-size logic;
+  the Amnestisised potion and its dampener-immunity checks; the two-line dampener entry message;
+  and the immediate removal of active dampener effects. The 16x16 item and status sprites were
+  supplied by the repository owner.
 - Security and device fixes: the closed-door interaction guard, the Cognitive Dampener cursor and
   option-list scrolling fixes, the Cleanroom `ResourceLocation` access fix, and the Breaker Relay
   Key ownership and reach checks.
@@ -51,8 +53,8 @@ HL Blocks assets.
 
 - No textures, models, sounds or other media were produced with a generative image model. The
   Emancipation Grill warning/mode sign sprites, the Aperture Science Keycard sprite, the Chaos
-  status icon and the Amnestic Pills sprite were supplied by the repository owner. The Emancipation
-  Grill field/wisp textures,
+  status icon, the Amnestic Pills sprite and the Amnestisised status icon were supplied by the
+  repository owner. The Emancipation Grill field/wisp textures,
   Motion Sensor textures and Cognitive Dampener textures are deterministic procedural outputs from
   project scripts
   (`source-art/emancipation-grill/tools/FieldTextureGenerator.java`,

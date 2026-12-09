@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `5B7FE82BB65C9ECDAD2E3DF3057B79555231C6E615813E0C352EFA8E8E3A002C`
+**SHA-256:** `88A51911EBBC3A85B232732F8ECC61C8F4F1ECAE9EA20806373DA1A264E9C583`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -40,9 +40,14 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
   `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
   and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
   active. Milk does not cure it.
-- Added Amnestic Pills (`ntmdoors:amnestic_pills`), a 16x16 pill-bottle item with the grey tooltip
-  `Temporarily negates the effects of cognito hazards`. It is registered and listed in the creative
-  tab; its gameplay effect is not implemented yet.
+- Added Amnestic Pills (`ntmdoors:amnestic_pills`), a 16x16 pill-bottle consumable with the grey
+  tooltip `Temporarily negates the effects of cognito hazards`. It stacks to 16 and is consumed
+  instantly on right-click with no eating animation. It grants the beneficial Amnestisised effect
+  for two minutes, which makes the player immune to every Cognitive Dampener effect including
+  Chaos. Consuming a pill also removes active dampener effects immediately. Entering a dampener
+  with Amnestisised shows the normal warning plus a green `Amnestics present` line; a full
+  Security Shroud takes precedence and shows no amnestic line. The effect uses the supplied green
+  status icon.
 - Added Generic 1-4 wallpapers to the monitor Display task, giving twelve built-in images plus the
   Terminal tile. The grid now uses three rows and fits smaller windows.
 - The Emancipation Grill now shows the four field-mode warning signs below the existing warning

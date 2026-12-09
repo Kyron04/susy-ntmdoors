@@ -68,6 +68,7 @@ import com.ntmdoors.item.ItemThermiteCharge;
 import com.ntmdoors.item.ItemTerminalRelayKey;
 import com.ntmdoors.item.ItemUndefinedRelayKey;
 import com.ntmdoors.item.ItemWeaponsRelayKey;
+import com.ntmdoors.potion.PotionAmnestisised;
 import com.ntmdoors.potion.PotionChaos;
 import com.ntmdoors.util.ModSounds;
 import com.ntmdoors.util.ResourceLocations;
@@ -122,6 +123,8 @@ public class ModContent {
     public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
     /** Lethal dampener-only effect; registered so the HUD and inventory effect list can show it. */
     public static final PotionChaos CHAOS = PotionChaos.INSTANCE;
+    /** Two-minute dampener immunity granted by the Amnestic Pills. */
+    public static final PotionAmnestisised AMNESTISISED = PotionAmnestisised.INSTANCE;
     public static final BlockMotionSensor MOTION_SENSOR = new BlockMotionSensor();
     /** Bedrock-hard machine that converts hard UHPC to panels in a 16x16 chunk area. */
     public static final BlockSpatialDisrupter SPATIAL_DISRUPTER = new BlockSpatialDisrupter();
@@ -424,6 +427,7 @@ public class ModContent {
     @SubscribeEvent
     public static void registerPotions(RegistryEvent.Register<Potion> e) {
         e.getRegistry().register(CHAOS);
+        e.getRegistry().register(AMNESTISISED);
     }
 
     @SubscribeEvent

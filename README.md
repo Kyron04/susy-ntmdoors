@@ -781,9 +781,13 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   folder name can be clicked and renamed, reopening returns to the page you closed on when the
   folder has written pages (an empty folder reopens at page one), and the tooltip counts the pages
   written. All editor text is drawn without the vanilla font drop shadow.
-* Amnestic Pills (`ntmdoors:amnestic_pills`): a 16x16 pill-bottle item with the grey description
-  `Temporarily negates the effects of cognito hazards`. The item and tooltip are registered and it
-  is listed in the creative tab; its gameplay effect is not implemented yet.
+* Amnestic Pills (`ntmdoors:amnestic_pills`): a 16x16 pill-bottle consumable, stackable to 16.
+  Right-click consumes one pill instantly, with no eating animation. It grants the beneficial
+  **Amnestisised** effect for two minutes; while active the player is immune to every Cognitive
+  Dampener effect, including Chaos. Consuming a pill also removes any active dampener effects
+  immediately. Entering a dampener with Amnestisised shows the normal warning plus a green
+  `Amnestics present` line; a full Security Shroud takes precedence and shows no amnestic line.
+  The effect uses the supplied green status icon.
 
 ## Recipe configuration
 

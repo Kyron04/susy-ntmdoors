@@ -44,7 +44,7 @@ be identified and the license clarified.
 | aquinn, "Sirens and Alarm Noise" | CC0 1.0 | OpenGameArt | `sounds/speaker/facility.ogg`. |
 | Portal 2 fizzler sounds | Third-party; not GPL-3.0 | `sourcesounds/portal2` | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
 | jeremayjimenez / 8footdino_on_scratch speaker alarms | Third-party; permission not recorded | Supplied to the project | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
-| Project-supplied art and audio | GPL-3.0-only to the extent of the owner's rights | This repository | Includes the Aperture Science Keycard, Grill sprites, Security Shroud, Thermite Charge, monitor wallpapers, Cognitive Dampener impact, Chaos status icon, Amnestic Pills sprite and device models. |
+| Project-supplied art and audio | GPL-3.0-only to the extent of the owner's rights | This repository | Includes the Aperture Science Keycard, Grill sprites, Security Shroud, Thermite Charge, monitor wallpapers, Cognitive Dampener impact, Chaos status icon, Amnestic Pills sprite, Amnestisised status icon and device models. |
 
 ## Ported and original content
 
@@ -147,6 +147,7 @@ GPL-3.0-only to the extent the owner holds the rights:
 - Cognitive Dampener impact source and runtime sound.
 - Cognitive Dampener Chaos status icon.
 - Amnestic Pills sprite.
+- Amnestisised status icon.
 - `door_latch.ogg`.
 - Monitor wallpapers.
 - Office-door models and textures (original recreations, not extracted game

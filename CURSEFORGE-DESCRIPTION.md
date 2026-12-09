@@ -254,7 +254,11 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 
 ## Amnestic Pills
 
-- **Amnestic Pills** — a 16x16 pill-bottle item. Its tooltip reads `Temporarily negates the effects of cognito hazards`. The item is registered and listed in the creative tab; its gameplay effect is not implemented yet.
+- **Amnestic Pills** — a 16x16 pill-bottle consumable, stackable to 16. Right-click consumes one pill instantly, with no eating animation.
+- The pill grants the beneficial **Amnestisised** effect for two minutes. While it is active the player is immune to every Cognitive Dampener effect, including Chaos.
+- Consuming a pill removes any active dampener effects immediately.
+- Entering a dampener with Amnestisised shows the normal warning plus a green `Amnestics present` line. A full Security Shroud takes precedence and shows no amnestic line.
+- The effect uses the supplied green status icon.
 
 ## Technical
 
