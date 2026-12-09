@@ -2,7 +2,6 @@
 package com.ntmdoors.potion;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -20,7 +19,6 @@ final class PotionIcon {
      * sample only the top-left corner of these 16x16 icons. Draw the quad directly with 0..1 UVs.
      */
     static void draw(ResourceLocation icon, int x, int y) {
-        Gui.drawRect(x - 1, y - 1, x + 17, y + 17, 0x80000000);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
