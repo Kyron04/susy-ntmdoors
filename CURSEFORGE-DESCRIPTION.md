@@ -276,7 +276,7 @@ Project credits:
 
 The Test Door, Blast Shutter, Office Doors, Bank Vault Door, keycards, scanners, keypads and keypad model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM Doors work. The office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included. See `CREDITS.md` in the repository for the full ported/original split.
 
-AI tools were used in mod development for code, documentation and some textures. Every feature was tested in singleplayer and on dedicated servers, quality assured, and reviewed by the maintainer. See `AI_DISCLOSURE.md` in the repository for the scope and the human review process.
+AI tools were used for the new, non-ported doors and the native security logic, plus documentation and housekeeping. The HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets were not made with AI. Every feature was tested in singleplayer and on dedicated servers, quality assured, and reviewed by the maintainer. See `AI_DISCLOSURE.md` in the repository for the scope and the human review process.
 
 Copyright (C) 2026 Kyron04 and the NTM Doors contributors.
 

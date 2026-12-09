@@ -81,6 +81,8 @@ CHANGES
 - Corrected the mod credits: Kyron04 is credited as lead developer, Neorussia for the HL Blocks
   project, Builder's Choice Concrete Deco Block Port and HL1 Blacks, and Yordi111 for the initial
   port of the NTM Doors. The historical HL Blocks attribution below was corrected to Neorussia.
+- Corrected `AI_DISCLOSURE.md`: the new, non-ported doors and the native security logic are
+  AI-assisted; the HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets are not.
 COMPATIBILITY
 - Existing 1.0.82 worlds load unchanged; no registry IDs or existing saved NBT formats moved. The
   Aperture Science Keycard and the Generic display images are appended registrations and assets;

@@ -1023,6 +1023,7 @@ NTM Doors is not affiliated with or endorsed by any of them.
 
 ## AI assistance
 
-This project was developed with AI assistance, including the concrete and HL Blocks integration,
-Emancipation Grill field/filter work, security equipment behaviour and release housekeeping. See
-[`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for the tool, the extent of use and the human review.
+AI assistance was used for the new, non-ported doors and the native security logic, plus release
+documentation and housekeeping. The HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets
+were not made with AI. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for the tool, the extent of use
+and the human review.

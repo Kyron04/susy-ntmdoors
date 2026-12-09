@@ -70,3 +70,5 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
 - The Portal 2 fizzler sounds and the jeremayjimenez / 8footdino_on_scratch speaker-alarm sources
   are documented third-party assets outside the project's GPL-3.0-only grant. They need replacement
   or separate permission for a fully GPL-3.0-only jar.
+- Corrected `AI_DISCLOSURE.md`: the new, non-ported doors and the native security logic are
+  AI-assisted; the HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets are not.
