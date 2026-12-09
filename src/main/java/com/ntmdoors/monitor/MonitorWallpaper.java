@@ -50,6 +50,7 @@ public final class MonitorWallpaper {
         builtins.add(new Builtin("generic_2", "GENERIC 2"));
         builtins.add(new Builtin("generic_3", "GENERIC 3"));
         builtins.add(new Builtin("generic_4", "GENERIC 4"));
+        builtins.add(new Builtin("blob", "BLOB"));
         BUILTINS = Collections.unmodifiableList(builtins);
         Map<String, Builtin> byId = new HashMap<>();
         for (Builtin builtin : builtins) byId.put(builtin.id, builtin);

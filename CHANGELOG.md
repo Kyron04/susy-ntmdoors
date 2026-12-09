@@ -16,9 +16,9 @@ FEATURES
   claims the former backplate, top-row or rail-floor cells, so normal blocks can be placed there.
   The Bank Vault Door is registered in normal, locked and security forms; the security form opens
   only to a bound Keycard Scanner, the Creative Keycard, or an owner-enabled redstone/gate link.
-- Added Generic 1-4 wallpapers to the monitor Display task. The Display grid uses five columns,
-  grows to a third row, and sizes its tiles to fit smaller windows, giving twelve built-in images
-  alongside the Terminal tile.
+- Added Generic 1-4 wallpapers and the supplied Blob wallpaper to the monitor Display task. The
+  Display grid uses five columns, grows to a third row, and sizes its tiles to fit smaller windows,
+  giving thirteen built-in images alongside the Terminal tile.
 - The Emancipation Grill now carries the four field-mode warning signs below the existing warning
   label, spaced evenly; the horizontal grill variants include the same labels.
 - Added the Filter Toggles submenu to the Grill's page five. Isolate Whitelist makes the whitelist

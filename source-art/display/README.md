@@ -20,6 +20,7 @@ The built-in display grid expects these file names:
 | `generic_2.png` | GENERIC 2 |
 | `generic_3.png` | GENERIC 3 |
 | `generic_4.png` | GENERIC 4 |
+| `blob.png` | BLOB |
 
 The source images are included. Only packaged images are supported; the monitor does not
 download custom URLs. Keep the originals reasonably small because they are packaged directly into

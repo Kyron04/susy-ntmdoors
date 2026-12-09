@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `944CDEE911279171F859687D0F334643D2A4DFF15B9A3BF748ABC7E17572C7E2`
+**SHA-256:** `6CFF43742F0288A473EEB2AA506F52B9171993A7F34262A9122030A04F6FA363`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -48,8 +48,9 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
   with Amnestisised shows the normal warning plus a green `Amnestics present` line; a full
   Security Shroud takes precedence and shows no amnestic line. The effect uses the supplied green
   status icon.
-- Added Generic 1-4 wallpapers to the monitor Display task, giving twelve built-in images plus the
-  Terminal tile. The grid now uses three rows and fits smaller windows.
+- Added Generic 1-4 wallpapers and the supplied Blob wallpaper to the monitor Display task, giving
+  thirteen built-in images plus the Terminal tile. The grid uses three rows and fits smaller
+  windows.
 - The Emancipation Grill now shows the four field-mode warning signs below the existing warning
   label, including on the horizontal variants.
 - The Undefined Relay Key picker now includes the Emancipation Relay Key, and the Keycard Holder
