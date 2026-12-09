@@ -76,6 +76,9 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     /** Reconciles the silo hatch's pass-through cells on the first server tick after loading. */
     private boolean passUpdatePending;
 
+    /** True until the first server tick after load, when copied part links are reconciled. */
+    private boolean partsUpdatePending = true;
+
     /** True after a thermite charge destroyed the moving panel; the static frame remains. */
     private boolean breached;
     /** Charges currently burning on this door; server-only. */
@@ -221,6 +224,14 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     @Override
     public void update() {
         boolean client = world != null && world.isRemote;
+        if (partsUpdatePending) {
+            if (client) {
+                partsUpdatePending = false;
+            } else {
+                partsUpdatePending = false;
+                rebindParts();
+            }
+        }
         if (breached) {
             if (client) stopClientSounds();
             return;
@@ -936,7 +947,49 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     public void onLoad() {
         super.onLoad();
         passUpdatePending = world != null && !world.isRemote;
+        partsUpdatePending = world != null && !world.isRemote;
         security.onLoad(world);
+    }
+
+    /** Server side: re-scan the footprint on the next tick, e.g. after a copied part loads. */
+    void schedulePartRebind() {
+        if (world != null && !world.isRemote) partsUpdatePending = true;
+    }
+
+    /**
+     * Re-points every dummy in the current footprint at this core. Copy/paste and WorldEdit moves
+     * leave the copied cells pointing at the original door's core; without this, breaking a pasted
+     * cell would dismantle the original.
+     */
+    private void rebindParts() {
+        DoorDecl d = getDecl();
+        if (world == null || d == null) return;
+        IBlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof BlockDoorGeneric)) return;
+        BlockDoorGeneric door = (BlockDoorGeneric) state.getBlock();
+        if (state.getValue(BlockDoorGeneric.PART) != BlockDoorGeneric.Part.CORE) return;
+        EnumFacing facing = state.getValue(BlockDoorGeneric.FACING);
+        for (BlockPos off : d.getCells(facing)) {
+            BlockPos p = pos.add(off);
+            if (p.equals(pos) || !world.isBlockLoaded(p)) continue;
+            IBlockState partState = world.getBlockState(p);
+            if (!(partState.getBlock() instanceof BlockDoorGeneric)) continue;
+            BlockDoorGeneric partBlock = (BlockDoorGeneric) partState.getBlock();
+            if (partBlock.decl != d
+                    || partState.getValue(BlockDoorGeneric.PART) != BlockDoorGeneric.Part.DUMMY) {
+                continue;
+            }
+            TileEntity te = world.getTileEntity(p);
+            if (!(te instanceof TileEntityDoorPart)) continue;
+            TileEntityDoorPart part = (TileEntityDoorPart) te;
+            if (pos.equals(part.corePos)) continue;
+            // Never steal a cell that another live core still claims (overlapping footprint edge).
+            if (part.corePos != null && world.isBlockLoaded(part.corePos)
+                    && door.claimsCell(world, part.corePos, p)) {
+                continue;
+            }
+            part.setCorePos(pos.toImmutable());
+        }
     }
 
     // ------------------------------------------------------------ rendering hints

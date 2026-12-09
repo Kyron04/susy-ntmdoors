@@ -33,6 +33,8 @@ FEATURES
   It shows "We're making science!" and behaves like the other colour cards, appearing in the
   creative tab and the 36-entry Keycard Programmer palette.
 FIXES
+- Copying and pasting a multiblock door with WorldEdit now re-binds the copied cells to the
+  pasted core. Breaking a pasted cell no longer dismantles the original door.
 - Grill pairing now stops at the first grill along the facing line, and the placement snap refuses
   a candidate that is already paired. Placing a new grill behind an existing pair no longer creates
   a field through the old grill or joins the pair.

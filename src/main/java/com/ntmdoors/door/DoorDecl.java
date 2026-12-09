@@ -602,6 +602,17 @@ public class DoorDecl {
 
     // ------------------------------------------------------------ geometry
 
+    /** True when the door-local cell belongs to the declared footprint, including extra track cells. */
+    public boolean containsCell(int x, int y, int z) {
+        if (x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ) {
+            return true;
+        }
+        for (BlockPos p : extraCells) {
+            if (p.getX() == x && p.getY() == y && p.getZ() == z) return true;
+        }
+        return false;
+    }
+
     /** Every cell of the door (including the core at 0,0,0 and any extra track cells), rotated for the facing. */
     public synchronized BlockPos[] getCells(EnumFacing f) {
         int i = f.getHorizontalIndex();

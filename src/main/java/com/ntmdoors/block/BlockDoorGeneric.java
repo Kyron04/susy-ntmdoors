@@ -5,6 +5,7 @@ import com.ntmdoors.NTMDoors;
 import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorPart;
+import com.ntmdoors.util.Facings;
 import com.ntmdoors.util.Names;
 
 import net.minecraft.block.Block;
@@ -174,6 +175,29 @@ public class BlockDoorGeneric extends Block {
         if (core != null) core.setOwner((EntityPlayer) placer);
     }
 
+    /**
+     * Re-links the dummies of a newly added core. WorldEdit and schematic tools copy the source
+     * core position into every dummy's NBT, so a pasted dummy would otherwise drive the original
+     * door; the dummy-side repair happens lazily in {@link #getCorePos}.
+     */
+    @Override
+    public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+        super.onBlockAdded(world, pos, state);
+        if (world.isRemote || state.getValue(PART) != Part.CORE) return;
+        EnumFacing facing = state.getValue(FACING);
+        for (BlockPos off : decl.getCells(facing)) {
+            if (off.equals(BlockPos.ORIGIN)) continue;
+            BlockPos cell = pos.add(off);
+            IBlockState cellState = world.getBlockState(cell);
+            if (cellState.getBlock() != this || cellState.getValue(PART) != Part.DUMMY) continue;
+            TileEntity te = world.getTileEntity(cell);
+            if (te instanceof TileEntityDoorPart) {
+                TileEntityDoorPart part = (TileEntityDoorPart) te;
+                if (!pos.equals(part.corePos)) part.setCorePos(pos);
+            }
+        }
+    }
+
     @Nullable
     public BlockPos getCorePos(IBlockAccess world, BlockPos pos, IBlockState state) {
         if (state.getValue(PART) == Part.CORE) return pos;
@@ -186,6 +210,69 @@ public class BlockDoorGeneric extends Block {
         BlockPos corePos = getCorePos(world, pos, state);
         if (corePos == null) return null;
         TileEntity te = world.getTileEntity(corePos);
+        return te instanceof TileEntityDoorGeneric ? (TileEntityDoorGeneric) te : null;
+    }
+
+    /**
+     * True when {@code corePos} is a CORE of the same door declaration whose current footprint
+     * contains {@code cellPos}. Copied or moved parts can keep an absolute core link from the
+     * original door; this check rejects that stale link before it can break the original.
+     */
+    public boolean claimsCell(IBlockAccess world, BlockPos corePos, BlockPos cellPos) {
+        if (world instanceof World && !((World) world).isBlockLoaded(corePos)) return false;
+        IBlockState coreState = world.getBlockState(corePos);
+        Block block = coreState.getBlock();
+        if (!(block instanceof BlockDoorGeneric)) return false;
+        BlockDoorGeneric core = (BlockDoorGeneric) block;
+        if (core.decl != decl || coreState.getValue(PART) != Part.CORE) return false;
+        EnumFacing inverse = Facings.inverse(coreState.getValue(FACING));
+        int relX = cellPos.getX() - corePos.getX();
+        int relY = cellPos.getY() - corePos.getY();
+        int relZ = cellPos.getZ() - corePos.getZ();
+        int localX = (int) Math.round(Facings.worldX(relX, relZ, inverse));
+        int localZ = (int) Math.round(Facings.worldZ(relX, relZ, inverse));
+        return decl.containsCell(localX, relY, localZ);
+    }
+
+    /**
+     * Finds the live core whose footprint contains this dummy cell. Used when a copied cell's
+     * stored core still points at the original door.
+     */
+    @Nullable
+    public BlockPos findCore(IBlockAccess world, BlockPos pos, IBlockState state) {
+        if (state.getValue(PART) != Part.DUMMY) return pos;
+        for (BlockPos off : decl.getCells(state.getValue(FACING))) {
+            BlockPos candidate = pos.subtract(off);
+            if (world instanceof World && !((World) world).isBlockLoaded(candidate)) continue;
+            if (claimsCell(world, candidate, pos)) return candidate;
+        }
+        return null;
+    }
+
+    /**
+     * The core that currently owns this cell. A copied part can keep the original core position,
+     * so validate the stored link before using it and fall back to a local search.
+     */
+    @Nullable
+    public TileEntityDoorGeneric getOwningCore(IBlockAccess world, BlockPos pos, IBlockState state) {
+        return getOwningCore(world, pos, state, true);
+    }
+
+    @Nullable
+    private TileEntityDoorGeneric getOwningCore(IBlockAccess world, BlockPos pos, IBlockState state,
+                                                boolean repair) {
+        TileEntityDoorGeneric core = getCore(world, pos, state);
+        if (core != null && claimsCell(world, core.getPos(), pos)) return core;
+        BlockPos owner = findCore(world, pos, state);
+        if (owner == null) return null;
+        // Repair the stored link as soon as an interaction finds the real core.
+        if (repair && state.getValue(PART) == Part.DUMMY) {
+            TileEntity partTe = world.getTileEntity(pos);
+            if (partTe instanceof TileEntityDoorPart) {
+                ((TileEntityDoorPart) partTe).setCorePos(owner);
+            }
+        }
+        TileEntity te = world.getTileEntity(owner);
         return te instanceof TileEntityDoorGeneric ? (TileEntityDoorGeneric) te : null;
     }
 
@@ -371,14 +458,7 @@ public class BlockDoorGeneric extends Block {
         if (corePos == null) return true;
         // Do not force-load the core chunk just to validate a cell on a chunk boundary.
         if (world instanceof World && !((World) world).isBlockLoaded(corePos)) return false;
-        IBlockState coreState = world.getBlockState(corePos);
-        if (coreState.getBlock() != this || coreState.getValue(PART) != Part.CORE) return true;
-        EnumFacing facing = coreState.getValue(FACING);
-        BlockPos rel = pos.subtract(corePos);
-        for (BlockPos off : decl.getCells(facing)) {
-            if (off.equals(rel)) return false;
-        }
-        return true;
+        return !claimsCell(world, corePos, pos);
     }
 
     /**
@@ -439,7 +519,7 @@ public class BlockDoorGeneric extends Block {
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand,
                                     EnumFacing side, float hitX, float hitY, float hitZ) {
         if (!world.isRemote) {
-            TileEntityDoorGeneric core = getCore(world, pos, state);
+            TileEntityDoorGeneric core = getOwningCore(world, pos, state);
             if (core != null) core.onPlayerUse(player);
         }
         return true;
@@ -448,7 +528,7 @@ public class BlockDoorGeneric extends Block {
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos) {
         if (world.isRemote) return;
-        TileEntityDoorGeneric core = getCore(world, pos, state);
+        TileEntityDoorGeneric core = getOwningCore(world, pos, state);
         if (core != null) core.checkRedstone();
     }
 
@@ -456,7 +536,7 @@ public class BlockDoorGeneric extends Block {
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote) {
-            TileEntityDoorGeneric core = getCore(world, pos, state);
+            TileEntityDoorGeneric core = getOwningCore(world, pos, state, false);
             if (core != null && core.beginDismantle()) {
                 core.unbindFromControllers();
                 BlockPos corePos = core.getPos();
