@@ -243,10 +243,14 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   once per entry; several dampeners in one chunk do not stack. The placer owns the dampener; only
   the owner carrying an Operator or Biometric Operator Keycard, or a Creative Keycard, can open
   its console. The console assigns private keys and biometric IDs from that card and carries the
-  Enabled, Match user, Ignore private keys, Ignore biometric IDs and six status-effect toggles.
-  Assigned keys and IDs bypass the effects under the same holder rules as the Keycard Scanner.
-  Survival mining cannot remove the dampener; the Breaker Relay Key can break an owned dampener,
-  and regular explosives still destroy it.
+  Enabled, Match user, Ignore private keys, Ignore biometric IDs and seven status-effect toggles:
+  the six standard effects plus **Chaos**. Chaos starts off. While it is on and a player stays in
+  the chunk, it starts a one-shot 30-second countdown; at zero the player dies with
+  `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
+  and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
+  active. Assigned keys and IDs bypass the effects, including Chaos, under the same holder rules as
+  the Keycard Scanner. Survival mining cannot remove the dampener; the Breaker Relay Key can break
+  an owned dampener, and regular explosives still destroy it.
 * Motion Sensor (`ntmdoors:motion_sensor`): a compact 8x8x1.375 surface-mounted PIR housing with an
   off-white body, charcoal bezel, ringed concentric Fresnel lens and one status LED with four
   colours. It can be placed on floors, walls and ceilings; the clicked face becomes the lens

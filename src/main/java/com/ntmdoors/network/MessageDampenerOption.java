@@ -26,7 +26,8 @@ public class MessageDampenerOption implements IMessage {
     public static final int EFFECT_NAUSEA = 7;
     public static final int EFFECT_WEAKNESS = 8;
     public static final int EFFECT_HUNGER = 9;
-    public static final int OPTION_COUNT = 10;
+    public static final int EFFECT_CHAOS = 10;
+    public static final int OPTION_COUNT = 11;
 
     private BlockPos pos;
     private int option;
@@ -109,6 +110,10 @@ public class MessageDampenerOption implements IMessage {
                     break;
                 case EFFECT_HUNGER:
                     dampener.setEffectEnabled(TileEntityCognitiveDampener.EFFECT_HUNGER,
+                            message.value);
+                    break;
+                case EFFECT_CHAOS:
+                    dampener.setEffectEnabled(TileEntityCognitiveDampener.EFFECT_CHAOS,
                             message.value);
                     break;
                 default:

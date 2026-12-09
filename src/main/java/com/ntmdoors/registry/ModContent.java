@@ -67,6 +67,7 @@ import com.ntmdoors.item.ItemThermiteCharge;
 import com.ntmdoors.item.ItemTerminalRelayKey;
 import com.ntmdoors.item.ItemUndefinedRelayKey;
 import com.ntmdoors.item.ItemWeaponsRelayKey;
+import com.ntmdoors.potion.PotionChaos;
 import com.ntmdoors.util.ModSounds;
 import com.ntmdoors.util.ResourceLocations;
 
@@ -78,6 +79,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.item.crafting.ShapedRecipes;
+import net.minecraft.potion.Potion;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
@@ -117,6 +119,8 @@ public class ModContent {
     public static final BlockSpeaker SPEAKER = new BlockSpeaker();
     /** Light-grey speaker cabinet; its tile entity applies the cognito-hazard effects in its chunk. */
     public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
+    /** Lethal dampener-only effect; registered so the HUD and inventory effect list can show it. */
+    public static final PotionChaos CHAOS = PotionChaos.INSTANCE;
     public static final BlockMotionSensor MOTION_SENSOR = new BlockMotionSensor();
     /** Bedrock-hard machine that converts hard UHPC to panels in a 16x16 chunk area. */
     public static final BlockSpatialDisrupter SPATIAL_DISRUPTER = new BlockSpatialDisrupter();
@@ -412,6 +416,11 @@ public class ModContent {
                 LATE_DOORS.add(door);
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void registerPotions(RegistryEvent.Register<Potion> e) {
+        e.getRegistry().register(CHAOS);
     }
 
     @SubscribeEvent

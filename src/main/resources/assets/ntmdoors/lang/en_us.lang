@@ -501,3 +501,5 @@ ntmdoors.msg.cognito_hazard_spectator=Cognito Hazard detected (spectators unaffe
 ntmdoors.msg.cognito_hazard_protected=Cognito Hazard detected, Applying neural protections
 ntmdoors.msg.cognitive_dampener_owner=Only the owner can configure this dampener
 ntmdoors.msg.cognitive_dampener_keycard=Carry an Operator Keycard to configure this dampener
+effect.ntmdoors.chaos=Chaos
+death.attack.ntmdoors.chaos=%1$s was driven mad

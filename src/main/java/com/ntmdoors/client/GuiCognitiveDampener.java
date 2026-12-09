@@ -65,7 +65,8 @@ public class GuiCognitiveDampener extends GuiScreen {
             MessageDampenerOption.EFFECT_MINING_FATIGUE,
             MessageDampenerOption.EFFECT_NAUSEA,
             MessageDampenerOption.EFFECT_WEAKNESS,
-            MessageDampenerOption.EFFECT_HUNGER
+            MessageDampenerOption.EFFECT_HUNGER,
+            MessageDampenerOption.EFFECT_CHAOS
     };
 
     private static final int COLOUR = 0xFFE8E8E8;
@@ -147,6 +148,9 @@ public class GuiCognitiveDampener extends GuiScreen {
             case MessageDampenerOption.EFFECT_HUNGER:
                 return dampener == null
                         || dampener.isEffectEnabled(TileEntityCognitiveDampener.EFFECT_HUNGER);
+            case MessageDampenerOption.EFFECT_CHAOS:
+                return dampener != null
+                        && dampener.isEffectEnabled(TileEntityCognitiveDampener.EFFECT_CHAOS);
             default:
                 return false;
         }
@@ -479,6 +483,8 @@ public class GuiCognitiveDampener extends GuiScreen {
                 return "Weakness";
             case MessageDampenerOption.EFFECT_HUNGER:
                 return "Hunger";
+            case MessageDampenerOption.EFFECT_CHAOS:
+                return "Chaos";
             default:
                 return "";
         }
@@ -506,6 +512,8 @@ public class GuiCognitiveDampener extends GuiScreen {
                 return "Reduces attack damage.";
             case MessageDampenerOption.EFFECT_HUNGER:
                 return "Drains food.";
+            case MessageDampenerOption.EFFECT_CHAOS:
+                return "Kills after 30 seconds; Shroud negates it.";
             default:
                 return "";
         }

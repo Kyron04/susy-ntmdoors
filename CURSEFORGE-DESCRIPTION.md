@@ -185,6 +185,14 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 - Each piece has 2500 durability by default. Default protection is 3/8/6/3 for 20 armor points, the vanilla cap. Item names use rare (aqua) rarity, and tooltips show durability and damage resistance.
 - `config/ntmdoors.cfg` controls durability, protection, effect values, the fall-protection cooldown and the per-slot armor item lists. Other mods' armor can be added to those lists and mixed into a full set.
 
+## Cognitive Dampener
+
+- **Cognitive Dampener** - a light-grey speaker cabinet. While a player is in its chunk it refreshes Blindness, Slowness, Mining Fatigue, Nausea, Weakness and Hunger at the maximum safe amplifier for ten seconds, so the effects fade after leaving. Creative and spectator players are unaffected. A full Security Shroud set bypasses the effects and plays the neural-protection message and confirmation chime instead.
+- **Console** - the placer owns the dampener. Only the owner carrying an Operator or Biometric Operator Keycard, or a Creative Keycard, can open it. The console assigns private keys and biometric IDs from that card and carries Enabled, Match user, Ignore private keys, Ignore biometric IDs and seven status-effect toggles.
+- **Chaos** - the seventh effect, off by default. While enabled and the player stays in the chunk, it starts a one-shot 30-second countdown. At zero the player dies with `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown, and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is active.
+- Assigned keys and IDs bypass all effects, including Chaos, under the same holder rules as the Keycard Scanner.
+- Survival mining cannot remove the dampener; the Breaker Relay Key can break an owned dampener, and regular explosives still destroy it.
+
 ## Concrete and HL Blocks
 
 - **Concrete** - the full NTM CE set: plain, smooth, 16 dyed, Builder's Choice, concrete bricks, pillar, rebar, asbestos, Über Concrete and Moldy Debris. Cubes and slabs use metadata families; stairs stay one id per texture.

@@ -193,6 +193,10 @@ Supplied art and models
     source sprite for the Aperture Science Keycard. The runtime copy is
     assets/ntmdoors/textures/items/aperture_science_keycard.png. The project
     owner made the sprite and licenses it under GPL-3.0-only.
+  * source-art/cognitive-dampener/chaos.png and
+    assets/ntmdoors/textures/gui/chaos.png are the supplied 16x16 Chaos status
+    icon. The project owner licenses it under GPL-3.0-only to the extent he
+    holds the rights.
   * The Emancipation Grill warning label and four mode sign sprites
     (grill_label.png and grill_mode_*.png under
     source-art/emancipation-grill/textures/, copied to

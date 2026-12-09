@@ -39,9 +39,14 @@ FEATURES
   Slowness, Mining Fatigue, Nausea, Weakness and Hunger to players in its chunk, with entry
   feedback and a Security Shroud bypass; creative and spectator players are unaffected. The placer
   owns it; its console assigns private keys and biometric IDs and exposes Enabled, Match user,
-  Ignore private keys, Ignore biometric IDs and six status-effect toggles. Assigned keys and IDs
-  bypass the field. Survival mining cannot remove it; the Breaker Relay Key and regular explosives
-  can.
+  Ignore private keys, Ignore biometric IDs and seven status-effect toggles: the six standard
+  effects plus Chaos. Assigned keys and IDs bypass the field. Survival mining cannot remove it;
+  the Breaker Relay Key and regular explosives can.
+- Added Chaos, the Cognitive Dampener's seventh effect. It starts off. While enabled and a player
+  stays in the chunk, it starts a one-shot 30-second countdown; at zero the player dies with
+  `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
+  and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
+  active. Milk does not cure it.
 FIXES
 - Copying and pasting a multiblock door with WorldEdit now re-binds the copied cells to the
   pasted core. Breaking a pasted cell no longer dismantles the original door.

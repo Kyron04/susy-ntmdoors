@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `371932E4DB974704FDAD87A95038FCD05D5516FFACACDCF8F8280C2D41D2CC00`
+**SHA-256:** `AB7CE4AF5BBD5E9094FE0EE0EC76F4400F37F0938D4020070412D81AFBD4E345`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -32,9 +32,14 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
   Slowness, Mining Fatigue, Nausea, Weakness and Hunger to players in its chunk, with entry
   feedback and a Security Shroud bypass; creative and spectator players are unaffected. The placer
   owns it; its console assigns private keys and biometric IDs and exposes Enabled, Match user,
-  Ignore private keys, Ignore biometric IDs and six status-effect toggles. Assigned keys and IDs
-  bypass the field. Survival mining cannot remove it; the Breaker Relay Key and regular explosives
-  can.
+  Ignore private keys, Ignore biometric IDs and seven status-effect toggles: the six standard
+  effects plus Chaos. Assigned keys and IDs bypass the field. Survival mining cannot remove it;
+  the Breaker Relay Key and regular explosives can.
+- Added Chaos, the Cognitive Dampener's seventh effect. It starts off. While enabled and a player
+  stays in the chunk, it starts a one-shot 30-second countdown; at zero the player dies with
+  `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
+  and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
+  active. Milk does not cure it.
 - Added Generic 1-4 wallpapers to the monitor Display task, giving twelve built-in images plus the
   Terminal tile. The grid now uses three rows and fits smaller windows.
 - The Emancipation Grill now shows the four field-mode warning signs below the existing warning

@@ -7,6 +7,7 @@ import com.ntmdoors.item.ItemOperatorKeycard;
 import com.ntmdoors.item.ItemRfidCard;
 import com.ntmdoors.network.MessageDampenerOpen;
 import com.ntmdoors.network.ModNetwork;
+import com.ntmdoors.potion.PotionChaos;
 import com.ntmdoors.util.Biometrics;
 import com.ntmdoors.util.HeldItems;
 import com.ntmdoors.util.ModSounds;
@@ -21,6 +22,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.DamageSource;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
@@ -45,9 +47,10 @@ import java.util.UUID;
  *
  * <p>The dampener's area is the chunk column it occupies. While a player is inside, the enabled
  * cognito-hazard effects are refreshed once per second with a ten-second duration, so they fade
- * after the player leaves. Creative and spectator players receive the warning and sound but no
- * effects. A full Security Shroud set bypasses the effects and plays the neural-protection
- * confirmation instead. Assigned private keys and biometric IDs also bypass the effects.</p>
+ * after the player leaves. Chaos is different: it is a one-shot thirty-second countdown that kills
+ * the player when it reaches zero, resets when the player leaves the chunk, and is cancelled by the
+ * full Security Shroud set. Creative and spectator players receive the warning and sound but no
+ * effects. Assigned private keys and biometric IDs also bypass the effects.</p>
  *
  * <p>Only the lowest-position dampener in a chunk runs the scan, so several dampeners in one
  * chunk cannot stack the effects or repeat the entry feedback. The placer owns the dampener and
@@ -61,12 +64,17 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
     public static final int EFFECT_NAUSEA = 3;
     public static final int EFFECT_WEAKNESS = 4;
     public static final int EFFECT_HUNGER = 5;
-    public static final int EFFECT_COUNT = 6;
+    public static final int EFFECT_CHAOS = 6;
+    public static final int EFFECT_COUNT = 7;
 
     /** Once per second is enough for a persistent effect and keeps the packet rate low. */
     private static final int SCAN_INTERVAL = 20;
     /** Ten seconds: the effects linger for this long after leaving the chunk. */
     private static final int EFFECT_DURATION = 20 * 10;
+    /** Chaos is lethal after thirty seconds inside the dampener, with no lingering countdown. */
+    private static final int CHAOS_DURATION = 20 * 30;
+    private static final DamageSource CHAOS_DAMAGE =
+            new DamageSource("ntmdoors.chaos").setDamageBypassesArmor().setDamageIsAbsolute();
     /**
      * Highest amplifier that survives the 1.12 effect NBT byte without becoming negative on load.
      * The displayed level is amplifier + 1.
@@ -105,9 +113,11 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
     private final Set<UUID> playersInside = new HashSet<>();
     /** Players waiting for the delayed Shroud confirmation chime. */
     private final Map<UUID, Integer> pendingGrantedSounds = new HashMap<>();
+    /** Active Chaos countdowns, in ticks. Leaving the chunk or equipping the Shroud clears one. */
+    private final Map<UUID, Integer> chaosTicks = new HashMap<>();
 
     public TileEntityCognitiveDampener() {
-        for (int i = 0; i < EFFECT_COUNT; i++) effects[i] = true;
+        for (int i = 0; i < EFFECT_COUNT; i++) effects[i] = i != EFFECT_CHAOS;
     }
 
     // ------------------------------------------------------------ ownership / console
@@ -262,6 +272,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         enabled = value;
         playersInside.clear();
         pendingGrantedSounds.clear();
+        if (!value) clearChaos();
         sync();
         return true;
     }
@@ -309,6 +320,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
             return false;
         }
         effects[effect] = value;
+        if (effect == EFFECT_CHAOS && !value) clearChaos();
         sync();
         return true;
     }
@@ -319,6 +331,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
     public void update() {
         if (world == null || world.isRemote) return;
         tickPendingSounds();
+        tickChaos();
         if (++scanTicks < SCAN_INTERVAL) return;
         scanTicks = 0;
         if (!isChunkController()) return;
@@ -389,11 +402,67 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         if (effects[EFFECT_NAUSEA]) addEffect(player, MobEffects.NAUSEA);
         if (effects[EFFECT_WEAKNESS]) addEffect(player, MobEffects.WEAKNESS);
         if (effects[EFFECT_HUNGER]) addEffect(player, MobEffects.HUNGER);
+        if (effects[EFFECT_CHAOS]) applyChaos(player);
     }
 
     private static void addEffect(EntityPlayer player, Potion potion) {
         player.addPotionEffect(new PotionEffect(potion, EFFECT_DURATION, MAX_EFFECT_AMPLIFIER,
                 false, false));
+    }
+
+    /** Starts the one-shot thirty-second countdown, but never refreshes an active one. */
+    private void applyChaos(EntityPlayer player) {
+        UUID id = player.getUniqueID();
+        if (chaosTicks.containsKey(id)) return;
+        chaosTicks.put(id, CHAOS_DURATION);
+        player.addPotionEffect(new PotionEffect(PotionChaos.INSTANCE, CHAOS_DURATION, 0,
+                false, false));
+    }
+
+    /** Runs every tick so the countdown is exact and leaving the chunk resets it. */
+    private void tickChaos() {
+        if (chaosTicks.isEmpty()) return;
+        if (!isChunkController()) {
+            clearChaos();
+            return;
+        }
+
+        boolean active = enabled && effects[EFFECT_CHAOS];
+        Iterator<Map.Entry<UUID, Integer>> iterator = chaosTicks.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<UUID, Integer> entry = iterator.next();
+            EntityPlayer player = world.getPlayerEntityByUUID(entry.getKey());
+
+            if (!active || player == null || !player.isEntityAlive() || player.isDead
+                    || !isInChunk(player) || player.isCreative() || player.isSpectator()
+                    || SecurityShroudLogic.hasFullSet(player) || bypassesWithKey(player)) {
+                if (player != null) player.removePotionEffect(PotionChaos.INSTANCE);
+                iterator.remove();
+                continue;
+            }
+
+            int ticks = entry.getValue() - 1;
+            if (ticks > 0) {
+                entry.setValue(ticks);
+                continue;
+            }
+
+            iterator.remove();
+            player.removePotionEffect(PotionChaos.INSTANCE);
+            player.attackEntityFrom(CHAOS_DAMAGE, Float.MAX_VALUE);
+        }
+    }
+
+    /** Cancels every active Chaos countdown and removes the visible effect. */
+    private void clearChaos() {
+        if (chaosTicks.isEmpty()) return;
+        if (world != null) {
+            for (UUID id : chaosTicks.keySet()) {
+                EntityPlayer player = world.getPlayerEntityByUUID(id);
+                if (player != null) player.removePotionEffect(PotionChaos.INSTANCE);
+            }
+        }
+        chaosTicks.clear();
     }
 
     /** Standard card logic: assigned keys and IDs bypass the field unless their option is off. */
@@ -454,6 +523,12 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         player.sendStatusMessage(message, true);
     }
 
+    @Override
+    public void invalidate() {
+        clearChaos();
+        super.invalidate();
+    }
+
     // ------------------------------------------------------------ persistence / sync
 
     @Override
@@ -471,6 +546,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         tag.setBoolean("effectNausea", effects[EFFECT_NAUSEA]);
         tag.setBoolean("effectWeakness", effects[EFFECT_WEAKNESS]);
         tag.setBoolean("effectHunger", effects[EFFECT_HUNGER]);
+        tag.setBoolean("effectChaos", effects[EFFECT_CHAOS]);
         tag.setTag("assignedKeys", PrivateKeys.toList(assignedKeys));
         tag.setTag("assignedIds", encodeIds());
         return tag;
@@ -537,6 +613,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
                 !tag.hasKey("effectWeakness") || tag.getBoolean("effectWeakness");
         effects[EFFECT_HUNGER] =
                 !tag.hasKey("effectHunger") || tag.getBoolean("effectHunger");
+        effects[EFFECT_CHAOS] = tag.getBoolean("effectChaos");
         assignedKeys.clear();
         assignedKeys.addAll(PrivateKeys.fromList(
                 tag.getTagList("assignedKeys", Constants.NBT.TAG_COMPOUND)));
