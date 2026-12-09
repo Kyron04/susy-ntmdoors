@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `CDD6751938044082F0D6367D2006990F8E93B499B8EB4238B088BB7088945F47`
+**SHA-256:** `A9374BF35ECF7D1D3B422226378515B3A71B5DFDB15B3B5B7F8CE0F9D8E755D7`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -40,6 +40,9 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
   `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
   and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
   active. Milk does not cure it.
+- Added Amnestic Pills (`ntmdoors:amnestic_pills`), a 16x16 pill-bottle item with the grey tooltip
+  `Temporarily negates the effects of cognito hazards`. It is registered and listed in the creative
+  tab; its gameplay effect is not implemented yet.
 - Added Generic 1-4 wallpapers to the monitor Display task, giving twelve built-in images plus the
   Terminal tile. The grid now uses three rows and fits smaller windows.
 - The Emancipation Grill now shows the four field-mode warning signs below the existing warning

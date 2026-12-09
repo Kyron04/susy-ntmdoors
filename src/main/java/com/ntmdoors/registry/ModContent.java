@@ -27,6 +27,7 @@ import com.ntmdoors.config.RecipeConfig;
 import com.ntmdoors.hlblocks.HLBlocksContent;
 import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.door.DoorDecls;
+import com.ntmdoors.item.ItemAmnesticPills;
 import com.ntmdoors.item.ItemBiometricKeycard;
 import com.ntmdoors.item.ItemBiometricOperatorKeycard;
 import com.ntmdoors.item.ItemBiometricRelayKey;
@@ -392,6 +393,8 @@ public class ModContent {
             new ItemSecurityShroudLeggings();
     public static final ItemSecurityShroudBoots SECURITY_SHROUD_BOOTS =
             new ItemSecurityShroudBoots();
+    /** No gameplay effect yet; the tooltip records the intended cognito-hazard use. */
+    public static final ItemAmnesticPills AMNESTIC_PILLS = new ItemAmnesticPills();
 
     static {
         for (DoorDecl d : DoorDecls.ALL) {
@@ -601,6 +604,8 @@ public class ModContent {
         e.getRegistry().register(new ItemBlockCognitiveDampener(COGNITIVE_DAMPENER)
                 .setRegistryName(COGNITIVE_DAMPENER.getRegistryName())
                 .setCreativeTab(NTMDoors.TAB));
+        // Newest standalone item goes last so every previously saved numeric item ID stays put.
+        e.getRegistry().register(AMNESTIC_PILLS);
     }
 
     /** Keeps existing worlds working after registry names moved. */

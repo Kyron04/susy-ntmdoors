@@ -47,6 +47,9 @@ FEATURES
   `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
   and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
   active. Milk does not cure it.
+- Added Amnestic Pills (`ntmdoors:amnestic_pills`), a 16x16 pill-bottle item with the grey tooltip
+  `Temporarily negates the effects of cognito hazards`. It is registered and listed in the creative
+  tab; its gameplay effect is not implemented yet.
 FIXES
 - Copying and pasting a multiblock door with WorldEdit now re-binds the copied cells to the
   pasted core. Breaking a pasted cell no longer dismantles the original door.

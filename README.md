@@ -781,6 +781,9 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   folder name can be clicked and renamed, reopening returns to the page you closed on when the
   folder has written pages (an empty folder reopens at page one), and the tooltip counts the pages
   written. All editor text is drawn without the vanilla font drop shadow.
+* Amnestic Pills (`ntmdoors:amnestic_pills`): a 16x16 pill-bottle item with the grey description
+  `Temporarily negates the effects of cognito hazards`. The item and tooltip are registered and it
+  is listed in the creative tab; its gameplay effect is not implemented yet.
 
 ## Recipe configuration
 

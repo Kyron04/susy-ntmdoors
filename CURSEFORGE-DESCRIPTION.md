@@ -252,6 +252,10 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 - All editor text is drawn without the vanilla font drop shadow.
 - Tooltip shows the number of pages written.
 
+## Amnestic Pills
+
+- **Amnestic Pills** — a 16x16 pill-bottle item. Its tooltip reads `Temporarily negates the effects of cognito hazards`. The item is registered and listed in the creative tab; its gameplay effect is not implemented yet.
+
 ## Technical
 
 - Minecraft **1.12.2**, Forge **14.23.5.2847+** (tested on 14.23.5.2860), Chisel **1.12.2-1.0.2.45**, CTM **1.12.2-1.0.2.31**

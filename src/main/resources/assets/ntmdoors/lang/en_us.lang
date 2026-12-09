@@ -108,6 +108,7 @@ item.ntmdoors.biometric_relay_key.name=Biometric Relay Key
 item.ntmdoors.keycard_holder.name=Keycard Holder
 container.ntmdoors.keycard_holder=Keycard Holder
 item.ntmdoors.documents_folder.name=Documents Folder
+item.ntmdoors.amnestic_pills.name=Amnestic Pills
 ntmdoors.msg.locked=Locked
 ntmdoors.msg.locked_down=Locked down
 ntmdoors.msg.motion_area_invalid=That bound area is not valid
