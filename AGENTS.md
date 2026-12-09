@@ -34,6 +34,9 @@ This repository is the NTM Doors Minecraft 1.12.2 Forge mod.
 - Use JDK 8.
 - Test build: `.\gradlew.bat build -PnoVersionBump` on Windows, or
   `./gradlew build -PnoVersionBump` on Unix.
+- Run `build` again after any `runServer` or `runClient` test before installing
+  or publishing. A dev run can leave the un-reobfuscated jar in `build/libs`,
+  which crashes on the production runtime with missing SRG method names.
 - Run the review checklist before calling a change finished.
 - For releases, follow `docs/standards/05-release-and-versioning.md`.
 

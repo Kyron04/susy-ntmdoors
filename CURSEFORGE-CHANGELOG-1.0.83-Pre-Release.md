@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `A9374BF35ECF7D1D3B422226378515B3A71B5DFDB15B3B5B7F8CE0F9D8E755D7`
+**SHA-256:** `5B7FE82BB65C9ECDAD2E3DF3057B79555231C6E615813E0C352EFA8E8E3A002C`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding

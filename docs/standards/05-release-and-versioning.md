@@ -68,6 +68,10 @@ Every release note should state:
 ## Reproducibility
 
 - Build with the documented JDK and Gradle wrapper.
+- Run `build` again after any `runServer` or `runClient` test before installing
+  or publishing. A dev run can leave the un-reobfuscated jar in `build/libs`;
+  that jar uses MCP method names and crashes on the production runtime with
+  `NoSuchMethodError`.
 - Do not commit `build/`, `.gradle/`, or generated resources.
 - Keep `gradle/wrapper/gradle-wrapper.jar` and its properties in the repository.
 - If a build changes generated resources, inspect the diff before committing.
