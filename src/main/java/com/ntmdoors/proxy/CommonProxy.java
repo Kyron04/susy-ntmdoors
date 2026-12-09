@@ -137,6 +137,10 @@ public class CommonProxy {
     public void openMotionSensorGui(BlockPos pos) {
     }
 
+    /** Client only: open the Cognitive Dampener console. */
+    public void openCognitiveDampenerGui(BlockPos pos) {
+    }
+
     /** Client only: open the Emancipation Grill console. */
     public void openEmancipationGrillGui(BlockPos pos) {
     }

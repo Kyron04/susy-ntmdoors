@@ -499,3 +499,5 @@ ntmdoors.msg.cognito_hazard=Cognito Hazard detected
 ntmdoors.msg.cognito_hazard_creative=Cognito Hazard detected (creative unaffected)
 ntmdoors.msg.cognito_hazard_spectator=Cognito Hazard detected (spectators unaffected)
 ntmdoors.msg.cognito_hazard_protected=Cognito Hazard detected, Applying neural protections
+ntmdoors.msg.cognitive_dampener_owner=Only the owner can configure this dampener
+ntmdoors.msg.cognitive_dampener_keycard=Carry an Operator Keycard to configure this dampener

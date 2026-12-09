@@ -13,6 +13,8 @@ import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
@@ -35,7 +37,8 @@ public class BlockCognitiveDampener extends Block {
         setRegistryName(NTMDoors.MODID, "cognitive_dampener");
         setTranslationKey(NTMDoors.MODID + ".cognitive_dampener");
         setCreativeTab(NTMDoors.TAB);
-        setHardness(2.5F);
+        // Survival mining cannot remove it; the Breaker Relay Key and regular explosions can.
+        setBlockUnbreakable();
         setResistance(6F);
         setSoundType(SoundType.WOOD);
         // Match the Speaker: the recessed front and shallow details must not occlude neighbours.
@@ -73,9 +76,36 @@ public class BlockCognitiveDampener extends Block {
     @Override
     public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
         super.onBlockAdded(world, pos, state);
+        ensureTileEntity(world, pos, state);
+    }
+
+    /** Records the player who placed the dampener as its console owner. */
+    @Override
+    public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state,
+                                EntityLivingBase placer, ItemStack stack) {
+        super.onBlockPlacedBy(world, pos, state, placer, stack);
+        if (world.isRemote) return;
+        ensureTileEntity(world, pos, state);
+        if (!(placer instanceof EntityPlayer)) return;
+        TileEntity te = world.getTileEntity(pos);
+        if (te instanceof TileEntityCognitiveDampener) {
+            ((TileEntityCognitiveDampener) te).setOwner((EntityPlayer) placer);
+        }
+    }
+
+    private void ensureTileEntity(World world, BlockPos pos, IBlockState state) {
         if (world.isRemote || world.getTileEntity(pos) instanceof TileEntityCognitiveDampener) return;
         TileEntity tile = createTileEntity(world, state);
         if (tile != null) world.setTileEntity(pos, tile);
+    }
+
+    /** Owner and card checks happen on the server; the client only waits for the open packet. */
+    @Override
+    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state,
+                                    EntityPlayer player, EnumHand hand, EnumFacing side,
+                                    float hitX, float hitY, float hitZ) {
+        if (!world.isRemote) TileEntityCognitiveDampener.openConsole(player, world, pos);
+        return true;
     }
 
     /** Face the player, matching the Speaker and the supplied north-facing model. */

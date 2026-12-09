@@ -8,6 +8,7 @@ import com.ntmdoors.client.GuiDocumentsFolder;
 import com.ntmdoors.client.GuiEmancipationGrill;
 import com.ntmdoors.client.GuiKeycardViewer;
 import com.ntmdoors.client.GuiKeypadSecurityCode;
+import com.ntmdoors.client.GuiCognitiveDampener;
 import com.ntmdoors.client.GuiMonitor;
 import com.ntmdoors.client.GuiMotionSensor;
 import com.ntmdoors.client.GuiNotepad;
@@ -153,6 +154,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void openMotionSensorGui(BlockPos pos) {
         Minecraft.getMinecraft().displayGuiScreen(new GuiMotionSensor(pos));
+    }
+
+    @Override
+    public void openCognitiveDampenerGui(BlockPos pos) {
+        Minecraft.getMinecraft().displayGuiScreen(new GuiCognitiveDampener(pos));
     }
 
     @Override

@@ -5,6 +5,7 @@ import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockEmancipationGrill;
 import com.ntmdoors.network.MessageGrillAccess;
 import com.ntmdoors.network.ModNetwork;
+import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
 import com.ntmdoors.tile.TileEntityRedstoneGate;
 import com.ntmdoors.util.HeldItems;
@@ -62,6 +63,10 @@ public class ItemCreativeKeycard extends ItemRfidCard {
         }
 
         TileEntity te = world.getTileEntity(pos);
+        if (te instanceof TileEntityCognitiveDampener) {
+            if (!world.isRemote) TileEntityCognitiveDampener.openConsole(player, world, pos);
+            return EnumActionResult.SUCCESS;
+        }
         if (te instanceof TileEntityKeycardScanner) {
             if (world.isRemote) NTMDoors.proxy.openScannerKeysGui(pos);
             return EnumActionResult.SUCCESS;
@@ -80,8 +85,9 @@ public class ItemCreativeKeycard extends ItemRfidCard {
                 "Overrides every door, scanner and safe",
                 "regardless of type or binding state.",
                 "Sneak + Right Click a scanner for its console,",
-                "a Redstone Gate for its screen, or an",
-                "Emancipation Grill for its field console.");
+                "a Redstone Gate for its screen, a Cognitive",
+                "Dampener for its console, or an Emancipation",
+                "Grill for its field console.");
     }
 
     /** True when either hand holds a Creative Keycard. */

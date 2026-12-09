@@ -2,11 +2,22 @@
 package com.ntmdoors.tile;
 
 import com.ntmdoors.armor.SecurityShroudLogic;
+import com.ntmdoors.item.ItemCreativeKeycard;
+import com.ntmdoors.item.ItemOperatorKeycard;
+import com.ntmdoors.item.ItemRfidCard;
+import com.ntmdoors.network.MessageDampenerOpen;
+import com.ntmdoors.network.ModNetwork;
+import com.ntmdoors.util.Biometrics;
+import com.ntmdoors.util.HeldItems;
 import com.ntmdoors.util.ModSounds;
+import com.ntmdoors.util.PrivateKeys;
 
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.MobEffects;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.tileentity.TileEntity;
@@ -16,10 +27,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.Constants;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -27,16 +43,25 @@ import java.util.UUID;
 /**
  * Server-side controller for the Cognitive Dampener.
  *
- * <p>The dampener's area is the chunk column it occupies. While a player is inside, the six
+ * <p>The dampener's area is the chunk column it occupies. While a player is inside, the enabled
  * cognito-hazard effects are refreshed once per second with a ten-second duration, so they fade
  * after the player leaves. Creative and spectator players receive the warning and sound but no
  * effects. A full Security Shroud set bypasses the effects and plays the neural-protection
- * confirmation instead.</p>
+ * confirmation instead. Assigned private keys and biometric IDs also bypass the effects.</p>
  *
  * <p>Only the lowest-position dampener in a chunk runs the scan, so several dampeners in one
- * chunk cannot stack the effects or repeat the entry feedback.</p>
+ * chunk cannot stack the effects or repeat the entry feedback. The placer owns the dampener and
+ * is the only player, besides the Creative Keycard, who can open its console.</p>
  */
-public class TileEntityCognitiveDampener extends TileEntity implements ITickable {
+public class TileEntityCognitiveDampener extends TileEntitySynced implements ITickable {
+
+    public static final int EFFECT_BLINDNESS = 0;
+    public static final int EFFECT_SLOWNESS = 1;
+    public static final int EFFECT_MINING_FATIGUE = 2;
+    public static final int EFFECT_NAUSEA = 3;
+    public static final int EFFECT_WEAKNESS = 4;
+    public static final int EFFECT_HUNGER = 5;
+    public static final int EFFECT_COUNT = 6;
 
     /** Once per second is enough for a persistent effect and keeps the packet rate low. */
     private static final int SCAN_INTERVAL = 20;
@@ -52,11 +77,243 @@ public class TileEntityCognitiveDampener extends TileEntity implements ITickable
     private static final float IMPACT_VOLUME = 1.0F;
     private static final float GRANTED_VOLUME = 0.8F;
 
+    /** One enrolled identity: the UUID stored on a card plus the cached name to display. */
+    public static final class BiometricId {
+
+        public final String uuid;
+        public final String name;
+
+        public BiometricId(String uuid, String name) {
+            this.uuid = uuid;
+            this.name = name;
+        }
+    }
+
+    @Nullable
+    private UUID ownerId;
+    private String ownerName = "";
+    private boolean enabled = true;
+    private boolean matchHolder = true;
+    private boolean ignoreKeys;
+    private boolean ignoreIds;
+    private final boolean[] effects = new boolean[EFFECT_COUNT];
+    private final List<PrivateKeys.Key> assignedKeys = new ArrayList<>();
+    private final List<BiometricId> assignedIds = new ArrayList<>();
+
     private int scanTicks;
     /** Players currently inside the chunk, used for entry feedback only. */
     private final Set<UUID> playersInside = new HashSet<>();
     /** Players waiting for the delayed Shroud confirmation chime. */
     private final Map<UUID, Integer> pendingGrantedSounds = new HashMap<>();
+
+    public TileEntityCognitiveDampener() {
+        for (int i = 0; i < EFFECT_COUNT; i++) effects[i] = true;
+    }
+
+    // ------------------------------------------------------------ ownership / console
+
+    @Nullable
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    /** True when this player owns the dampener, or when the dampener has no recorded owner. */
+    public boolean isOwnedBy(@Nullable EntityPlayer player) {
+        return player != null && (ownerId == null || ownerId.equals(player.getUniqueID()));
+    }
+
+    /** Server side: records the player who placed this dampener. */
+    public void setOwner(@Nullable EntityPlayer player) {
+        if (world == null || world.isRemote || player == null || ownerId != null) return;
+        ownerId = player.getUniqueID();
+        ownerName = player.getName();
+        sync();
+    }
+
+    /** True when the player may open this dampener's console. */
+    public boolean hasConsoleAccess(@Nullable EntityPlayer player) {
+        if (player == null) return false;
+        if (ItemCreativeKeycard.isHeldBy(player)) return true;
+        return isOwnedBy(player) && hasOperatorCard(player);
+    }
+
+    /** True when an Operator Keycard, including the biometric variant, is anywhere in the inventory. */
+    private static boolean hasOperatorCard(@Nullable EntityPlayer player) {
+        return player != null
+                && !HeldItems.findInInventory(player, ItemOperatorKeycard.class).isEmpty();
+    }
+
+    /**
+     * Server side: opens the console if the player is the owner and carries an Operator Keycard,
+     * or holds the Creative Keycard. Called from the block click and the card's sneak-right-click
+     * path, so both routes share the same ownership and card checks.
+     */
+    public static void openConsole(@Nullable EntityPlayer player, @Nullable World world,
+                                   @Nullable BlockPos pos) {
+        if (world == null || world.isRemote || player == null || pos == null) return;
+        if (ItemCreativeKeycard.isHeldBy(player)) {
+            sendOpen(player, pos);
+            return;
+        }
+
+        if (!(world.getTileEntity(pos) instanceof TileEntityCognitiveDampener)) return;
+        TileEntityCognitiveDampener dampener =
+                (TileEntityCognitiveDampener) world.getTileEntity(pos);
+        if (!dampener.isOwnedBy(player)) {
+            player.sendStatusMessage(new TextComponentTranslation(
+                    "ntmdoors.msg.cognitive_dampener_owner"), true);
+            return;
+        }
+        if (!hasOperatorCard(player)) {
+            player.sendStatusMessage(new TextComponentTranslation(
+                    "ntmdoors.msg.cognitive_dampener_keycard"), true);
+            return;
+        }
+        sendOpen(player, pos);
+    }
+
+    private static void sendOpen(EntityPlayer player, BlockPos pos) {
+        if (player instanceof EntityPlayerMP) {
+            ModNetwork.INSTANCE.sendTo(new MessageDampenerOpen(pos), (EntityPlayerMP) player);
+        }
+    }
+
+    // ------------------------------------------------------------ key / identity assignment
+
+    public List<PrivateKeys.Key> getAssignedKeys() {
+        return Collections.unmodifiableList(assignedKeys);
+    }
+
+    public boolean hasAssignedKey(String serial) {
+        for (PrivateKeys.Key key : assignedKeys) {
+            if (key.serial.equals(serial)) return true;
+        }
+        return false;
+    }
+
+    /** Server side: adds a key copied from the operator's card. */
+    public boolean assignKey(PrivateKeys.Key key) {
+        if (world == null || world.isRemote || key == null || key.serial.isEmpty()) return false;
+        if (hasAssignedKey(key.serial)) return false;
+        assignedKeys.add(key);
+        sync();
+        return true;
+    }
+
+    /** Server side: removes a key by serial. */
+    public boolean unassignKey(String serial) {
+        if (world == null || world.isRemote || serial == null) return false;
+        for (int i = 0; i < assignedKeys.size(); i++) {
+            if (assignedKeys.get(i).serial.equals(serial)) {
+                assignedKeys.remove(i);
+                sync();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<BiometricId> getAssignedIds() {
+        return Collections.unmodifiableList(assignedIds);
+    }
+
+    public boolean hasAssignedId(String uuid) {
+        for (BiometricId id : assignedIds) {
+            if (id.uuid.equals(uuid)) return true;
+        }
+        return false;
+    }
+
+    /** Server side: adds an identity copied from the operator's card. */
+    public boolean assignId(BiometricId id) {
+        if (world == null || world.isRemote || id == null || id.uuid.isEmpty()) return false;
+        if (hasAssignedId(id.uuid)) return false;
+        assignedIds.add(id);
+        sync();
+        return true;
+    }
+
+    /** Server side: removes an identity by UUID. */
+    public boolean unassignId(String uuid) {
+        if (world == null || world.isRemote || uuid == null) return false;
+        for (int i = 0; i < assignedIds.size(); i++) {
+            if (assignedIds.get(i).uuid.equals(uuid)) {
+                assignedIds.remove(i);
+                sync();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------ options
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    /** Server side: master switch. Turning it on refreshes entry feedback for players inside. */
+    public boolean setEnabled(boolean value) {
+        if (world == null || world.isRemote || enabled == value) return false;
+        enabled = value;
+        playersInside.clear();
+        pendingGrantedSounds.clear();
+        sync();
+        return true;
+    }
+
+    public boolean isMatchHolder() {
+        return matchHolder;
+    }
+
+    public boolean setMatchHolder(boolean value) {
+        if (world == null || world.isRemote || matchHolder == value) return false;
+        matchHolder = value;
+        sync();
+        return true;
+    }
+
+    public boolean isIgnoreKeys() {
+        return ignoreKeys;
+    }
+
+    public boolean setIgnoreKeys(boolean value) {
+        if (world == null || world.isRemote || ignoreKeys == value) return false;
+        ignoreKeys = value;
+        sync();
+        return true;
+    }
+
+    public boolean isIgnoreIds() {
+        return ignoreIds;
+    }
+
+    public boolean setIgnoreIds(boolean value) {
+        if (world == null || world.isRemote || ignoreIds == value) return false;
+        ignoreIds = value;
+        sync();
+        return true;
+    }
+
+    public boolean isEffectEnabled(int effect) {
+        return effect >= 0 && effect < EFFECT_COUNT && effects[effect];
+    }
+
+    public boolean setEffectEnabled(int effect, boolean value) {
+        if (world == null || world.isRemote || effect < 0 || effect >= EFFECT_COUNT
+                || effects[effect] == value) {
+            return false;
+        }
+        effects[effect] = value;
+        sync();
+        return true;
+    }
+
+    // ------------------------------------------------------------ ticking / area scan
 
     @Override
     public void update() {
@@ -78,6 +335,11 @@ public class TileEntityCognitiveDampener extends TileEntity implements ITickable
     }
 
     private void scanPlayers() {
+        if (!enabled) {
+            playersInside.clear();
+            return;
+        }
+
         int chunkX = pos.getX() >> 4;
         int chunkZ = pos.getZ() >> 4;
         Set<UUID> present = new HashSet<>();
@@ -117,20 +379,46 @@ public class TileEntityCognitiveDampener extends TileEntity implements ITickable
     }
 
     private void applyEffects(EntityPlayer player) {
-        if (player.isCreative() || player.isSpectator()) return;
+        if (!enabled || player.isCreative() || player.isSpectator()) return;
         if (SecurityShroudLogic.hasFullSet(player)) return;
+        if (bypassesWithKey(player)) return;
 
-        addEffect(player, MobEffects.BLINDNESS);
-        addEffect(player, MobEffects.SLOWNESS);
-        addEffect(player, MobEffects.MINING_FATIGUE);
-        addEffect(player, MobEffects.NAUSEA);
-        addEffect(player, MobEffects.WEAKNESS);
-        addEffect(player, MobEffects.HUNGER);
+        if (effects[EFFECT_BLINDNESS]) addEffect(player, MobEffects.BLINDNESS);
+        if (effects[EFFECT_SLOWNESS]) addEffect(player, MobEffects.SLOWNESS);
+        if (effects[EFFECT_MINING_FATIGUE]) addEffect(player, MobEffects.MINING_FATIGUE);
+        if (effects[EFFECT_NAUSEA]) addEffect(player, MobEffects.NAUSEA);
+        if (effects[EFFECT_WEAKNESS]) addEffect(player, MobEffects.WEAKNESS);
+        if (effects[EFFECT_HUNGER]) addEffect(player, MobEffects.HUNGER);
     }
 
     private static void addEffect(EntityPlayer player, Potion potion) {
         player.addPotionEffect(new PotionEffect(potion, EFFECT_DURATION, MAX_EFFECT_AMPLIFIER,
                 false, false));
+    }
+
+    /** Standard card logic: assigned keys and IDs bypass the field unless their option is off. */
+    private boolean bypassesWithKey(EntityPlayer player) {
+        if (ItemCreativeKeycard.isHeldBy(player)) return true;
+        for (ItemStack stack : player.inventory.mainInventory) {
+            if (grantsAccess(stack, player)) return true;
+        }
+        return grantsAccess(player.getHeldItemOffhand(), player);
+    }
+
+    private boolean grantsAccess(ItemStack stack, EntityPlayer player) {
+        if (stack.isEmpty() || !(stack.getItem() instanceof ItemRfidCard)) return false;
+        if (matchHolder && !ignoreIds && Biometrics.isBound(stack)
+                && !Biometrics.isOwnedBy(stack, player)) {
+            return false;
+        }
+        if (!ignoreKeys) {
+            for (PrivateKeys.Key key : PrivateKeys.get(stack)) {
+                if (hasAssignedKey(key.serial)) return true;
+            }
+        }
+        if (ignoreIds || !Biometrics.isBound(stack)) return false;
+        if (!hasAssignedId(Biometrics.ownerUuid(stack))) return false;
+        return !matchHolder || Biometrics.isOwnedBy(stack, player);
     }
 
     private void playImpact(EntityPlayer player) {
@@ -166,9 +454,92 @@ public class TileEntityCognitiveDampener extends TileEntity implements ITickable
         player.sendStatusMessage(message, true);
     }
 
-    /** A facing change must not recreate the controller and replay every entry message. */
+    // ------------------------------------------------------------ persistence / sync
+
     @Override
-    public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newState) {
-        return oldState.getBlock() != newState.getBlock();
+    public NBTTagCompound writeToNBT(NBTTagCompound tag) {
+        super.writeToNBT(tag);
+        tag.setString("owner", ownerId == null ? "" : ownerId.toString());
+        tag.setString("ownerName", ownerName);
+        tag.setBoolean("enabled", enabled);
+        tag.setBoolean("matchHolder", matchHolder);
+        tag.setBoolean("ignoreKeys", ignoreKeys);
+        tag.setBoolean("ignoreIds", ignoreIds);
+        tag.setBoolean("effectBlindness", effects[EFFECT_BLINDNESS]);
+        tag.setBoolean("effectSlowness", effects[EFFECT_SLOWNESS]);
+        tag.setBoolean("effectMiningFatigue", effects[EFFECT_MINING_FATIGUE]);
+        tag.setBoolean("effectNausea", effects[EFFECT_NAUSEA]);
+        tag.setBoolean("effectWeakness", effects[EFFECT_WEAKNESS]);
+        tag.setBoolean("effectHunger", effects[EFFECT_HUNGER]);
+        tag.setTag("assignedKeys", PrivateKeys.toList(assignedKeys));
+        tag.setTag("assignedIds", encodeIds());
+        return tag;
+    }
+
+    /** The owner stays server-side; clients only need the assignment lists and toggles. */
+    @Override
+    protected NBTTagCompound writeSyncTag(NBTTagCompound tag) {
+        writeToNBT(tag);
+        tag.removeTag("owner");
+        tag.removeTag("ownerName");
+        return tag;
+    }
+
+    private NBTTagList encodeIds() {
+        NBTTagList list = new NBTTagList();
+        for (BiometricId id : assignedIds) {
+            NBTTagCompound entry = new NBTTagCompound();
+            entry.setString("Id", id.uuid);
+            entry.setString("Name", id.name);
+            list.appendTag(entry);
+        }
+        return list;
+    }
+
+    private void readIds(NBTTagCompound tag) {
+        assignedIds.clear();
+        if (!tag.hasKey("assignedIds", Constants.NBT.TAG_LIST)) return;
+        NBTTagList list = tag.getTagList("assignedIds", Constants.NBT.TAG_COMPOUND);
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound entry = list.getCompoundTagAt(i);
+            String uuid = entry.getString("Id");
+            if (uuid.isEmpty()) continue;
+            assignedIds.add(new BiometricId(uuid, entry.getString("Name")));
+        }
+    }
+
+    @Override
+    public void readFromNBT(NBTTagCompound tag) {
+        super.readFromNBT(tag);
+        ownerId = null;
+        String owner = tag.getString("owner");
+        if (!owner.isEmpty()) {
+            try {
+                ownerId = UUID.fromString(owner);
+            } catch (IllegalArgumentException ignored) {
+                // Treat a malformed owner as ownerless instead of losing the whole device.
+            }
+        }
+        ownerName = tag.getString("ownerName");
+        enabled = !tag.hasKey("enabled") || tag.getBoolean("enabled");
+        matchHolder = !tag.hasKey("matchHolder") || tag.getBoolean("matchHolder");
+        ignoreKeys = tag.getBoolean("ignoreKeys");
+        ignoreIds = tag.getBoolean("ignoreIds");
+        effects[EFFECT_BLINDNESS] =
+                !tag.hasKey("effectBlindness") || tag.getBoolean("effectBlindness");
+        effects[EFFECT_SLOWNESS] =
+                !tag.hasKey("effectSlowness") || tag.getBoolean("effectSlowness");
+        effects[EFFECT_MINING_FATIGUE] =
+                !tag.hasKey("effectMiningFatigue") || tag.getBoolean("effectMiningFatigue");
+        effects[EFFECT_NAUSEA] =
+                !tag.hasKey("effectNausea") || tag.getBoolean("effectNausea");
+        effects[EFFECT_WEAKNESS] =
+                !tag.hasKey("effectWeakness") || tag.getBoolean("effectWeakness");
+        effects[EFFECT_HUNGER] =
+                !tag.hasKey("effectHunger") || tag.getBoolean("effectHunger");
+        assignedKeys.clear();
+        assignedKeys.addAll(PrivateKeys.fromList(
+                tag.getTagList("assignedKeys", Constants.NBT.TAG_COMPOUND)));
+        readIds(tag);
     }
 }

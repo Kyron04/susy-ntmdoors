@@ -232,7 +232,13 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   seconds, so the effects fade after leaving. Creative and spectator players are unaffected but
   still see the warning and hear the impact. A full Security Shroud set bypasses the effects and
   plays the neural-protection message and confirmation chime instead. The warning and impact play
-  once per entry; several dampeners in one chunk do not stack.
+  once per entry; several dampeners in one chunk do not stack. The placer owns the dampener; only
+  the owner carrying an Operator or Biometric Operator Keycard, or a Creative Keycard, can open
+  its console. The console assigns private keys and biometric IDs from that card and carries the
+  Enabled, Match user, Ignore private keys, Ignore biometric IDs and six status-effect toggles.
+  Assigned keys and IDs bypass the effects under the same holder rules as the Keycard Scanner.
+  Survival mining cannot remove the dampener; the Breaker Relay Key can break an owned dampener,
+  and regular explosives still destroy it.
 * Motion Sensor (`ntmdoors:motion_sensor`): a compact 8x8x1.375 surface-mounted PIR housing with an
   off-white body, charcoal bezel, ringed concentric Fresnel lens and one status LED with four
   colours. It can be placed on floors, walls and ceilings; the clicked face becomes the lens

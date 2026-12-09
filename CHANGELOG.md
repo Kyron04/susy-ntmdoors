@@ -37,7 +37,11 @@ FEATURES
   categories. Every category defaults to enabled.
 - Added the Cognitive Dampener, a light-grey speaker-cabinet block. It applies Blindness,
   Slowness, Mining Fatigue, Nausea, Weakness and Hunger to players in its chunk, with entry
-  feedback and a Security Shroud bypass; creative and spectator players are unaffected.
+  feedback and a Security Shroud bypass; creative and spectator players are unaffected. The placer
+  owns it; its console assigns private keys and biometric IDs and exposes Enabled, Match user,
+  Ignore private keys, Ignore biometric IDs and six status-effect toggles. Assigned keys and IDs
+  bypass the field. Survival mining cannot remove it; the Breaker Relay Key and regular explosives
+  can.
 FIXES
 - Copying and pasting a multiblock door with WorldEdit now re-binds the copied cells to the
   pasted core. Breaking a pasted cell no longer dismantles the original door.

@@ -2,11 +2,13 @@
 package com.ntmdoors.item;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.block.BlockCognitiveDampener;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockEmancipationGrill;
 import com.ntmdoors.network.MessageBreakerPrompt;
 import com.ntmdoors.network.ModNetwork;
 import com.ntmdoors.tile.TileEntityBiometricSafe;
+import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
 import com.ntmdoors.tile.TileEntitySafe;
@@ -42,6 +44,7 @@ public class ItemBreakerRelayKey extends Item {
     private static final int TARGET_DOOR = 1;
     private static final int TARGET_SAFE = 2;
     private static final int TARGET_GRILL = 3;
+    private static final int TARGET_DAMPENER = 4;
 
     public ItemBreakerRelayKey() {
         setRegistryName(NTMDoors.MODID, "breaker_relay_key");
@@ -120,6 +123,14 @@ public class ItemBreakerRelayKey extends Item {
             return world.destroyBlock(grill.getPos(), true);
         }
 
+        if (target.type == TARGET_DAMPENER) {
+            TileEntity te = world.getTileEntity(target.breakPos);
+            if (!(te instanceof TileEntityCognitiveDampener)) return false;
+            TileEntityCognitiveDampener dampener = (TileEntityCognitiveDampener) te;
+            if (dampener.getOwnerId() != null && !dampener.isOwnedBy(player)) return false;
+            return world.destroyBlock(dampener.getPos(), true);
+        }
+
         TileEntity te = world.getTileEntity(target.breakPos);
         if (!(te instanceof TileEntitySafe)) return false;
         TileEntitySafe safe = (TileEntitySafe) te;
@@ -140,6 +151,7 @@ public class ItemBreakerRelayKey extends Item {
             return world.getTileEntity(grill.corePos(pos, state))
                     instanceof TileEntityEmancipationGrill;
         }
+        if (state.getBlock() instanceof BlockCognitiveDampener) return true;
         return world.getTileEntity(pos) instanceof TileEntitySafe;
     }
 
@@ -165,6 +177,9 @@ public class ItemBreakerRelayKey extends Item {
         }
 
         TileEntity te = world.getTileEntity(clicked);
+        if (te instanceof TileEntityCognitiveDampener) {
+            return new Target(clicked, clicked, "Cognitive Dampener", TARGET_DAMPENER);
+        }
         if (te instanceof TileEntitySafe) {
             String label = te instanceof TileEntityBiometricSafe ? "Biometric Safe" : "Safe";
             return new Target(clicked, clicked, label, TARGET_SAFE);
@@ -204,6 +219,11 @@ public class ItemBreakerRelayKey extends Item {
                         ((TileEntityEmancipationGrill) te).getSecurityCore();
                 return security.getOwnerId() == null || security.isOwnedBy(player);
             }
+            if (type == TARGET_DAMPENER) {
+                return te instanceof TileEntityCognitiveDampener
+                        && (((TileEntityCognitiveDampener) te).getOwnerId() == null
+                        || ((TileEntityCognitiveDampener) te).isOwnedBy(player));
+            }
             return te instanceof TileEntitySafe && ((TileEntitySafe) te).isOwnedBy(player);
         }
     }
@@ -214,7 +234,8 @@ public class ItemBreakerRelayKey extends Item {
                                ITooltipFlag flag) {
         Names.addDescription(tooltip,
                 "Breaks ownerless security doors and grills,",
-                "and doors, safes or grills you own.",
+                "and doors, safes, grills or cognitive",
+                "dampeners you own.",
                 "Sneak + Right Click a target,",
                 "then confirm the break.");
     }

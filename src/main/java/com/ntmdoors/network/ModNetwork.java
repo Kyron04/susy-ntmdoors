@@ -104,6 +104,12 @@ public final class ModNetwork {
                 MessageGrillBindStart.class, 45, Side.SERVER);
         INSTANCE.registerMessage(MessageGrillBindStartResult.Handler.class,
                 MessageGrillBindStartResult.class, 46, Side.CLIENT);
+        INSTANCE.registerMessage(MessageDampenerOpen.Handler.class,
+                MessageDampenerOpen.class, 47, Side.CLIENT);
+        INSTANCE.registerMessage(MessageDampenerKey.Handler.class,
+                MessageDampenerKey.class, 48, Side.SERVER);
+        INSTANCE.registerMessage(MessageDampenerOption.Handler.class,
+                MessageDampenerOption.class, 49, Side.SERVER);
     }
 
     private ModNetwork() {

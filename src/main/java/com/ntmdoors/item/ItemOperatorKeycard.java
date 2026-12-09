@@ -5,6 +5,7 @@ import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockEmancipationGrill;
 import com.ntmdoors.network.MessageGrillAccess;
 import com.ntmdoors.network.ModNetwork;
+import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
 import com.ntmdoors.tile.TileEntityRedstoneGate;
 import com.ntmdoors.util.Biometrics;
@@ -81,6 +82,10 @@ public class ItemOperatorKeycard extends ItemRfidCard {
         }
 
         TileEntity te = world.getTileEntity(pos);
+        if (te instanceof TileEntityCognitiveDampener) {
+            if (!world.isRemote) TileEntityCognitiveDampener.openConsole(player, world, pos);
+            return EnumActionResult.SUCCESS;
+        }
         if (te instanceof TileEntityRedstoneGate) {
             if (world.isRemote) NTMDoors.proxy.openRedstoneGateGui(pos);
             return EnumActionResult.SUCCESS;
@@ -134,8 +139,9 @@ public class ItemOperatorKeycard extends ItemRfidCard {
                 "to scanners bound to doors.",
                 "Sneak + Right Click a bound scanner to set",
                 "its security code, a Redstone Gate to",
-                "open its settings, or an Emancipation Grill",
-                "you own to open its console.");
+                "open its settings, a Cognitive Dampener",
+                "you own to open its console, or an",
+                "Emancipation Grill you own for its console.");
         PrivateKeys.addTooltip(tooltip, stack);
         Biometrics.addOwnerIfBound(tooltip, stack);
     }
