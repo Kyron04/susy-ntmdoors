@@ -5,7 +5,10 @@ import com.ntmdoors.NTMDoors;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -49,22 +52,34 @@ public class PotionChaos extends Potion {
     @Override
     @SideOnly(Side.CLIENT)
     public void renderInventoryEffect(PotionEffect effect, Gui gui, int x, int y, float z) {
-        drawIcon(gui, x + 7, y + 8);
+        drawIcon(x + 7, y + 8);
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void renderHUDEffect(PotionEffect effect, Gui gui, int x, int y, float z, float alpha) {
-        drawIcon(gui, x + 4, y + 4);
+        drawIcon(x + 4, y + 4);
     }
 
+    /**
+     * The vanilla {@code Gui.drawTexturedModalRect} helper assumes a 256x256 atlas, which would
+     * sample only the top-left corner of this 16x16 icon. Draw the quad directly with 0..1 UVs.
+     */
     @SideOnly(Side.CLIENT)
-    private static void drawIcon(Gui gui, int x, int y) {
+    private static void drawIcon(int x, int y) {
         Gui.drawRect(x - 1, y - 1, x + 17, y + 17, 0x80000000);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-        Minecraft.getMinecraft().getTextureManager().bindTexture(ICON);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        gui.drawTexturedModalRect(x, y, 0, 0, 16, 16);
+        Minecraft.getMinecraft().getTextureManager().bindTexture(ICON);
+
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(7, DefaultVertexFormats.POSITION_TEX);
+        buffer.pos(x, y + 16, 0.0D).tex(0.0D, 1.0D).endVertex();
+        buffer.pos(x + 16, y + 16, 0.0D).tex(1.0D, 1.0D).endVertex();
+        buffer.pos(x + 16, y, 0.0D).tex(1.0D, 0.0D).endVertex();
+        buffer.pos(x, y, 0.0D).tex(0.0D, 0.0D).endVertex();
+        tessellator.draw();
     }
 }
