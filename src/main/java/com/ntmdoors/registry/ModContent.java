@@ -114,7 +114,7 @@ public class ModContent {
     public static final BlockBiometricSafe BIOMETRIC_SAFE = new BlockBiometricSafe();
     public static final BlockRedstoneGate REDSTONE_GATE = new BlockRedstoneGate();
     public static final BlockSpeaker SPEAKER = new BlockSpeaker();
-    /** Light-grey speaker cabinet; decorative until the sonic-pulse behavior is added. */
+    /** Light-grey speaker cabinet; its tile entity applies the cognito-hazard effects in its chunk. */
     public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
     public static final BlockMotionSensor MOTION_SENSOR = new BlockMotionSensor();
     /** Bedrock-hard machine that converts hard UHPC to panels in a 16x16 chunk area. */

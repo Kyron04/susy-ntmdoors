@@ -495,3 +495,7 @@ tile.ntmdoors.circular_vault_door.name=Bank Vault Door
 tile.ntmdoors.circular_vault_door_locked.name=Bank Vault Door (Locked)
 tile.ntmdoors.circular_vault_door_security.name=Bank Vault Door (Security)
 tile.ntmdoors.cognitive_dampener.name=Cognitive Dampener
+ntmdoors.msg.cognito_hazard=Cognito Hazard detected
+ntmdoors.msg.cognito_hazard_creative=Cognito Hazard detected (creative unaffected)
+ntmdoors.msg.cognito_hazard_spectator=Cognito Hazard detected (spectators unaffected)
+ntmdoors.msg.cognito_hazard_protected=Cognito Hazard detected, Applying neural protections

@@ -227,8 +227,12 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   when the wireless signal ends and is used while `Remain active` is off. `Remain active` starts
   off, matching the old signal-following behavior.
 * Cognitive Dampener (`ntmdoors:cognitive_dampener`): a light-grey speaker cabinet with the same
-  shape and facing as the Speaker. It is decorative for now; the sonic-pulse behavior is not
-  implemented yet.
+  shape and facing as the Speaker. While a player is in its chunk, it refreshes Blindness,
+  Slowness, Mining Fatigue, Nausea, Weakness and Hunger at the maximum safe amplifier for ten
+  seconds, so the effects fade after leaving. Creative and spectator players are unaffected but
+  still see the warning and hear the impact. A full Security Shroud set bypasses the effects and
+  plays the neural-protection message and confirmation chime instead. The warning and impact play
+  once per entry; several dampeners in one chunk do not stack.
 * Motion Sensor (`ntmdoors:motion_sensor`): a compact 8x8x1.375 surface-mounted PIR housing with an
   off-white body, charcoal bezel, ringed concentric Fresnel lens and one status LED with four
   colours. It can be placed on floors, walls and ceilings; the clicked face becomes the lens

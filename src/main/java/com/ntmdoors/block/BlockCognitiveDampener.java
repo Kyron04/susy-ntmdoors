@@ -2,6 +2,7 @@
 package com.ntmdoors.block;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.tile.TileEntityCognitiveDampener;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHorizontal;
@@ -12,15 +13,18 @@ import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import javax.annotation.Nullable;
+
 /**
- * 1x1x1 light-grey speaker cabinet. It is decorative for now; the sonic-pulse behavior is not
- * implemented yet. Shape, placement and support behavior match the Speaker.
+ * 1x1x1 light-grey speaker cabinet. Its tile entity applies the cognito-hazard effects to players
+ * in the chunk it occupies; shape, placement and support behavior match the Speaker.
  */
 public class BlockCognitiveDampener extends Block {
 
@@ -52,6 +56,26 @@ public class BlockCognitiveDampener extends Block {
     @Override
     public int getMetaFromState(IBlockState state) {
         return state.getValue(FACING).getHorizontalIndex();
+    }
+
+    @Override
+    public boolean hasTileEntity(IBlockState state) {
+        return true;
+    }
+
+    @Nullable
+    @Override
+    public TileEntity createTileEntity(World world, IBlockState state) {
+        return new TileEntityCognitiveDampener();
+    }
+
+    /** Adds the controller to a block placed before the tile entity existed. */
+    @Override
+    public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
+        super.onBlockAdded(world, pos, state);
+        if (world.isRemote || world.getTileEntity(pos) instanceof TileEntityCognitiveDampener) return;
+        TileEntity tile = createTileEntity(world, state);
+        if (tile != null) world.setTileEntity(pos, tile);
     }
 
     /** Face the player, matching the Speaker and the supplied north-facing model. */

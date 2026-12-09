@@ -16,6 +16,7 @@ import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityDoorPart;
 import com.ntmdoors.tile.TileEntityBiometricSafe;
+import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
 import com.ntmdoors.tile.TileEntityKeycardProgrammer;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
@@ -54,6 +55,7 @@ public class CommonProxy {
         registerTileEntity(TileEntityBiometricSafe.class, "biometric_safe");
         registerTileEntity(TileEntityRedstoneGate.class, "redstone_gate");
         registerTileEntity(TileEntitySpeaker.class, "speaker");
+        registerTileEntity(TileEntityCognitiveDampener.class, "cognitive_dampener");
         registerTileEntity(TileEntityMotionSensor.class, "motion_sensor");
         registerTileEntity(TileEntityMonitorDesk.class, "monitor_desk");
         registerTileEntity(TileEntitySpatialDisrupter.class, "spatial_disrupter");

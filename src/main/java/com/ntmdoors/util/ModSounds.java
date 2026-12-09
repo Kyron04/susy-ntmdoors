@@ -37,6 +37,8 @@ public final class ModSounds {
     public static final SoundEvent SPEAKER_FACILITY = create("speaker_facility");
     public static final SoundEvent SPEAKER_INDUSTRIAL = create("speaker_industrial");
     public static final SoundEvent SPEAKER_EAS = create("speaker_eas");
+    /** Cognitive Dampener entry impact. */
+    public static final SoundEvent COGNITIVE_DAMPENER_IMPACT = create("cognitive_dampener_impact");
     /** Speaker sound choices, in the order shown by the screen. */
     public static final List<SoundEvent> SPEAKER_SOUNDS = Collections.unmodifiableList(Arrays.asList(
             SPEAKER_AIR_RAID, SPEAKER_FACILITY, SPEAKER_INDUSTRIAL, SPEAKER_EAS));
@@ -46,7 +48,8 @@ public final class ModSounds {
             SCANNER_BUTTON3, SCANNER_BUTTON8, SCANNER_BELL1, BUTTON9, GUI_CLICK,
             THERMITE_BEEP, THERMITE_EXPLOSION,
             EMANCIPATION_START, EMANCIPATION_LOOP, EMANCIPATION_SHUTDOWN, EMANCIPATION_DISINTEGRATE,
-            SPEAKER_AIR_RAID, SPEAKER_FACILITY, SPEAKER_INDUSTRIAL, SPEAKER_EAS));
+            SPEAKER_AIR_RAID, SPEAKER_FACILITY, SPEAKER_INDUSTRIAL, SPEAKER_EAS,
+            COGNITIVE_DAMPENER_IMPACT));
 
     private ModSounds() {
     }

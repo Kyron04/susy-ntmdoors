@@ -190,5 +190,11 @@
     "sounds": [
       "ntmdoors:emancipation/disintegrate"
     ]
+  },
+  "cognitive_dampener_impact": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:cognitive_dampener/impact"
+    ]
   }
 }
