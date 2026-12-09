@@ -3,6 +3,7 @@ package com.ntmdoors.registry;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockDoorGeneric;
+import com.ntmdoors.config.RecipeConfig;
 import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.door.DoorDecls;
 
@@ -25,14 +26,16 @@ public final class ModRecipes {
     }
 
     public static void register(RegistryEvent.Register<IRecipe> e) {
-        components(e);
-        keysAndCards(e);
-        toolsAndSecurity(e);
-        monitorsAndDesks(e);
-        utilities(e);
-        officeDoors(e);
-        industrialDoors(e);
-        remainingDoors(e);
+        if (RecipeConfig.areComponentRecipesEnabled()) components(e);
+        if (RecipeConfig.areCardAndKeyRecipesEnabled()) keysAndCards(e);
+        if (RecipeConfig.areDeviceRecipesEnabled()) devices(e);
+        if (RecipeConfig.areMonitorRecipesEnabled()) monitors(e);
+        if (RecipeConfig.areToolRecipesEnabled()) tools(e);
+        if (RecipeConfig.areDoorRecipesEnabled()) {
+            officeDoors(e);
+            industrialDoors(e);
+            remainingDoors(e);
+        }
     }
 
     private static void components(RegistryEvent.Register<IRecipe> e) {
@@ -75,13 +78,13 @@ public final class ModRecipes {
         shaped(e, "documents_folder", new ItemStack(ModContent.DOCUMENTS_FOLDER),
                 "LLL", "LBL", "LLL",
                 'L', Items.LEATHER, 'B', Items.BOOK);
-    }
-
-    private static void toolsAndSecurity(RegistryEvent.Register<IRecipe> e) {
         shapeless(e, "safe_binding_key", new ItemStack(ModContent.SAFE_BINDING_KEY),
                 ModContent.CIRCUIT_BOARD, ModContent.ID_CHIP, "dyeGreen");
         shapeless(e, "terminal_backup_key", new ItemStack(ModContent.TERMINAL_BACKUP_KEY),
                 ModContent.UNCASED_USB, ModContent.CIRCUIT_BOARD, Items.REDSTONE, "dyeBlack");
+    }
+
+    private static void devices(RegistryEvent.Register<IRecipe> e) {
         shaped(e, "redstone_gate", new ItemStack(ModContent.REDSTONE_GATE),
                 "I I", "RCR", "I I",
                 'I', Items.IRON_INGOT, 'R', Items.REDSTONE, 'C', ModContent.CIRCUIT_BOARD);
@@ -99,15 +102,15 @@ public final class ModRecipes {
                 'I', Items.IRON_INGOT, 'C', Blocks.CHEST, 'B', ModContent.CIRCUIT_BOARD);
         shapeless(e, "biometric_safe", new ItemStack(ModContent.BIOMETRIC_SAFE),
                 ModContent.SAFE, Items.NAME_TAG);
-    }
-
-    private static void monitorsAndDesks(RegistryEvent.Register<IRecipe> e) {
         shaped(e, "speaker", new ItemStack(ModContent.SPEAKER),
                 "I I", " N ", " C ",
                 'I', Items.IRON_INGOT, 'N', Blocks.NOTEBLOCK, 'C', ModContent.CIRCUIT_BOARD);
         shaped(e, "motion_sensor", new ItemStack(ModContent.MOTION_SENSOR),
                 "G G", " C ", " R ",
                 'G', Blocks.GLASS_PANE, 'C', ModContent.CIRCUIT_BOARD, 'R', Items.REDSTONE);
+    }
+
+    private static void monitors(RegistryEvent.Register<IRecipe> e) {
         shaped(e, "monitor_setup", new ItemStack(ModContent.MONITOR_SETUP),
                 "SSS", "SCS", "WWW",
                 'S', ModContent.MONITOR_SCREEN, 'C', ModContent.CIRCUIT_BOARD, 'W', "plankWood");
@@ -142,7 +145,7 @@ public final class ModRecipes {
                 ModContent.SINGLE_DESK, ModContent.SINGLE_DESK, ModContent.SINGLE_DESK);
     }
 
-    private static void utilities(RegistryEvent.Register<IRecipe> e) {
+    private static void tools(RegistryEvent.Register<IRecipe> e) {
         shaped(e, "thermite_charge", new ItemStack(ModContent.THERMITE_CHARGE),
                 "I I", "RGR", "I I",
                 'I', Items.IRON_INGOT, 'R', Items.REDSTONE, 'G', Items.GUNPOWDER);
@@ -186,6 +189,7 @@ public final class ModRecipes {
         shaped(e, decl.name, doorStack(decl, BlockDoorGeneric.Variant.NORMAL),
                 "W W", middle, "W W",
                 'W', frame, 'D', door);
+        if (!RecipeConfig.areDoorUpgradeRecipesEnabled()) return;
         shaped(e, decl.name + "_locked", doorStack(decl, BlockDoorGeneric.Variant.LOCKED),
                 "WRW", middle, "WRW",
                 'W', frame, 'D', door, 'R', Items.REDSTONE);
@@ -243,6 +247,7 @@ public final class ModRecipes {
     }
 
     private static void doorUpgrades(RegistryEvent.Register<IRecipe> e, DoorDecl decl) {
+        if (!RecipeConfig.areDoorUpgradeRecipesEnabled()) return;
         shapeless(e, decl.name + "_locked", doorStack(decl, BlockDoorGeneric.Variant.LOCKED),
                 doorStack(decl, BlockDoorGeneric.Variant.NORMAL), Items.REDSTONE, Items.REDSTONE);
         shapeless(e, decl.name + "_security", doorStack(decl, BlockDoorGeneric.Variant.SECURITY),

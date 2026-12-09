@@ -2,6 +2,7 @@
 package com.ntmdoors.concrete;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.config.RecipeConfig;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -46,6 +47,7 @@ public final class ConcreteRecipes {
     }
 
     public static void register(RegistryEvent.Register<IRecipe> e) {
+        if (!RecipeConfig.areConcreteRecipesEnabled()) return;
         baseRecipes(e);
         blockRecipes(e);
         coloredRecipes(e);

@@ -32,6 +32,9 @@ FEATURES
 - Added the Aperture Science Keycard, a standard RFID card using the supplied orange/blue sprite.
   It shows "We're making science!" and behaves like the other colour cards, appearing in the
   creative tab and the 36-entry Keycard Programmer palette.
+- Added `config/ntmdoors-recipes.cfg`, which lets pack authors enable or disable all mod recipes
+  or the individual door, door-upgrade, device, monitor, component, card/key, tool and concrete
+  categories. Every category defaults to enabled.
 FIXES
 - Copying and pasting a multiblock door with WorldEdit now re-binds the copied cells to the
   pasted core. Breaking a pasted cell no longer dismantles the original door.
@@ -55,6 +58,8 @@ COMPATIBILITY
   Filter Toggles adds a new NBT byte with a safe NONE default.
 - The new Bank Vault Door normal and locked blocks and items register after every existing block and
   item, so the existing security form and all saved numeric IDs keep their positions.
+- `config/ntmdoors-recipes.cfg` defaults every category to enabled, so existing crafting behavior is
+  unchanged.
 - The `security_keycard` test name is remapped automatically; new worlds use
   `aperture_science_keycard`.
 - Clients and servers must both update. Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31 are

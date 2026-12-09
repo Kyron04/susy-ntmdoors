@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `BBA829BEA3FDBAFB2D4DF0DA9A7A0AF1AC9D34784DAB384919A2F7795A14AB88`
+**SHA-256:** `7B396D4AD523E1146180B68AAAFED18ACDFE7FDBC3BE6E6200A2B46D333CA562`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -26,6 +26,8 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
   `We're making science!`, and it behaves like the other colour cards.
 - The Bank Vault Door now has normal and locked forms alongside its security form, with the same
   crafting upgrades as the other doors.
+- Added `config/ntmdoors-recipes.cfg` with an `All` master switch and category switches for doors,
+  nested door upgrades, devices, monitors, components, cards/keys, tools and concrete.
 - Added Generic 1-4 wallpapers to the monitor Display task, giving twelve built-in images plus the
   Terminal tile. The grid now uses three rows and fits smaller windows.
 - The Emancipation Grill now shows the four field-mode warning signs below the existing warning

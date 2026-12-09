@@ -22,6 +22,7 @@ import com.ntmdoors.block.BlockSpatialDisrupter;
 import com.ntmdoors.block.BlockThermiteCharge;
 import com.ntmdoors.concrete.ConcreteRecipes;
 import com.ntmdoors.concrete.ConcreteSet;
+import com.ntmdoors.config.RecipeConfig;
 import com.ntmdoors.hlblocks.HLBlocksContent;
 import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.door.DoorDecls;
@@ -667,15 +668,17 @@ public class ModContent {
 
     @SubscribeEvent
     public static void registerRecipes(RegistryEvent.Register<IRecipe> e) {
-        // screwdriver: "  I" / " I " / "S  "
-        NonNullList<Ingredient> screw = NonNullList.withSize(9, Ingredient.EMPTY);
-        screw.set(2, Ingredient.fromItems(Items.IRON_INGOT));
-        screw.set(4, Ingredient.fromItems(Items.IRON_INGOT));
-        screw.set(6, Ingredient.fromItems(Items.STICK));
-        ShapedRecipes screwdriver = new ShapedRecipes(NTMDoors.MODID + ":screwdriver", 3, 3, screw,
-                new ItemStack(SCREWDRIVER));
-        screwdriver.setRegistryName(new ResourceLocation(NTMDoors.MODID, "screwdriver"));
-        e.getRegistry().register(screwdriver);
+        if (RecipeConfig.areToolRecipesEnabled()) {
+            // screwdriver: "  I" / " I " / "S  "
+            NonNullList<Ingredient> screw = NonNullList.withSize(9, Ingredient.EMPTY);
+            screw.set(2, Ingredient.fromItems(Items.IRON_INGOT));
+            screw.set(4, Ingredient.fromItems(Items.IRON_INGOT));
+            screw.set(6, Ingredient.fromItems(Items.STICK));
+            ShapedRecipes screwdriver = new ShapedRecipes(NTMDoors.MODID + ":screwdriver", 3, 3, screw,
+                    new ItemStack(SCREWDRIVER));
+            screwdriver.setRegistryName(new ResourceLocation(NTMDoors.MODID, "screwdriver"));
+            e.getRegistry().register(screwdriver);
+        }
 
         // Door, machine and item recipes are registered in ModRecipes.
         ModRecipes.register(e);

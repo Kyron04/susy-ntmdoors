@@ -51,6 +51,7 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 - [Security Shroud](#security-shroud)
 - [Emancipation Grill](#emancipation-grill)
 - [Crafting](#crafting)
+- [Recipe configuration](#recipe-configuration)
 - [Motion Sensor appearance](#motion-sensor-appearance)
 - [Included door assets](#included-door-assets)
 - [Tuning to match the real models](#tuning-to-match-the-real-models)
@@ -755,6 +756,15 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   folder name can be clicked and renamed, reopening returns to the page you closed on when the
   folder has written pages (an empty folder reopens at page one), and the tooltip counts the pages
   written. All editor text is drawn without the vanilla font drop shadow.
+
+## Recipe configuration
+
+Pack authors can enable or disable the mod's recipes by category in
+`config/ntmdoors-recipes.cfg`. `All` is a master switch; `Doors`, `DoorUpgrades`, `Devices`,
+`Monitors`, `Components`, `CardsAndKeys`, `Tools` and `Concrete` control the individual families.
+Every key defaults to `true`, and changes require a game restart. Set the same values on the client
+and server so the recipe book and JEI match what the server accepts. See
+[Recipe configuration](docs/recipe-config.md) for the key list and examples.
 
 ## Motion Sensor appearance
 

@@ -5,6 +5,7 @@ import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockDesk;
 import com.ntmdoors.block.BlockMonitorOnly;
 import com.ntmdoors.concrete.ConcreteSet;
+import com.ntmdoors.config.RecipeConfig;
 import com.ntmdoors.config.SecurityShroudConfig;
 import com.ntmdoors.hlblocks.HLBlocksContent;
 import com.ntmdoors.item.ItemRfidCard;
@@ -26,6 +27,7 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -156,6 +158,8 @@ public class NTMDoors {
         // Read the armor tuning before any item is constructed, so durability/protection values
         // and the configurable armor lists are available from the first registration.
         SecurityShroudConfig.load(event.getSuggestedConfigurationFile());
+        RecipeConfig.load(new File(event.getSuggestedConfigurationFile().getParentFile(),
+                RecipeConfig.FILE_NAME));
         proxy.preInit(event);
     }
 

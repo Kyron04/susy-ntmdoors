@@ -50,6 +50,10 @@ All 28 doors have normal, locked and security recipes. Locked variants add two r
 variants add two ID Chips. Office-door variants use full shaped recipes; industrial and large-door
 upgrades are shapeless.
 
+Pack authors can enable or disable recipe categories in `config/ntmdoors-recipes.cfg`: `All`,
+`Doors`, `DoorUpgrades`, `Devices`, `Monitors`, `Components`, `CardsAndKeys`, `Tools` and
+`Concrete`. Every category defaults to enabled.
+
 - **Office doors** — every single, 2x2 double and 3x3 form. Office Doors 1 and 3 use a wood-plank
   frame around a vanilla iron or wooden door; Office Door 2 uses a red concrete frame around a
   vanilla iron door.
