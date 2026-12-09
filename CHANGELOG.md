@@ -58,6 +58,8 @@ FIXES
   hit vector.
 - Resource locations are now read through their canonical string form, so the mod loads under
   Cleanroom's remapped runtime as well as the standard Forge development environment.
+- The Cognitive Dampener console no longer reopens when the server resends its open packet while
+  the player holds right-click, fixing the cursor recentering while the screen is open.
 CHANGES
 - Corrected the mod credits: Kyron04 is credited as lead developer, Neorussia for the Builder's
   Choice Concrete Deco Block Port & HL1 Blacks, and Yordi111 for the initial port of the NTM Doors.

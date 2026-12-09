@@ -158,7 +158,17 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void openCognitiveDampenerGui(BlockPos pos) {
-        Minecraft.getMinecraft().displayGuiScreen(new GuiCognitiveDampener(pos));
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> {
+            // The server can resend the open packet while the player holds right-click. Reopening
+            // the screen resets the mouse to the centre, so keep the existing screen for this
+            // dampener. Scheduling also keeps screen changes on the client thread.
+            if (mc.currentScreen instanceof GuiCognitiveDampener
+                    && ((GuiCognitiveDampener) mc.currentScreen).isFor(pos)) {
+                return;
+            }
+            mc.displayGuiScreen(new GuiCognitiveDampener(pos));
+        });
     }
 
     @Override

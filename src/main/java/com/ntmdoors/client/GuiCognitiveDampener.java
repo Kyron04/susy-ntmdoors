@@ -90,6 +90,11 @@ public class GuiCognitiveDampener extends GuiScreen {
         this.pos = pos;
     }
 
+    /** True when this screen is already open for the same dampener. */
+    public boolean isFor(BlockPos pos) {
+        return this.pos.equals(pos);
+    }
+
     @Override
     public void initGui() {
         super.initGui();
