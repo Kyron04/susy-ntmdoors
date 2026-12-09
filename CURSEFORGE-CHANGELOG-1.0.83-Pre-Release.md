@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `450BB6E68CD460A555DCB5DA6E522289F57EF69F30396EC8BE37DBBA68672107`
+**SHA-256:** `4BC1D7F747624F6D0ECA266A04A4167B664AB9903B7924232D2A5A0DE60540CE`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -36,7 +36,7 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
   effects plus Chaos. Assigned keys and IDs bypass the field. Survival mining cannot remove it;
   the Breaker Relay Key and regular explosives can.
 - Added Chaos, the Cognitive Dampener's seventh effect. It starts off. While enabled and a player
-  stays in the chunk, it starts a one-shot 30-second countdown; at zero the player dies with
+  stays in the chunk, it starts a one-shot 2-minute countdown; at zero the player dies with
   `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
   and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
   active. Milk does not cure it.

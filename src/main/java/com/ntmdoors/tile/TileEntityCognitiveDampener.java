@@ -47,7 +47,7 @@ import java.util.UUID;
  *
  * <p>The dampener's area is the chunk column it occupies. While a player is inside, the enabled
  * cognito-hazard effects are refreshed once per second with a ten-second duration, so they fade
- * after the player leaves. Chaos is different: it is a one-shot thirty-second countdown that kills
+ * after the player leaves. Chaos is different: it is a one-shot two-minute countdown that kills
  * the player when it reaches zero, resets when the player leaves the chunk, and is cancelled by the
  * full Security Shroud set. Creative and spectator players receive the warning and sound but no
  * effects. Assigned private keys and biometric IDs also bypass the effects.</p>
@@ -71,8 +71,8 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
     private static final int SCAN_INTERVAL = 20;
     /** Ten seconds: the effects linger for this long after leaving the chunk. */
     private static final int EFFECT_DURATION = 20 * 10;
-    /** Chaos is lethal after thirty seconds inside the dampener, with no lingering countdown. */
-    private static final int CHAOS_DURATION = 20 * 30;
+    /** Chaos is lethal after two minutes inside the dampener, with no lingering countdown. */
+    private static final int CHAOS_DURATION = 20 * 120;
     private static final DamageSource CHAOS_DAMAGE =
             new DamageSource("ntmdoors.chaos").setDamageBypassesArmor().setDamageIsAbsolute();
     /**
@@ -410,7 +410,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
                 false, false));
     }
 
-    /** Starts the one-shot thirty-second countdown, but never refreshes an active one. */
+    /** Starts the one-shot two-minute countdown, but never refreshes an active one. */
     private void applyChaos(EntityPlayer player) {
         UUID id = player.getUniqueID();
         if (chaosTicks.containsKey(id)) return;

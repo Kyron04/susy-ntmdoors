@@ -43,7 +43,7 @@ FEATURES
   effects plus Chaos. Assigned keys and IDs bypass the field. Survival mining cannot remove it;
   the Breaker Relay Key and regular explosives can.
 - Added Chaos, the Cognitive Dampener's seventh effect. It starts off. While enabled and a player
-  stays in the chunk, it starts a one-shot 30-second countdown; at zero the player dies with
+  stays in the chunk, it starts a one-shot 2-minute countdown; at zero the player dies with
   `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
   and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
   active. Milk does not cure it.

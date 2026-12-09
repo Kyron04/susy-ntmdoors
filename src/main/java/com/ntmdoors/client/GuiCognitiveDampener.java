@@ -513,7 +513,7 @@ public class GuiCognitiveDampener extends GuiScreen {
             case MessageDampenerOption.EFFECT_HUNGER:
                 return "Drains food.";
             case MessageDampenerOption.EFFECT_CHAOS:
-                return "Kills after 30 seconds; Shroud negates it.";
+                return "Kills after 2 minutes; Shroud negates it.";
             default:
                 return "";
         }

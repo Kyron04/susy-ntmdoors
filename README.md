@@ -245,7 +245,7 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   its console. The console assigns private keys and biometric IDs from that card and carries the
   Enabled, Match user, Ignore private keys, Ignore biometric IDs and seven status-effect toggles:
   the six standard effects plus **Chaos**. Chaos starts off. While it is on and a player stays in
-  the chunk, it starts a one-shot 30-second countdown; at zero the player dies with
+  the chunk, it starts a one-shot 2-minute countdown; at zero the player dies with
   `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown,
   and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is
   active. Assigned keys and IDs bypass the effects, including Chaos, under the same holder rules as
