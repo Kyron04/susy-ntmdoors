@@ -425,7 +425,8 @@ public class GuiCognitiveDampener extends GuiScreen {
             if (rowY + ROW_HEIGHT < y || rowY > y + LIST_HEIGHT) continue;
 
             boolean hovered = mouseX >= x && mouseX < x + LIST_WIDTH
-                    && mouseY >= Math.max(y, rowY) && mouseY < Math.min(y + LIST_HEIGHT, rowY + ROW_HEIGHT - 2);
+                    && mouseY >= Math.max(y, rowY)
+                    && mouseY < Math.min(y + LIST_HEIGHT, rowY + ROW_HEIGHT - 2);
             if (hovered) {
                 drawRect(x, rowY, x + LIST_WIDTH, rowY + ROW_HEIGHT - 2, HOVER);
             }
