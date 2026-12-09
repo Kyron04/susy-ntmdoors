@@ -47,6 +47,9 @@ project owner.
 
 HL Blocks is used under the GNU Lesser General Public License, version 3 (LGPL-3.0).
 
+The Builder's Choice Concrete Deco Block Port and HL1 Blacks were contributed by
+Neorussia.
+
 The transition seal model was converted from HBM's Collada source
 (seal.dae) into a grouped OBJ so the 1.12.2 renderer can display it without
 a runtime DAE loader. Its per-group rigid keyframes in

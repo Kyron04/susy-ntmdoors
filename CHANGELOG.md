@@ -46,6 +46,9 @@ FIXES
 - Closed doors now refuse right-click, left-click and entity interactions that would reach through
   the panel. The server re-traces to the target block's centre instead of trusting the client's
   hit vector.
+CHANGES
+- Corrected the mod credits: Kyron04 is credited as lead developer, Neorussia for the Builder's
+  Choice Concrete Deco Block Port & HL1 Blacks, and Yordi111 for the initial port of the NTM Doors.
 COMPATIBILITY
 - Existing 1.0.82 worlds load unchanged; no registry IDs or existing saved NBT formats moved. The
   Aperture Science Keycard and the Generic display images are appended registrations and assets;

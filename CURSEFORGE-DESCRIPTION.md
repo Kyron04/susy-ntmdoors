@@ -258,13 +258,11 @@ Concrete assets and reference behaviour: HBM's Nuclear Tech Mod Community Editio
 HL Blocks assets and original block definitions: Kyron04's HL Blocks project.
 Office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included.
 
-Developers of the port:
+Project credits:
 
-- Lead Developer: KYN4
-- Advisors and Contributors: Oliver509, Unitazer, Yordi111, mxobxx
-- And an Unknown third party
-
-Playtesters: Neeyo, Creg2, SuperObama, Juniper Kynour, Gloo
+- Lead Developer: Kyron04
+- Builder's Choice Concrete Deco Block Port & HL1 Blacks: Neorussia
+- Initial port of the NTM Doors: Yordi111
 
 AI tools were used in mod development for code, documentation and some textures. Every feature was tested in singleplayer and on dedicated servers, quality assured, and reviewed by the maintainer. See `AI_DISCLOSURE.md` in the repository for the scope and the human review process.
 

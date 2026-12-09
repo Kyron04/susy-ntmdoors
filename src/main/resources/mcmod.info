@@ -4,6 +4,6 @@
   "description": "Standalone port of the multiblock door system, security equipment including the Emancipation Grill, and concrete building set from HBM's Nuclear Tech Mod, plus the decorative HL Blocks set and the Security Shroud armor.",
   "version": "${version}",
   "mcversion": "${mcversion}",
-  "credits": "Based on the door system and concrete blocks of HBM's Nuclear Tech Mod (LGPL-3.0). Includes HL Blocks by Kyron04 (LGPL-3.0).",
+  "credits": "Lead developer: Kyron04. Builder's Choice Concrete Deco Block Port & HL1 Blacks: Neorussia. Initial port of the NTM Doors: Yordi111. Based on the door system and concrete blocks of HBM's Nuclear Tech Mod (LGPL-3.0). Includes HL Blocks by Kyron04 (LGPL-3.0).",
   "dependencies": ["required-after:chisel"]
 }]
