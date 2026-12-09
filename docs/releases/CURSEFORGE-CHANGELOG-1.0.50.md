@@ -588,7 +588,7 @@ implied.
 ### License
 
 - The project code and original assets are released under the **GNU Lesser General Public License,
-  version 3 (LGPL-3.0)**. See `LICENSE.LESSER` for the full license text.
+  version 3 (LGPL-3.0)**. See `LICENSES/LGPL-3.0.txt` for the full license text.
 - HBM-derived door models, textures, sounds and behaviour are used under the LGPL-3.0. The concrete
   set is derived from NTM CE, and the HL Blocks set is derived from Neorussia's HL Blocks project,
   both under the LGPL-3.0. See `NOTICE` for the exact file lists and attribution.

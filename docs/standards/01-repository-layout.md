@@ -20,7 +20,6 @@ susy-ntmdoors/
   CHANGELOG.md              Canonical release history
   LICENSE                   GPL-3.0 license text
   LICENSES/                 Additional license texts (LGPL-3.0 for HL Blocks)
-  LICENSE.LESSER            Legacy pointer to LICENSES/LGPL-3.0.txt
   NOTICE                    Third-party attribution
   CREDITS.md                Readable credits and ported/original split
   AI_DISCLOSURE.md          Scope of AI-assisted work

@@ -88,6 +88,8 @@ CHANGES
   port of the NTM Doors. The historical HL Blocks attribution below was corrected to Neorussia.
 - Corrected `AI_DISCLOSURE.md`: the new, non-ported doors and the native security logic are
   AI-assisted; the HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets are not.
+- Removed the legacy `LICENSE.LESSER` pointer. The HL Blocks LGPL-3.0 text remains in
+  `LICENSES/LGPL-3.0.txt`, and the historical license references now point there.
 COMPATIBILITY
 - Existing 1.0.82 worlds load unchanged; no registry IDs or existing saved NBT formats moved. The
   Aperture Science Keycard and the Generic display images are appended registrations and assets;
@@ -1004,7 +1006,7 @@ Credits:
 
 License:
 - The project code and original assets are released under the GNU Lesser General Public License,
-  version 3 (LGPL-3.0). See LICENSE.LESSER for the full license text.
+  version 3 (LGPL-3.0). See LICENSES/LGPL-3.0.txt for the full license text.
 - HBM-derived door models, textures, sounds and behaviour are used under the LGPL-3.0. The concrete
   set is derived from NTM CE, and the HL Blocks set is derived from Neorussia's HL Blocks project,
   both under the LGPL-3.0. See NOTICE for the exact file lists and attribution.
