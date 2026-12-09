@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `58EA6546CF5FD4167E7010F44022A991B667A1DFC3FE9D705D6200C612D8E47C`
+**SHA-256:** `71DE5B8702F6BDC491ECF8E6C37854BDD599416486A9C4F0646667AFE2251DBA`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -52,6 +52,8 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
   Cleanroom's remapped runtime as well as the standard Forge development environment.
 - The Cognitive Dampener console no longer reopens when the server resends its open packet while
   the player holds right-click, fixing the cursor recentering while the screen is open.
+- The Keycard Scanner and Cognitive Dampener option lists now scroll all the way to the last row;
+  the scroll clamp uses each page's own row height instead of the key-list row height.
 - Grill pairing now stops at the first grill along the facing line. A grill placed behind an existing
   pair no longer creates a field through the old grill or joins the pair.
 

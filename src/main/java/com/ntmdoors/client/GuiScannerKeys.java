@@ -346,21 +346,21 @@ public class GuiScannerKeys extends GuiScreen {
 
     private int settingsOptionAt(int mouseX, int mouseY) {
         if (!inOptionsArea(mouseX, mouseY)) return -1;
-        int clamped = clampScroll(scrollOptions, SETTINGS_OPTIONS.length, OPTION_AREA);
+        int clamped = clampOptionsScroll(scrollOptions, SETTINGS_OPTIONS.length);
         int row = (mouseY - (top + OPTION_TOP) + clamped) / OPTION_HEIGHT;
         return row >= 0 && row < SETTINGS_OPTIONS.length ? SETTINGS_OPTIONS[row] : -1;
     }
 
     private int redstoneOptionAt(int mouseX, int mouseY) {
         if (!inOptionsArea(mouseX, mouseY)) return -1;
-        int clamped = clampScroll(scrollRedstone, REDSTONE_OPTIONS.length, OPTION_AREA);
+        int clamped = clampOptionsScroll(scrollRedstone, REDSTONE_OPTIONS.length);
         int row = (mouseY - (top + OPTION_TOP) + clamped) / OPTION_HEIGHT;
         return row >= 0 && row < REDSTONE_OPTIONS.length ? REDSTONE_OPTIONS[row] : -1;
     }
 
     private boolean inOption(int index, int mouseX, int mouseY, int scroll, int count) {
         if (!inOptionsArea(mouseX, mouseY)) return false;
-        int y = top + OPTION_TOP + index * OPTION_HEIGHT - clampScroll(scroll, count, OPTION_AREA);
+        int y = top + OPTION_TOP + index * OPTION_HEIGHT - clampOptionsScroll(scroll, count);
         return mouseY >= y && mouseY < y + OPTION_HEIGHT - 2;
     }
 
@@ -378,8 +378,9 @@ public class GuiScannerKeys extends GuiScreen {
         return Math.max(0, count * ROW_HEIGHT - height);
     }
 
-    private static int clampOptionsScroll(int scroll) {
-        return clampScroll(scroll, SETTINGS_OPTIONS.length, OPTION_AREA);
+    private static int clampOptionsScroll(int scroll, int count) {
+        int max = Math.max(0, count * OPTION_HEIGHT - OPTION_AREA);
+        return Math.max(0, Math.min(max, scroll));
     }
 
     // ------------------------------------------------------------ drawing
@@ -431,7 +432,7 @@ public class GuiScannerKeys extends GuiScreen {
         drawString(fontRenderer, "TOGGLES", left + 12, top + 29, HEADING);
         drawRect(left + 12, top + 40, left + PANEL_WIDTH - 12, top + 41, RULE);
 
-        scrollOptions = clampOptionsScroll(scrollOptions);
+        scrollOptions = clampOptionsScroll(scrollOptions, SETTINGS_OPTIONS.length);
         GuiClip.begin(left + 8, top + OPTION_TOP, PANEL_WIDTH - 16, OPTION_AREA);
         for (int i = 0; i < SETTINGS_OPTIONS.length; i++) {
             int y = top + OPTION_TOP + i * OPTION_HEIGHT - scrollOptions;
@@ -449,7 +450,7 @@ public class GuiScannerKeys extends GuiScreen {
         drawString(fontRenderer, "EVENT OUTPUTS", left + 12, top + 29, 0xFFF0C0C0);
         drawRect(left + 12, top + 40, left + PANEL_WIDTH - 12, top + 41, RED_RULE);
 
-        scrollRedstone = clampScroll(scrollRedstone, REDSTONE_OPTIONS.length, OPTION_AREA);
+        scrollRedstone = clampOptionsScroll(scrollRedstone, REDSTONE_OPTIONS.length);
         GuiClip.begin(left + 8, top + OPTION_TOP, PANEL_WIDTH - 16, OPTION_AREA);
         for (int i = 0; i < REDSTONE_OPTIONS.length; i++) {
             int y = top + OPTION_TOP + i * OPTION_HEIGHT - scrollRedstone;

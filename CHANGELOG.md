@@ -60,6 +60,8 @@ FIXES
   Cleanroom's remapped runtime as well as the standard Forge development environment.
 - The Cognitive Dampener console no longer reopens when the server resends its open packet while
   the player holds right-click, fixing the cursor recentering while the screen is open.
+- The Keycard Scanner and Cognitive Dampener option lists now scroll all the way to the last row;
+  the scroll clamp uses each page's own row height instead of the key-list row height.
 CHANGES
 - Corrected the mod credits: Kyron04 is credited as lead developer, Neorussia for the Builder's
   Choice Concrete Deco Block Port & HL1 Blacks, and Yordi111 for the initial port of the NTM Doors.
