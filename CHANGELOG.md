@@ -63,6 +63,21 @@ FIXES
 - The Keycard Scanner and Cognitive Dampener option lists now scroll all the way to the last row;
   the scroll clamp uses each page's own row height instead of the key-list row height.
 CHANGES
+- Relicensed the project to GPL-3.0-only to match the GPL-3.0 terms of HBM's Nuclear Tech Mod and
+  NTM CE. Added the full `LICENSE`, moved the HL Blocks LGPL-3.0 text to
+  `LICENSES/LGPL-3.0.txt`, and updated every Java and OBJ SPDX header.
+- Added `CREDITS.md` and `docs/licensing.md`, rewrote `NOTICE`, and updated the README, CurseForge
+  description, `mcmod.info` and repository standards. HBM's Nuclear Tech Mod by HBM (Bobcat) and
+  contributors, NTM CE by Warfactory-Official and contributors, the HL Blocks project by Kyron04,
+  Neorussia, Yordi111 and the third-party audio contributors are now credited explicitly.
+- Confirmed that Builder's Choice is the HBM/NTM `concrete_colored_ext` concrete family, not a
+  separate mod; Neorussia ported the family into NTM Doors.
+- Corrected the door provenance: 16 doors are HBM-ported; the Test Door, Blast Shutter, Office
+  Doors and Bank Vault Door are original NTM Doors models and textures. The shared door movement
+  sounds remain HBM-derived; `door_latch.ogg` is project-supplied.
+- Recorded the Portal 2 fizzler sounds and the jeremayjimenez / 8footdino_on_scratch speaker-alarm
+  sources as third-party assets outside the project's GPL-3.0-only grant. They need replacement or
+  separate permission for a fully GPL-3.0-only jar; see `docs/licensing.md`.
 - Corrected the mod credits: Kyron04 is credited as lead developer, Neorussia for the Builder's
   Choice Concrete Deco Block Port & HL1 Blacks, and Yordi111 for the initial port of the NTM Doors.
 COMPATIBILITY

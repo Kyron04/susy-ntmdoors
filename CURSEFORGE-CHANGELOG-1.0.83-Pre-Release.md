@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `71DE5B8702F6BDC491ECF8E6C37854BDD599416486A9C4F0646667AFE2251DBA`
+**SHA-256:** `E2FB68B358BE0D360294B3AB969F97B30645AD7762354532D51F1FF977CF3839`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -62,3 +62,11 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
 - Existing 1.0.82 worlds load normally.
 - Clients and servers must both update.
 - Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31 are required; no NTM installation is required.
+- Relicensed the project to **GPL-3.0-only** to match HBM's Nuclear Tech Mod and NTM CE. See
+  `LICENSE`, `NOTICE`, `CREDITS.md` and `docs/licensing.md`. HBM's Nuclear Tech Mod by HBM
+  (Bobcat) and contributors, NTM CE by Warfactory-Official and contributors, the HL Blocks
+  project by Kyron04, Neorussia and Yordi111 are credited explicitly. Builder's Choice is the
+  HBM/NTM `concrete_colored_ext` family, not a separate mod.
+- The Portal 2 fizzler sounds and the jeremayjimenez / 8footdino_on_scratch speaker-alarm sources
+  are documented third-party assets outside the project's GPL-3.0-only grant. They need replacement
+  or separate permission for a fully GPL-3.0-only jar.

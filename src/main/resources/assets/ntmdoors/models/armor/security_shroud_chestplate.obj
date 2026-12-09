@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LGPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-only
 # Vertices baked into biped space (Y down) from the shoulder line at y=14; winding reversed.
 # Converted from security_shroud_crouch_pose.bbmodel (source-art/security-shroud/security_shroud_crouch_pose.bbmodel).
 # Sleeves trimmed 2px at the wrist; six right-side trim marks mirrored for symmetry.

@@ -44,7 +44,7 @@ JDK version, Gradle command, and output path.
 Link to `CONTRIBUTING.md` and `docs/standards/`.
 
 ## License and credits
-Link to `LICENSE.LESSER` and `NOTICE`.
+Link to `LICENSE`, `NOTICE`, `CREDITS.md` and `docs/licensing.md`.
 ```
 
 Rules:
@@ -119,18 +119,24 @@ One-paragraph summary.
 - Keep the current release note beside the current release; archive older ones
   under `docs/releases/`.
 
-## NOTICE
+## NOTICE, CREDITS and licensing
 
-`NOTICE` is the attribution file for third-party code, models, textures,
-sounds, and reference material.
+`NOTICE` is the legal attribution file for third-party code, models, textures,
+sounds, and reference material. `CREDITS.md` is the readable credit roll and
+the ported/original split. `docs/licensing.md` is the license matrix and audit,
+including any third-party asset exceptions.
 
 - One section per source or license family.
 - List the affected paths.
 - Include the source URL when one exists.
 - State the license or permission. Do not imply a license that is not granted.
 - Add "No endorsement is implied" for named games, studios, or authors.
-- Keep the root `NOTICE` canonical. Gradle packages it into `META-INF`; do not
-  maintain a second copy under `src/main/resources`.
+- Keep the root `NOTICE`, `CREDITS.md` and `LICENSE` canonical. Gradle packages
+  them into `META-INF`; do not maintain a second copy under
+  `src/main/resources`.
+- If an asset is not GPL-3.0-compatible, say so explicitly in `NOTICE` and
+  `docs/licensing.md`. Do not describe the jar as fully GPL-3.0-only while an
+  unresolved third-party asset remains.
 
 ## AI disclosure
 

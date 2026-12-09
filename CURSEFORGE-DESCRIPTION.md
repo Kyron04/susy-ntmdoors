@@ -253,13 +253,20 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 
 ## Credits
 
-HBM Nuclear Tech, and their contributors.
-HBM GitHub repo: https://github.com/hbmmods/hbm-s-nuclear-tech-git
-HBM CurseForge page: https://www.curseforge.com/minecraft/mc-mods/hbms-nuclear-tech-mod
+**HBM's Nuclear Tech Mod** — HBM (Bobcat) and contributors. Source of the ported door system, door models, textures, door movement sounds, geometry, animation, transition seal, screwdriver texture-swapping behaviour and the HBM-style door item renderer.
 
-Concrete assets and reference behaviour: HBM's Nuclear Tech Mod Community Edition.
-HL Blocks assets and original block definitions: Kyron04's HL Blocks project.
-Office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included.
+- GitHub: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
+- CurseForge: https://www.curseforge.com/minecraft/mc-mods/hbms-nuclear-tech-mod
+- License: GPL-3.0 (the repository `LICENSE` is GPL-3.0; the README also says LGPL-3.0; NTM Doors applies the stricter GPL-3.0 terms)
+
+**HBM's Nuclear Tech Mod Community Edition (NTM CE)** — Warfactory-Official and contributors. Source of the concrete building set, including textures, block names, metadata, recipes and Über Concrete decay.
+
+- GitHub: https://github.com/Warfactory-Official/Hbm-s-Nuclear-Tech-CE
+- License: GPL-3.0 (README also says GPL-3.0 / LGPL-3.0)
+
+**HL Blocks** — Kyron04's HL Blocks project. HL block assets and original block definitions, used under LGPL-3.0.
+
+**Builder's Choice** is the HBM/NTM `concrete_colored_ext` concrete family, not a separate mod. Neorussia ported the Builder's Choice Concrete Deco Block family and contributed the HL1 Blacks.
 
 Project credits:
 
@@ -267,6 +274,10 @@ Project credits:
 - Builder's Choice Concrete Deco Block Port & HL1 Blacks: Neorussia
 - Initial port of the NTM Doors: Yordi111
 
+The Test Door, Blast Shutter, Office Doors, Bank Vault Door, keycards, scanners, keypads and keypad model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM Doors work. The office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included. See `CREDITS.md` in the repository for the full ported/original split.
+
 AI tools were used in mod development for code, documentation and some textures. Every feature was tested in singleplayer and on dedicated servers, quality assured, and reviewed by the maintainer. See `AI_DISCLOSURE.md` in the repository for the scope and the human review process.
 
-Based on the door system and assets of **HBM's Nuclear Tech Mod** (LGPL-3.0). See [LICENSE.LESSER](https://github.com/Kyron04/susy-ntmdoors/blob/main/LICENSE.LESSER) and [NOTICE](https://github.com/Kyron04/susy-ntmdoors/blob/main/NOTICE) for attribution. This project is not affiliated with the original author.
+Copyright (C) 2026 Kyron04 and the NTM Doors contributors.
+
+NTM Doors is licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. See [LICENSE](https://github.com/Kyron04/susy-ntmdoors/blob/main/LICENSE), [NOTICE](https://github.com/Kyron04/susy-ntmdoors/blob/main/NOTICE) and [CREDITS.md](https://github.com/Kyron04/susy-ntmdoors/blob/main/CREDITS.md) for the license text and attribution. The HL Blocks assets remain under LGPL-3.0; see [LICENSES/LGPL-3.0.txt](https://github.com/Kyron04/susy-ntmdoors/blob/main/LICENSES/LGPL-3.0.txt). Portal 2, Half-Life, Black Mesa and Aperture Science are properties of Valve Corporation and their respective owners. NTM Doors is not affiliated with or endorsed by HBM, NTM CE, Valve or the original authors.

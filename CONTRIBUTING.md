@@ -46,7 +46,7 @@ build omits it and advances the patch version.
 - New Java files start with:
 
 ```java
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 ```
 
 Do not mix a large reformat with a behavior change. Keep the diff focused.
@@ -78,6 +78,13 @@ Do not mix a large reformat with a behavior change. Keep the diff focused.
 
 ## License
 
-The Java code is released under the GNU Lesser General Public License,
-version 3. See [`LICENSE.LESSER`](LICENSE.LESSER). Third-party assets remain
-under their own terms; see [`NOTICE`](NOTICE).
+The original NTM Doors code and original assets are released under the GNU
+General Public License, version 3 only (GPL-3.0-only). See [`LICENSE`](LICENSE).
+The HL Blocks assets are used under LGPL-3.0; see
+[`LICENSES/LGPL-3.0.txt`](LICENSES/LGPL-3.0.txt). Third-party assets remain under
+their own terms; see [`NOTICE`](NOTICE), [`CREDITS.md`](CREDITS.md) and
+[`docs/licensing.md`](docs/licensing.md).
+
+Contributions are accepted under the project license unless you state otherwise
+in the pull request. Do not add an asset whose source or license you cannot
+document. The review checklist stops on an undocumented third-party asset.

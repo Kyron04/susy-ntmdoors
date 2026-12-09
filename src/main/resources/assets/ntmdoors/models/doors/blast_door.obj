@@ -1,4 +1,4 @@
-# Merged from HBM blast_door_{base,block,slider,tooth}.obj (LGPL-3.0)
+# Merged from HBM blast_door_{base,block,slider,tooth}.obj (GPL-3.0)
 # Sliders are baked at their four stacked closed positions; the renderer slides them up.
 g Base
 v -0.500000 0.000000 0.500000

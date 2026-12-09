@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LGPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-only
 # Vertices baked into biped space (Y down); winding reversed so outward faces stay front-facing.
 # Converted from sec_leggings.bbmodel for the Security Shroud leggings.
 o security_shroud_leggings

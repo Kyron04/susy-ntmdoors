@@ -122,11 +122,17 @@ jar {
                 'Implementation-Vendor'   : 'ntmdoors'
         ])
     }
-    from('LICENSE.LESSER') {
+    from('LICENSE') {
         into 'META-INF'
     }
     from('NOTICE') {
         into 'META-INF'
+    }
+    from('CREDITS.md') {
+        into 'META-INF'
+    }
+    from('LICENSES') {
+        into 'META-INF/LICENSES'
     }
 }
 
@@ -135,6 +141,20 @@ sourceJar {
     exclude 'assets/**'
     exclude 'mcmod.info'
     exclude 'pack.mcmeta'
+
+    // Keep the licence and attribution with the source distribution too.
+    from('LICENSE') {
+        into 'META-INF'
+    }
+    from('NOTICE') {
+        into 'META-INF'
+    }
+    from('CREDITS.md') {
+        into 'META-INF'
+    }
+    from('LICENSES') {
+        into 'META-INF/LICENSES'
+    }
 }
 
 // ForgeGradle 2.3 downloads game assets from http://resources.download.minecraft.net, which now

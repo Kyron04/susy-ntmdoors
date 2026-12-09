@@ -18,9 +18,13 @@ susy-ntmdoors/
   docs/releases/            Archived CurseForge release notes
   README.md                 Player and developer overview
   CHANGELOG.md              Canonical release history
-  LICENSE.LESSER            LGPL-3.0 license text
+  LICENSE                   GPL-3.0 license text
+  LICENSES/                 Additional license texts (LGPL-3.0 for HL Blocks)
+  LICENSE.LESSER            Legacy pointer to LICENSES/LGPL-3.0.txt
   NOTICE                    Third-party attribution
+  CREDITS.md                Readable credits and ported/original split
   AI_DISCLOSURE.md          Scope of AI-assisted work
+  docs/licensing.md         License matrix and third-party asset audit
   CURSEFORGE-*.md           Current CurseForge description and release note
 ```
 
@@ -100,8 +104,12 @@ source and terms in `NOTICE` even when it is not shipped.
 
 ## Canonical files
 
-- `LICENSE.LESSER` and `NOTICE` at the repository root are canonical.
-- `build.gradle` packages them into `META-INF` in the jar.
+- `LICENSE` at the repository root is the project's GPL-3.0-only license text.
+- `LICENSES/LGPL-3.0.txt` is the LGPL-3.0 text for the HL Blocks assets.
+- `NOTICE`, `CREDITS.md` and `docs/licensing.md` are the canonical attribution
+  and audit files.
+- `build.gradle` packages `LICENSE`, `NOTICE`, `CREDITS.md` and `LICENSES/` into
+  `META-INF` in the jar and the source jar.
 - Do not add copies under `src/main/resources`.
 
 ## Documentation files

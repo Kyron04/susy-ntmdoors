@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LGPL-3.0-only
+# SPDX-License-Identifier: GPL-3.0-only
 # Security Shroud boots, baked into biped Y-down space from the Blockbench source.
 # Left boot shifted from the working Blockbench position to the leg; both shells inflated 0.25 px.
 # Right boot offset +0.01 in Y/Z (matches the leggings shell) and uses the right half of the 32x16 atlas.

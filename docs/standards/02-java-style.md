@@ -103,13 +103,14 @@ and Git.
 New Java files start with:
 
 ```java
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 ```
 
-The project ships the LGPL version 3 text in `LICENSE.LESSER`. Apply the header
-to new and substantially edited files first; do not mass-edit the existing tree
-in the same change as a refactor. If the project ever adopts "or later", update
-the identifier and notices together.
+The project ships the GPL version 3 text in `LICENSE`. The HL Blocks assets are
+used under LGPL-3.0; see `LICENSES/LGPL-3.0.txt`. Apply the header to new and
+substantially edited files first; do not mass-edit the existing tree in the same
+change as a refactor. If the project ever adopts "or later", update the
+identifier and notices together.
 
 ## Do not
 

@@ -18,7 +18,11 @@ This repository is the NTM Doors Minecraft 1.12.2 Forge mod.
   console access on the server.
 - Append new registrations. Do not move existing block, item, sound, or network
   IDs.
-- New Java files start with `// SPDX-License-Identifier: LGPL-3.0-only`.
+- New Java files start with `// SPDX-License-Identifier: GPL-3.0-only`.
+- The project is GPL-3.0-only. HL Blocks assets remain LGPL-3.0. Do not claim a
+  license for a third-party asset that is not documented.
+- New third-party assets need an entry in `NOTICE`, `CREDITS.md` and
+  `docs/licensing.md`, including the source and license or permission.
 - No `System.out`, `printStackTrace`, commented-out code, or unexplained
   `TODO` / `FIXME`.
 - Keep changes focused. Do not mix a refactor with a behavior change.

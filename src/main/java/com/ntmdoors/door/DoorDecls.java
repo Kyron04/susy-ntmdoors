@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.door;
 
 import net.minecraft.util.SoundEvent;
@@ -14,7 +14,7 @@ import java.util.List;
  * twin that refuses hand clicks, and (for most doors) a scanner-only {@code <name>_security} twin.
  *
  * Footprints, collision boxes, animations and sounds follow the original HBM definitions. The OBJ
- * models and textures in assets/ntmdoors are the HBM assets, used with the LGPL-3.0 licence
+ * models and textures in assets/ntmdoors are the HBM assets, used under the GPL-3.0 licence
  * included in the project root.
  *
  * Local space (door facing NORTH):

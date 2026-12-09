@@ -25,7 +25,9 @@ run every time.
 - [ ] No `System.out`, `printStackTrace`, commented-out code, or unexplained
       `TODO` / `FIXME`.
 - [ ] Logs use `NTMDoors.LOGGER` and report actionable failures.
-- [ ] New Java files carry `// SPDX-License-Identifier: LGPL-3.0-only`.
+- [ ] New Java files carry `// SPDX-License-Identifier: GPL-3.0-only`.
+- [ ] `LICENSE`, `NOTICE`, `CREDITS.md` and `docs/licensing.md` still match the
+      code and assets.
 - [ ] The diff is focused; a refactor is not mixed with a behavior change.
 
 ## Assets

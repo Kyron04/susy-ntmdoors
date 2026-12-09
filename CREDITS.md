@@ -1,0 +1,105 @@
+# Credits
+
+NTM Doors is a standalone Minecraft 1.12.2 Forge port of the door system,
+security equipment and concrete building set from HBM's Nuclear Tech Mod, plus
+original NTM Doors security devices and the HL Blocks set.
+
+This file is the readable credit roll. `NOTICE` is the legal attribution file
+with paths and license terms; `docs/licensing.md` records the audit and the
+remaining third-party asset exceptions.
+
+## Project team
+
+| Name | Contribution |
+|---|---|
+| **Kyron04** | Lead developer and project owner. HL Blocks project. Original NTM Doors code and assets, security equipment, concrete integration, models, release work. |
+| **Neorussia** | Builder's Choice Concrete Deco Block port and HL1 Blacks. |
+| **Yordi111** | Initial port of NTM Doors. |
+
+## Upstream projects and material
+
+| Project or creator | License | Used for |
+|---|---|---|
+| **HBM's Nuclear Tech Mod** — HBM (Bobcat) and contributors | GPL-3.0 | The 16 ported multiblock doors, their models, textures, door movement sounds, geometry, animation dimensions and behaviour; the transition seal from `seal.dae`; the screwdriver tool and texture-swapping behaviour; the HBM-style door item renderer. |
+| **HBM's Nuclear Tech Mod Community Edition (NTM CE)** — Warfactory-Official and contributors | GPL-3.0 (README also says GPL-3.0 / LGPL-3.0) | Concrete textures, block names, metadata order, material values, recipe layout and Über Concrete decay. |
+| **HL Blocks** — Kyron04 | LGPL-3.0 | HL block textures, models, block definitions, crate stacking and shift-scroll cycling. |
+| **aquinn** | CC0 1.0 | `sounds/speaker/facility.ogg`, derived from "Sirens and Alarm Noise". |
+| **Valve Corporation / Portal 2** | Third-party; see `NOTICE` | `sounds/emancipation/fizzler_*.ogg` and `disintegrate.ogg`, converted from Portal 2 assets obtained from the public `sourcesounds/portal2` library. |
+| **jeremayjimenez** and **8footdino_on_scratch** | Third-party; see `NOTICE` | Speaker alarm source audio supplied to the project (`air_raid.ogg`, `industrial.ogg`, `eas.ogg`). |
+
+## Ported and original content
+
+### Ported from HBM's Nuclear Tech Mod
+
+The following doors are HBM-derived:
+
+`vault_door`, `sliding_blast_door`, `qe_sliding_door`, `qe_sliding_panel`,
+`fire_door`, `secure_access_door`, `sliding_seal_door`, `round_airlock_door`,
+`silo_hatch`, `silo_hatch_large`, `cargo_door`, `large_vehicle_door`,
+`qe_containment`, `blast_door`, `water_door`, `transition_seal`.
+
+Their OBJ models, model textures, door movement sounds, geometry, animation
+dimensions, timings, clipping and behaviour are ported from HBM. The shared door
+movement sounds are used by every door, including the original NTM Doors doors.
+`door_latch.ogg` is project-supplied.
+
+The screwdriver tool and its texture-swapping behaviour are HBM-derived. The
+door-binding logic around the screwdriver is original NTM Doors work. The
+HBM-style door item renderer is the reference behaviour; the 1.12.2
+implementation is original code.
+
+### Ported from NTM CE
+
+The concrete building set: plain, smooth, 16 dyed, Builder's Choice, concrete
+bricks, pillar, rebar, asbestos, Über Concrete and Moldy Debris. The port uses
+NTM CE's textures, block names, metadata order, material values, recipe layout
+and Über Concrete decay behaviour.
+
+Builder's Choice is the HBM/NTM `concrete_colored_ext` family, not a separate
+mod. Neorussia ported that family into NTM Doors. See `docs/licensing.md` for
+the audit note.
+
+### Original to NTM Doors
+
+- The Test Door, Blast Shutter, Office Doors (including the double and 3x3
+  variants) and the Bank Vault Door models and textures. Their shared door
+  movement sounds are HBM-derived; `door_latch.ogg` is project-supplied.
+- Keycards, biometric identity cards, keycard scanners, keycard programmers,
+  keypads and the keypad model, safes, monitors and terminals, motion sensors,
+  Redstone Gates, relay keys, the Emancipation Grill, the Security Shroud, the
+  Thermite Charge, the Documents Folder and the Notepad.
+- The keycard, scanner, biometric, keypad, safe, monitor and security logic.
+- The screwdriver's door-binding logic and keypad integration.
+- The concrete integration code, HL Blocks integration code and all other code
+  not listed as third-party above.
+
+### Third-party art and audio
+
+The Emancipation Grill, Aperture Science Keycard and monitor wallpapers are
+original project assets inspired by Portal, Half-Life and Black Mesa. They are
+not extracted game assets. Portal 2, Half-Life, Black Mesa and Aperture Science
+are properties of Valve Corporation and their respective owners; no
+endorsement is implied.
+
+The Portal 2 fizzler sounds and the two credited speaker-alarm sources are
+third-party material and are not claimed under the project's GPL-3.0-only
+grant. See `NOTICE` for the exact files and `docs/licensing.md` for the
+remaining work needed for a fully GPL-3.0-only jar.
+
+## License
+
+Copyright (C) 2026 Kyron04 and the NTM Doors contributors.
+
+NTM Doors is licensed under the GNU General Public License, version 3 only
+(GPL-3.0-only). See [`LICENSE`](LICENSE).
+
+The HL Blocks assets are used under the GNU Lesser General Public License,
+version 3 (LGPL-3.0). See [`LICENSES/LGPL-3.0.txt`](LICENSES/LGPL-3.0.txt).
+
+Third-party assets remain under their own terms. See [`NOTICE`](NOTICE).
+
+## No endorsement
+
+NTM Doors is not affiliated with or endorsed by HBM, Warfactory-Official, Valve
+Corporation, or the creators of Half-Life, Black Mesa, Portal 2, Windows or
+SCP. All names and marks remain the property of their respective owners.

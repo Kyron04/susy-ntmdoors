@@ -8,7 +8,7 @@ registry and packet classes when implementing a change.
 Good:
 
 ```java
-// SPDX-License-Identifier: LGPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.tile;
 
 /**
@@ -198,7 +198,8 @@ Speaker alarm sounds:
   * assets/ntmdoors/sounds/speaker/facility.ogg is derived from
     "Sirens and Alarm Noise" by aquinn (OpenGameArt, CC0 1.0).
   * assets/ntmdoors/sounds/speaker/air_raid.ogg, industrial.ogg and eas.ogg
-    are derived from audio supplied by the project owner.
+    were supplied by the project owner and credit jeremayjimenez and
+    8footdino_on_scratch. No separate license is recorded.
 ```
 
 Avoid:

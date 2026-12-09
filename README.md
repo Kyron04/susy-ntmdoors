@@ -18,11 +18,18 @@ NTM Doors adds 28 multiblock doors, keycard and biometric access control, keypad
 motion sensors, speakers, the Emancipation Grill, the concrete and HL Blocks building sets and the
 configurable Security Shroud armor set. It is a standalone port: no NTM installation is required, and
 every model, texture and sound is bundled.
-The implementation and the included door, concrete and HL Blocks assets are used under the
-LGPL-3.0; see [LICENSE.LESSER](LICENSE.LESSER) and [NOTICE](NOTICE) for attribution and source
-information.
 
-The current development version is in `gradle.properties` (`mod_version`). Source design
+The project is a port of the door system, security equipment and concrete building set from
+**HBM's Nuclear Tech Mod** by HBM (Bobcat) and contributors, with the concrete set sourced from
+**HBM's Nuclear Tech Mod Community Edition (NTM CE)** by Warfactory-Official and contributors. HBM
+and NTM CE both ship a GPL-3.0 `LICENSE`; NTM Doors therefore treats their material under GPL-3.0
+and the project as a whole is licensed **GPL-3.0-only**. The HL Blocks assets remain available under
+LGPL-3.0. The GPL-3.0-only grant covers the original code and original assets; the third-party audio
+exceptions are listed in [NOTICE](NOTICE) and [docs/licensing.md](docs/licensing.md). See
+[LICENSE](LICENSE) and [CREDITS.md](CREDITS.md) for the license text, attribution and the
+ported/original breakdown.
+
+The current development version is in `gradle.properties` (`mod_version`). HBM source design
 reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 
 ## Requirements
@@ -86,10 +93,11 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   (walk through when open, click-through gaps)
 * OBJ renderer (TESR) with per-group translate/rotate animations, X/Y/Z clipping and sounds
 * 3D door item rendering (inventory, hand, ground) from the same OBJ model, matching HBM's door item renderer
-* 28 multiblock OBJ doors: the 17 classic HBM doors, the public `test_door` 3x3 containment door,
-  the Bank Vault Door, and Office Doors 1-3 in single, 2x2 double and 3x3 double forms. Every door
-  also has a `_locked` and `_security` copy. See [Included door assets](#included-door-assets) for
-  the full door list and animated groups.
+* 28 multiblock OBJ doors: 16 HBM-ported classic doors, the original `test_door` 3x3 containment
+  door, the original Blast Shutter and Bank Vault Door, and Office Doors 1-3 in single, 2x2 double
+  and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
+  [Included door assets](#included-door-assets) for the full door list, the ported/original split
+  and animated groups.
 * Screwdriver: sneak + right click on a door with alternate skins cycles through them; right click
   a keypad to start its code-reset sequence; sneak + right click an unused keypad cycles its
   binding mode. Every interaction the tool handles plays `button9`, so nearby players hear the
@@ -829,6 +837,18 @@ derived from its model, and the keycard scanner uses a flat 16x16 icon while its
 | `office_door_2_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled red double office door; two-cell front footprint for the open leaves |
 | `office_door_3_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled brown double office door; two-cell front footprint for the open leaves |
 
+**Ported from HBM:** `vault_door`, `sliding_blast_door`, `qe_sliding_door`, `qe_sliding_panel`,
+`fire_door`, `secure_access_door`, `sliding_seal_door`, `round_airlock_door`, `silo_hatch`,
+`silo_hatch_large`, `cargo_door`, `large_vehicle_door`, `qe_containment`, `blast_door`, `water_door`
+and `transition_seal`. Their OBJ models, model textures, door movement sounds, geometry, animation
+dimensions, timings, clipping and behaviour are HBM-derived. The shared door movement sounds are
+used by every door, including the original doors; `door_latch.ogg` is project-supplied.
+
+**Original to NTM Doors:** `test_door`, `blast_shutter`, `office_door_1/2/3` and their double and
+3x3 variants, and `circular_vault_door` (the Bank Vault Door). Their models and textures are original
+recreations. The keycard, scanner, keypad, safe, monitor, motion-sensor, Emancipation Grill and
+Security Shroud systems are also original NTM Doors work.
+
 Skin variants recolour only the red warning paint on the secure access door; all other pixels are
 unchanged. Its base colours are green `#2b401a`, blue `#162138` and yellow `#4a3f1a` (dark muted
 industrial yellow). The plain sliding-seal skins carry no letters, numbers, trefoil or hazard
@@ -855,10 +875,13 @@ dragging. See [Crafting](#crafting) for which items are recipe-free or creative-
 
 ## Concrete and HL Blocks
 
-The mod includes the NTM CE concrete building set and the included HL Blocks. Both are listed in
-the NTM Doors creative tab; the HL Blocks are creative-only, and the sections below cover the block
-layout, behaviour, UHPC and the slab model note. Concrete has its own recipes; most non-door mod
-items also have recipes in `ModRecipes`, while the screwdriver recipe is registered in `ModContent`.
+The mod includes the NTM CE concrete building set and the included HL Blocks. The concrete set is
+derived from NTM CE under GPL-3.0. Builder's Choice is the HBM/NTM `concrete_colored_ext` family, not
+a separate mod; Neorussia ported it. The HL Blocks assets are used under LGPL-3.0. Both sets are
+listed in the NTM Doors creative tab; the HL Blocks are creative-only, and the sections below cover
+the block layout, behaviour, UHPC and the slab model note. Concrete has its own recipes; most
+non-door mod items also have recipes in `ModRecipes`, while the screwdriver recipe is registered in
+`ModContent`.
 
 ### Block layout
 
@@ -969,17 +992,34 @@ relevant to the changed area.
 
 ## License and credits
 
-NTM Doors is licensed under the LGPL-3.0. See [LICENSE.LESSER](LICENSE.LESSER) for the license text
-and [NOTICE](NOTICE) for third-party code, model, texture and sound attribution.
+Copyright (C) 2026 Kyron04 and the NTM Doors contributors.
+
+NTM Doors is licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. See
+[LICENSE](LICENSE) for the full text, [NOTICE](NOTICE) for the legal attribution, and
+[CREDITS.md](CREDITS.md) for the readable credit roll and the ported/original breakdown. The
+[licensing audit](docs/licensing.md) records the license matrix and the remaining third-party asset
+exceptions.
 
 Project credits:
-- **Kyron04** — lead developer
-- **Neorussia** — Builder's Choice Concrete Deco Block Port & HL1 Blacks
-- **Yordi111** — initial port of the NTM Doors
+- **Kyron04** — lead developer and project owner; HL Blocks project
+- **Neorussia** — Builder's Choice Concrete Deco Block port and HL1 Blacks
+- **Yordi111** — initial port of NTM Doors
 
-The concrete assets come from HBM's Nuclear Tech Mod Community Edition. The HL Blocks assets and
-the original block definitions come from Kyron04's HL Blocks project. Both are used under
-LGPL-3.0; see [NOTICE](NOTICE) for the exact file lists and attribution. No endorsement is implied.
+**HBM's Nuclear Tech Mod** by HBM (Bobcat) and contributors is the source of the ported door
+systems, door assets, door movement sounds, transition seal, screwdriver texture-swapping behaviour
+and the HBM-style door item renderer. HBM's `LICENSE` is GPL-3.0. **HBM's Nuclear Tech Mod Community
+Edition (NTM CE)** by Warfactory-Official and contributors is the source of the concrete building
+set; its `LICENSE` is also GPL-3.0. Builder's Choice is part of the HBM/NTM concrete family, not a
+separate mod. The HL Blocks assets and original block definitions come from Kyron04's HL Blocks
+project and are used under LGPL-3.0.
+
+The Test Door, Blast Shutter, Office Doors, Bank Vault Door, keycards, scanners, keypads and keypad
+model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
+Doors work. See [CREDITS.md](CREDITS.md) for the exact split.
+
+Portal 2, Half-Life, Black Mesa and Aperture Science are properties of Valve Corporation and their
+respective owners. HBM's Nuclear Tech Mod and NTM CE are properties of their respective authors.
+NTM Doors is not affiliated with or endorsed by any of them.
 
 ## AI assistance
 

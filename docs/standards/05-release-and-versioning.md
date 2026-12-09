@@ -35,10 +35,13 @@ is written.
 2. Update the current CurseForge release note from that section.
 3. Update the current version in `CURSEFORGE-DESCRIPTION.md`.
 4. Confirm the README feature list and requirements match the build.
-5. Confirm `NOTICE` covers every third-party asset in the jar.
+5. Confirm `LICENSE`, `NOTICE`, `CREDITS.md` and `docs/licensing.md` cover
+   every third-party asset in the jar, including the third-party exceptions.
 6. Update `AI_DISCLOSURE.md` if the release includes AI-assisted work.
 7. Build from a clean tree with JDK 8.
-8. Inspect the jar: no `.java`, `.ps1`, `.bak`, `source-art/`, or local files.
+8. Inspect the jar: it contains `META-INF/LICENSE`, `META-INF/NOTICE`,
+   `META-INF/CREDITS.md` and `META-INF/LICENSES/LGPL-3.0.txt`; no `.java`,
+   `.ps1`, `.bak`, `source-art/`, or local files.
 9. Record the jar SHA-256 in the release note.
 10. Tag the release and publish the matching source.
 

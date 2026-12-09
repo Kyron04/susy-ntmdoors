@@ -121,20 +121,26 @@ Speaker alarm sounds:
   * assets/ntmdoors/sounds/speaker/facility.ogg is derived from
     "Sirens and Alarm Noise" by aquinn (OpenGameArt, CC0 1.0).
   * assets/ntmdoors/sounds/speaker/air_raid.ogg, industrial.ogg and eas.ogg
-    are derived from audio supplied by the project owner.
+    were supplied by the project owner and credit jeremayjimenez and
+    8footdino_on_scratch. No separate license is recorded.
 
 Emancipation Grill field sounds:
 
   * assets/ntmdoors/sounds/emancipation/fizzler_start.ogg, fizzler_loop.ogg,
     fizzler_shutdown.ogg and disintegrate.ogg were converted from Portal 2
     sound assets via https://github.com/sourcesounds/portal2.
-  * Portal 2 is a property of Valve Corporation. No endorsement is implied.
+  * Portal 2 is a property of Valve Corporation. These files are third-party
+    material outside the project's GPL-3.0-only grant. No endorsement is
+    implied.
 ```
 
 Rules:
 
 - Name the file or folder, the source, and the license or permission.
 - Do not claim a license you cannot document.
+- If an asset is not GPL-3.0-compatible, say so explicitly in `NOTICE` and
+  `docs/licensing.md`. Do not call the jar fully GPL-3.0-only while an
+  unresolved third-party asset remains.
 - If a source is reference-only and not shipped, say so.
 - Keep the attribution in sync with the files; remove the entry when the asset
   is removed.
