@@ -575,7 +575,7 @@ implied.
   - GitHub: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   - CurseForge: https://www.curseforge.com/minecraft/mc-mods/hbms-nuclear-tech-mod
 - **HBM's Nuclear Tech Mod Community Edition (NTM CE)** — concrete assets and reference behaviour.
-- **Kyron04's HL Blocks** — HL Blocks assets and original block definitions.
+- **Neorussia's HL Blocks** — HL Blocks assets and original block definitions.
 - **Office-door assets** — original recreations inspired by the Black Mesa/Half-Life office-door
   style. They are not extracted from Black Mesa or Half-Life game files. Black Mesa and Half-Life
   are properties of their respective owners; no endorsement is implied.
@@ -590,7 +590,7 @@ implied.
 - The project code and original assets are released under the **GNU Lesser General Public License,
   version 3 (LGPL-3.0)**. See `LICENSE.LESSER` for the full license text.
 - HBM-derived door models, textures, sounds and behaviour are used under the LGPL-3.0. The concrete
-  set is derived from NTM CE, and the HL Blocks set is derived from Kyron04's HL Blocks project,
+  set is derived from NTM CE, and the HL Blocks set is derived from Neorussia's HL Blocks project,
   both under the LGPL-3.0. See `NOTICE` for the exact file lists and attribution.
 - Office-door models and textures are original recreations and are released under this project's
   LGPL-3.0 license. The door latch sound was supplied by the project owner.

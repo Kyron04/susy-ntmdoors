@@ -1001,8 +1001,8 @@ NTM Doors is licensed under the **GNU General Public License, version 3 only (GP
 exceptions.
 
 Project credits:
-- **Kyron04** — lead developer and project owner; HL Blocks project
-- **Neorussia** — Builder's Choice Concrete Deco Block port and HL1 Blacks
+- **Kyron04** — lead developer and project owner
+- **Neorussia** — HL Blocks project, Builder's Choice Concrete Deco Block port and HL1 Blacks
 - **Yordi111** — initial port of NTM Doors
 
 **HBM's Nuclear Tech Mod** by HBM (Bobcat) and contributors is the source of the ported door
@@ -1010,7 +1010,7 @@ systems, door assets, door movement sounds, transition seal, screwdriver texture
 and the HBM-style door item renderer. HBM's `LICENSE` is GPL-3.0. **HBM's Nuclear Tech Mod Community
 Edition (NTM CE)** by Warfactory-Official and contributors is the source of the concrete building
 set; its `LICENSE` is also GPL-3.0. Builder's Choice is part of the HBM/NTM concrete family, not a
-separate mod. The HL Blocks assets and original block definitions come from Kyron04's HL Blocks
+separate mod. The HL Blocks assets and original block definitions come from Neorussia's HL Blocks
 project and are used under LGPL-3.0.
 
 The Test Door, Blast Shutter, Office Doors, Bank Vault Door, keycards, scanners, keypads and keypad

@@ -40,7 +40,7 @@ be identified and the license clarified.
 | NTM Doors original code and original assets | GPL-3.0-only | This repository | Includes the keycard, scanner, biometric, keypad, safe, monitor, motion-sensor, Emancipation Grill and Security Shroud systems. |
 | HBM's Nuclear Tech Mod material | GPL-3.0 | https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT | HBM's `LICENSE` file is GPL-3.0; its README says LGPL-3.0. The stricter GPL-3.0 is applied here. |
 | NTM CE material | GPL-3.0 | https://github.com/Warfactory-Official/Hbm-s-Nuclear-Tech-CE | NTM CE's `LICENSE` file is GPL-3.0; its README says GPL-3.0 / LGPL-3.0. The stricter GPL-3.0 is applied here. |
-| HL Blocks assets | LGPL-3.0 | Kyron04's HL Blocks project | Compatible with the GPL-3.0 combined work. Text in `LICENSES/LGPL-3.0.txt`. |
+| HL Blocks assets | LGPL-3.0 | Neorussia's HL Blocks project | Compatible with the GPL-3.0 combined work. Text in `LICENSES/LGPL-3.0.txt`. |
 | aquinn, "Sirens and Alarm Noise" | CC0 1.0 | OpenGameArt | `sounds/speaker/facility.ogg`. |
 | Portal 2 fizzler sounds | Third-party; not GPL-3.0 | `sourcesounds/portal2` | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
 | jeremayjimenez / 8footdino_on_scratch speaker alarms | Third-party; permission not recorded | Supplied to the project | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |

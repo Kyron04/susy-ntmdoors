@@ -12,8 +12,8 @@ remaining third-party asset exceptions.
 
 | Name | Contribution |
 |---|---|
-| **Kyron04** | Lead developer and project owner. HL Blocks project. Original NTM Doors code and assets, security equipment, concrete integration, models, release work. |
-| **Neorussia** | Builder's Choice Concrete Deco Block port and HL1 Blacks. |
+| **Kyron04** | Lead developer and project owner. Original NTM Doors code and assets, security equipment, concrete integration, models, release work. |
+| **Neorussia** | HL Blocks project, Builder's Choice Concrete Deco Block port and HL1 Blacks. |
 | **Yordi111** | Initial port of NTM Doors. |
 
 ## Upstream projects and material
@@ -22,7 +22,7 @@ remaining third-party asset exceptions.
 |---|---|---|
 | **HBM's Nuclear Tech Mod** — HBM (Bobcat) and contributors | GPL-3.0 | The 16 ported multiblock doors, their models, textures, door movement sounds, geometry, animation dimensions and behaviour; the transition seal from `seal.dae`; the screwdriver tool and texture-swapping behaviour; the HBM-style door item renderer. |
 | **HBM's Nuclear Tech Mod Community Edition (NTM CE)** — Warfactory-Official and contributors | GPL-3.0 (README also says GPL-3.0 / LGPL-3.0) | Concrete textures, block names, metadata order, material values, recipe layout and Über Concrete decay. |
-| **HL Blocks** — Kyron04 | LGPL-3.0 | HL block textures, models, block definitions, crate stacking and shift-scroll cycling. |
+| **HL Blocks** — Neorussia | LGPL-3.0 | HL block textures, models, block definitions, crate stacking and shift-scroll cycling. |
 | **aquinn** | CC0 1.0 | `sounds/speaker/facility.ogg`, derived from "Sirens and Alarm Noise". |
 | **Valve Corporation / Portal 2** | Third-party; see `NOTICE` | `sounds/emancipation/fizzler_*.ogg` and `disintegrate.ogg`, converted from Portal 2 assets obtained from the public `sourcesounds/portal2` library. |
 | **jeremayjimenez** and **8footdino_on_scratch** | Third-party; see `NOTICE` | Speaker alarm source audio supplied to the project (`air_raid.ogg`, `industrial.ogg`, `eas.ogg`). |

@@ -99,7 +99,7 @@ AI assistance was used for:
   `source-art/motion-sensor/scripts/generate_motion_sensor_textures.ps1` and
   `source-art/cognitive-dampener/generate_textures.ps1`); their visual parameters were AI-assisted
   and reviewed. The pre-existing HBM door and concrete assets come from HBM's
-  Nuclear Tech Mod / NTM CE, and the HL Blocks assets come from Kyron04's HL Blocks project, as
+  Nuclear Tech Mod / NTM CE, and the HL Blocks assets come from Neorussia's HL Blocks project, as
   listed in `NOTICE`.
 - No AI co-author trailers are added to commits. Git history records the human author only.
 

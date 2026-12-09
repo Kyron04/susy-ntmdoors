@@ -264,14 +264,14 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 - GitHub: https://github.com/Warfactory-Official/Hbm-s-Nuclear-Tech-CE
 - License: GPL-3.0 (README also says GPL-3.0 / LGPL-3.0)
 
-**HL Blocks** — Kyron04's HL Blocks project. HL block assets and original block definitions, used under LGPL-3.0.
+**HL Blocks** — Neorussia's HL Blocks project. HL block assets and original block definitions, used under LGPL-3.0.
 
 **Builder's Choice** is the HBM/NTM `concrete_colored_ext` concrete family, not a separate mod. Neorussia ported the Builder's Choice Concrete Deco Block family and contributed the HL1 Blacks.
 
 Project credits:
 
 - Lead Developer: Kyron04
-- Builder's Choice Concrete Deco Block Port & HL1 Blacks: Neorussia
+- HL Blocks, Builder's Choice Concrete Deco Block Port & HL1 Blacks: Neorussia
 - Initial port of the NTM Doors: Yordi111
 
 The Test Door, Blast Shutter, Office Doors, Bank Vault Door, keycards, scanners, keypads and keypad model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM Doors work. The office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included. See `CREDITS.md` in the repository for the full ported/original split.
