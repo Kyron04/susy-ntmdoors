@@ -78,6 +78,7 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.OPERATOR_KEYCARD));
             items.add(new ItemStack(ModContent.BIOMETRIC_OPERATOR_KEYCARD));
             items.add(new ItemStack(ModContent.CREATIVE_KEYCARD));
+            items.add(new ItemStack(ModContent.KYN_KEYCARD));
             items.add(new ItemStack(ModContent.RELAY_KEY));
             items.add(new ItemStack(ModContent.BIOMETRIC_RELAY_KEY));
             items.add(new ItemStack(ModContent.KEYCARD_HOLDER));
@@ -94,6 +95,7 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.REDSTONE_GATE));
             items.add(new ItemStack(ModContent.SPEAKER));
             items.add(new ItemStack(ModContent.COGNITIVE_DAMPENER));
+            items.add(new ItemStack(ModContent.AMNESTIC_PILLS));
             items.add(new ItemStack(ModContent.MOTION_SENSOR));
             items.add(new ItemStack(ModContent.MONITOR_SETUP));
             items.add(new ItemStack(ModContent.TRIPLE_MONITOR_SETUP));
@@ -105,9 +107,13 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.EMANCIPATION_GRILL));
             items.add(new ItemStack(ModContent.EMANCIPATION_GRILL_HORIZONTAL));
             items.add(new ItemStack(ModContent.REDSTONE_MONOCLE));
+            items.add(new ItemStack(ModContent.SECURITY_SHROUD_HELMET));
+            items.add(new ItemStack(ModContent.SECURITY_SHROUD_CHESTPLATE));
+            items.add(new ItemStack(ModContent.SECURITY_SHROUD_LEGGINGS));
+            items.add(new ItemStack(ModContent.SECURITY_SHROUD_BOOTS));
             ConcreteSet.addCreativeStacks(items);
             HLBlocksContent.addCreativeStacks(items);
-            // New crafting components, desk-only blocks, and the Security Shroud go at the end.
+            // New crafting components and desk-only blocks go at the end.
             items.add(new ItemStack(ModContent.ID_CHIP));
             items.add(new ItemStack(ModContent.MONITOR_SCREEN));
             items.add(new ItemStack(ModContent.UNCASED_USB));
@@ -116,12 +122,6 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.RFID_CHIP));
             for (BlockDesk desk : ModContent.DESKS) items.add(new ItemStack(desk));
             for (BlockMonitorOnly monitor : ModContent.MONITORS) items.add(new ItemStack(monitor));
-            items.add(new ItemStack(ModContent.SECURITY_SHROUD_HELMET));
-            items.add(new ItemStack(ModContent.SECURITY_SHROUD_CHESTPLATE));
-            items.add(new ItemStack(ModContent.SECURITY_SHROUD_LEGGINGS));
-            items.add(new ItemStack(ModContent.SECURITY_SHROUD_BOOTS));
-            items.add(new ItemStack(ModContent.AMNESTIC_PILLS));
-            items.add(new ItemStack(ModContent.KYN_KEYCARD));
         }
 
         @Override
