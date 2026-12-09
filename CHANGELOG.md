@@ -35,6 +35,8 @@ FEATURES
 - Added `config/ntmdoors-recipes.cfg`, which lets pack authors enable or disable all mod recipes
   or the individual door, door-upgrade, device, monitor, component, card/key, tool and concrete
   categories. Every category defaults to enabled.
+- Added the Cognitive Dampener, a light-grey speaker-cabinet block. It is decorative for now; the
+  sonic-pulse behavior will follow.
 FIXES
 - Copying and pasting a multiblock door with WorldEdit now re-binds the copied cells to the
   pasted core. Breaking a pasted cell no longer dismantles the original door.

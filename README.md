@@ -226,6 +226,9 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   is switched off, and an `ACTIVATION DURATION` timer from 1 second to 5 minutes. The timer starts
   when the wireless signal ends and is used while `Remain active` is off. `Remain active` starts
   off, matching the old signal-following behavior.
+* Cognitive Dampener (`ntmdoors:cognitive_dampener`): a light-grey speaker cabinet with the same
+  shape and facing as the Speaker. It is decorative for now; the sonic-pulse behavior is not
+  implemented yet.
 * Motion Sensor (`ntmdoors:motion_sensor`): a compact 8x8x1.375 surface-mounted PIR housing with an
   off-white body, charcoal bezel, ringed concentric Fresnel lens and one status LED with four
   colours. It can be placed on floors, walls and ceilings; the clicked face becomes the lens

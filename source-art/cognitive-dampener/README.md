@@ -1,0 +1,15 @@
+# Cognitive Dampener textures
+
+`generate_textures.ps1` derives the Cognitive Dampener part textures from the
+speaker part textures. Each 16x16 speaker texture is converted to a light grey
+luminance ramp and given deterministic per-pixel noise, so the cabinet keeps the
+speaker's panel, cone, trim and screw detail without reusing its black finish.
+
+Run from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File source-art/cognitive-dampener/generate_textures.ps1
+```
+
+The generated files are written to
+`src/main/resources/assets/ntmdoors/textures/blocks/cognitive_dampener_*.png`.

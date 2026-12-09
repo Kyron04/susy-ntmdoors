@@ -3,6 +3,7 @@ package com.ntmdoors.registry;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockBiometricSafe;
+import com.ntmdoors.block.BlockCognitiveDampener;
 import com.ntmdoors.block.BlockDesk;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockDoorKeypad;
@@ -30,6 +31,7 @@ import com.ntmdoors.item.ItemBiometricKeycard;
 import com.ntmdoors.item.ItemBiometricOperatorKeycard;
 import com.ntmdoors.item.ItemBiometricRelayKey;
 import com.ntmdoors.item.ItemBreakerRelayKey;
+import com.ntmdoors.item.ItemBlockCognitiveDampener;
 import com.ntmdoors.item.ItemBlockKeycardProgrammer;
 import com.ntmdoors.item.ItemBlockKeycardScanner;
 import com.ntmdoors.item.ItemBlockKeypad;
@@ -112,6 +114,8 @@ public class ModContent {
     public static final BlockBiometricSafe BIOMETRIC_SAFE = new BlockBiometricSafe();
     public static final BlockRedstoneGate REDSTONE_GATE = new BlockRedstoneGate();
     public static final BlockSpeaker SPEAKER = new BlockSpeaker();
+    /** Light-grey speaker cabinet; decorative until the sonic-pulse behavior is added. */
+    public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
     public static final BlockMotionSensor MOTION_SENSOR = new BlockMotionSensor();
     /** Bedrock-hard machine that converts hard UHPC to panels in a 16x16 chunk area. */
     public static final BlockSpatialDisrupter SPATIAL_DISRUPTER = new BlockSpatialDisrupter();
@@ -452,6 +456,8 @@ public class ModContent {
         // New Bank Vault Door normal and locked forms go after every existing block, including the
         // grills, so the existing security form and all saved numeric block IDs keep their positions.
         for (BlockDoorGeneric b : APPENDED_DOORS) e.getRegistry().register(b);
+        // New devices follow every existing block so saved numeric block IDs stay put.
+        e.getRegistry().register(COGNITIVE_DAMPENER);
     }
 
     @SubscribeEvent
@@ -581,6 +587,10 @@ public class ModContent {
         for (BlockDoorGeneric b : APPENDED_DOORS) {
             e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
         }
+        // New devices follow every existing item so saved numeric item IDs stay put.
+        e.getRegistry().register(new ItemBlockCognitiveDampener(COGNITIVE_DAMPENER)
+                .setRegistryName(COGNITIVE_DAMPENER.getRegistryName())
+                .setCreativeTab(NTMDoors.TAB));
     }
 
     /** Keeps existing worlds working after registry names moved. */

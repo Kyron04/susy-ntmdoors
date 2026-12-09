@@ -93,6 +93,7 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.EMANCIPATION_RELAY_KEY));
             items.add(new ItemStack(ModContent.REDSTONE_GATE));
             items.add(new ItemStack(ModContent.SPEAKER));
+            items.add(new ItemStack(ModContent.COGNITIVE_DAMPENER));
             items.add(new ItemStack(ModContent.MOTION_SENSOR));
             items.add(new ItemStack(ModContent.MONITOR_SETUP));
             items.add(new ItemStack(ModContent.TRIPLE_MONITOR_SETUP));
