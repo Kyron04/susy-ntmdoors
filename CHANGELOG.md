@@ -14,8 +14,8 @@ FEATURES
   rails remain on the floor. The rail beds/flanges are medium grey and the inner
   heads/grooves are darker grey, both with opaque noise. The 5x5 doorway footprint no longer
   claims the former backplate, top-row or rail-floor cells, so normal blocks can be placed there.
-  It is security-only: a bound Keycard Scanner or the Creative Keycard opens it, and there are no
-  normal or locked versions.
+  The Bank Vault Door is registered in normal, locked and security forms; the security form opens
+  only to a bound Keycard Scanner, the Creative Keycard, or an owner-enabled redstone/gate link.
 - Added Generic 1-4 wallpapers to the monitor Display task. The Display grid uses five columns,
   grows to a third row, and sizes its tiles to fit smaller windows, giving twelve built-in images
   alongside the Terminal tile.
@@ -53,6 +53,8 @@ COMPATIBILITY
 - Existing 1.0.82 worlds load unchanged; no registry IDs or existing saved NBT formats moved. The
   Aperture Science Keycard and the Generic display images are appended registrations and assets;
   Filter Toggles adds a new NBT byte with a safe NONE default.
+- The new Bank Vault Door normal and locked blocks and items register after every existing block and
+  item, so the existing security form and all saved numeric IDs keep their positions.
 - The `security_keycard` test name is remapped automatically; new worlds use
   `aperture_science_keycard`.
 - Clients and servers must both update. Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31 are

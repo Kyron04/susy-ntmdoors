@@ -298,10 +298,8 @@ public final class ModRecipes {
         shaped(e, "vault_door", doorStack(DoorDecls.VAULT_DOOR, BlockDoorGeneric.Variant.NORMAL),
                 "KDK", "DPD", "KDK",
                 'K', Blocks.IRON_BLOCK, 'D', Items.IRON_DOOR, 'P', Blocks.PISTON);
-        // The Bank Vault Door is security-only, so its base recipe produces the security item
-        // directly; there is no normal form to upgrade from.
         shaped(e, "circular_vault_door",
-                doorStack(DoorDecls.CIRCULAR_VAULT_DOOR, BlockDoorGeneric.Variant.SECURITY),
+                doorStack(DoorDecls.CIRCULAR_VAULT_DOOR, BlockDoorGeneric.Variant.NORMAL),
                 "KDK", "DPD", "KDK",
                 'K', Blocks.IRON_BLOCK, 'D', Items.IRON_DOOR, 'P', Blocks.PISTON);
         shaped(e, "transition_seal",
@@ -320,6 +318,7 @@ public final class ModRecipes {
         doorUpgrades(e, DoorDecls.LARGE_VEHICLE_DOOR);
         doorUpgrades(e, DoorDecls.SILO_HATCH_LARGE);
         doorUpgrades(e, DoorDecls.VAULT_DOOR);
+        doorUpgrades(e, DoorDecls.CIRCULAR_VAULT_DOOR);
         doorUpgrades(e, DoorDecls.TRANSITION_SEAL);
     }
 

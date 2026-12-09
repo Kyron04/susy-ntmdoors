@@ -21,7 +21,7 @@ NTM Doors is a standalone Forge 1.12.2 port of the multiblock door system, secur
 - **Round Airlock Door** — 4x4 split iris
 - **Cargo Door** — 3x3 two-stage lift
 - **Large Vehicle Door** — 7x6 split vehicle door
-- **Bank Vault Door** — 5x5 rail-borne circular vault door with a 4.5-block leaf and a fixed 3x3 passage; security-only
+- **Bank Vault Door** — 5x5 rail-borne circular vault door with a 4.5-block leaf and a fixed 3x3 passage
 - **Water Door** — 3x3 swinging watertight door
 - **Silo Hatch** — 5x5 tilting hatch
 - **Large Silo Hatch** — 7x7 tilting hatch
@@ -39,17 +39,16 @@ Every door:
 - animates every moving part with the original HBM timings and sounds
 - has state-dependent collision and selection boxes — walk through when open, click-through gaps
 - responds to redstone from any cell (edge-triggered) and right-click
-- is also registered as a redstone-only `<door>_locked` twin for adventure maps; the Bank Vault Door is security-only and has no locked twin
+- is also registered as a redstone-only `<door>_locked` twin for adventure maps
 - has a `<door>_security` variant (all twenty-eight doors, including both silo hatches, the Test Door, the Bank Vault Door and the office-door family) that by default only a keycard scanner or the Creative Keycard can open
 - security doors record the player who placed them as their owner; the owner can sneak + right-click with the Redstone Monocle to allow redstone and Redstone Gate links. Older security doors without an owner cannot be enabled until replaced
 - security doors take three real hours of continuous mining with any tool and resist explosions; normal and locked doors keep their original break times
 
 ## Crafting
 
-The 27 regular doors have normal, locked and security recipes. Locked variants add two redstone;
-security variants add two ID Chips; the security-only Bank Vault Door crafts directly as its
-security form. Office-door variants use full shaped recipes; industrial and large-door upgrades
-are shapeless.
+All 28 doors have normal, locked and security recipes. Locked variants add two redstone; security
+variants add two ID Chips. Office-door variants use full shaped recipes; industrial and large-door
+upgrades are shapeless.
 
 - **Office doors** — every single, 2x2 double and 3x3 form. Office Doors 1 and 3 use a wood-plank
   frame around a vanilla iron or wooden door; Office Door 2 uses a red concrete frame around a

@@ -99,6 +99,11 @@ public class ModContent {
     public static final List<BlockDoorGeneric> EARLY_DOORS = new ArrayList<>();
     /** New doors registered after every other block/item so saved numeric IDs do not shift. */
     public static final List<BlockDoorGeneric> LATE_DOORS = new ArrayList<>();
+    /**
+     * New normal and locked forms of an already-saved late door. They register after every
+     * existing block and item, so the door's existing security form keeps its numeric ID.
+     */
+    public static final List<BlockDoorGeneric> APPENDED_DOORS = new ArrayList<>();
     public static final BlockDoorKeypad KEYPAD = new BlockDoorKeypad();
     public static final BlockKeycardScanner KEYCARD_SCANNER = new BlockKeycardScanner();
     public static final BlockKeycardProgrammer KEYCARD_PROGRAMMER = new BlockKeycardProgrammer();
@@ -380,7 +385,6 @@ public class ModContent {
 
     static {
         for (DoorDecl d : DoorDecls.ALL) {
-            if (d.securityOnly) continue;
             NORMAL_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.NORMAL));
             LOCKED_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.LOCKED));
         }
@@ -391,7 +395,16 @@ public class ModContent {
         DOORS.addAll(LOCKED_DOORS);
         DOORS.addAll(SECURITY_DOORS);
         for (BlockDoorGeneric door : DOORS) {
-            (DoorDecls.LATE.contains(door.decl) ? LATE_DOORS : EARLY_DOORS).add(door);
+            if (!DoorDecls.LATE.contains(door.decl)) {
+                EARLY_DOORS.add(door);
+            } else if (door.decl == DoorDecls.CIRCULAR_VAULT_DOOR
+                    && door.variant != BlockDoorGeneric.Variant.SECURITY) {
+                // The Bank Vault Door's security form is already saved at the old late-door ID.
+                // Its new normal and locked forms go after every existing block and item.
+                APPENDED_DOORS.add(door);
+            } else {
+                LATE_DOORS.add(door);
+            }
         }
     }
 
@@ -421,19 +434,23 @@ public class ModContent {
         // New blocks go last so previously saved numeric block IDs do not shift.
         e.getRegistry().register(SPATIAL_DISRUPTER);
         e.getRegistry().register(THERMITE_CHARGE);
-        // The 3x3 office doors are newer still, so they take the next free numeric block IDs.
+        // The 3x3 office doors and the Bank Vault security form are newer still, so they take the
+        // next free numeric block IDs.
         for (BlockDoorGeneric b : LATE_DOORS) e.getRegistry().register(b);
         // Decorative desk-only blocks take the next free numeric block IDs.
         for (BlockDesk desk : DESKS) e.getRegistry().register(desk);
         // Decorative monitor-only blocks follow them.
         for (BlockMonitorOnly monitor : MONITORS) e.getRegistry().register(monitor);
-        // Emancipation Grill parts go last so every saved numeric block ID stays put.
+        // Emancipation Grill parts follow every older block so every saved numeric block ID stays put.
         e.getRegistry().register(EMANCIPATION_GRILL);
         e.getRegistry().register(EMANCIPATION_GRILL_MIDDLE);
         e.getRegistry().register(EMANCIPATION_GRILL_TOP);
         e.getRegistry().register(EMANCIPATION_GRILL_HORIZONTAL_LEFT);
         e.getRegistry().register(EMANCIPATION_GRILL_HORIZONTAL);
         e.getRegistry().register(EMANCIPATION_GRILL_HORIZONTAL_RIGHT);
+        // New Bank Vault Door normal and locked forms go after every existing block, including the
+        // grills, so the existing security form and all saved numeric block IDs keep their positions.
+        for (BlockDoorGeneric b : APPENDED_DOORS) e.getRegistry().register(b);
     }
 
     @SubscribeEvent
@@ -544,7 +561,7 @@ public class ModContent {
         for (ItemRfidCard card : O5_CARDS) e.getRegistry().register(card);
         // The Emancipation key is new in 1.0.79 and must follow every older item.
         e.getRegistry().register(EMANCIPATION_RELAY_KEY);
-        // Emancipation Grill item goes last so every saved numeric item ID stays untouched.
+        // Emancipation Grill items follow every older item so every saved numeric item ID stays untouched.
         e.getRegistry().register(new ItemEmancipationGrill(EMANCIPATION_GRILL)
                 .setRegistryName(EMANCIPATION_GRILL.getRegistryName())
                 .setCreativeTab(NTMDoors.TAB));
@@ -552,13 +569,17 @@ public class ModContent {
                 BlockEmancipationGrill.Mount.HORIZONTAL)
                 .setRegistryName(EMANCIPATION_GRILL_HORIZONTAL.getRegistryName())
                 .setCreativeTab(NTMDoors.TAB));
-        // Security Shroud pieces are appended last so every existing item ID stays put.
+        // Security Shroud pieces follow every older item so every existing item ID stays put.
         e.getRegistry().register(SECURITY_SHROUD_HELMET);
         e.getRegistry().register(SECURITY_SHROUD_CHESTPLATE);
         e.getRegistry().register(SECURITY_SHROUD_LEGGINGS);
         e.getRegistry().register(SECURITY_SHROUD_BOOTS);
         // The Aperture Science card is newer still, so it takes the next free numeric item ID.
         e.getRegistry().register(APERTURE_SCIENCE_KEYCARD);
+        // New Bank Vault Door forms go last so every previously saved numeric item ID stays put.
+        for (BlockDoorGeneric b : APPENDED_DOORS) {
+            e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
+        }
     }
 
     /** Keeps existing worlds working after registry names moved. */

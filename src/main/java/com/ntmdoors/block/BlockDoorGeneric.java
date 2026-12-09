@@ -423,7 +423,7 @@ public class BlockDoorGeneric extends Block {
     /** Prefer the language file, but never show a raw translation key if a line is missing. */
     @Override
     public String getLocalizedName() {
-        String fallback = decl.securityOnly ? decl.displayName : decl.displayName + variant.displaySuffix;
+        String fallback = decl.displayName + variant.displaySuffix;
         return Names.translationOr(getTranslationKey() + ".name", fallback);
     }
 

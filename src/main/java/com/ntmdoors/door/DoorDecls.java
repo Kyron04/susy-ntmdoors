@@ -840,12 +840,12 @@ public final class DoorDecls {
      * around the right-hand hinge and park in open space; the parking-side backplate is deliberately
      * not part of the model. The remaining doorway bulkhead has a flat back at z=0.5 so blocks can be
      * placed directly behind it. The moving hardware is scaled 0.75 against the fixed 3x3 doorway:
-     * a 4.5-wide leaf over a 5x5 wall. This is a security-only door: a bound Keycard Scanner or the
-     * Creative Keycard opens it, with no normal or locked twins.
+     * a 4.5-wide leaf over a 5x5 wall. The door is registered in normal, locked and security
+     * forms like the other doors; the security form opens only to a bound Keycard Scanner, the
+     * Creative Keycard, or an owner-enabled redstone/gate link.
      */
     public static final DoorDecl CIRCULAR_VAULT_DOOR = regLate(reg(new DoorDecl("circular_vault_door")
             .displayName("Bank Vault Door")
-            .securityOnly()
             .footprint(-2, 2, 0, 4, 0, 0).times(200, 200).strength(20F, 3000F)
             // Same movement audio as the existing security doors.
             .sounds(null, SND_GARAGE_MOVE, SND_GARAGE_STOP)
