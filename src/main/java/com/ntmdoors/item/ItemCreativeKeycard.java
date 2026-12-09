@@ -34,7 +34,12 @@ import java.util.List;
  */
 public class ItemCreativeKeycard extends ItemRfidCard {
     public ItemCreativeKeycard() {
-        super("creative_keycard");
+        this("creative_keycard");
+    }
+
+    /** Lets themed creative cards reuse the full bypass logic with their own registry name. */
+    protected ItemCreativeKeycard(String name) {
+        super(name);
     }
 
     @Override

@@ -100,6 +100,7 @@ item.ntmdoors.terminal_keycard.name=Terminal Keycard
 item.ntmdoors.terragroup_labs_access_keycard.name=Terragroup Labs Access Keycard
 item.ntmdoors.operator_keycard.name=Operator Keycard
 item.ntmdoors.creative_keycard.name=Creative Keycard
+item.ntmdoors.kyn_keycard.name=KYN's Keycard
 item.ntmdoors.developer_keycard.name=Developer Keycard
 item.ntmdoors.relay_key.name=Relay Key
 item.ntmdoors.biometric_keycard.name=Biometric Keycard

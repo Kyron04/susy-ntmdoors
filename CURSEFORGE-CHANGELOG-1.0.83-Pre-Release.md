@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `A02ED7007160DD830B1BD1449379579065E5036F7A732DED623B4BDBFB830A29`
+**SHA-256:** `EED68CB0B1C2467DE092F008D495502F6358E3AE3CB61DFA4D871F3A2577AC8A`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -48,6 +48,9 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
   with Amnestisised shows the normal warning plus a green `Amnestics present` line; a full
   Security Shroud takes precedence and shows no amnestic line. The effect uses the supplied green
   status icon.
+- Added KYN's Keycard (`ntmdoors:kyn_keycard`), a purple-named themed Creative Keycard with the
+  tooltip `Your favorite security propagandist`. It inherits the Creative Keycard's bypass, console
+  and viewer logic one-to-one.
 - Added Generic 1-4 wallpapers and the supplied Blob wallpaper to the monitor Display task, giving
   thirteen built-in images plus the Terminal tile. The grid uses three rows and fits smaller
   windows.

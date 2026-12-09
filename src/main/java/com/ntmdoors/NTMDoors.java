@@ -121,6 +121,7 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.SECURITY_SHROUD_LEGGINGS));
             items.add(new ItemStack(ModContent.SECURITY_SHROUD_BOOTS));
             items.add(new ItemStack(ModContent.AMNESTIC_PILLS));
+            items.add(new ItemStack(ModContent.KYN_KEYCARD));
         }
 
         @Override

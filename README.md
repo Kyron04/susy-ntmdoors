@@ -185,6 +185,9 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   is dropped into a hidden page. The GUI darkens the world like a normal container GUI and draws
   item tooltips above JEI/HEI. It is craftable and sits in the NTM Doors creative tab with a flat
   16x16 icon derived from the model.
+* KYN's Keycard (`ntmdoors:kyn_keycard`): a purple-named themed Creative Keycard with the tooltip
+  `Your favorite security propagandist`. It uses the Creative Keycard's bypass, console and viewer
+  logic one-to-one.
 * Safe (`ntmdoors:safe`): a 1x1x1 steel safe with a keypad front and two small USB ports under
   the pad. Right clicking opens the same keypad screen as the scanner. The first accepted code
   becomes the safe's code; later entries must match. The code safe has no owner restriction on

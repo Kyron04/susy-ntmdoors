@@ -48,6 +48,7 @@ import com.ntmdoors.item.ItemDoorBlock;
 import com.ntmdoors.item.ItemEmancipationGrill;
 import com.ntmdoors.item.ItemEmancipationRelayKey;
 import com.ntmdoors.item.ItemKeycardHolder;
+import com.ntmdoors.item.ItemKynKeycard;
 import com.ntmdoors.item.ItemMonitorDesk;
 import com.ntmdoors.item.ItemMonitorSetup;
 import com.ntmdoors.item.ItemMotionRelayKey;
@@ -291,6 +292,8 @@ public class ModContent {
     public static final ItemOperatorKeycard OPERATOR_KEYCARD = new ItemOperatorKeycard();
     /** Debug card that bypasses every door restriction. */
     public static final ItemCreativeKeycard CREATIVE_KEYCARD = new ItemCreativeKeycard();
+    /** Themed Creative Keycard with its own sprite, name and tooltip. */
+    public static final ItemKynKeycard KYN_KEYCARD = new ItemKynKeycard();
     public static final ItemRelayKey RELAY_KEY = new ItemRelayKey();
     /** Yellow card that records the player it first entered; not a recolourable colour variant. */
     public static final ItemBiometricKeycard BIOMETRIC_KEYCARD = new ItemBiometricKeycard();
@@ -608,8 +611,9 @@ public class ModContent {
         e.getRegistry().register(new ItemBlockCognitiveDampener(COGNITIVE_DAMPENER)
                 .setRegistryName(COGNITIVE_DAMPENER.getRegistryName())
                 .setCreativeTab(NTMDoors.TAB));
-        // Newest standalone item goes last so every previously saved numeric item ID stays put.
+        // Newest standalone items go last so every previously saved numeric item ID stays put.
         e.getRegistry().register(AMNESTIC_PILLS);
+        e.getRegistry().register(KYN_KEYCARD);
     }
 
     /** Keeps existing worlds working after registry names moved. */

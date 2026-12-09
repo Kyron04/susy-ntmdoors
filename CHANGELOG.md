@@ -55,6 +55,9 @@ FEATURES
   with Amnestisised shows the normal warning plus a green `Amnestics present` line; a full
   Security Shroud takes precedence and shows no amnestic line. The effect uses the supplied green
   status icon.
+- Added KYN's Keycard (`ntmdoors:kyn_keycard`), a purple-named themed Creative Keycard with the
+  tooltip `Your favorite security propagandist`. It inherits the Creative Keycard's bypass, console
+  and viewer logic one-to-one.
 FIXES
 - Copying and pasting a multiblock door with WorldEdit now re-binds the copied cells to the
   pasted core. Breaking a pasted cell no longer dismantles the original door.
