@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-only
 package com.ntmdoors.weapons;
 
+import com.ntmdoors.util.ResourceLocations;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityTNTPrimed;
@@ -28,7 +30,7 @@ public final class Explosives {
 
         ResourceLocation id = block.getRegistryName();
         if (id != null) {
-            String path = id.getPath().toLowerCase(Locale.ROOT);
+            String path = ResourceLocations.path(id).toLowerCase(Locale.ROOT);
             if (path.contains("tnt") || path.contains("explosive")
                     || path.contains("bomb") || path.contains("warhead")) {
                 return true;

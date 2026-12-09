@@ -68,6 +68,7 @@ import com.ntmdoors.item.ItemTerminalRelayKey;
 import com.ntmdoors.item.ItemUndefinedRelayKey;
 import com.ntmdoors.item.ItemWeaponsRelayKey;
 import com.ntmdoors.util.ModSounds;
+import com.ntmdoors.util.ResourceLocations;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Items;
@@ -597,8 +598,8 @@ public class ModContent {
     @SubscribeEvent
     public static void remapMissingItems(RegistryEvent.MissingMappings<Item> event) {
         for (RegistryEvent.MissingMappings.Mapping<Item> mapping : event.getMappings()) {
-            if (!NTMDoors.MODID.equals(mapping.key.getNamespace())) continue;
-            switch (mapping.key.getPath()) {
+            if (!NTMDoors.MODID.equals(ResourceLocations.namespace(mapping.key))) continue;
+            switch (ResourceLocations.path(mapping.key)) {
                 case "scp_level_1_keycard":
                     mapping.remap(SCP_LEVEL_0_KEYCARD);
                     break;
@@ -639,8 +640,8 @@ public class ModContent {
     @SubscribeEvent
     public static void remapMissingBlocks(RegistryEvent.MissingMappings<Block> event) {
         for (RegistryEvent.MissingMappings.Mapping<Block> mapping : event.getMappings()) {
-            if (!NTMDoors.MODID.equals(mapping.key.getNamespace())) continue;
-            switch (mapping.key.getPath()) {
+            if (!NTMDoors.MODID.equals(ResourceLocations.namespace(mapping.key))) continue;
+            switch (ResourceLocations.path(mapping.key)) {
                 case "black_mesa_door":
                     remapDoorBlock(mapping, "office_door_1");
                     break;

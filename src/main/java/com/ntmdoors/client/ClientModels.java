@@ -8,6 +8,7 @@ import com.ntmdoors.hlblocks.ItemBlockGroup;
 import com.ntmdoors.item.ItemBlockConcreteVariant;
 import com.ntmdoors.item.ItemDoorBlock;
 import com.ntmdoors.registry.ModContent;
+import com.ntmdoors.util.ResourceLocations;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -42,7 +43,7 @@ public class ClientModels {
         // Sweep the item registry rather than listing items by hand.
         for (Item item : Item.REGISTRY) {
             ResourceLocation name = item.getRegistryName();
-            if (name == null || !NTMDoors.MODID.equals(name.getNamespace())) continue;
+            if (name == null || !NTMDoors.MODID.equals(ResourceLocations.namespace(name))) continue;
             if (item instanceof ItemDoorBlock) {
                 ModelLoader.setCustomModelResourceLocation(item, 0, DOOR_ITEM);
             } else if (item instanceof ItemBlockGroup) {

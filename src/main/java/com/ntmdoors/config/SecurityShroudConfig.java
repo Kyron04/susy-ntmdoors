@@ -2,6 +2,7 @@
 package com.ntmdoors.config;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.util.ResourceLocations;
 
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
@@ -275,7 +276,7 @@ public final class SecurityShroudConfig {
 
     private static boolean hasItemNamespace(String namespace) {
         for (ResourceLocation id : Item.REGISTRY.getKeys()) {
-            if (namespace.equals(id.getNamespace())) return true;
+            if (namespace.equals(ResourceLocations.namespace(id))) return true;
         }
         return false;
     }

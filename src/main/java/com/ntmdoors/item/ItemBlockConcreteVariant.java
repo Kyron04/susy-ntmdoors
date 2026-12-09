@@ -3,6 +3,7 @@ package com.ntmdoors.item;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.concrete.BlockConcreteVariant;
+import com.ntmdoors.util.ResourceLocations;
 
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemBlock;
@@ -48,7 +49,7 @@ public class ItemBlockConcreteVariant extends ItemBlock {
         // No ".name" here: getUnlocalizedNameInefficiently translates this key and
         // getItemStackDisplayName appends ".name" afterwards. Returning the full key made the
         // display name "Cyan Concrete.name".
-        return "tile." + NTMDoors.MODID + "." + variantBlock.getRegistryName().getPath()
+        return "tile." + NTMDoors.MODID + "." + ResourceLocations.path(variantBlock.getRegistryName())
                 + "." + variantBlock.variantName(stack.getMetadata());
     }
 }

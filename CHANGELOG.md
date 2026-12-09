@@ -52,6 +52,8 @@ FIXES
 - Closed doors now refuse right-click, left-click and entity interactions that would reach through
   the panel. The server re-traces to the target block's centre instead of trusting the client's
   hit vector.
+- Resource locations are now read through their canonical string form, so the mod loads under
+  Cleanroom's remapped runtime as well as the standard Forge development environment.
 CHANGES
 - Corrected the mod credits: Kyron04 is credited as lead developer, Neorussia for the Builder's
   Choice Concrete Deco Block Port & HL1 Blacks, and Yordi111 for the initial port of the NTM Doors.

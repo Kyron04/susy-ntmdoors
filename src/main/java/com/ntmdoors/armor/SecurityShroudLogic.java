@@ -2,6 +2,7 @@
 package com.ntmdoors.armor;
 
 import com.ntmdoors.config.SecurityShroudConfig;
+import com.ntmdoors.util.ResourceLocations;
 
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -162,7 +163,7 @@ public final class SecurityShroudLogic {
         ResourceLocation id = Item.REGISTRY.getNameForObject(item);
         if (id == null) return false;
         String key = id.toString().toLowerCase(Locale.ROOT);
-        String wildcard = id.getNamespace().toLowerCase(Locale.ROOT) + ":*";
+        String wildcard = ResourceLocations.namespace(id).toLowerCase(Locale.ROOT) + ":*";
         return items.contains(key) || items.contains(wildcard);
     }
 }

@@ -2,6 +2,7 @@
 package com.ntmdoors.door;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.util.ResourceLocations;
 
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -46,7 +47,8 @@ public final class ObjBounds {
     }
 
     private static Map<String, AxisAlignedBB> load(ResourceLocation model) {
-        String path = "/assets/" + model.getNamespace() + "/" + model.getPath();
+        String path = "/assets/" + ResourceLocations.namespace(model) + "/"
+                + ResourceLocations.path(model);
         try (InputStream in = ObjBounds.class.getResourceAsStream(path)) {
             if (in == null) {
                 NTMDoors.LOGGER.warn("Door collision: missing model {}", path);

@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.83.jar`
-**SHA-256:** `3E9F3FF2F8AAFC3B7B1A8A94C935E5B6E52007CB10712558225353770828B8EA`
+**SHA-256:** `7B3E5335A0609A7C9F87CDDE674B5171B742729E3D561E657E1E93F1002D88BC`
 
 This pre-release adds new Grill filter controls, the Aperture Science Keycard, four Generic
 monitor wallpapers and the Bank Vault Door's normal and locked forms, with fixes for the QE sliding
@@ -44,6 +44,8 @@ doors and Grill pairing. Existing 1.0.82 worlds load normally.
 - The 1x2 QE sliding panel is now solid across its full width, so you can no longer interact with
   blocks or entities through the missing half.
 - Closed doors now block interactions that would reach through them.
+- Resource locations are read through their canonical string form, so the mod loads under
+  Cleanroom's remapped runtime as well as the standard Forge development environment.
 - Grill pairing now stops at the first grill along the facing line. A grill placed behind an existing
   pair no longer creates a field through the old grill or joins the pair.
 
