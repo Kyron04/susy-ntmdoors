@@ -1,0 +1,14 @@
+[{
+  "modid": "ntmdoorsstress",
+  "name": "NTM Doors Stress",
+  "description": "Test-only chunk ticket loader for the Cognitive Dampener benchmark.",
+  "version": "1.0",
+  "mcversion": "1.12.2",
+  "authorList": ["NTM Doors"],
+  "credits": "",
+  "url": "",
+  "updateUrl": "",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}]
