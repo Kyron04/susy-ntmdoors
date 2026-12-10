@@ -3,16 +3,19 @@ package com.ntmdoors.client;
 
 import com.ntmdoors.item.ItemDeveloperKeycard;
 import com.ntmdoors.item.ItemOperatorKeycard;
+import com.ntmdoors.network.MessageDampenerArea;
 import com.ntmdoors.network.MessageDampenerKey;
 import com.ntmdoors.network.MessageDampenerOption;
 import com.ntmdoors.network.ModNetwork;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityCognitiveDampener.BiometricId;
+import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
 import com.ntmdoors.util.Biometrics;
 import com.ntmdoors.util.HeldItems;
 import com.ntmdoors.util.PrivateKeys;
 
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
@@ -24,19 +27,21 @@ import org.lwjgl.input.Mouse;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 /**
  * Cognitive Dampener console. Page one transfers private keys and biometric identities from the
- * carried Operator Keycard; page two holds the master, access and status-effect toggles.
+ * carried Operator Keycard; page two holds the master, access and status-effect toggles. Compact
+ * dampeners get a third page that selects the 5x5x5 volume their effects apply to.
  */
 @SideOnly(Side.CLIENT)
 public class GuiCognitiveDampener extends GuiScreen {
 
     private static final int PANEL_WIDTH = 344;
     private static final int PANEL_HEIGHT = 196;
-    private static final int PAGE_COUNT = 2;
+    private static final int NORMAL_PAGE_COUNT = 2;
 
     private static final int LIST_TOP = 46;
     private static final int LIST_HEIGHT = 102;
@@ -55,6 +60,19 @@ public class GuiCognitiveDampener extends GuiScreen {
     private static final int ARROW_SIZE = 18;
     private static final int ARROW_Y = 159;
 
+    /** Bound Area page: one 5x5 footprint grid, depth shown as opacity. */
+    private static final int AREA_GRID_X = 24;
+    private static final int AREA_GRID_Y = 46;
+    private static final int AREA_CELL = 20;
+    private static final int AREA_ACTION_X = 136;
+    private static final int AREA_FULL_Y = 112;
+    private static final int AREA_CLEAR_Y = 132;
+    private static final int AREA_ACTION_WIDTH = 100;
+    private static final int AREA_ACTION_HEIGHT = 16;
+    private static final int AREA_FILL = 0x00E85A1E;
+    private static final int AREA_CENTRE_EDGE = 0xFF6A1A08;
+    private static final int AREA_CENTRE = 0xFFFF7A2A;
+
     private static final int[] SETTINGS_OPTIONS = {
             MessageDampenerOption.ENABLED,
             MessageDampenerOption.MATCH_HOLDER,
@@ -67,6 +85,22 @@ public class GuiCognitiveDampener extends GuiScreen {
             MessageDampenerOption.EFFECT_WEAKNESS,
             MessageDampenerOption.EFFECT_HUNGER,
             MessageDampenerOption.EFFECT_CHAOS
+    };
+
+    /** The compact plate adds its own redstone binding switch to the settings page. */
+    private static final int[] COMPACT_SETTINGS_OPTIONS = {
+            MessageDampenerOption.ENABLED,
+            MessageDampenerOption.MATCH_HOLDER,
+            MessageDampenerOption.IGNORE_KEYS,
+            MessageDampenerOption.IGNORE_IDS,
+            MessageDampenerOption.EFFECT_BLINDNESS,
+            MessageDampenerOption.EFFECT_SLOWNESS,
+            MessageDampenerOption.EFFECT_MINING_FATIGUE,
+            MessageDampenerOption.EFFECT_NAUSEA,
+            MessageDampenerOption.EFFECT_WEAKNESS,
+            MessageDampenerOption.EFFECT_HUNGER,
+            MessageDampenerOption.EFFECT_CHAOS,
+            MessageDampenerOption.REDSTONE_ACTIVITIES
     };
 
     private static final int COLOUR = 0xFFE8E8E8;
@@ -119,6 +153,21 @@ public class GuiCognitiveDampener extends GuiScreen {
         return te instanceof TileEntityCognitiveDampener ? (TileEntityCognitiveDampener) te : null;
     }
 
+    /** The compact variant, or null when this console belongs to a full dampener. */
+    private TileEntityCompactCognitiveDampener compact() {
+        TileEntity te = mc.world == null ? null : mc.world.getTileEntity(pos);
+        return te instanceof TileEntityCompactCognitiveDampener
+                ? (TileEntityCompactCognitiveDampener) te : null;
+    }
+
+    private int pageCount() {
+        return compact() == null ? NORMAL_PAGE_COUNT : NORMAL_PAGE_COUNT + 1;
+    }
+
+    private int[] settingsOptions() {
+        return compact() == null ? SETTINGS_OPTIONS : COMPACT_SETTINGS_OPTIONS;
+    }
+
     private boolean optionValue(int option) {
         TileEntityCognitiveDampener dampener = dampener();
         switch (option) {
@@ -151,6 +200,10 @@ public class GuiCognitiveDampener extends GuiScreen {
             case MessageDampenerOption.EFFECT_CHAOS:
                 return dampener != null
                         && dampener.isEffectEnabled(TileEntityCognitiveDampener.EFFECT_CHAOS);
+            case MessageDampenerOption.REDSTONE_ACTIVITIES: {
+                TileEntityCompactCognitiveDampener compact = compact();
+                return compact != null && compact.isRedstoneActivities();
+            }
             default:
                 return false;
         }
@@ -248,11 +301,49 @@ public class GuiCognitiveDampener extends GuiScreen {
                     send(available.get(rightRow), true);
                     return;
                 }
-            } else {
+            } else if (page == 1) {
                 int option = settingsOptionAt(mouseX, mouseY);
                 if (option >= 0) {
                     ModNetwork.INSTANCE.sendToServer(
                             new MessageDampenerOption(pos, option, !optionValue(option)));
+                    return;
+                }
+            }
+        }
+
+        if (page == 2 && (mouseButton == 0 || mouseButton == 1)) {
+            int cell = areaCellAt(mouseX, mouseY);
+            if (cell >= 0) {
+                int[] depths = currentDepths();
+                int centre = TileEntityCompactCognitiveDampener.CENTER
+                        + TileEntityCompactCognitiveDampener.CENTER
+                        * TileEntityCompactCognitiveDampener.GRID_SIZE;
+                if (mouseButton == 0) {
+                    depths[cell] = Math.min(TileEntityCompactCognitiveDampener.MAX_DEPTH,
+                            depths[cell] + 1);
+                    if (depths[centre] < 1) depths[centre] = 1;
+                    sendAreaDepths(depths);
+                } else {
+                    if (depths[cell] <= 0) return;
+                    depths[cell] = Math.max(0, depths[cell] - 1);
+                    if (cell == centre) depths[cell] = Math.max(1, depths[cell]);
+                    sendAreaDepths(depths);
+                }
+                return;
+            }
+
+            if (mouseButton == 0) {
+                int action = areaActionAt(mouseX, mouseY);
+                if (action == 0) {
+                    int[] depths = new int[TileEntityCompactCognitiveDampener.GRID_SIZE
+                            * TileEntityCompactCognitiveDampener.GRID_SIZE];
+                    Arrays.fill(depths, TileEntityCompactCognitiveDampener.MAX_DEPTH);
+                    sendAreaDepths(depths);
+                    return;
+                }
+                if (action == 1) {
+                    ModNetwork.INSTANCE.sendToServer(
+                            new MessageDampenerArea(pos, true, new byte[0]));
                     return;
                 }
             }
@@ -265,8 +356,53 @@ public class GuiCognitiveDampener extends GuiScreen {
                 new MessageDampenerKey(pos, entry.value, assign, entry.biometric));
     }
 
+    // ------------------------------------------------------------ bound area
+
+    private int[] currentDepths() {
+        int[] depths = new int[TileEntityCompactCognitiveDampener.GRID_SIZE
+                * TileEntityCompactCognitiveDampener.GRID_SIZE];
+        TileEntityCompactCognitiveDampener compact = compact();
+        if (compact == null || !compact.hasArea()) return depths;
+        for (int v = 0; v < TileEntityCompactCognitiveDampener.GRID_SIZE; v++) {
+            for (int u = 0; u < TileEntityCompactCognitiveDampener.GRID_SIZE; u++) {
+                depths[u + v * TileEntityCompactCognitiveDampener.GRID_SIZE] =
+                        compact.getAreaDepth(u, v);
+            }
+        }
+        return depths;
+    }
+
+    private void sendAreaDepths(int[] depths) {
+        byte[] bytes = new byte[depths.length];
+        for (int i = 0; i < depths.length; i++) bytes[i] = (byte) depths[i];
+        ModNetwork.INSTANCE.sendToServer(new MessageDampenerArea(pos, false, bytes));
+    }
+
+    /** Grid index u + v*GRID_SIZE, or -1 when the mouse is outside the 5x5 footprint. */
+    private int areaCellAt(int mouseX, int mouseY) {
+        int x = mouseX - (left + AREA_GRID_X);
+        int y = mouseY - (top + AREA_GRID_Y);
+        int size = AREA_CELL * TileEntityCompactCognitiveDampener.GRID_SIZE;
+        if (x < 0 || y < 0 || x >= size || y >= size) return -1;
+        return x / AREA_CELL + (y / AREA_CELL) * TileEntityCompactCognitiveDampener.GRID_SIZE;
+    }
+
+    private int areaActionAt(int mouseX, int mouseY) {
+        int x = left + AREA_ACTION_X;
+        if (mouseX >= x && mouseX < x + AREA_ACTION_WIDTH) {
+            if (mouseY >= top + AREA_FULL_Y && mouseY < top + AREA_FULL_Y + AREA_ACTION_HEIGHT) {
+                return 0;
+            }
+            if (mouseY >= top + AREA_CLEAR_Y && mouseY < top + AREA_CLEAR_Y + AREA_ACTION_HEIGHT) {
+                return 1;
+            }
+        }
+        return -1;
+    }
+
     private void changePage(int delta) {
-        page = (page + delta + PAGE_COUNT) % PAGE_COUNT;
+        int count = pageCount();
+        page = (page + delta + count) % count;
     }
 
     @Override
@@ -306,9 +442,10 @@ public class GuiCognitiveDampener extends GuiScreen {
 
     private int settingsOptionAt(int mouseX, int mouseY) {
         if (!inOptionsArea(mouseX, mouseY)) return -1;
-        int clamped = clampOptionsScroll(scrollOptions, SETTINGS_OPTIONS.length);
+        int[] options = settingsOptions();
+        int clamped = clampOptionsScroll(scrollOptions, options.length);
         int row = (mouseY - (top + OPTION_TOP) + clamped) / OPTION_HEIGHT;
-        return row >= 0 && row < SETTINGS_OPTIONS.length ? SETTINGS_OPTIONS[row] : -1;
+        return row >= 0 && row < options.length ? options[row] : -1;
     }
 
     private boolean inOption(int index, int mouseX, int mouseY, int scroll, int count) {
@@ -342,6 +479,7 @@ public class GuiCognitiveDampener extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         lastMouseX = mouseX;
         lastMouseY = mouseY;
+        page = Math.min(page, pageCount() - 1);
         drawDefaultBackground();
 
         drawRect(left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, COLOUR);
@@ -350,7 +488,8 @@ public class GuiCognitiveDampener extends GuiScreen {
         drawRect(left + 1, top + 1, left + PANEL_WIDTH - 1, top + 2, 0xFF3C3C40);
 
         if (page == 0) drawKeysPage(mouseX, mouseY);
-        else drawOptionsPage(mouseX, mouseY);
+        else if (page == 1) drawOptionsPage(mouseX, mouseY);
+        else drawAreaPage(mouseX, mouseY);
 
         drawFooter(mouseX, mouseY);
         super.drawScreen(mouseX, mouseY, partialTicks);
@@ -380,16 +519,91 @@ public class GuiCognitiveDampener extends GuiScreen {
         drawString(fontRenderer, "TOGGLES", left + 12, top + 29, HEADING);
         drawRect(left + 12, top + 40, left + PANEL_WIDTH - 12, top + 41, RULE);
 
-        scrollOptions = clampOptionsScroll(scrollOptions, SETTINGS_OPTIONS.length);
+        int[] options = settingsOptions();
+        scrollOptions = clampOptionsScroll(scrollOptions, options.length);
         GuiClip.begin(left + 8, top + OPTION_TOP, PANEL_WIDTH - 16, OPTION_AREA);
-        for (int i = 0; i < SETTINGS_OPTIONS.length; i++) {
+        for (int i = 0; i < options.length; i++) {
             int y = top + OPTION_TOP + i * OPTION_HEIGHT - scrollOptions;
             if (y + OPTION_HEIGHT < top + OPTION_TOP || y > top + OPTION_TOP + OPTION_AREA) continue;
-            drawOption(SETTINGS_OPTIONS[i], i, y, mouseX, mouseY, scrollOptions);
+            drawOption(options[i], i, y, mouseX, mouseY, scrollOptions);
         }
         GuiClip.end();
         drawScrollbar(left + PANEL_WIDTH - 8, top + OPTION_TOP, OPTION_AREA,
-                SETTINGS_OPTIONS.length, OPTION_HEIGHT, scrollOptions);
+                options.length, OPTION_HEIGHT, scrollOptions);
+    }
+
+    private void drawAreaPage(int mouseX, int mouseY) {
+        TileEntityCompactCognitiveDampener compact = compact();
+        boolean bound = compact != null && compact.hasArea();
+        int[] depths = currentDepths();
+        int selected = 0;
+        for (int depth : depths) selected += depth;
+
+        drawTitle(bound ? selected + " blocks" : "UNBOUND");
+        drawString(fontRenderer, "MAX 5 x 5 x 5", left + 24, top + 29, HEADING);
+        drawRect(left + 12, top + 40, left + PANEL_WIDTH - 12, top + 41, RULE);
+
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        for (int v = 0; v < TileEntityCompactCognitiveDampener.GRID_SIZE; v++) {
+            for (int u = 0; u < TileEntityCompactCognitiveDampener.GRID_SIZE; u++) {
+                int x = left + AREA_GRID_X + u * AREA_CELL;
+                int y = top + AREA_GRID_Y + v * AREA_CELL;
+                drawAreaCell(x, y,
+                        depths[u + v * TileEntityCompactCognitiveDampener.GRID_SIZE],
+                        mouseX, mouseY);
+            }
+        }
+
+        // The plate sits at the centre of the footprint, regardless of selected depths.
+        int centreX = left + AREA_GRID_X
+                + TileEntityCompactCognitiveDampener.CENTER * AREA_CELL + AREA_CELL / 2;
+        int centreY = top + AREA_GRID_Y
+                + TileEntityCompactCognitiveDampener.CENTER * AREA_CELL + AREA_CELL / 2;
+        drawRect(centreX - 3, centreY - 3, centreX + 4, centreY + 4, AREA_CENTRE_EDGE);
+        drawRect(centreX - 2, centreY - 2, centreX + 3, centreY + 3, AREA_CENTRE);
+        GlStateManager.disableBlend();
+
+        drawString(fontRenderer, "LEFT CLICK +1 DEPTH", left + 136, top + 52, COLOUR);
+        drawString(fontRenderer, "RIGHT CLICK -1 DEPTH", left + 136, top + 64, COLOUR);
+        drawString(fontRenderer, "OPACITY = DEPTH", left + 136, top + 76, MUTED);
+        drawString(fontRenderer, "CENTER DOT = DAMPENER", left + 136, top + 88, MUTED);
+        drawString(fontRenderer, "SELECTED: " + selected, left + 136, top + 100, MUTED);
+
+        drawActionButton(AREA_ACTION_X, AREA_FULL_Y, AREA_ACTION_WIDTH,
+                "Full 5x5x5", areaActionAt(mouseX, mouseY) == 0);
+        drawActionButton(AREA_ACTION_X, AREA_CLEAR_Y, AREA_ACTION_WIDTH,
+                "Clear", areaActionAt(mouseX, mouseY) == 1);
+    }
+
+    private void drawAreaCell(int x, int y, int depth, int mouseX, int mouseY) {
+        boolean hovered = mouseX >= x && mouseX < x + AREA_CELL
+                && mouseY >= y && mouseY < y + AREA_CELL;
+        drawRect(x, y, x + AREA_CELL, y + AREA_CELL, hovered ? 0xFF2A2D32 : 0xFF1B1B1E);
+
+        if (depth > 0) {
+            int alpha = Math.min(210, 55 + depth * 31);
+            int colour = (alpha << 24) | AREA_FILL;
+            drawRect(x + 1, y + 1, x + AREA_CELL - 1, y + AREA_CELL - 1, colour);
+        }
+
+        drawRect(x, y, x + AREA_CELL, y + 1, RULE);
+        drawRect(x, y, x + 1, y + AREA_CELL, RULE);
+        drawRect(x + AREA_CELL - 1, y, x + AREA_CELL, y + AREA_CELL, RULE);
+        drawRect(x, y + AREA_CELL - 1, x + AREA_CELL, y + AREA_CELL, RULE);
+        drawString(fontRenderer, String.valueOf(depth), x + 2, y + 2,
+                depth > 0 ? 0xFFFFFFFF : 0xFF6A6A6A);
+    }
+
+    private void drawActionButton(int x, int y, int width, String label, boolean hovered) {
+        int ax = left + x;
+        drawRect(ax, top + y, ax + width, top + y + AREA_ACTION_HEIGHT,
+                hovered ? HOVER : 0xFF232326);
+        drawRect(ax, top + y, ax + width, top + y + 1, RULE);
+        drawRect(ax, top + y + AREA_ACTION_HEIGHT - 1, ax + width,
+                top + y + AREA_ACTION_HEIGHT, 0xFF151517);
+        drawCenteredString(fontRenderer, label, ax + width / 2, top + y + 4, COLOUR);
     }
 
     private void drawTitle(String rightLabel) {
@@ -442,7 +656,7 @@ public class GuiCognitiveDampener extends GuiScreen {
     /** One settings row: label and hint on the left, an ON/OFF pill on the right. */
     private void drawOption(int option, int index, int y, int mouseX, int mouseY, int scroll) {
         boolean on = optionValue(option);
-        boolean hovered = inOption(index, mouseX, mouseY, scroll, SETTINGS_OPTIONS.length);
+        boolean hovered = inOption(index, mouseX, mouseY, scroll, settingsOptions().length);
         if (hovered) {
             drawRect(left + 8, y - 3, left + PANEL_WIDTH - 8, y + OPTION_HEIGHT - 5, 0xFF232326);
         }
@@ -486,6 +700,8 @@ public class GuiCognitiveDampener extends GuiScreen {
                 return "Hunger";
             case MessageDampenerOption.EFFECT_CHAOS:
                 return "Chaos";
+            case MessageDampenerOption.REDSTONE_ACTIVITIES:
+                return "Redstone Activities";
             default:
                 return "";
         }
@@ -515,6 +731,8 @@ public class GuiCognitiveDampener extends GuiScreen {
                 return "Drains food.";
             case MessageDampenerOption.EFFECT_CHAOS:
                 return "Kills after 2 minutes; Shroud negates it.";
+            case MessageDampenerOption.REDSTONE_ACTIVITIES:
+                return "A powered linked gate activates the field.";
             default:
                 return "";
         }
@@ -545,11 +763,12 @@ public class GuiCognitiveDampener extends GuiScreen {
         drawRect(left + 12, top + 152, left + PANEL_WIDTH - 12, top + 153, RULE);
         drawPageArrows(mouseX, mouseY);
 
-        String hint = page == 0
-                ? "Click a key or ID to move it - ESC to close"
-                : "Changes apply to this dampener";
+        String hint;
+        if (page == 0) hint = "Click a key or ID to move it - ESC to close";
+        else if (page == 1) hint = "Changes apply to this dampener";
+        else hint = "Left click adds depth, right click removes it";
         drawCenteredString(fontRenderer, hint, left + PANEL_WIDTH / 2, top + 164, MUTED);
-        drawCenteredString(fontRenderer, (page + 1) + "/" + PAGE_COUNT,
+        drawCenteredString(fontRenderer, (page + 1) + "/" + pageCount(),
                 left + PANEL_WIDTH / 2, top + 180, DIM);
     }
 

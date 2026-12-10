@@ -26,6 +26,7 @@ public final class MonitorReturnEvents {
         if (event.getWorld().isRemote) {
             RenderMonitorDesk.clearDisplayCache();
             MotionSensorOverlay.clear();
+            CompactDampenerOverlay.clear();
             DisplayImages.clear();
         }
     }

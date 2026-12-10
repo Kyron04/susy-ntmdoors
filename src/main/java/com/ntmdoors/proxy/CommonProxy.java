@@ -17,6 +17,7 @@ import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityDoorPart;
 import com.ntmdoors.tile.TileEntityBiometricSafe;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
+import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
 import com.ntmdoors.tile.TileEntityKeycardProgrammer;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
@@ -61,6 +62,8 @@ public class CommonProxy {
         registerTileEntity(TileEntitySpatialDisrupter.class, "spatial_disrupter");
         registerTileEntity(TileEntityThermiteCharge.class, "thermite_charge");
         registerTileEntity(TileEntityEmancipationGrill.class, "emancipation_grill");
+        // Appended after the existing tile entities so saved registry data keeps its order.
+        registerTileEntity(TileEntityCompactCognitiveDampener.class, "compact_cognitive_dampener");
         // Read the OBJ group bounds used by moving collision boxes now, so the first collision
         // query on a door never has to touch the filesystem.
         for (DoorDecl d : DoorDecls.ALL) d.prepareGeometry();
@@ -188,6 +191,10 @@ public class CommonProxy {
 
     /** Client only: show or hide the blue bound-area projection for one sensor. */
     public void toggleMotionSensorOverlay(BlockPos pos) {
+    }
+
+    /** Client only: show or hide the reddish-orange bound-area projection for one compact plate. */
+    public void toggleCompactDampenerOverlay(BlockPos pos) {
     }
 
     /** Client only: open the Weapons Relay Key mode screen. */

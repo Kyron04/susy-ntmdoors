@@ -254,6 +254,19 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   active. Assigned keys and IDs bypass the effects, including Chaos, under the same holder rules as
   the Keycard Scanner. Survival mining cannot remove the dampener; the Breaker Relay Key can break
   an owned dampener, and regular explosives still destroy it.
+* Compact Cognitive Dampener (`ntmdoors:compact_cognitive_dampener`): the regular Dampener's
+  14x14 front plate as a 2-pixel-deep surface-mounted block. It can be placed on walls, floors
+  and ceilings; the clicked face becomes the plate direction. It breaks normally. Its console,
+  owner, assigned keys and IDs, and effect toggles match the full Dampener. Page three of its
+  console selects a 5x5 footprint projecting up to five blocks away from the mounting surface;
+  its effects apply only inside that selected volume instead of the whole chunk, and a new plate
+  starts unbound. The player's model must touch a selected box; face and edge contact both count.
+  Compact effects fade within roughly 1.5 seconds after contact ends. The owner can configure the
+  console and bound area with the Cognitive Relay Key (shift + right-click) or with an Operator
+  Keycard; Creative Keycard access also works. Right-clicking the plate with the Cognitive Relay
+  Key toggles the reddish-orange area projection. `Redstone Activities` is a compact-only toggle
+  on the settings page and starts off; when on, a Redstone Gate session can link the plate, and the
+  CCD field runs only while a linked gate is powered. The Enabled toggle remains the master switch.
 * Motion Sensor (`ntmdoors:motion_sensor`): a compact 8x8x1.375 surface-mounted PIR housing with an
   off-white body, charcoal bezel, ringed concentric Fresnel lens and one status LED with four
   colours. It can be placed on floors, walls and ceilings; the clicked face becomes the lens
@@ -595,21 +608,24 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   directional, work in the same dimension, and a gate-to-gate link that would close a feedback loop
   is refused.
 * Redstone Relay Key (`ntmdoors:redstone_relay_key`): a red-named creative key with the tooltip
-  `Links keypads, scanners, safes, speakers and sensors to a Redstone Gate`. Sneak +
-  right-click a safe, scanner or motion sensor to start a wireless binding session, then sneak +
-  right-click a gate to link or unlink it. A successful link ends the session silently, so the next
-  click starts fresh. On a keypad, a normal right-click starts/finishes the binding session; sneak +
-  right-click opens its configuration screen. On a speaker, a normal right-click starts/finishes the
-  binding session, and its shift-right-click screen is unavailable while the key is held.
-  A Motion Sensor session can link a gate, door, grill or speaker directly; a gate session can link
-  another gate, door, grill or speaker. Sneak + right-click the target after starting the session.
+  `Links keypads, scanners, safes, speakers, sensors and compact dampeners to a Redstone Gate`.
+  Sneak + right-click a safe, scanner or motion sensor to start a wireless binding session, then
+  sneak + right-click a gate to link or unlink it. A successful link ends the session silently, so
+  the next click starts fresh. On a keypad, a normal right-click starts/finishes the binding
+  session; sneak + right-click opens its configuration screen. On a speaker, a normal right-click
+  starts/finishes the binding session, and its shift-right-click screen is unavailable while the
+  key is held. A Motion Sensor session can link a gate, door, grill or speaker directly; a gate
+  session can link another gate, door, grill, speaker or compact dampener. Start a gate session,
+  then sneak + right-click a compact dampener with Redstone Activities on. A powered linked gate
+  activates the CCD field; an unpowered gate turns it off. Sneak + right-click the target after
+  starting the session.
   Each successful link ends the session; start at the source again to add another target. Devices
   and gates can be linked many-to-many in the same dimension. Breached doors refuse the link, and
   security doors accept it only after their owner enables Redstone access with the Monocle.
 * Redstone Monocle (`ntmdoors:redstone_monocle`): a red-named diagnostic item with a
   16x16 red monocle sprite. While held in either hand it draws the loaded wireless links through
   walls: red for gate-to-gate, amber for door targets, cyan for grill targets, green for speaker
-  targets, and blue for device-to-gate. Only links
+  targets, orange for compact dampener targets, and blue for device-to-gate. Only links
   whose two endpoints are within four chunks of the player are drawn; this is a visual limit and
   does not change link behaviour or range. Sneak +
   right-click a security door as its owner to toggle whether that door accepts redstone and gate
@@ -649,10 +665,14 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   door refuse placement. The placed block uses the supplied 3D model, while the item form uses its
   flat 16x16 sprite.
 * Undefined Relay Key (`ntmdoors:undefined_relay_key`): a grey programming key. Sneak + right-click
-  opens a ten-entry picker for the Relay, Biometric, Redstone, Motion, Terminal, Weapons and
-  Emancipation Relay Keys plus the Safe Binding, Terminal Backup and Breaker Relay Keys. Choosing a
-  row replaces the held key with a fresh blank key of that type. It is crafted shapeless from a
-  Circuit Board, an Uncased USB and an ID Chip.
+  opens an eleven-entry picker for the Relay, Biometric, Redstone, Motion, Terminal, Weapons,
+  Emancipation and Cognitive Relay Keys plus the Safe Binding, Terminal Backup and Breaker Relay
+  Keys. Choosing a row replaces the held key with a fresh blank key of that type. It is crafted
+  shapeless from a Circuit Board, an Uncased USB and an ID Chip.
+* Cognitive Relay Key (`ntmdoors:cognitive_relay_key`): an orange relay key available from the
+  Undefined Relay Key picker. Right-click a Compact Cognitive Dampener with it to toggle the
+  reddish-orange bound-area projection. Right-click a regular Cognitive Dampener, or shift +
+  right-click a compact one, to configure its console and bound area for its owner.
 * Motion Relay Key (`ntmdoors:motion_relay_key`) and Terminal Relay Key
   (`ntmdoors:terminal_relay_key`): blue and orange/grey relay keys. The Motion Relay Key opens a
   Motion Sensor's console, where page three defines the 5x5x5 area it watches; sneak +

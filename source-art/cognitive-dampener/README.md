@@ -14,6 +14,21 @@ powershell -ExecutionPolicy Bypass -File source-art/cognitive-dampener/generate_
 The generated files are written to
 `src/main/resources/assets/ntmdoors/textures/blocks/cognitive_dampener_*.png`.
 
+`cognitive_dampener.bbmodel` is the Blockbench source project for the full
+Dampener model. It is generated from the runtime Java model by
+`export_bbmodel.ps1`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File source-art/cognitive-dampener/export_bbmodel.ps1
+```
+
+`generate_compact_models.ps1` derives the Compact Cognitive Dampener's blockstate,
+block model and centred item model from the regular Dampener's front face:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File source-art/cognitive-dampener/generate_compact_models.ps1
+```
+
 `impact.mp3` is the supplied source recording for the entry sound. The runtime
 copy is the mono 44.1 kHz Ogg Vorbis file
 `src/main/resources/assets/ntmdoors/sounds/cognitive_dampener/impact.ogg`.

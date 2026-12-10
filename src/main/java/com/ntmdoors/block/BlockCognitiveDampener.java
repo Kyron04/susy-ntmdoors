@@ -2,7 +2,9 @@
 package com.ntmdoors.block;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.item.ItemCognitiveRelayKey;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
+import com.ntmdoors.util.HeldItems;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHorizontal;
@@ -104,6 +106,12 @@ public class BlockCognitiveDampener extends Block {
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state,
                                     EntityPlayer player, EnumHand hand, EnumFacing side,
                                     float hitX, float hitY, float hitZ) {
+        if (HeldItems.holds(player, ItemCognitiveRelayKey.class)) {
+            if (!world.isRemote) {
+                TileEntityCognitiveDampener.openConsoleWithRelayKey(player, world, pos);
+            }
+            return true;
+        }
         if (!world.isRemote) TileEntityCognitiveDampener.openConsole(player, world, pos);
         return true;
     }

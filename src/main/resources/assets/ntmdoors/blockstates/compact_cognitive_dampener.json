@@ -1,0 +1,27 @@
+﻿{
+    "variants":  {
+                     "facing=north":  {
+                                          "model":  "ntmdoors:compact_cognitive_dampener"
+                                      },
+                     "facing=east":  {
+                                         "model":  "ntmdoors:compact_cognitive_dampener",
+                                         "y":  90
+                                     },
+                     "facing=south":  {
+                                          "model":  "ntmdoors:compact_cognitive_dampener",
+                                          "y":  180
+                                      },
+                     "facing=west":  {
+                                         "model":  "ntmdoors:compact_cognitive_dampener",
+                                         "y":  270
+                                     },
+                     "facing=up":  {
+                                       "model":  "ntmdoors:compact_cognitive_dampener",
+                                       "x":  270
+                                   },
+                     "facing=down":  {
+                                         "model":  "ntmdoors:compact_cognitive_dampener",
+                                         "x":  90
+                                     }
+                 }
+}

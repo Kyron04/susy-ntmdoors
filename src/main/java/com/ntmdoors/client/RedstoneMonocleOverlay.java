@@ -30,8 +30,8 @@ import java.util.List;
 /**
  * Draws the Redstone Monocle's wireless-link overlay while the item is held in either hand.
  * Device-to-gate links are blue, gate-to-gate links are red, door targets are amber, grill
- * targets are cyan and speaker targets are green. The overlay ignores depth so wiring is visible
- * through walls.
+ * targets are cyan, speaker targets are green and compact dampener targets are orange. The
+ * overlay ignores depth so wiring is visible through walls.
  */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = NTMDoors.MODID, value = Side.CLIENT)
@@ -41,6 +41,7 @@ public final class RedstoneMonocleOverlay {
     private static final float[] TARGET_DOOR = {1.00F, 0.72F, 0.18F, 0.85F};
     private static final float[] TARGET_GRILL = {0.35F, 0.85F, 1.00F, 0.85F};
     private static final float[] TARGET_SPEAKER = {0.55F, 0.95F, 0.45F, 0.85F};
+    private static final float[] TARGET_DAMPENER = {1.00F, 0.45F, 0.20F, 0.85F};
     private static final float[] DEVICE_GATE = {0.25F, 0.62F, 1.00F, 0.80F};
 
     /** How far away a link may be drawn. This only limits the overlay, not the link itself. */
@@ -69,6 +70,7 @@ public final class RedstoneMonocleOverlay {
         List<Link> targetDoor = new ArrayList<>();
         List<Link> targetGrill = new ArrayList<>();
         List<Link> targetSpeaker = new ArrayList<>();
+        List<Link> targetDampener = new ArrayList<>();
         List<Link> deviceGate = new ArrayList<>();
 
         for (TileEntity te : mc.world.loadedTileEntityList) {
@@ -91,10 +93,13 @@ public final class RedstoneMonocleOverlay {
             for (BlockPos target : binding.getSpeakers()) {
                 if (inRange(player, target)) targetSpeaker.add(new Link(hostPos, target));
             }
+            for (BlockPos target : binding.getDampeners()) {
+                if (inRange(player, target)) targetDampener.add(new Link(hostPos, target));
+            }
         }
 
         if (gateGate.isEmpty() && targetDoor.isEmpty() && targetGrill.isEmpty()
-                && targetSpeaker.isEmpty() && deviceGate.isEmpty()) {
+                && targetSpeaker.isEmpty() && targetDampener.isEmpty() && deviceGate.isEmpty()) {
             return;
         }
 
@@ -121,6 +126,7 @@ public final class RedstoneMonocleOverlay {
             draw(targetDoor, TARGET_DOOR);
             draw(targetGrill, TARGET_GRILL);
             draw(targetSpeaker, TARGET_SPEAKER);
+            draw(targetDampener, TARGET_DAMPENER);
             draw(deviceGate, DEVICE_GATE);
         } finally {
             // Always restore, even if a draw call throws. A leaked depth test or texture state

@@ -16,7 +16,9 @@ import com.ntmdoors.client.GuiRedstoneGate;
 import com.ntmdoors.client.GuiSpatialDisrupter;
 import com.ntmdoors.client.GuiWeaponsRelayKey;
 import com.ntmdoors.network.MessageMonitorState;
+import com.ntmdoors.client.CompactDampenerOverlay;
 import com.ntmdoors.client.MotionSensorOverlay;
+import com.ntmdoors.client.RenderCompactCognitiveDampenerArea;
 import com.ntmdoors.client.RenderMotionSensorArea;
 import com.ntmdoors.client.GuiRelayKeyName;
 import com.ntmdoors.client.GuiSafeBiometric;
@@ -49,6 +51,7 @@ import com.ntmdoors.tile.TileEntityKeycardProgrammer;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
 import com.ntmdoors.tile.TileEntityMonitorDesk;
 import com.ntmdoors.tile.TileEntityMotionSensor;
+import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IReloadableResourceManager;
@@ -75,6 +78,8 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityKeycardScanner.class, new RenderKeycardScanner());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityKeycardProgrammer.class, new RenderKeycardProgrammer());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMotionSensor.class, new RenderMotionSensorArea());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityCompactCognitiveDampener.class,
+                new RenderCompactCognitiveDampenerArea());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMonitorDesk.class, new RenderMonitorDesk());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityEmancipationGrill.class,
                 new RenderEmancipationField());
@@ -287,6 +292,11 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void toggleMotionSensorOverlay(BlockPos pos) {
         MotionSensorOverlay.toggle(pos);
+    }
+
+    @Override
+    public void toggleCompactDampenerOverlay(BlockPos pos) {
+        CompactDampenerOverlay.toggle(pos);
     }
 
     @Override

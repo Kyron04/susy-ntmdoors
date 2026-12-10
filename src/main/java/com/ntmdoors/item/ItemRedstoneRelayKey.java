@@ -5,6 +5,7 @@ import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockEmancipationGrill;
 import com.ntmdoors.tile.RedstoneBinding;
+import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
@@ -109,6 +110,13 @@ public class ItemRedstoneRelayKey extends Item {
             }
         } else if (te instanceof TileEntityMotionSensor) {
             ((TileEntityMotionSensor) te).getRedstoneBinding().toggle(player);
+        } else if (te instanceof TileEntityCompactCognitiveDampener) {
+            if (binding == null || !binding.isGateHost()) {
+                player.sendStatusMessage(new TextComponentTranslation(
+                        "ntmdoors.msg.redstone_dampener_gate_only"), true);
+            } else {
+                binding.linkDampener(player, (TileEntityCompactCognitiveDampener) te);
+            }
         } else if (te instanceof TileEntityRedstoneGate) {
             TileEntityRedstoneGate gate = (TileEntityRedstoneGate) te;
             if (binding == null) {
@@ -162,8 +170,8 @@ public class ItemRedstoneRelayKey extends Item {
     @Override
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         Names.addDescription(tooltip,
-                "Links keypads, scanners, safes, speakers",
-                "and sensors to a Redstone Gate.",
+                "Links keypads, scanners, safes, speakers,",
+                "sensors and compact dampeners to a Redstone Gate.",
                 "Sneak + Right Click a gate to bind",
                 "gates, doors, grills and speakers.",
                 "Sensors can bind doors, grills and speakers directly.",
@@ -171,6 +179,8 @@ public class ItemRedstoneRelayKey extends Item {
                 "Normal Right Click a Speaker to bind it.",
                 "Sneak + Right Click a Keypad to configure it.",
                 "Sneak + Right Click a Motion Sensor to bind it.",
+                "Start on a Redstone Gate, then sneak + right",
+                "click a compact dampener with Redstone Activities on.",
                 "Sneak + Right Click a Grill to bind it.");
     }
 }

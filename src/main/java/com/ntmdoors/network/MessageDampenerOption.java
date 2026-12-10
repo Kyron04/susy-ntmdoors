@@ -3,6 +3,7 @@ package com.ntmdoors.network;
 
 import com.ntmdoors.monitor.MonitorAccess;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
+import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
@@ -27,7 +28,8 @@ public class MessageDampenerOption implements IMessage {
     public static final int EFFECT_WEAKNESS = 8;
     public static final int EFFECT_HUNGER = 9;
     public static final int EFFECT_CHAOS = 10;
-    public static final int OPTION_COUNT = 11;
+    public static final int REDSTONE_ACTIVITIES = 11;
+    public static final int OPTION_COUNT = 12;
 
     private BlockPos pos;
     private int option;
@@ -115,6 +117,12 @@ public class MessageDampenerOption implements IMessage {
                 case EFFECT_CHAOS:
                     dampener.setEffectEnabled(TileEntityCognitiveDampener.EFFECT_CHAOS,
                             message.value);
+                    break;
+                case REDSTONE_ACTIVITIES:
+                    if (dampener instanceof TileEntityCompactCognitiveDampener) {
+                        ((TileEntityCompactCognitiveDampener) dampener)
+                                .setRedstoneActivities(message.value);
+                    }
                     break;
                 default:
                     break;

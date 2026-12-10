@@ -2,6 +2,7 @@
 package com.ntmdoors.tile;
 
 import com.ntmdoors.armor.SecurityShroudLogic;
+import com.ntmdoors.item.ItemCognitiveRelayKey;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.item.ItemOperatorKeycard;
 import com.ntmdoors.item.ItemRfidCard;
@@ -47,16 +48,17 @@ import java.util.UUID;
 /**
  * Server-side controller for the Cognitive Dampener.
  *
- * <p>The dampener's area is the chunk column it occupies. While a player is inside, the enabled
- * cognito-hazard effects are refreshed once per second with a ten-second duration, so they fade
- * after the player leaves. Chaos is different: it is a one-shot two-minute countdown that kills
- * the player when it reaches zero, resets when the player leaves the chunk, and is cancelled by the
- * full Security Shroud set. Creative and spectator players receive the warning and sound but no
- * effects. Assigned private keys and biometric IDs also bypass the effects.</p>
+ * <p>The dampener's area is the chunk column it occupies. Box-area variants override
+ * {@link #isPlayerInArea(EntityPlayer)} to replace that with their selected volume. While a player
+ * is inside, the enabled cognito-hazard effects are refreshed once per second with a ten-second
+ * duration, so they fade after the player leaves. Chaos is different: it is a one-shot two-minute
+ * countdown that kills the player when it reaches zero, resets when the player leaves the area, and
+ * is cancelled by the full Security Shroud set. Creative and spectator players receive the warning
+ * and sound but no effects. Assigned private keys and biometric IDs also bypass the effects.</p>
  *
- * <p>Only the lowest-position dampener in a chunk runs the scan, so several dampeners in one
- * chunk cannot stack the effects or repeat the entry feedback. The placer owns the dampener and
- * is the only player, besides the Creative Keycard, who can open its console.</p>
+ * <p>Only the lowest-position dampener that uses the chunk scan runs that scan, so several
+ * dampeners in one chunk cannot stack the effects or repeat the entry feedback. The placer owns
+ * the dampener and is the only player, besides the Creative Keycard, who can open its console.</p>
  */
 public class TileEntityCognitiveDampener extends TileEntitySynced implements ITickable {
 
@@ -146,10 +148,13 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         sync();
     }
 
-    /** True when the player may open this dampener's console. */
+    /** True when the player may configure this dampener's console. */
     public boolean hasConsoleAccess(@Nullable EntityPlayer player) {
         if (player == null) return false;
         if (ItemCreativeKeycard.isHeldBy(player)) return true;
+        if (HeldItems.holds(player, ItemCognitiveRelayKey.class)) {
+            return isOwnedBy(player);
+        }
         return isOwnedBy(player) && hasOperatorCard(player);
     }
 
@@ -192,6 +197,31 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         if (player instanceof EntityPlayerMP) {
             ModNetwork.INSTANCE.sendTo(new MessageDampenerOpen(pos), (EntityPlayerMP) player);
         }
+    }
+
+    /**
+     * Server side: opens the console for the owner holding the Cognitive Relay Key. The dedicated
+     * key replaces the Operator Keycard requirement, but ownership and Creative Keycard access
+     * are still enforced. Works for compact and regular Cognitive Dampeners.
+     */
+    public static void openConsoleWithRelayKey(@Nullable EntityPlayer player, @Nullable World world,
+                                               @Nullable BlockPos pos) {
+        if (world == null || world.isRemote || player == null || pos == null) return;
+        if (!HeldItems.holds(player, ItemCognitiveRelayKey.class)) return;
+        if (ItemCreativeKeycard.isHeldBy(player)) {
+            sendOpen(player, pos);
+            return;
+        }
+
+        if (!(world.getTileEntity(pos) instanceof TileEntityCognitiveDampener)) return;
+        TileEntityCognitiveDampener dampener =
+                (TileEntityCognitiveDampener) world.getTileEntity(pos);
+        if (!dampener.isOwnedBy(player)) {
+            player.sendStatusMessage(new TextComponentTranslation(
+                    "ntmdoors.msg.cognitive_dampener_owner"), true);
+            return;
+        }
+        sendOpen(player, pos);
     }
 
     /**
@@ -363,28 +393,42 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         scanPlayers();
     }
 
-    /** The lowest-position dampener in a chunk owns the scan for that chunk. */
-    private boolean isChunkController() {
+    /** False for box-area variants that must not suppress a full dampener's chunk scan. */
+    protected boolean usesChunkScan() {
+        return true;
+    }
+
+    /** The lowest-position dampener that uses the chunk scan owns it for that chunk. */
+    protected boolean isChunkController() {
         for (TileEntity tile : world.getChunk(pos).getTileEntityMap().values()) {
             if (!(tile instanceof TileEntityCognitiveDampener)) continue;
+            if (!((TileEntityCognitiveDampener) tile).usesChunkScan()) continue;
             if (tile.getPos().toLong() < pos.toLong()) return false;
         }
         return true;
     }
 
+    /** True when the player is inside this dampener's active area. */
+    protected boolean isPlayerInArea(EntityPlayer player) {
+        return player != null && isInChunk(player);
+    }
+
+    /** True when the scan and effects may run. Box/gate variants can add conditions. */
+    protected boolean isFieldEnabled() {
+        return enabled;
+    }
+
     private void scanPlayers() {
-        if (!enabled) {
+        if (!isFieldEnabled()) {
             playersInside.clear();
             return;
         }
 
-        int chunkX = pos.getX() >> 4;
-        int chunkZ = pos.getZ() >> 4;
         Set<UUID> present = new HashSet<>();
 
         for (EntityPlayer player : world.playerEntities) {
             if (!player.isEntityAlive() || player.isDead) continue;
-            if (player.chunkCoordX != chunkX || player.chunkCoordZ != chunkZ) continue;
+            if (!isPlayerInArea(player)) continue;
 
             UUID id = player.getUniqueID();
             present.add(id);
@@ -420,7 +464,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
     }
 
     private void applyEffects(EntityPlayer player) {
-        if (!enabled || player.isCreative() || player.isSpectator()) return;
+        if (!isFieldEnabled() || player.isCreative() || player.isSpectator()) return;
         if (SecurityShroudLogic.hasFullSet(player)) return;
         if (player.isPotionActive(PotionAmnestisised.INSTANCE)) return;
         if (bypassesWithKey(player)) return;
@@ -434,8 +478,13 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         if (effects[EFFECT_CHAOS]) applyChaos(player);
     }
 
-    private static void addEffect(EntityPlayer player, Potion potion) {
-        player.addPotionEffect(new PotionEffect(potion, EFFECT_DURATION, MAX_EFFECT_AMPLIFIER,
+    /** Duration applied by the area scan. Contact-based variants shorten this. */
+    protected int effectDuration() {
+        return EFFECT_DURATION;
+    }
+
+    private void addEffect(EntityPlayer player, Potion potion) {
+        player.addPotionEffect(new PotionEffect(potion, effectDuration(), MAX_EFFECT_AMPLIFIER,
                 false, false));
     }
 
@@ -456,14 +505,14 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
             return;
         }
 
-        boolean active = enabled && effects[EFFECT_CHAOS];
+        boolean active = isFieldEnabled() && effects[EFFECT_CHAOS];
         Iterator<Map.Entry<UUID, Integer>> iterator = chaosTicks.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<UUID, Integer> entry = iterator.next();
             EntityPlayer player = world.getPlayerEntityByUUID(entry.getKey());
 
             if (!active || player == null || !player.isEntityAlive() || player.isDead
-                    || !isInChunk(player) || player.isCreative() || player.isSpectator()
+                    || !isPlayerInArea(player) || player.isCreative() || player.isSpectator()
                     || SecurityShroudLogic.hasFullSet(player)
                     || player.isPotionActive(PotionAmnestisised.INSTANCE)
                     || bypassesWithKey(player)) {
@@ -538,7 +587,7 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
             }
             iterator.remove();
             EntityPlayer player = world.getPlayerEntityByUUID(entry.getKey());
-            if (player == null || !isInChunk(player)) continue;
+            if (player == null || !isFieldEnabled() || !isPlayerInArea(player)) continue;
             world.playSound(null, player.posX, player.posY, player.posZ,
                     ModSounds.SCANNER_BUTTON3, SoundCategory.PLAYERS, GRANTED_VOLUME, 1.2F);
         }
@@ -555,8 +604,8 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
     }
 
     /**
-     * The normal entry message with a green Amnestics line below it. Action-bar messages cannot
-     * hold two lines, so the two-line version is sent to chat.
+     * The normal entry message. The Amnestics note is appended on the same action-bar line because
+     * dampener feedback must not spill into the chat log.
      */
     private static void sendHazardMessage(EntityPlayer player, String key, TextFormatting color,
                                           boolean amnestic) {
@@ -567,11 +616,13 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
             return;
         }
 
+        TextComponentString separator = new TextComponentString(" - ");
+        separator.getStyle().setColor(TextFormatting.GRAY);
         TextComponentTranslation present =
                 new TextComponentTranslation("ntmdoors.msg.amnestics_present");
         present.getStyle().setColor(TextFormatting.GREEN);
-        message.appendSibling(new TextComponentString("\n")).appendSibling(present);
-        player.sendMessage(message);
+        message.appendSibling(separator).appendSibling(present);
+        player.sendStatusMessage(message, true);
     }
 
     @Override

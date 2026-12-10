@@ -110,6 +110,8 @@ public final class ModNetwork {
                 MessageDampenerKey.class, 48, Side.SERVER);
         INSTANCE.registerMessage(MessageDampenerOption.Handler.class,
                 MessageDampenerOption.class, 49, Side.SERVER);
+        INSTANCE.registerMessage(MessageDampenerArea.Handler.class,
+                MessageDampenerArea.class, 50, Side.SERVER);
     }
 
     private ModNetwork() {

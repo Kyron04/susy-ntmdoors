@@ -1,5 +1,25 @@
-NTM DOORS: 1.0.83 Pre Release
+NTM DOORS: 1.0.84 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.84 Pre Release
+FEATURES
+- Added the Compact Cognitive Dampener: the regular Dampener's 14x14 front plate as a
+  2-pixel-deep surface-mounted block. It mounts on walls, floors and ceilings and breaks
+  normally. Its console, owner, assigned keys and IDs, and effect toggles match the full
+  Dampener. Page three selects a 5x5 footprint projecting up to five blocks from the mounting
+  surface, and its effects apply only while the player's model touches a selected box. Compact
+  effects fade within roughly 1.5 seconds after contact ends. The owner can configure the console
+  and bound area with the Cognitive Relay Key or an Operator Keycard. A new plate starts unbound
+  and records its placer as owner. Its item tooltip describes the sonic pulse and 5x5x5 area.
+  The compact-only **Redstone Activities** toggle (off by default) allows a Redstone Gate session
+  to link the plate; a powered linked gate activates the CCD field, and an unpowered gate turns it
+  off.
+- Cognitive Dampener hazard and Amnestics feedback now stays on the action bar instead of
+  spilling into the chat log.
+- Added the Cognitive Relay Key sprite and item. It appears in the Undefined Relay Key
+  picker; right-clicking a Compact Cognitive Dampener toggles the reddish-orange bound-area
+  projection. Right-clicking a regular Cognitive Dampener, or shift + right-clicking a compact
+  one, opens the console for its owner.
 
 1.0.83 Pre Release
 FEATURES

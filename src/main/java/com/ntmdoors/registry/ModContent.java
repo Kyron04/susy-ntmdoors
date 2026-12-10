@@ -4,6 +4,7 @@ package com.ntmdoors.registry;
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockBiometricSafe;
 import com.ntmdoors.block.BlockCognitiveDampener;
+import com.ntmdoors.block.BlockCompactCognitiveDampener;
 import com.ntmdoors.block.BlockDesk;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockDoorKeypad;
@@ -33,6 +34,8 @@ import com.ntmdoors.item.ItemBiometricOperatorKeycard;
 import com.ntmdoors.item.ItemBiometricRelayKey;
 import com.ntmdoors.item.ItemBreakerRelayKey;
 import com.ntmdoors.item.ItemBlockCognitiveDampener;
+import com.ntmdoors.item.ItemBlockCompactCognitiveDampener;
+import com.ntmdoors.item.ItemCognitiveRelayKey;
 import com.ntmdoors.item.ItemBlockKeycardProgrammer;
 import com.ntmdoors.item.ItemBlockKeycardScanner;
 import com.ntmdoors.item.ItemBlockKeypad;
@@ -122,6 +125,9 @@ public class ModContent {
     public static final BlockSpeaker SPEAKER = new BlockSpeaker();
     /** Light-grey speaker cabinet; its tile entity applies the cognito-hazard effects in its chunk. */
     public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
+    /** Surface-mounted 14x14 front plate with a page-three bound-area console and gate control. */
+    public static final BlockCompactCognitiveDampener COMPACT_COGNITIVE_DAMPENER =
+            new BlockCompactCognitiveDampener();
     /** Lethal dampener-only effect; registered so the HUD and inventory effect list can show it. */
     public static final PotionChaos CHAOS = PotionChaos.INSTANCE;
     /** Two-minute dampener immunity granted by the Amnestic Pills. */
@@ -318,6 +324,8 @@ public class ModContent {
     /** Handheld key that opens the Emancipation Grill console. */
     public static final ItemEmancipationRelayKey EMANCIPATION_RELAY_KEY =
             new ItemEmancipationRelayKey();
+    /** Cognitive Relay Key; configures dampeners and toggles the compact projection. */
+    public static final ItemCognitiveRelayKey COGNITIVE_RELAY_KEY = new ItemCognitiveRelayKey();
     /** Orange and grey key that binds devices to a Security Terminal net. */
     public static final ItemTerminalRelayKey TERMINAL_RELAY_KEY = new ItemTerminalRelayKey();
     /** Black and red USB key that carries terminal backup data. */
@@ -328,8 +336,8 @@ public class ModContent {
     public static final List<Item> UNDEFINED_KEY_TYPES = Collections.unmodifiableList(Arrays.asList(
             RELAY_KEY, BIOMETRIC_RELAY_KEY, REDSTONE_RELAY_KEY, MOTION_RELAY_KEY,
             TERMINAL_RELAY_KEY, WEAPONS_RELAY_KEY, SAFE_BINDING_KEY, TERMINAL_BACKUP_KEY,
-            BREAKER_RELAY_KEY, EMANCIPATION_RELAY_KEY));
-    /** Programming key that converts into one of the ten relay/utility key types. */
+            BREAKER_RELAY_KEY, EMANCIPATION_RELAY_KEY, COGNITIVE_RELAY_KEY));
+    /** Programming key that converts into one of the eleven relay/utility key types. */
     public static final ItemUndefinedRelayKey UNDEFINED_RELAY_KEY = new ItemUndefinedRelayKey();
     /** Plain crafting components for the new desk recipes. */
     public static final ItemCraftingPart ID_CHIP = new ItemCraftingPart("id_chip");
@@ -478,6 +486,8 @@ public class ModContent {
         for (BlockDoorGeneric b : APPENDED_DOORS) e.getRegistry().register(b);
         // New devices follow every existing block so saved numeric block IDs stay put.
         e.getRegistry().register(COGNITIVE_DAMPENER);
+        // The compact front plate follows the full dampener for the same reason.
+        e.getRegistry().register(COMPACT_COGNITIVE_DAMPENER);
     }
 
     @SubscribeEvent
@@ -614,6 +624,12 @@ public class ModContent {
         // Newest standalone items go last so every previously saved numeric item ID stays put.
         e.getRegistry().register(AMNESTIC_PILLS);
         e.getRegistry().register(KYN_KEYCARD);
+        // The compact front plate is the newest block item, so it takes the next free item ID.
+        e.getRegistry().register(new ItemBlockCompactCognitiveDampener(COMPACT_COGNITIVE_DAMPENER)
+                .setRegistryName(COMPACT_COGNITIVE_DAMPENER.getRegistryName())
+                .setCreativeTab(NTMDoors.TAB));
+        // The Cognitive Relay Key is the newest key, so it follows every saved item ID.
+        e.getRegistry().register(COGNITIVE_RELAY_KEY);
     }
 
     /** Keeps existing worlds working after registry names moved. */

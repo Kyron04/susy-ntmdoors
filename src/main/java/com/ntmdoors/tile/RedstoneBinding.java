@@ -19,15 +19,16 @@ import java.util.UUID;
 
 /**
  * A wireless link owned by a device or a Redstone Gate. Device hosts broadcast events to one or
- * more gates; a gate host mirrors its output to linked gates and doors. The link is stored on the
- * device and the target where applicable, so either side can be broken without leaving a live link
- * behind. A host can drive several receivers and a gate can receive from several hosts.
+ * more gates; a gate host mirrors its output to linked gates, doors, grills, speakers and compact
+ * dampeners. The link is stored on the device and the target where applicable, so either side can
+ * be broken without leaving a live link behind. A host can drive several receivers and a gate can
+ * receive from several hosts.
  */
 public final class RedstoneBinding {
 
     /** A binding session the player walks away from expires after a minute. */
     private static final int BINDING_TICKS = 20 * 60;
-    /** Ticks a linked gate or door stays driven without a refresh from its source gate. */
+    /** Ticks a linked receiver stays driven without a refresh from its source gate. */
     public static final int LINK_TIMEOUT_TICKS = 100;
 
     private final TileEntity host;
@@ -39,6 +40,8 @@ public final class RedstoneBinding {
     private final List<BlockPos> grills = new ArrayList<>();
     /** Speakers linked from a gate or sensor host. */
     private final List<BlockPos> speakers = new ArrayList<>();
+    /** Compact Cognitive Dampeners linked from a gate host. */
+    private final List<BlockPos> dampeners = new ArrayList<>();
 
     @Nullable
     private UUID bindingPlayer;
@@ -78,7 +81,8 @@ public final class RedstoneBinding {
     }
 
     public boolean hasLinks() {
-        return !gates.isEmpty() || !doors.isEmpty() || !grills.isEmpty() || !speakers.isEmpty();
+        return !gates.isEmpty() || !doors.isEmpty() || !grills.isEmpty() || !speakers.isEmpty()
+                || !dampeners.isEmpty();
     }
 
     /** Read-only view of the gates this host drives, used by the Redstone Monocle client overlay. */
@@ -99,6 +103,11 @@ public final class RedstoneBinding {
     /** Read-only view of the speakers this host drives. */
     public List<BlockPos> getSpeakers() {
         return Collections.unmodifiableList(speakers);
+    }
+
+    /** Read-only view of the compact dampeners this gate host drives. */
+    public List<BlockPos> getDampeners() {
+        return Collections.unmodifiableList(dampeners);
     }
 
     /**
@@ -323,6 +332,42 @@ public final class RedstoneBinding {
         return true;
     }
 
+    /** Links or unlinks one compact dampener for an active gate session. */
+    public boolean linkDampener(EntityPlayer player, TileEntityCompactCognitiveDampener dampener) {
+        World world = host.getWorld();
+        if (world == null || world.isRemote || player == null || dampener == null) return false;
+        if (!isGateHost()) {
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_dampener_gate_only");
+            return false;
+        }
+        if (!isBindingFor(player)) {
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_binding_required");
+            return false;
+        }
+        if (!dampener.isRedstoneActivities()) {
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_dampener_disabled");
+            return false;
+        }
+        if (dampener.getWorld() != world) return false;
+
+        BlockPos dampenerPos = dampener.getPos().toImmutable();
+        if (dampeners.remove(dampenerPos)) {
+            dampener.setLinkedPower(host.getPos(), false);
+            callbacks.onRedstoneBindingChanged();
+            callbacks.syncRedstoneState();
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_dampener_unlinked");
+            return true;
+        }
+
+        if (!dampeners.contains(dampenerPos)) dampeners.add(dampenerPos);
+        dampener.setLinkedPower(host.getPos(), ((TileEntityRedstoneGate) host).isPoweredOn());
+        callbacks.onRedstoneBindingChanged();
+        callbacks.syncRedstoneState();
+        callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_dampener_linked");
+        completeLinkSession();
+        return true;
+    }
+
     /** The output the host is currently presenting to a newly linked target. */
     private boolean currentOutput() {
         if (isGateHost()) return ((TileEntityRedstoneGate) host).isPoweredOn();
@@ -340,9 +385,9 @@ public final class RedstoneBinding {
     }
 
     /**
-     * Server side: mirrors the host's output onto every linked gate, door, grill and speaker. Called
-     * on each output edge and periodically while the source is on so a receiver loaded after the
-     * edge still picks the signal up.
+     * Server side: mirrors the host's output onto every linked gate, door, grill, speaker and
+     * compact dampener. Called on each output edge and periodically while the source is on so a
+     * receiver loaded after the edge still picks the signal up.
      */
     public void applyOutput(boolean powered) {
         World world = host.getWorld();
@@ -363,7 +408,38 @@ public final class RedstoneBinding {
             }
         }
         if (applyDirectOutput(powered)) changed = true;
+        if (isGateHost() && applyDampenerOutput(powered)) changed = true;
         if (changed) callbacks.syncRedstoneState();
+    }
+
+    /** Drives every linked compact dampener; reports whether a stale target was dropped. */
+    private boolean applyDampenerOutput(boolean powered) {
+        World world = host.getWorld();
+        if (world == null || world.isRemote) return false;
+        BlockPos source = host.getPos();
+        boolean changed = false;
+
+        Iterator<BlockPos> iterator = dampeners.iterator();
+        while (iterator.hasNext()) {
+            BlockPos dampenerPos = iterator.next();
+            if (!world.isBlockLoaded(dampenerPos)) continue;
+            TileEntity te = world.getTileEntity(dampenerPos);
+            if (te instanceof TileEntityCompactCognitiveDampener) {
+                TileEntityCompactCognitiveDampener dampener =
+                        (TileEntityCompactCognitiveDampener) te;
+                if (dampener.isRedstoneActivities()) {
+                    dampener.setLinkedPower(source, powered);
+                } else {
+                    dampener.setLinkedPower(source, false);
+                    iterator.remove();
+                    changed = true;
+                }
+            } else {
+                iterator.remove();
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     /** Drives every linked door, grill and speaker; reports whether a stale target was dropped. */
@@ -558,7 +634,7 @@ public final class RedstoneBinding {
         if (changed) callbacks.syncRedstoneState();
     }
 
-    /** Server side: removes every reciprocal gate, door, grill and speaker link. */
+    /** Server side: removes every reciprocal gate, door, grill, speaker and dampener link. */
     public void clearGates() {
         World world = host.getWorld();
         if (world == null || world.isRemote) {
@@ -566,6 +642,7 @@ public final class RedstoneBinding {
             doors.clear();
             grills.clear();
             speakers.clear();
+            dampeners.clear();
             return;
         }
         BlockPos source = host.getPos();
@@ -605,10 +682,18 @@ public final class RedstoneBinding {
                 ((TileEntitySpeaker) te).setLinkedPower(source, false);
             }
         }
+        for (BlockPos dampenerPos : new ArrayList<>(dampeners)) {
+            if (!world.isBlockLoaded(dampenerPos)) continue;
+            TileEntity te = world.getTileEntity(dampenerPos);
+            if (te instanceof TileEntityCompactCognitiveDampener) {
+                ((TileEntityCompactCognitiveDampener) te).setLinkedPower(source, false);
+            }
+        }
         gates.clear();
         doors.clear();
         grills.clear();
         speakers.clear();
+        dampeners.clear();
         holdMode = HoldMode.NONE;
         holdActive = false;
         directPulseEnd = 0;
@@ -635,6 +720,11 @@ public final class RedstoneBinding {
         if (speakerPos != null && speakers.remove(speakerPos)) callbacks.syncRedstoneState();
     }
 
+    /** Called by a broken compact dampener: drop its link from this binding. */
+    public void onDampenerRemoved(BlockPos dampenerPos) {
+        if (dampenerPos != null && dampeners.remove(dampenerPos)) callbacks.syncRedstoneState();
+    }
+
     /** Removes a broken grill from every loaded host's sink list. */
     public static void removeGrillLinks(World world, BlockPos grillPos) {
         if (world == null || grillPos == null || world.isRemote) return;
@@ -650,6 +740,15 @@ public final class RedstoneBinding {
         for (TileEntity te : world.loadedTileEntityList) {
             if (!(te instanceof RedstoneBindingHost)) continue;
             ((RedstoneBindingHost) te).getRedstoneBinding().onSpeakerRemoved(speakerPos);
+        }
+    }
+
+    /** Removes a broken compact dampener from every loaded gate host's sink list. */
+    public static void removeDampenerLinks(World world, BlockPos dampenerPos) {
+        if (world == null || dampenerPos == null || world.isRemote) return;
+        for (TileEntity te : world.loadedTileEntityList) {
+            if (!(te instanceof RedstoneBindingHost)) continue;
+            ((RedstoneBindingHost) te).getRedstoneBinding().onDampenerRemoved(dampenerPos);
         }
     }
 
@@ -690,6 +789,7 @@ public final class RedstoneBinding {
         tag.setString("redstoneDoors", BlockPositions.encodeList(doors));
         tag.setString("redstoneGrills", BlockPositions.encodeList(grills));
         tag.setString("redstoneSpeakers", BlockPositions.encodeList(speakers));
+        tag.setString("redstoneDampeners", BlockPositions.encodeList(dampeners));
     }
 
     public void writeSyncTag(NBTTagCompound tag) {
@@ -697,6 +797,7 @@ public final class RedstoneBinding {
         tag.setString("redstoneDoors", BlockPositions.encodeList(doors));
         tag.setString("redstoneGrills", BlockPositions.encodeList(grills));
         tag.setString("redstoneSpeakers", BlockPositions.encodeList(speakers));
+        tag.setString("redstoneDampeners", BlockPositions.encodeList(dampeners));
     }
 
     public void readFromNBT(NBTTagCompound tag) {
@@ -704,6 +805,7 @@ public final class RedstoneBinding {
         doors.clear();
         grills.clear();
         speakers.clear();
+        dampeners.clear();
         holdMode = HoldMode.NONE;
         holdActive = false;
         directPulseEnd = 0;
@@ -718,6 +820,9 @@ public final class RedstoneBinding {
         }
         if (tag.hasKey("redstoneSpeakers")) {
             speakers.addAll(BlockPositions.decodeList(tag.getString("redstoneSpeakers")));
+        }
+        if (tag.hasKey("redstoneDampeners")) {
+            dampeners.addAll(BlockPositions.decodeList(tag.getString("redstoneDampeners")));
         }
     }
 

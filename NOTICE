@@ -197,6 +197,10 @@ Supplied art and models
     assets/ntmdoors/textures/items/kyn_keycard.png are the supplied 16x16
     KYN's Keycard sprite. The project owner licenses it under GPL-3.0-only to
     the extent he holds the rights.
+  * source-art/keycards/cognitive_relay_key.png and
+    assets/ntmdoors/textures/items/cognitive_relay_key.png are the supplied
+    16x16 Cognitive Relay Key sprite. The project owner licenses it under
+    GPL-3.0-only to the extent he holds the rights.
   * source-art/cognitive-dampener/chaos.png and
     assets/ntmdoors/textures/gui/chaos.png are the supplied 16x16 Chaos status
     icon. The project owner licenses it under GPL-3.0-only to the extent he

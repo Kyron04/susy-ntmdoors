@@ -32,7 +32,8 @@ public class GuiUndefinedRelayKey extends GuiScreen {
     private static final int PANEL_WIDTH = 300;
     private static final int PANEL_HEIGHT = 240;
     private static final int ROW_TOP = 30;
-    private static final int ROW_HEIGHT = 18;
+    // Eleven rows at 17 px fit above the footer inside the fixed 240 px panel.
+    private static final int ROW_HEIGHT = 17;
 
     private static final int COLOUR = 0xFFE8E8E8;
     private static final int MUTED = 0xFFAFAFAF;
