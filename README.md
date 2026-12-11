@@ -595,9 +595,11 @@ one dimension with one private plot per player, not a separate world per player.
 * **Players** keep their health; active status effects are suspended on entry and restored on
   exit, and the suspended list is saved in Stasis world data so it survives server restarts.
   Natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and
-  dropped items behave normally. Fire and fluid placement/use are rejected, and fire spread is
-  disabled. Visitors can build and interact like the owner for now; owner-only permissions are a
-  later feature.
+  dropped items behave normally. Any form of fire or fluid placement is rejected: player items,
+  dispensers, fluid flow and fluid sources are covered, fire/fluid-capable dispenser items are
+  voided, and any fire/fluid block that still appears is removed. Fire spread is disabled.
+  Visitors can build and interact like the owner for now; owner-only permissions are a later
+  feature.
 * **Entry** is currently admin/debug only: `/stasis` enters your own plot and returns you;
   `/stasis visit <player>` enters another player's plot. The actual threshold/door items and the
   containment release flow are not part of this build yet.
