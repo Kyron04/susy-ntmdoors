@@ -1,5 +1,14 @@
-NTM DOORS: 1.0.94 Pre Release
+NTM DOORS: 1.0.95 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.95 Pre Release
+FEATURES
+- Increased the door transition timings: a one-second fade-out, a longer fully covered hold before
+  the teleport, a half-second hold after the destination loads, and a 1.5-second fade-in. This
+  gives both worlds more time to load before the screen reveals.
+- Door arrivals now face away from the door. Entering the black door places the player on the plot
+  pad facing away from the entrance side; leaving through the white door returns the player to the
+  saved threshold facing away from the black door.
 
 1.0.94 Pre Release
 FIXES

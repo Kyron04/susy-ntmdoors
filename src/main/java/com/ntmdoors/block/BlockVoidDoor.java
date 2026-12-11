@@ -31,6 +31,7 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import javax.annotation.Nullable;
 import java.util.Random;
 
 /**
@@ -255,7 +256,8 @@ public class BlockVoidDoor extends Block {
         }
 
         EnumFacing facing = lowerState.getValue(FACING);
-        if (!isAgainstBroadFace(serverPlayer, lowerPos, facing)) {
+        EnumFacing away = awayFromDoor(serverPlayer, lowerPos, facing);
+        if (away == null) {
             serverPlayer.sendStatusMessage(
                     new TextComponentString("Stand against the door to use it."), true);
             return true;
@@ -272,25 +274,32 @@ public class BlockVoidDoor extends Block {
             return true;
         }
 
-        if (!StasisDoorTransitions.begin(serverPlayer, exitDoor)) {
+        if (!StasisDoorTransitions.begin(serverPlayer, exitDoor, away.getHorizontalAngle())) {
             serverPlayer.sendStatusMessage(
                     new TextComponentString("The door is already opening."), true);
         }
         return true;
     }
 
-    /** True when the player's feet are in the door block or either block on its broad-face axis. */
-    private static boolean isAgainstBroadFace(EntityPlayerMP player, BlockPos lowerPos,
-                                              EnumFacing facing) {
+    /**
+     * Returns the direction away from the panel when the player is in the door block or either
+     * adjacent broad-face block, or null when they are not standing against it.
+     */
+    @Nullable
+    private static EnumFacing awayFromDoor(EntityPlayerMP player, BlockPos lowerPos,
+                                           EnumFacing facing) {
         BlockPos feet = player.getPosition();
-        if (feet.getY() < lowerPos.getY() || feet.getY() > lowerPos.getY() + 1) return false;
+        if (feet.getY() < lowerPos.getY() || feet.getY() > lowerPos.getY() + 1) return null;
 
         boolean inside = feet.getX() == lowerPos.getX() && feet.getZ() == lowerPos.getZ();
         BlockPos front = lowerPos.offset(facing);
         BlockPos back = lowerPos.offset(facing.getOpposite());
         boolean onFront = feet.getX() == front.getX() && feet.getZ() == front.getZ();
         boolean onBack = feet.getX() == back.getX() && feet.getZ() == back.getZ();
-        return inside || onFront || onBack;
+
+        if (onBack) return facing.getOpposite();
+        if (onFront || inside) return facing;
+        return null;
     }
 
     @Override

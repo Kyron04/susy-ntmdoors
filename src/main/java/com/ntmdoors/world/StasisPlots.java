@@ -73,6 +73,10 @@ public final class StasisPlots {
     }
 
     public static void enter(EntityPlayerMP player, StasisPlot plot) {
+        enter(player, plot, player.rotationYaw);
+    }
+
+    public static void enter(EntityPlayerMP player, StasisPlot plot, float arrivalYaw) {
         WorldServer world = stasisWorld();
         if (world == null) {
             NTMDoors.LOGGER.warn("Cannot enter Stasis: dimension is unavailable");
@@ -86,12 +90,14 @@ public final class StasisPlots {
         if (player.getRidingEntity() != null) player.dismountRidingEntity();
         if (player.dimension == ModDimensions.STASIS_ID) {
             place(player, spawn);
+            player.rotationYaw = arrivalYaw;
+            player.rotationPitch = 0.0F;
         } else {
             player.changeDimension(ModDimensions.STASIS_ID, new ITeleporter() {
                 @Override
                 public void placeEntity(World targetWorld, Entity entity, float yaw) {
                     entity.setLocationAndAngles(spawn.getX() + 0.5D, spawn.getY(),
-                            spawn.getZ() + 0.5D, yaw, entity.rotationPitch);
+                            spawn.getZ() + 0.5D, arrivalYaw, 0.0F);
                 }
             });
         }

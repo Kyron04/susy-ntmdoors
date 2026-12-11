@@ -25,8 +25,8 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = NTMDoors.MODID)
 public final class StasisDoorTransitions {
 
-    /** The client fade-out is 10 ticks; leave a margin for network latency before teleporting. */
-    private static final int DELAY_TICKS = 20;
+    /** The client fade-out is 20 ticks; leave a longer margin for network latency. */
+    private static final int DELAY_TICKS = 40;
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
@@ -37,13 +37,14 @@ public final class StasisDoorTransitions {
      * Starts a door transition for the player. Returns false if one is already pending.
      *
      * @param exit true for the white exit door, false for the black entrance
+     * @param arrivalYaw yaw the player should face after arriving in Stasis
      */
-    public static boolean begin(EntityPlayerMP player, boolean exit) {
+    public static boolean begin(EntityPlayerMP player, boolean exit, float arrivalYaw) {
         MinecraftServer server = player.getServer();
         if (server == null) return false;
         UUID id = player.getUniqueID();
         if (PENDING.containsKey(id)) return false;
-        PENDING.put(id, new Pending(server, id, exit));
+        PENDING.put(id, new Pending(server, id, exit, arrivalYaw));
         ModNetwork.INSTANCE.sendTo(new MessageStasisFade(true, exit), player);
         return true;
     }
@@ -66,7 +67,8 @@ public final class StasisDoorTransitions {
                 success = player.dimension == ModDimensions.STASIS_ID
                         && StasisTransit.leave(player);
             } else {
-                success = player.dimension != ModDimensions.STASIS_ID && enter(player);
+                success = player.dimension != ModDimensions.STASIS_ID
+                        && enter(player, pending.arrivalYaw);
             }
             ModNetwork.INSTANCE.sendTo(new MessageStasisFade(false, false), player);
             if (!success) {
@@ -81,9 +83,9 @@ public final class StasisDoorTransitions {
         PENDING.remove(event.player.getUniqueID());
     }
 
-    private static boolean enter(EntityPlayerMP player) {
+    private static boolean enter(EntityPlayerMP player, float arrivalYaw) {
         try {
-            StasisTransit.enter(player, player.getUniqueID());
+            StasisTransit.enter(player, player.getUniqueID(), arrivalYaw);
             return true;
         } catch (IllegalStateException e) {
             NTMDoors.LOGGER.warn("Cannot enter Stasis through the Void Door: {}", e.getMessage());
@@ -95,12 +97,14 @@ public final class StasisDoorTransitions {
         final MinecraftServer server;
         final UUID playerId;
         final boolean exit;
+        final float arrivalYaw;
         int ticks = DELAY_TICKS;
 
-        Pending(MinecraftServer server, UUID playerId, boolean exit) {
+        Pending(MinecraftServer server, UUID playerId, boolean exit, float arrivalYaw) {
             this.server = server;
             this.playerId = playerId;
             this.exit = exit;
+            this.arrivalYaw = arrivalYaw;
         }
     }
 }

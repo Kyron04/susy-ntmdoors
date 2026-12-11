@@ -14,10 +14,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 public final class GuiStasisFade extends GuiScreen {
 
-    private static final int FADE_OUT_TICKS = 10;
-    private static final int FADE_IN_TICKS = 15;
+    private static final int FADE_OUT_TICKS = 20;
+    private static final int FADE_IN_TICKS = 30;
+    /** Keep the screen covered for a moment after the destination reports ready. */
+    private static final int REVEAL_HOLD_TICKS = 10;
     /** Do not leave the player staring at an opaque screen forever if the reveal is lost. */
-    private static final int HOLD_TIMEOUT_TICKS = 600;
+    private static final int HOLD_TIMEOUT_TICKS = 1200;
     private static final float FADE_OUT_STEP = 255.0F / FADE_OUT_TICKS;
     private static final float FADE_IN_STEP = 255.0F / FADE_IN_TICKS;
 
@@ -30,6 +32,7 @@ public final class GuiStasisFade extends GuiScreen {
     private final boolean white;
     private float alpha;
     private int holdTicks;
+    private int revealHoldTicks;
     private boolean fadeInRequested;
     private boolean fadingIn;
     private boolean finished;
@@ -105,7 +108,12 @@ public final class GuiStasisFade extends GuiScreen {
                 alpha = Math.min(255.0F, alpha + FADE_OUT_STEP);
             }
             if (alpha >= 255.0F) {
-                if (fadeInRequested || ++holdTicks >= HOLD_TIMEOUT_TICKS) {
+                if (fadeInRequested) {
+                    if (++revealHoldTicks >= REVEAL_HOLD_TICKS) {
+                        fadingIn = true;
+                        revealHoldTicks = 0;
+                    }
+                } else if (++holdTicks >= HOLD_TIMEOUT_TICKS) {
                     fadingIn = true;
                     holdTicks = 0;
                 }

@@ -32,16 +32,20 @@ public final class StasisTransit {
      * plots and keeps the original return point.
      */
     public static void enter(EntityPlayerMP player, UUID plotOwner) {
+        enter(player, plotOwner, player.rotationYaw);
+    }
+
+    public static void enter(EntityPlayerMP player, UUID plotOwner, float arrivalYaw) {
         StasisPlot plot = StasisPlots.getOrCreate(plotOwner);
         if (player.dimension != ModDimensions.STASIS_ID) {
             StasisReturnData data = returnData();
             if (data != null) {
                 data.put(player.getUniqueID(), new StasisReturnData.ReturnPoint(
                         player.dimension, player.posX, player.posY, player.posZ,
-                        player.rotationYaw, player.rotationPitch));
+                        arrivalYaw, 0.0F));
             }
         }
-        StasisPlots.enter(player, plot);
+        StasisPlots.enter(player, plot, arrivalYaw);
     }
 
     /**
