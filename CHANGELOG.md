@@ -1,5 +1,11 @@
-NTM DOORS: 1.0.91 Pre Release
+NTM DOORS: 1.0.92 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.92 Pre Release
+FIXES
+- Replaced the rotated void door blockstate models with explicit per-facing models. The rendered
+  panel and the collision box now use the same edge for every facing, so they cannot drift apart.
+  The panel still sits on the edge opposite the door's facing, matching vanilla door placement.
 
 1.0.91 Pre Release
 FIXES

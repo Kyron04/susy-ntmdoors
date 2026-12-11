@@ -1,12 +1,12 @@
 {
   "variants": {
-    "facing=east,half=lower": { "model": "ntmdoors:void_exit_door" },
-    "facing=south,half=lower": { "model": "ntmdoors:void_exit_door", "y": 90 },
-    "facing=west,half=lower": { "model": "ntmdoors:void_exit_door", "y": 180 },
-    "facing=north,half=lower": { "model": "ntmdoors:void_exit_door", "y": 270 },
-    "facing=east,half=upper": { "model": "ntmdoors:void_exit_door" },
-    "facing=south,half=upper": { "model": "ntmdoors:void_exit_door", "y": 90 },
-    "facing=west,half=upper": { "model": "ntmdoors:void_exit_door", "y": 180 },
-    "facing=north,half=upper": { "model": "ntmdoors:void_exit_door", "y": 270 }
+    "facing=east,half=lower": { "model": "ntmdoors:void_exit_door_east" },
+    "facing=south,half=lower": { "model": "ntmdoors:void_exit_door_south" },
+    "facing=west,half=lower": { "model": "ntmdoors:void_exit_door_west" },
+    "facing=north,half=lower": { "model": "ntmdoors:void_exit_door_north" },
+    "facing=east,half=upper": { "model": "ntmdoors:void_exit_door_east" },
+    "facing=south,half=upper": { "model": "ntmdoors:void_exit_door_south" },
+    "facing=west,half=upper": { "model": "ntmdoors:void_exit_door_west" },
+    "facing=north,half=upper": { "model": "ntmdoors:void_exit_door_north" }
   }
 }
