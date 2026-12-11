@@ -67,15 +67,6 @@ public final class StasisPlots {
         return plot;
     }
 
-    /** Entry point for a door/gateway: the visitor is placed in the plot owner's cell. */
-    public static void enterForOwner(EntityPlayerMP player, UUID plotOwner) {
-        enter(player, getOrCreate(plotOwner));
-    }
-
-    public static void enter(EntityPlayerMP player, StasisPlot plot) {
-        enter(player, plot, player.rotationYaw);
-    }
-
     public static void enter(EntityPlayerMP player, StasisPlot plot, float arrivalYaw) {
         WorldServer world = stasisWorld();
         if (world == null) {

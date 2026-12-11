@@ -1,5 +1,10 @@
-NTM DOORS: 1.0.95 Pre Release
+NTM DOORS: 1.0.96 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.96 Pre Release
+INTERNAL
+- Removed the unused StasisPlots entry overloads left over from the door transition work. No
+  behavior change.
 
 1.0.95 Pre Release
 FEATURES
