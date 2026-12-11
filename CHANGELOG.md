@@ -1,5 +1,12 @@
-NTM DOORS: 1.0.90 Pre Release
+NTM DOORS: 1.0.91 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.91 Pre Release
+FIXES
+- Reworked the Void Door and Void Exit Door placement to use the vanilla door's actual three-pixel
+  model and facing convention. The panel now sits on the edge opposite the door's stored facing,
+  which is the side the placing player was on. Existing placed debug doors may need to be broken
+  and replaced because they use the previous facing convention.
 
 1.0.90 Pre Release
 FIXES

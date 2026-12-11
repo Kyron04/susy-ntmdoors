@@ -36,9 +36,10 @@ import java.util.Random;
 /**
  * Placeholder 1x2 Stasis threshold panel.
  *
- * <p>The block is a thin, full-height panel split over a lower and an upper cell. The panel sits
- * flush with the side the placing player was on, like a vanilla door, rather than in the middle of
- * the block. Placing the item creates both cells, and breaking either cell removes the pair.</p>
+ * <p>The block is a thin, full-height panel split over a lower and an upper cell. It uses the
+ * vanilla door's three-pixel geometry and facing convention: the panel is flush with the edge
+ * opposite {@code FACING}, which is the side the placing player was on. Placing the item creates
+ * both cells, and breaking either cell removes the pair.</p>
  *
  * <p>Both variants render fullbright regardless of the world light level, so the black panel is
  * visible in the unlit Stasis void. Only the white exit variant emits light into the world.</p>
@@ -59,10 +60,8 @@ public class BlockVoidDoor extends Block {
     public static final PropertyEnum<Half> HALF = PropertyEnum.create("half", Half.class);
 
     private static final ThreadLocal<Boolean> DISMANTLING = ThreadLocal.withInitial(() -> false);
-    /** Model-space panel box flush with the north edge; the panel is three pixels thick. */
-    private static final AxisAlignedBB LOCAL_BOX = new AxisAlignedBB(
-            -0.5D, 0.0D, -0.5D,
-            0.5D, 1.0D, -5.0D / 16.0D);
+    /** Vanilla door panel thickness. */
+    private static final double PANEL = 3.0D / 16.0D;
 
     private final boolean exitDoor;
 
@@ -105,7 +104,7 @@ public class BlockVoidDoor extends Block {
     public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing,
                                             float hitX, float hitY, float hitZ, int meta,
                                             EntityLivingBase placer, EnumHand hand) {
-        EnumFacing face = placer == null ? EnumFacing.NORTH : placer.getHorizontalFacing().getOpposite();
+        EnumFacing face = placer == null ? EnumFacing.NORTH : placer.getHorizontalFacing();
         return getDefaultState().withProperty(FACING, face).withProperty(HALF, Half.LOWER);
     }
 
@@ -180,12 +179,30 @@ public class BlockVoidDoor extends Block {
 
     @Override
     public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
-        return Facings.rotate(LOCAL_BOX, state.getValue(FACING)).offset(0.5D, 0D, 0.5D);
+        return panelBox(state.getValue(FACING));
     }
 
     @Override
     public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos) {
-        return Facings.rotate(LOCAL_BOX, state.getValue(FACING)).offset(0.5D, 0D, 0.5D);
+        return panelBox(state.getValue(FACING));
+    }
+
+    /**
+     * The vanilla door model is a three-pixel slab on the west edge, rotated by the blockstate.
+     * These boxes are the same slab after the blockstate's facing rotation.
+     */
+    private static AxisAlignedBB panelBox(EnumFacing facing) {
+        switch (facing) {
+            case SOUTH:
+                return new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, PANEL);
+            case WEST:
+                return new AxisAlignedBB(1.0D - PANEL, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+            case NORTH:
+                return new AxisAlignedBB(0.0D, 0.0D, 1.0D - PANEL, 1.0D, 1.0D, 1.0D);
+            case EAST:
+            default:
+                return new AxisAlignedBB(0.0D, 0.0D, 0.0D, PANEL, 1.0D, 1.0D);
+        }
     }
 
     @Override

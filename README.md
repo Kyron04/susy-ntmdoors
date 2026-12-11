@@ -593,8 +593,9 @@ one dimension with one private plot per player, not a separate world per player.
   5x5-chunk edge, or falling below y=0, returns the player to the current plot's centre. A visitor
   who follows someone through a threshold therefore stays in the owner's plot.
 * **Threshold placeholders** are the **Void Door** (pure black) and **Void Exit Door** (pure
-  white), two 1x2 panels. The panel is a three-pixel slab flush with the side the placing player
-  was on, like a vanilla door, and placement requires the top face of a solid block. Both render
+  white), two 1x2 panels. They use the vanilla door's three-pixel edge geometry and facing
+  convention, so the panel sits flush with the side the placing player was on; placement requires
+  the top face of a solid block. Both render
   fullbright regardless of the world light level; only the white door emits light. Stand against
   either broad face and right-click the black door to enter your own plot; right-click the white
   door inside Stasis to return to where you entered. Return points survive server restarts. These
