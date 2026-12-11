@@ -36,10 +36,9 @@ import java.util.Random;
 /**
  * Placeholder 1x2 Stasis threshold panel.
  *
- * <p>The block is a thin, full-height panel split over a lower and an upper cell. Placing the
- * item creates both cells, and breaking either cell removes the pair. There is deliberately no
- * opening animation or dimension transition yet; these blocks exist so the entrance and exit
- * panels can be tested before the threshold logic is written.</p>
+ * <p>The block is a thin, full-height panel split over a lower and an upper cell. The panel sits
+ * flush with the side the placing player was on, like a vanilla door, rather than in the middle of
+ * the block. Placing the item creates both cells, and breaking either cell removes the pair.</p>
  *
  * <p>Both variants render fullbright regardless of the world light level, so the black panel is
  * visible in the unlit Stasis void. Only the white exit variant emits light into the world.</p>
@@ -60,10 +59,10 @@ public class BlockVoidDoor extends Block {
     public static final PropertyEnum<Half> HALF = PropertyEnum.create("half", Half.class);
 
     private static final ThreadLocal<Boolean> DISMANTLING = ThreadLocal.withInitial(() -> false);
-    /** Model-space panel box, centred on the block; the panel is two pixels thick. */
+    /** Model-space panel box flush with the north edge; the panel is three pixels thick. */
     private static final AxisAlignedBB LOCAL_BOX = new AxisAlignedBB(
-            -0.5D, 0.0D, -1.0D / 16.0D,
-            0.5D, 1.0D, 1.0D / 16.0D);
+            -0.5D, 0.0D, -0.5D,
+            0.5D, 1.0D, -5.0D / 16.0D);
 
     private final boolean exitDoor;
 
@@ -274,17 +273,18 @@ public class BlockVoidDoor extends Block {
         return true;
     }
 
-    /** True when the player's feet are in either block on the panel's broad-face axis. */
+    /** True when the player's feet are in the door block or either block on its broad-face axis. */
     private static boolean isAgainstBroadFace(EntityPlayerMP player, BlockPos lowerPos,
                                               EnumFacing facing) {
         BlockPos feet = player.getPosition();
         if (feet.getY() < lowerPos.getY() || feet.getY() > lowerPos.getY() + 1) return false;
 
+        boolean inside = feet.getX() == lowerPos.getX() && feet.getZ() == lowerPos.getZ();
         BlockPos front = lowerPos.offset(facing);
         BlockPos back = lowerPos.offset(facing.getOpposite());
         boolean onFront = feet.getX() == front.getX() && feet.getZ() == front.getZ();
         boolean onBack = feet.getX() == back.getX() && feet.getZ() == back.getZ();
-        return onFront || onBack;
+        return inside || onFront || onBack;
     }
 
     @Override

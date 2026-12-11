@@ -73,6 +73,7 @@ import com.ntmdoors.item.ItemTerminalBackupKey;
 import com.ntmdoors.item.ItemThermiteCharge;
 import com.ntmdoors.item.ItemTerminalRelayKey;
 import com.ntmdoors.item.ItemUndefinedRelayKey;
+import com.ntmdoors.item.ItemVoidDoor;
 import com.ntmdoors.item.ItemWeaponsRelayKey;
 import com.ntmdoors.potion.PotionAmnestisised;
 import com.ntmdoors.potion.PotionChaos;
@@ -647,12 +648,10 @@ public class ModContent {
                 .setRegistryName(VOID_FABRIC.getRegistryName())
                 .setCreativeTab(NTMDoors.TAB));
         // Placeholder void threshold panel items follow it for the same reason.
-        e.getRegistry().register(new ItemBlock(VOID_DOOR)
-                .setRegistryName(VOID_DOOR.getRegistryName())
-                .setCreativeTab(NTMDoors.TAB));
-        e.getRegistry().register(new ItemBlock(VOID_EXIT_DOOR)
-                .setRegistryName(VOID_EXIT_DOOR.getRegistryName())
-                .setCreativeTab(NTMDoors.TAB));
+        e.getRegistry().register(new ItemVoidDoor(VOID_DOOR)
+                .setRegistryName(VOID_DOOR.getRegistryName()));
+        e.getRegistry().register(new ItemVoidDoor(VOID_EXIT_DOOR)
+                .setRegistryName(VOID_EXIT_DOOR.getRegistryName()));
     }
 
     /** Keeps existing worlds working after registry names moved. */

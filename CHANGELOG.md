@@ -1,5 +1,12 @@
-NTM DOORS: 1.0.89 Pre Release
+NTM DOORS: 1.0.90 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.90 Pre Release
+FIXES
+- Changed the Void Door and Void Exit Door panels from a centred slab to a three-pixel slab
+  flush with the side the placing player was on, like a vanilla door. Placement now requires the
+  top face of a solid block, and the standing check also accepts the free space inside the door
+  block on the far side of the panel.
 
 1.0.89 Pre Release
 FEATURES
