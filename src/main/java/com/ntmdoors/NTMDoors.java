@@ -34,7 +34,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.87",
+@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.88",
         acceptedMinecraftVersions = "[1.12.2]", dependencies = "required-after:chisel")
 public class NTMDoors {
 
@@ -64,6 +64,9 @@ public class NTMDoors {
             for (BlockDoorGeneric door : displayOrder(ModContent.NORMAL_DOORS)) items.add(new ItemStack(door));
             for (BlockDoorGeneric door : displayOrder(ModContent.LOCKED_DOORS)) items.add(new ItemStack(door));
             for (BlockDoorGeneric door : displayOrder(ModContent.SECURITY_DOORS)) items.add(new ItemStack(door));
+            // The placeholder Stasis threshold doors are still doors, so they sit with the rest.
+            items.add(new ItemStack(ModContent.VOID_DOOR));
+            items.add(new ItemStack(ModContent.VOID_EXIT_DOOR));
             items.add(new ItemStack(ModContent.SCREWDRIVER));
             items.add(new ItemStack(ModContent.KEYPAD));
             items.add(new ItemStack(ModContent.KEYCARD_SCANNER));
@@ -101,8 +104,6 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.COGNITIVE_DAMPENER));
             items.add(new ItemStack(ModContent.COMPACT_COGNITIVE_DAMPENER));
             items.add(new ItemStack(ModContent.VOID_FABRIC));
-            items.add(new ItemStack(ModContent.VOID_DOOR));
-            items.add(new ItemStack(ModContent.VOID_EXIT_DOOR));
             items.add(new ItemStack(ModContent.AMNESTIC_PILLS));
             items.add(new ItemStack(ModContent.MOTION_SENSOR));
             items.add(new ItemStack(ModContent.MONITOR_SETUP));

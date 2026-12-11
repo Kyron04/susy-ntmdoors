@@ -1,5 +1,10 @@
-NTM DOORS: 1.0.87 Pre Release
+NTM DOORS: 1.0.88 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.88 Pre Release
+FIXES
+- Moved the placeholder Void Door and Void Exit Door items into the door section of the creative
+  tab instead of the void-device section.
 
 1.0.87 Pre Release
 FIXES
