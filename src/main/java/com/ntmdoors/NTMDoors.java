@@ -34,7 +34,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.85",
+@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.86",
         acceptedMinecraftVersions = "[1.12.2]", dependencies = "required-after:chisel")
 public class NTMDoors {
 
@@ -101,6 +101,8 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.COGNITIVE_DAMPENER));
             items.add(new ItemStack(ModContent.COMPACT_COGNITIVE_DAMPENER));
             items.add(new ItemStack(ModContent.VOID_FABRIC));
+            items.add(new ItemStack(ModContent.VOID_DOOR));
+            items.add(new ItemStack(ModContent.VOID_EXIT_DOOR));
             items.add(new ItemStack(ModContent.AMNESTIC_PILLS));
             items.add(new ItemStack(ModContent.MOTION_SENSOR));
             items.add(new ItemStack(ModContent.MONITOR_SETUP));

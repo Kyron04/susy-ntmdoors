@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,half=lower": { "model": "ntmdoors:void_exit_door" },
+    "facing=north,half=upper": { "model": "ntmdoors:void_exit_door" },
+    "facing=east,half=lower": { "model": "ntmdoors:void_exit_door", "y": 90 },
+    "facing=east,half=upper": { "model": "ntmdoors:void_exit_door", "y": 90 },
+    "facing=south,half=lower": { "model": "ntmdoors:void_exit_door", "y": 180 },
+    "facing=south,half=upper": { "model": "ntmdoors:void_exit_door", "y": 180 },
+    "facing=west,half=lower": { "model": "ntmdoors:void_exit_door", "y": 270 },
+    "facing=west,half=upper": { "model": "ntmdoors:void_exit_door", "y": 270 }
+  }
+}

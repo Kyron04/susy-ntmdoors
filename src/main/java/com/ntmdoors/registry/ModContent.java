@@ -22,6 +22,7 @@ import com.ntmdoors.block.BlockSafe;
 import com.ntmdoors.block.BlockSpeaker;
 import com.ntmdoors.block.BlockSpatialDisrupter;
 import com.ntmdoors.block.BlockThermiteCharge;
+import com.ntmdoors.block.BlockVoidDoor;
 import com.ntmdoors.block.BlockVoidFabric;
 import com.ntmdoors.concrete.ConcreteRecipes;
 import com.ntmdoors.concrete.ConcreteSet;
@@ -131,6 +132,10 @@ public class ModContent {
             new BlockCompactCognitiveDampener();
     /** Pure-black pad block used for the unbreakable 2x2 center of each Stasis plot. */
     public static final BlockVoidFabric VOID_FABRIC = new BlockVoidFabric();
+    /** Black 1x2 placeholder panel for entering Stasis; no transition logic yet. */
+    public static final BlockVoidDoor VOID_DOOR = new BlockVoidDoor("void_door", false);
+    /** White 1x2 placeholder panel for leaving Stasis; emits light. */
+    public static final BlockVoidDoor VOID_EXIT_DOOR = new BlockVoidDoor("void_exit_door", true);
     /** Lethal dampener-only effect; registered so the HUD and inventory effect list can show it. */
     public static final PotionChaos CHAOS = PotionChaos.INSTANCE;
     /** Two-minute dampener immunity granted by the Amnestic Pills. */
@@ -492,6 +497,9 @@ public class ModContent {
         // The compact front plate follows the full dampener for the same reason.
         e.getRegistry().register(COMPACT_COGNITIVE_DAMPENER);
         e.getRegistry().register(VOID_FABRIC);
+        // Placeholder void threshold panels follow every existing block so saved numeric IDs stay put.
+        e.getRegistry().register(VOID_DOOR);
+        e.getRegistry().register(VOID_EXIT_DOOR);
     }
 
     @SubscribeEvent
@@ -637,6 +645,13 @@ public class ModContent {
         // The Void Fabric block item is newest, so existing numeric item IDs stay put.
         e.getRegistry().register(new ItemBlock(VOID_FABRIC)
                 .setRegistryName(VOID_FABRIC.getRegistryName())
+                .setCreativeTab(NTMDoors.TAB));
+        // Placeholder void threshold panel items follow it for the same reason.
+        e.getRegistry().register(new ItemBlock(VOID_DOOR)
+                .setRegistryName(VOID_DOOR.getRegistryName())
+                .setCreativeTab(NTMDoors.TAB));
+        e.getRegistry().register(new ItemBlock(VOID_EXIT_DOOR)
+                .setRegistryName(VOID_EXIT_DOOR.getRegistryName())
                 .setCreativeTab(NTMDoors.TAB));
     }
 

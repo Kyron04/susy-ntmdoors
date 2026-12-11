@@ -1,5 +1,13 @@
-NTM DOORS: 1.0.85 Pre Release
+NTM DOORS: 1.0.86 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.86 Pre Release
+FEATURES
+- Added the placeholder Void Door and Void Exit Door: 1x2 black and white panels for entering and
+  leaving Project Stasis. Both render fullbright regardless of the world light level, so the black
+  panel remains visible in the unlit void; only the white Void Exit Door emits light. Placing the
+  item creates both halves, and breaking either half removes the pair. They have no opening
+  animation or dimension transition yet.
 
 1.0.85 Pre Release
 FEATURES

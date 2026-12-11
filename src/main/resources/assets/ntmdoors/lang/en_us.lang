@@ -516,3 +516,5 @@ effect.ntmdoors.chaos=Chaos
 effect.ntmdoors.amnestisised=Amnestisised
 death.attack.ntmdoors.chaos=%1$s was driven mad
 ntmdoors.msg.amnestics_present=Amnestics present
+tile.ntmdoors.void_door.name=Void Door
+tile.ntmdoors.void_exit_door.name=Void Exit Door
