@@ -1,5 +1,10 @@
-NTM DOORS: 1.0.86 Pre Release
+NTM DOORS: 1.0.87 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.87 Pre Release
+FIXES
+- Changed the placeholder Void Door and Void Exit Door textures to flat pure black and pure
+  white, removing the frame, sheen and shadow gradients.
 
 1.0.86 Pre Release
 FEATURES
