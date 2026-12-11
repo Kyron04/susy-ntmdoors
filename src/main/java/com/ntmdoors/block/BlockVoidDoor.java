@@ -3,6 +3,8 @@ package com.ntmdoors.block;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.util.Facings;
+import com.ntmdoors.world.ModDimensions;
+import com.ntmdoors.world.StasisTransit;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
@@ -15,6 +17,7 @@ import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -24,6 +27,7 @@ import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
@@ -61,11 +65,11 @@ public class BlockVoidDoor extends Block {
             -0.5D, 0.0D, -1.0D / 16.0D,
             0.5D, 1.0D, 1.0D / 16.0D);
 
-    private final boolean emitsLight;
+    private final boolean exitDoor;
 
-    public BlockVoidDoor(String name, boolean emitsLight) {
+    public BlockVoidDoor(String name, boolean exitDoor) {
         super(Material.IRON);
-        this.emitsLight = emitsLight;
+        this.exitDoor = exitDoor;
         setRegistryName(NTMDoors.MODID, name);
         setTranslationKey(NTMDoors.MODID + "." + name);
         setCreativeTab(NTMDoors.TAB);
@@ -73,7 +77,7 @@ public class BlockVoidDoor extends Block {
         setResistance(6.0F);
         setSoundType(SoundType.METAL);
         setLightOpacity(0);
-        if (emitsLight) setLightLevel(1.0F);
+        if (exitDoor) setLightLevel(1.0F);
         setDefaultState(blockState.getBaseState()
                 .withProperty(FACING, EnumFacing.NORTH)
                 .withProperty(HALF, Half.LOWER));
@@ -162,7 +166,7 @@ public class BlockVoidDoor extends Block {
     /** Only the white exit variant is a light source; the black entrance stays unlit. */
     @Override
     public int getLightValue(IBlockState state) {
-        return emitsLight ? 15 : 0;
+        return exitDoor ? 15 : 0;
     }
 
     /**
@@ -214,6 +218,73 @@ public class BlockVoidDoor extends Block {
     @Override
     public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
         return false;
+    }
+
+    /**
+     * Debug transit. The player must be in one of the two blocks touching a broad face of the
+     * panel; clicking an edge from the side does nothing. The black door enters the player's own
+     * plot, while the white door only works inside Stasis and restores the saved return point.
+     */
+    @Override
+    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
+                                    EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+        if (world.isRemote) return true;
+        if (!(player instanceof EntityPlayerMP)) return true;
+        EntityPlayerMP serverPlayer = (EntityPlayerMP) player;
+
+        BlockPos lowerPos = state.getValue(HALF) == Half.LOWER ? pos : pos.down();
+        IBlockState lowerState = world.getBlockState(lowerPos);
+        if (lowerState.getBlock() != this || lowerState.getValue(HALF) != Half.LOWER) {
+            return true;
+        }
+
+        EnumFacing facing = lowerState.getValue(FACING);
+        if (!isAgainstBroadFace(serverPlayer, lowerPos, facing)) {
+            serverPlayer.sendStatusMessage(
+                    new TextComponentString("Stand against the door to use it."), true);
+            return true;
+        }
+
+        if (exitDoor) {
+            if (serverPlayer.dimension != ModDimensions.STASIS_ID) {
+                serverPlayer.sendStatusMessage(new TextComponentString(
+                        "The Void Exit Door only leads out of Stasis."), true);
+                return true;
+            }
+            if (StasisTransit.leave(serverPlayer)) {
+                serverPlayer.sendStatusMessage(new TextComponentString("Returned from Stasis."), true);
+            } else {
+                serverPlayer.sendStatusMessage(
+                        new TextComponentString("Could not return from Stasis."), true);
+            }
+            return true;
+        }
+
+        if (serverPlayer.dimension == ModDimensions.STASIS_ID) {
+            serverPlayer.sendStatusMessage(new TextComponentString("You are already in Stasis."), true);
+            return true;
+        }
+        try {
+            StasisTransit.enter(serverPlayer, serverPlayer.getUniqueID());
+            serverPlayer.sendStatusMessage(new TextComponentString("Entered Stasis."), true);
+        } catch (IllegalStateException e) {
+            NTMDoors.LOGGER.warn("Cannot enter Stasis through the Void Door: {}", e.getMessage());
+            serverPlayer.sendStatusMessage(new TextComponentString("Stasis is unavailable."), true);
+        }
+        return true;
+    }
+
+    /** True when the player's feet are in either block on the panel's broad-face axis. */
+    private static boolean isAgainstBroadFace(EntityPlayerMP player, BlockPos lowerPos,
+                                              EnumFacing facing) {
+        BlockPos feet = player.getPosition();
+        if (feet.getY() < lowerPos.getY() || feet.getY() > lowerPos.getY() + 1) return false;
+
+        BlockPos front = lowerPos.offset(facing);
+        BlockPos back = lowerPos.offset(facing.getOpposite());
+        boolean onFront = feet.getX() == front.getX() && feet.getZ() == front.getZ();
+        boolean onBack = feet.getX() == back.getX() && feet.getZ() == back.getZ();
+        return onFront || onBack;
     }
 
     @Override

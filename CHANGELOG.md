@@ -1,5 +1,13 @@
-NTM DOORS: 1.0.88 Pre Release
+NTM DOORS: 1.0.89 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.89 Pre Release
+FEATURES
+- Added debug door transit. Standing in either block touching a broad face of the black Void Door
+  and right-clicking it enters the player's own Stasis plot. The white Void Exit Door only works
+  inside Stasis and returns the player to where they entered. Return points are saved in the
+  Stasis world, so they survive server restarts. The admin /stasis command now uses the same
+  transit path and persisted return points.
 
 1.0.88 Pre Release
 FIXES

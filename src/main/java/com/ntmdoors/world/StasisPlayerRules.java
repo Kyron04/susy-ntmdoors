@@ -96,6 +96,8 @@ public final class StasisPlayerRules {
             World world = StasisPlots.stasisWorld();
             if (world != null) {
                 StasisPlayerData.get(world).remove(id);
+                // A death ends the transit session; do not restore a stale entry point.
+                StasisReturnData.get(world).remove(id);
             }
             FROZEN.remove(id);
         }

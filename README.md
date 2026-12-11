@@ -594,8 +594,10 @@ one dimension with one private plot per player, not a separate world per player.
   who follows someone through a threshold therefore stays in the owner's plot.
 * **Threshold placeholders** are the **Void Door** (pure black) and **Void Exit Door** (pure
   white), two 1x2 panels. Both render fullbright regardless of the world light level; only the
-  white door emits light. They are placement-only placeholders: they do not open and do not change
-  dimension yet.
+  white door emits light. Stand in either block touching a broad face and right-click the black
+  door to enter your own plot; right-click the white door inside Stasis to return to where you
+  entered. Return points survive server restarts. These are debug/creative doors with no opening
+  animation yet.
 * **Players** keep their health; active status effects are suspended on entry and restored on
   exit, and the suspended list is saved in Stasis world data so it survives server restarts.
   Natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and
@@ -604,9 +606,10 @@ one dimension with one private plot per player, not a separate world per player.
   voided, and any fire/fluid block that still appears is removed. Fire spread is disabled.
   Visitors can build and interact like the owner for now; owner-only permissions are a later
   feature.
-* **Entry** is currently admin/debug only: `/stasis` enters your own plot and returns you;
-  `/stasis visit <player>` enters another player's plot. The actual threshold transitions and the
-  containment release flow are not part of this build yet.
+* **Entry** can be tested with the two debug doors or the admin command: `/stasis` enters your own
+  plot and returns you; `/stasis visit <player>` enters another player's plot. The doors are the
+  first threshold implementation; containment release and owner/visitor permissions are not part
+  of this build yet.
 
 `config/ntmdoors-void.cfg` controls the void's overlays:
 
