@@ -1,5 +1,12 @@
-NTM DOORS: 1.0.92 Pre Release
+NTM DOORS: 1.0.93 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.93 Pre Release
+FEATURES
+- Added a fade transition to the debug Void Doors. The black entrance fades to black and the
+  white exit fades to white, the fade screen stays covered while the destination loads instead of
+  showing the vanilla terrain-loading screen, and the screen then fades into the new dimension.
+  No sound effects are played during the transition.
 
 1.0.92 Pre Release
 FIXES

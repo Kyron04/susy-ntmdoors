@@ -208,6 +208,14 @@ public class CommonProxy {
     public void openSpatialDisrupterGui(BlockPos pos) {
     }
 
+    /** Client only: start the black or white door fade. */
+    public void startStasisFade(boolean white) {
+    }
+
+    /** Client only: reveal the destination after the teleport finishes. */
+    public void revealStasisFade() {
+    }
+
     /** Client only: the custom black-and-streak sky used by the Stasis dimension. */
     public IRenderHandler getStasisSkyRenderer() {
         return null;

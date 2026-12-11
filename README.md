@@ -598,8 +598,10 @@ one dimension with one private plot per player, not a separate world per player.
   the top face of a solid block. Both render
   fullbright regardless of the world light level; only the white door emits light. Stand against
   either broad face and right-click the black door to enter your own plot; right-click the white
-  door inside Stasis to return to where you entered. Return points survive server restarts. These
-  are debug/creative doors with no opening animation yet.
+  door inside Stasis to return to where you entered. The screen fades to black or white, stays
+  covered while the destination loads, and fades into the new dimension; the vanilla loading screen
+  is hidden and no transition sounds are played. Return points survive server restarts. These are
+  debug/creative doors with no opening animation yet.
 * **Players** keep their health; active status effects are suspended on entry and restored on
   exit, and the suspended list is saved in Stasis world data so it survives server restarts.
   Natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and

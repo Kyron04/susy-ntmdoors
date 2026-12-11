@@ -4,7 +4,7 @@ package com.ntmdoors.block;
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.util.Facings;
 import com.ntmdoors.world.ModDimensions;
-import com.ntmdoors.world.StasisTransit;
+import com.ntmdoors.world.StasisDoorTransitions;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
@@ -267,25 +267,14 @@ public class BlockVoidDoor extends Block {
                         "The Void Exit Door only leads out of Stasis."), true);
                 return true;
             }
-            if (StasisTransit.leave(serverPlayer)) {
-                serverPlayer.sendStatusMessage(new TextComponentString("Returned from Stasis."), true);
-            } else {
-                serverPlayer.sendStatusMessage(
-                        new TextComponentString("Could not return from Stasis."), true);
-            }
-            return true;
-        }
-
-        if (serverPlayer.dimension == ModDimensions.STASIS_ID) {
+        } else if (serverPlayer.dimension == ModDimensions.STASIS_ID) {
             serverPlayer.sendStatusMessage(new TextComponentString("You are already in Stasis."), true);
             return true;
         }
-        try {
-            StasisTransit.enter(serverPlayer, serverPlayer.getUniqueID());
-            serverPlayer.sendStatusMessage(new TextComponentString("Entered Stasis."), true);
-        } catch (IllegalStateException e) {
-            NTMDoors.LOGGER.warn("Cannot enter Stasis through the Void Door: {}", e.getMessage());
-            serverPlayer.sendStatusMessage(new TextComponentString("Stasis is unavailable."), true);
+
+        if (!StasisDoorTransitions.begin(serverPlayer, exitDoor)) {
+            serverPlayer.sendStatusMessage(
+                    new TextComponentString("The door is already opening."), true);
         }
         return true;
     }

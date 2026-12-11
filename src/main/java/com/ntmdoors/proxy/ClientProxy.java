@@ -29,6 +29,7 @@ import com.ntmdoors.client.GuiSpeaker;
 import com.ntmdoors.client.GuiUndefinedRelayKey;
 import com.ntmdoors.client.KeyframeAnimation;
 import com.ntmdoors.client.ObjModel;
+import com.ntmdoors.client.GuiStasisFade;
 import com.ntmdoors.client.StasisSkyRenderer;
 import com.ntmdoors.client.RenderDoor;
 import com.ntmdoors.client.RenderDoorItem;
@@ -77,6 +78,17 @@ public class ClientProxy extends CommonProxy {
     @Override
     public IRenderHandler getStasisSkyRenderer() {
         return stasisSkyRenderer;
+    }
+
+    @Override
+    public void startStasisFade(boolean white) {
+        GuiStasisFade.markPending();
+        Minecraft.getMinecraft().addScheduledTask(() -> GuiStasisFade.start(white));
+    }
+
+    @Override
+    public void revealStasisFade() {
+        Minecraft.getMinecraft().addScheduledTask(GuiStasisFade::reveal);
     }
 
     @Override
