@@ -15,8 +15,9 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
  * World-level rules for the Stasis dimension.
  *
  * <p>Weather is suppressed and the void stays dark because the provider has no sky light.
- * Time, random ticks, fire and mob spawning are deliberately normal; the world clock is not
- * frozen. Plot boundary enforcement lives in {@link StasisPlots}; player state rules live in
+ * Time, random ticks and mob spawning are deliberately normal; the world clock is not frozen.
+ * Fire spread is disabled, and {@link StasisBuildGuard} rejects fire and fluid placement. Plot
+ * boundary enforcement lives in {@link StasisPlots}; player state rules live in
  * {@link StasisPlayerRules}.</p>
  */
 @Mod.EventBusSubscriber(modid = NTMDoors.MODID)
@@ -35,7 +36,7 @@ public final class StasisWorldEvents {
         rules.setOrCreateGameRule("doWeatherCycle", "false");
         rules.setOrCreateGameRule("doMobSpawning", "true");
         rules.setOrCreateGameRule("randomTickSpeed", "3");
-        rules.setOrCreateGameRule("doFireTick", "true");
+        rules.setOrCreateGameRule("doFireTick", "false");
         clearWeather(world);
     }
 

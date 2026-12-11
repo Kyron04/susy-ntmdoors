@@ -12,9 +12,10 @@ FEATURES
 - Added Void Fabric: a pure-black block. The generated locked pad is unbreakable, even in
   creative, and blast-resistant; player-placed Void Fabric is a normal breakable block.
 - Void player rules: health is preserved, status effects are suspended on entry and restored on
-  exit, natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and
-  dropped items behave normally. Building is allowed inside the current 5x5 plot only; visitors
-  currently build like the owner.
+  exit (the suspended list persists in Stasis world data across server restarts), natural healing
+  is cancelled, hunger still runs and can kill, and eating works. Mobs and dropped items behave
+  normally. Fire and fluid placement/use are rejected and fire spread is disabled. Building is
+  allowed inside the current 5x5 plot only; visitors currently build like the owner.
 - Added ntmdoors-void.cfg with toggles for F3 coordinates, the JourneyMap minimap, waypoints and
   screens, and the InGameInfoXML date/light/experience/ore/weather lines. The HUD text toggles are
   written to config/ntmdoors/void-*.txt for InGameInfoXML; all changes are limited to dimension

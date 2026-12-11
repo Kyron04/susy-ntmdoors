@@ -593,9 +593,11 @@ one dimension with one private plot per player, not a separate world per player.
   5x5-chunk edge, or falling below y=0, returns the player to the current plot's centre. A visitor
   who follows someone through a threshold therefore stays in the owner's plot.
 * **Players** keep their health; active status effects are suspended on entry and restored on
-  exit. Natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and
-  dropped items behave normally. Visitors can build and interact like the owner for now; owner-only
-  permissions are a later feature.
+  exit, and the suspended list is saved in Stasis world data so it survives server restarts.
+  Natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and
+  dropped items behave normally. Fire and fluid placement/use are rejected, and fire spread is
+  disabled. Visitors can build and interact like the owner for now; owner-only permissions are a
+  later feature.
 * **Entry** is currently admin/debug only: `/stasis` enters your own plot and returns you;
   `/stasis visit <player>` enters another player's plot. The actual threshold/door items and the
   containment release flow are not part of this build yet.
