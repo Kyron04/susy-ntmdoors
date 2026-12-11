@@ -50,7 +50,7 @@ import javax.annotation.Nullable;
 public class BlockMonitorSetup extends Block {
 
     public static final PropertyDirection FACING =
-            PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+            Facings.horizontalProperty();
     public static final PropertyEnum<Column> COLUMN = PropertyEnum.create("column", Column.class);
 
     /** One block type per horizontal row of the desk. */

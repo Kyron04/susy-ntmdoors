@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.util;
 
+import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
+
+import java.util.EnumSet;
 
 /**
  * Facing math shared by the door geometry, the keypad hit test and the renderers.
@@ -12,6 +15,21 @@ import net.minecraft.util.math.AxisAlignedBB;
  * the geometry, the hit tests and the GL yaw from drifting apart.</p>
  */
 public final class Facings {
+
+    /**
+     * Horizontal facing property for wall-mounted blocks. Uses the Collection overload because
+     * Cleanroom's runtime does not expose the Guava Predicate overload that older Forge builds
+     * compile against.
+     */
+    public static PropertyDirection horizontalProperty() {
+        return PropertyDirection.create("facing", EnumSet.of(
+                EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST));
+    }
+
+    /** All six facing values, using the same Collection overload as {@link #horizontalProperty()}. */
+    public static PropertyDirection allFacingProperty() {
+        return PropertyDirection.create("facing", EnumSet.allOf(EnumFacing.class));
+    }
 
     /** GL yaw (degrees) that turns a NORTH-authored model into {@code f}. */
     public static float yaw(EnumFacing f) {

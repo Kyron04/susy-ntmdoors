@@ -4,6 +4,7 @@ package com.ntmdoors.block;
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.tile.TileEntitySafe;
+import com.ntmdoors.util.Facings;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
@@ -33,7 +34,7 @@ import java.util.List;
  */
 public class BlockSafe extends Block {
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+    public static final PropertyDirection FACING = Facings.horizontalProperty();
     /** Three real hours of continuous mining at 20 ticks per second, regardless of the tool. */
     private static final float BREAK_DAMAGE_PER_TICK = 1F / (3F * 60F * 60F * 20F);
 

@@ -40,7 +40,7 @@ import javax.annotation.Nullable;
  */
 public class BlockKeycardProgrammer extends Block {
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+    public static final PropertyDirection FACING = Facings.horizontalProperty();
 
     /** Half the console width; the model spans x -HALF_WIDTH..HALF_WIDTH. */
     public static final double HALF_WIDTH = 0.45D;

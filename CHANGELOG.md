@@ -1,5 +1,32 @@
-NTM DOORS: 1.0.84 Pre Release
+NTM DOORS: 1.0.85 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.85 Pre Release
+FEATURES
+- Added Project Stasis: a shared pocket void dimension (ID 1000) with a custom black sky and
+  drifting white streaks, no sky light, no weather, and normal time. Each player owns a persistent
+  5x5-chunk plot in a random free slot, separated by a 5-chunk gap. Plots have a 16x16 quartz
+  arrival platform and a 2x2 Void Fabric centre pad. Crossing the current plot's 5x5-chunk edge or
+  falling below y=0 returns the player to that plot's centre; a visitor stays in the owner's plot
+  instead of being sent to their own.
+- Added Void Fabric: a pure-black block. The generated locked pad is unbreakable, even in
+  creative, and blast-resistant; player-placed Void Fabric is a normal breakable block.
+- Void player rules: health is preserved, status effects are suspended on entry and restored on
+  exit, natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and
+  dropped items behave normally. Building is allowed inside the current 5x5 plot only; visitors
+  currently build like the owner.
+- Added ntmdoors-void.cfg with toggles for F3 coordinates, the JourneyMap minimap, waypoints and
+  screens, and the InGameInfoXML date/light/experience/ore/weather lines. The HUD text toggles are
+  written to config/ntmdoors/void-*.txt for InGameInfoXML; all changes are limited to dimension
+  1000.
+- Added the admin /stasis and /stasis visit <player> commands for testing the void before the
+  threshold/door system is added.
+
+FIXES
+- Fixed dedicated-server startup: weather clearing no longer calls the client-only
+  World.setRainStrength/setThunderStrength methods; it updates WorldInfo instead.
+- Fixed Cleanroom compatibility for block facing properties by using the Collection overload of
+  PropertyDirection.create across all affected blocks.
 
 1.0.84 Pre Release
 FEATURES

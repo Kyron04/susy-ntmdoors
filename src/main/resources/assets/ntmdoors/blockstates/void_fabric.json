@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "locked=false": { "model": "ntmdoors:void_fabric" },
+    "locked=true": { "model": "ntmdoors:void_fabric" }
+  }
+}

@@ -29,6 +29,7 @@ import com.ntmdoors.client.GuiSpeaker;
 import com.ntmdoors.client.GuiUndefinedRelayKey;
 import com.ntmdoors.client.KeyframeAnimation;
 import com.ntmdoors.client.ObjModel;
+import com.ntmdoors.client.StasisSkyRenderer;
 import com.ntmdoors.client.RenderDoor;
 import com.ntmdoors.client.RenderDoorItem;
 import com.ntmdoors.client.RenderDoorKeypad;
@@ -60,6 +61,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -69,6 +71,13 @@ import java.io.IOException;
 import java.util.List;
 
 public class ClientProxy extends CommonProxy {
+
+    private final StasisSkyRenderer stasisSkyRenderer = new StasisSkyRenderer();
+
+    @Override
+    public IRenderHandler getStasisSkyRenderer() {
+        return stasisSkyRenderer;
+    }
 
     @Override
     public void preInit(FMLPreInitializationEvent event) {

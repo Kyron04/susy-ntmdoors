@@ -37,7 +37,7 @@ import javax.annotation.Nullable;
  */
 public class BlockDoorKeypad extends Block {
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+    public static final PropertyDirection FACING = Facings.horizontalProperty();
 
     /**
      * Model-to-block transform of the keypad plate. The renderer applies the same offset and

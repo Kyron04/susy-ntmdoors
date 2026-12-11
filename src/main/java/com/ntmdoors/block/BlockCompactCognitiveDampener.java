@@ -6,6 +6,7 @@ import com.ntmdoors.item.ItemCognitiveRelayKey;
 import com.ntmdoors.tile.RedstoneBinding;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
+import com.ntmdoors.util.Facings;
 import com.ntmdoors.util.HeldItems;
 
 import net.minecraft.block.Block;
@@ -37,7 +38,7 @@ import javax.annotation.Nullable;
  */
 public class BlockCompactCognitiveDampener extends Block {
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing");
+    public static final PropertyDirection FACING = Facings.allFacingProperty();
 
     private static final double P = 1.0 / 16.0;
     private static final AxisAlignedBB BOX_NORTH =

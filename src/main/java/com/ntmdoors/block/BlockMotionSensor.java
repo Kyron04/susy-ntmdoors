@@ -4,6 +4,7 @@ package com.ntmdoors.block;
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.item.ItemMotionRelayKey;
 import com.ntmdoors.tile.TileEntityMotionSensor;
+import com.ntmdoors.util.Facings;
 import com.ntmdoors.util.HeldItems;
 
 import net.minecraft.block.Block;
@@ -35,7 +36,7 @@ import net.minecraft.world.World;
  */
 public class BlockMotionSensor extends Block {
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing");
+    public static final PropertyDirection FACING = Facings.allFacingProperty();
     public static final PropertyEnum<Status> STATUS = PropertyEnum.create("status", Status.class);
 
     /** One texture pixel. The model occupies an 8x8 footprint and is 1.375 pixels deep. */

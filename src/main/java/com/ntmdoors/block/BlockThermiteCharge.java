@@ -45,7 +45,7 @@ import java.util.Random;
  */
 public class BlockThermiteCharge extends Block {
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing");
+    public static final PropertyDirection FACING = Facings.allFacingProperty();
     /** 0..15 sixteenths of a block, from the cell face toward the mounted surface. */
     public static final PropertyInteger INSET = PropertyInteger.create("inset", 0, 15);
 

@@ -7,6 +7,7 @@ import com.ntmdoors.monitor.MonitorAuth;
 import com.ntmdoors.network.MessageMonitorState;
 import com.ntmdoors.network.ModNetwork;
 import com.ntmdoors.tile.TileEntityMonitorDesk;
+import com.ntmdoors.util.Facings;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
@@ -45,7 +46,7 @@ import javax.annotation.Nullable;
 public class BlockMonitorDesk extends Block {
 
     public static final PropertyDirection FACING =
-            PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+            Facings.horizontalProperty();
     /** All columns; two-wide desks use the subclass property that only exposes left and right. */
     public static final PropertyEnum<BlockMonitorSetup.Column> COLUMN =
             PropertyEnum.create("column", BlockMonitorSetup.Column.class);

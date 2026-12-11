@@ -31,7 +31,7 @@ import net.minecraft.world.World;
 public class BlockDesk extends Block {
 
     public static final PropertyDirection FACING =
-            PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+            Facings.horizontalProperty();
     public static final PropertyEnum<BlockMonitorSetup.Column> COLUMN =
             PropertyEnum.create("column", BlockMonitorSetup.Column.class);
 

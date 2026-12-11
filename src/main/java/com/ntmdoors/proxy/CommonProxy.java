@@ -28,12 +28,14 @@ import com.ntmdoors.tile.TileEntitySafe;
 import com.ntmdoors.tile.TileEntitySpeaker;
 import com.ntmdoors.tile.TileEntitySpatialDisrupter;
 import com.ntmdoors.tile.TileEntityThermiteCharge;
+import com.ntmdoors.world.ModDimensions;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -46,6 +48,7 @@ import java.util.List;
 public class CommonProxy {
 
     public void preInit(FMLPreInitializationEvent event) {
+        ModDimensions.register();
         ModNetwork.register();
         registerTileEntity(TileEntityDoorGeneric.class, "door_core");
         registerTileEntity(TileEntityDoorPart.class, "door_part");
@@ -203,5 +206,10 @@ public class CommonProxy {
 
     /** Client only: open the Spatial Disrupter activation screen. */
     public void openSpatialDisrupterGui(BlockPos pos) {
+    }
+
+    /** Client only: the custom black-and-streak sky used by the Stasis dimension. */
+    public IRenderHandler getStasisSkyRenderer() {
+        return null;
     }
 }

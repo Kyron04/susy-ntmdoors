@@ -57,6 +57,7 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 - [Features](#features)
 - [Security Shroud](#security-shroud)
 - [Emancipation Grill](#emancipation-grill)
+- [Project Stasis](#project-stasis)
 - [Crafting](#crafting)
 - [Recipe configuration](#recipe-configuration)
 - [Motion Sensor appearance](#motion-sensor-appearance)
@@ -574,6 +575,40 @@ runs while Filter Mode is active.
   do not, so the doorway can be built through while those modes are active.
 * The horizontal variant shares the console, ownership, Redstone, terminal device type and
   detection toggles. Its paired field is a horizontal sheet at the emitter line.
+
+## Project Stasis
+
+Project Stasis is a shared pocket void dimension (ID `1000`) for storage and containment. It is
+one dimension with one private plot per player, not a separate world per player.
+
+* **The void** is permanently dark: no sky light, no weather and no visible day/night cycle. A
+  custom client sky draws a black field with drifting white streaks, and only block light
+  (torches, lamps, glowstone) illuminates the plot. Time itself is not frozen.
+* **Plots** are 5x5 chunks (80x80 blocks), assigned at random from a bounded grid with a 5-chunk
+  gap between plots. The UUID-to-plot registry persists across restarts. Each plot has a 16x16
+  quartz arrival platform and a 2x2 **Void Fabric** centre pad.
+* **Void Fabric** is a pure-black block. The generated `locked=true` pad is unbreakable, even in
+  creative, and blast-resistant; the item form places a normal breakable block.
+* **Boundaries** are enforced by the current plot, not by the player's own plot. Crossing the
+  5x5-chunk edge, or falling below y=0, returns the player to the current plot's centre. A visitor
+  who follows someone through a threshold therefore stays in the owner's plot.
+* **Players** keep their health; active status effects are suspended on entry and restored on
+  exit. Natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and
+  dropped items behave normally. Visitors can build and interact like the owner for now; owner-only
+  permissions are a later feature.
+* **Entry** is currently admin/debug only: `/stasis` enters your own plot and returns you;
+  `/stasis visit <player>` enters another player's plot. The actual threshold/door items and the
+  containment release flow are not part of this build yet.
+
+`config/ntmdoors-void.cfg` controls the void's overlays:
+
+* `HideCoordinates` masks the F3 location lines.
+* `HideMinimap`, `HideWaypoints` and `BlockMapScreens` control JourneyMap.
+* `HideDate`, `HideLight`, `HideExperience`, `HideOreInfo` and `HideWeather` control the
+  InGameInfoXML text HUD. Those toggles are written to `config/ntmdoors/void-*.txt`, which the HUD
+  reads; edit the cfg, not the derived files.
+
+All HUD and minimap changes are gated on dimension `1000`, so the overworld display is unchanged.
 
 ## Crafting
 

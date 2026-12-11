@@ -56,7 +56,7 @@ public class BlockEmancipationGrill extends Block {
     }
 
     public static final PropertyDirection FACING =
-            PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+            Facings.horizontalProperty();
     public static final PropertyBool MIRRORED = PropertyBool.create("mirrored");
 
     private static final ThreadLocal<Boolean> DISMANTLING = ThreadLocal.withInitial(() -> false);

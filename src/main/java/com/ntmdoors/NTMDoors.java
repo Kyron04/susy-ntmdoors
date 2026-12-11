@@ -4,9 +4,11 @@ package com.ntmdoors;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockDesk;
 import com.ntmdoors.block.BlockMonitorOnly;
+import com.ntmdoors.command.CommandStasis;
 import com.ntmdoors.concrete.ConcreteSet;
 import com.ntmdoors.config.RecipeConfig;
 import com.ntmdoors.config.SecurityShroudConfig;
+import com.ntmdoors.config.VoidConfig;
 import com.ntmdoors.hlblocks.HLBlocksContent;
 import com.ntmdoors.item.ItemRfidCard;
 import com.ntmdoors.proxy.CommonProxy;
@@ -23,6 +25,7 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -31,7 +34,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.84",
+@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.85",
         acceptedMinecraftVersions = "[1.12.2]", dependencies = "required-after:chisel")
 public class NTMDoors {
 
@@ -97,6 +100,7 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.SPEAKER));
             items.add(new ItemStack(ModContent.COGNITIVE_DAMPENER));
             items.add(new ItemStack(ModContent.COMPACT_COGNITIVE_DAMPENER));
+            items.add(new ItemStack(ModContent.VOID_FABRIC));
             items.add(new ItemStack(ModContent.AMNESTIC_PILLS));
             items.add(new ItemStack(ModContent.MOTION_SENSOR));
             items.add(new ItemStack(ModContent.MONITOR_SETUP));
@@ -165,7 +169,14 @@ public class NTMDoors {
         SecurityShroudConfig.load(event.getSuggestedConfigurationFile());
         RecipeConfig.load(new File(event.getSuggestedConfigurationFile().getParentFile(),
                 RecipeConfig.FILE_NAME));
+        VoidConfig.load(new File(event.getSuggestedConfigurationFile().getParentFile(),
+                VoidConfig.FILE_NAME));
         proxy.preInit(event);
+    }
+
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new CommandStasis());
     }
 
     @Mod.EventHandler

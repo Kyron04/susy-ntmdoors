@@ -22,6 +22,7 @@ import com.ntmdoors.block.BlockSafe;
 import com.ntmdoors.block.BlockSpeaker;
 import com.ntmdoors.block.BlockSpatialDisrupter;
 import com.ntmdoors.block.BlockThermiteCharge;
+import com.ntmdoors.block.BlockVoidFabric;
 import com.ntmdoors.concrete.ConcreteRecipes;
 import com.ntmdoors.concrete.ConcreteSet;
 import com.ntmdoors.config.RecipeConfig;
@@ -128,6 +129,8 @@ public class ModContent {
     /** Surface-mounted 14x14 front plate with a page-three bound-area console and gate control. */
     public static final BlockCompactCognitiveDampener COMPACT_COGNITIVE_DAMPENER =
             new BlockCompactCognitiveDampener();
+    /** Pure-black pad block used for the unbreakable 2x2 center of each Stasis plot. */
+    public static final BlockVoidFabric VOID_FABRIC = new BlockVoidFabric();
     /** Lethal dampener-only effect; registered so the HUD and inventory effect list can show it. */
     public static final PotionChaos CHAOS = PotionChaos.INSTANCE;
     /** Two-minute dampener immunity granted by the Amnestic Pills. */
@@ -488,6 +491,7 @@ public class ModContent {
         e.getRegistry().register(COGNITIVE_DAMPENER);
         // The compact front plate follows the full dampener for the same reason.
         e.getRegistry().register(COMPACT_COGNITIVE_DAMPENER);
+        e.getRegistry().register(VOID_FABRIC);
     }
 
     @SubscribeEvent
@@ -630,6 +634,10 @@ public class ModContent {
                 .setCreativeTab(NTMDoors.TAB));
         // The Cognitive Relay Key is the newest key, so it follows every saved item ID.
         e.getRegistry().register(COGNITIVE_RELAY_KEY);
+        // The Void Fabric block item is newest, so existing numeric item IDs stay put.
+        e.getRegistry().register(new ItemBlock(VOID_FABRIC)
+                .setRegistryName(VOID_FABRIC.getRegistryName())
+                .setCreativeTab(NTMDoors.TAB));
     }
 
     /** Keeps existing worlds working after registry names moved. */
