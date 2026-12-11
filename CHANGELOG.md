@@ -1,5 +1,11 @@
-NTM DOORS: 1.0.93 Pre Release
+NTM DOORS: 1.0.94 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
+
+1.0.94 Pre Release
+FIXES
+- Fixed the 1.0.93 launch failure: StasisDoorTransitions no longer registers the
+  FMLServerStoppingEvent lifecycle event on the Forge event bus. Pending door transitions are
+  cleared on player logout instead.
 
 1.0.93 Pre Release
 FEATURES
