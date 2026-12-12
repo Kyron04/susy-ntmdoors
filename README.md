@@ -14,7 +14,7 @@ equipment and concrete building set.
 
 ## Overview
 
-NTM Doors adds 28 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
+NTM Doors adds 29 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
 motion sensors, speakers, the Emancipation Grill, the concrete and HL Blocks building sets and the
 configurable Security Shroud armor set. It is a standalone port: no NTM installation is required, and
 every model, texture and sound is bundled.
@@ -86,7 +86,7 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   security door records the player who placed it as its owner; that owner can sneak + right-click
   it with the Redstone Monocle to opt it in to redstone and Redstone Gate links. Security doors
   placed before this owner tracking was added have no recorded owner and cannot be enabled until
-  they are replaced. All 28 doors, including both silo hatches, the office-door family and the
+  they are replaced. All 29 doors, including both silo hatches, the office-door family and the
   Test Door, now have normal, locked and security forms.
   Security doors take three real hours to mine with any tool, and keypads may bind and drive locked
   doors exactly like normal ones; security doors are off limits to keypads.
@@ -94,8 +94,9 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   (walk through when open, click-through gaps)
 * OBJ renderer (TESR) with per-group translate/rotate animations, X/Y/Z clipping and sounds
 * 3D door item rendering (inventory, hand, ground) from the same OBJ model, matching HBM's door item renderer
-* 28 multiblock OBJ doors: 16 HBM-ported classic doors, the original `test_door` 3x3 containment
-  door, the original Blast Shutter and Bank Vault Door, and Office Doors 1-3 in single, 2x2 double
+* 29 multiblock OBJ doors: 16 HBM-ported classic doors, the original `test_door` 3x3 containment
+  door, the original Blast Shutter, Bank Vault Door and Shroud Tech Artificial Gateway, and Office
+  Doors 1-3 in single, 2x2 double
   and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
   [Included door assets](#included-door-assets) for the full door list, the ported/original split
   and animated groups.
@@ -266,8 +267,9 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   console and bound area with the Cognitive Relay Key (shift + right-click) or with an Operator
   Keycard; Creative Keycard access also works. Right-clicking the plate with the Cognitive Relay
   Key toggles the reddish-orange area projection. `Redstone Activities` is a compact-only toggle
-  on the settings page and starts off; when on, a Redstone Gate session can link the plate, and the
-  CCD field runs only while a linked gate is powered. The Enabled toggle remains the master switch.
+  at the top of the settings page and starts off; when on, a Redstone Gate session can link the
+  plate, and the CCD field runs only while a linked gate is powered. The Enabled toggle remains the
+  master switch.
 * Motion Sensor (`ntmdoors:motion_sensor`): a compact 8x8x1.375 surface-mounted PIR housing with an
   off-white body, charcoal bezel, ringed concentric Fresnel lens and one status LED with four
   colours. It can be placed on floors, walls and ceilings; the clicked face becomes the lens
@@ -629,7 +631,7 @@ All HUD and minimap changes are gated on dimension `1000`, so the overworld disp
 
 Most content has a crafting recipe, registered in `ModRecipes`: the six components, craftable
 keycards, craftable utility keys, Keycard Holder, Documents Folder, security machines, monitor
-desks, decorative desks, monitor-only blocks and all 28 doors. Office doors use framed vanilla
+desks, decorative desks, monitor-only blocks and all 29 doors. Office doors use framed vanilla
 doors; the other doors use iron doors, iron bars, ingots, glass, iron blocks and pistons. Both
 Silo Hatches replace the iron-door core with iron blocks and an empty center (the smaller hatch
 also uses iron bars), and the Fire Door uses iron ingots instead of glass.
@@ -920,6 +922,7 @@ derived from its model, and the keycard scanner uses a flat 16x16 icon while its
 | `office_door_1_double_3x3` | `DoorLeft`, `DoorRight`, `HandleLeft`, `HandleRight` | 3x3 scaled white double office door; two-cell front footprint for the open leaves |
 | `office_door_2_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled red double office door; two-cell front footprint for the open leaves |
 | `office_door_3_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled brown double office door; two-cell front footprint for the open leaves |
+| `shroud_gateway` | `Frame`, `Hazard`, `Steel`, `SteelDark`, `Glass`, `InjectorLeftBody/Panel/Core/Cap`, `InjectorRightBody/Panel/Core/Cap`, `EnergyRight/Left0…23`, `Field` | 3x3 Shroud Tech artificial gateway with a clear 1x2 centre; normal, locked and security forms; right-click runs the ring energy fill, injector seat, top-down doorway field and the beep/charge/bass-drop/portal/hum audio sequence; stepping into the fully open portal sends the player to their Stasis plot with the Void Door fade, and the white Void Exit Door returns them outside the gateway; ring energy is segmented model geometry behind the glass and the portal is an opaque black plane with a pure white outline |
 
 **Ported from HBM:** `vault_door`, `sliding_blast_door`, `qe_sliding_door`, `qe_sliding_panel`,
 `fire_door`, `secure_access_door`, `sliding_seal_door`, `round_airlock_door`, `silo_hatch`,
@@ -929,9 +932,9 @@ dimensions, timings, clipping and behaviour are HBM-derived. The shared door mov
 used by every door, including the original doors; `door_latch.ogg` is project-supplied.
 
 **Original to NTM Doors:** `test_door`, `blast_shutter`, `office_door_1/2/3` and their double and
-3x3 variants, and `circular_vault_door` (the Bank Vault Door). Their models and textures are original
-recreations. The keycard, scanner, keypad, safe, monitor, motion-sensor, Emancipation Grill and
-Security Shroud systems are also original NTM Doors work.
+3x3 variants, `shroud_gateway`, and `circular_vault_door` (the Bank Vault Door). Their models and
+textures are original recreations. The keycard, scanner, keypad, safe, monitor, motion-sensor,
+Emancipation Grill and Security Shroud systems are also original NTM Doors work.
 
 Skin variants recolour only the red warning paint on the secure access door; all other pixels are
 unchanged. Its base colours are green `#2b401a`, blue `#162138` and yellow `#4a3f1a` (dark muted
@@ -1097,7 +1100,8 @@ set; its `LICENSE` is also GPL-3.0. Builder's Choice is part of the HBM/NTM conc
 separate mod. The HL Blocks assets and original block definitions come from Neorussia's HL Blocks
 project and are used under LGPL-3.0.
 
-The Test Door, Blast Shutter, Office Doors, Bank Vault Door, keycards, scanners, keypads and keypad
+The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artificial Gateway, keycards,
+scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
 Doors work. See [CREDITS.md](CREDITS.md) for the exact split.
 

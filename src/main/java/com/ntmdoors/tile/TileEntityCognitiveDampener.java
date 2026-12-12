@@ -382,6 +382,11 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
 
     // ------------------------------------------------------------ ticking / area scan
 
+    /** Requests a scan on the next tick, e.g. when a Redstone Gate link changes. */
+    protected void requestScan() {
+        scanTicks = SCAN_INTERVAL;
+    }
+
     @Override
     public void update() {
         if (world == null || world.isRemote) return;
@@ -418,7 +423,8 @@ public class TileEntityCognitiveDampener extends TileEntitySynced implements ITi
         return enabled;
     }
 
-    private void scanPlayers() {
+    /** Applies or clears the field for the players currently inside. */
+    protected void scanPlayers() {
         if (!isFieldEnabled()) {
             playersInside.clear();
             return;

@@ -90,6 +90,7 @@ public class GuiCognitiveDampener extends GuiScreen {
     /** The compact plate adds its own redstone binding switch to the settings page. */
     private static final int[] COMPACT_SETTINGS_OPTIONS = {
             MessageDampenerOption.ENABLED,
+            MessageDampenerOption.REDSTONE_ACTIVITIES,
             MessageDampenerOption.MATCH_HOLDER,
             MessageDampenerOption.IGNORE_KEYS,
             MessageDampenerOption.IGNORE_IDS,
@@ -99,8 +100,7 @@ public class GuiCognitiveDampener extends GuiScreen {
             MessageDampenerOption.EFFECT_NAUSEA,
             MessageDampenerOption.EFFECT_WEAKNESS,
             MessageDampenerOption.EFFECT_HUNGER,
-            MessageDampenerOption.EFFECT_CHAOS,
-            MessageDampenerOption.REDSTONE_ACTIVITIES
+            MessageDampenerOption.EFFECT_CHAOS
     };
 
     private static final int COLOUR = 0xFFE8E8E8;

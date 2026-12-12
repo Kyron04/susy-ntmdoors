@@ -311,6 +311,11 @@ public final class ModRecipes {
                 doorStack(DoorDecls.TRANSITION_SEAL, BlockDoorGeneric.Variant.NORMAL),
                 "KKK", "DDD", "KKK",
                 'K', Blocks.IRON_BLOCK, 'D', Items.IRON_DOOR);
+        shaped(e, "shroud_gateway",
+                doorStack(DoorDecls.SHROUD_GATEWAY, BlockDoorGeneric.Variant.NORMAL),
+                "KDK", "GPG", "KDK",
+                'K', Blocks.IRON_BLOCK, 'D', Items.IRON_DOOR,
+                'G', Blocks.GLASS, 'P', Items.ENDER_PEARL);
 
         doorUpgrades(e, DoorDecls.TEST_DOOR);
         doorUpgrades(e, DoorDecls.FIRE_DOOR);
@@ -325,6 +330,7 @@ public final class ModRecipes {
         doorUpgrades(e, DoorDecls.VAULT_DOOR);
         doorUpgrades(e, DoorDecls.CIRCULAR_VAULT_DOOR);
         doorUpgrades(e, DoorDecls.TRANSITION_SEAL);
+        doorUpgrades(e, DoorDecls.SHROUD_GATEWAY);
     }
 
     private static void shaped(RegistryEvent.Register<IRecipe> e, String name, ItemStack output,

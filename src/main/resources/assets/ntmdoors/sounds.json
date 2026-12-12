@@ -196,5 +196,47 @@
     "sounds": [
       "ntmdoors:cognitive_dampener/impact"
     ]
+  },
+  "door_shroud_charge": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_shroud_charge"
+    ]
+  },
+  "door_shroud_charge_down": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_shroud_charge_down"
+    ]
+  },
+  "door_shroud_thunder": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_shroud_thunder"
+    ]
+  },
+  "door_shroud_portal": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_shroud_portal"
+    ]
+  },
+  "door_shroud_portal_close": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_shroud_portal_close"
+    ]
+  },
+  "door_shroud_hum": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_shroud_hum"
+    ]
+  },
+  "door_shroud_bass_drop": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_shroud_bass_drop"
+    ]
   }
 }

@@ -4,7 +4,9 @@ package com.ntmdoors.tile;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockThermiteCharge;
 import com.ntmdoors.client.DoorLoopSound;
+import com.ntmdoors.client.ShroudGatewayHumSound;
 import com.ntmdoors.door.DoorDecl;
+import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.door.DoorState;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.monitor.SecurityEvents;
@@ -101,6 +103,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     private DoorLoopSound loopSound;
     @SideOnly(Side.CLIENT)
     private DoorLoopSound loopSound2;
+    @SideOnly(Side.CLIENT)
+    private ShroudGatewayHumSound humSound;
     @SideOnly(Side.CLIENT)
     private DoorState clientSoundState;
 
@@ -251,7 +255,10 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         if (!state.isMoving()) {
             // The loop may still be running on the first tick after the server reports the final
             // state, so stop it here rather than waiting for the next movement.
-            if (client) updateClientSounds();
+            if (client) {
+                updateClientSounds();
+                updateClientHum();
+            }
             return;
         }
         DoorDecl d = getDecl();
@@ -262,7 +269,10 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         if (timer >= dur) finishMove(d);
         // Run after the movement so a loop starts on the first moving tick and stops on the same
         // tick that the animation finishes, keeping the audio exactly as long as the door travel.
-        if (client) updateClientSounds();
+        if (client) {
+            updateClientSounds();
+            updateClientHum();
+        }
     }
 
     /**
@@ -349,6 +359,20 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     }
 
     @SideOnly(Side.CLIENT)
+    private void updateClientHum() {
+        boolean open = state == DoorState.OPEN && getDecl() == DoorDecls.SHROUD_GATEWAY;
+        if (open) {
+            if (humSound == null) {
+                humSound = new ShroudGatewayHumSound(this, DoorDecls.SND_SHROUD_HUM, 1F);
+                Minecraft.getMinecraft().getSoundHandler().playSound(humSound);
+            }
+        } else if (humSound != null) {
+            Minecraft.getMinecraft().getSoundHandler().stopSound(humSound);
+            humSound = null;
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
     private void stopClientSounds() {
         SoundHandler handler = Minecraft.getMinecraft().getSoundHandler();
         if (loopSound != null) {
@@ -358,6 +382,10 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         if (loopSound2 != null) {
             handler.stopSound(loopSound2);
             loopSound2 = null;
+        }
+        if (humSound != null) {
+            handler.stopSound(humSound);
+            humSound = null;
         }
     }
 

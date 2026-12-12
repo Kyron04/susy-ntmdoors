@@ -70,7 +70,8 @@ public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampe
     @Override
     public void update() {
         if (world != null && !world.isRemote && linkedPower.prune(world.getTotalWorldTime())) {
-            sync();
+            requestScan();
+            markDirty();
         }
         super.update();
     }
@@ -97,6 +98,7 @@ public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampe
             linkedPower.clear();
             RedstoneBinding.removeDampenerLinks(world, pos);
         }
+        requestScan();
         sync();
         return true;
     }
@@ -107,7 +109,13 @@ public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampe
         TimedSources.Update change = linkedPower.apply(source, powered,
                 world.getTotalWorldTime(), RedstoneBinding.LINK_TIMEOUT_TICKS);
         if (change == TimedSources.Update.NONE || change == TimedSources.Update.REFRESHED) return;
-        sync();
+        // Apply a rising edge immediately so a short gate pulse is not missed by the 20-tick
+        // scan. The falling edge can wait for the next scan and let the effects fade normally.
+        if (change == TimedSources.Update.ADDED) scanPlayers();
+        // The linked state is server-side field gating; a block update here would notify nearby
+        // gates and can knock an inverted gate into a probe. Just save it and scan next tick.
+        requestScan();
+        markDirty();
     }
 
     @Override

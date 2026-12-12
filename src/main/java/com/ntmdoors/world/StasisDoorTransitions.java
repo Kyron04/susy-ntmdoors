@@ -13,6 +13,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedOutEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -40,11 +41,20 @@ public final class StasisDoorTransitions {
      * @param arrivalYaw yaw the player should face after arriving in Stasis
      */
     public static boolean begin(EntityPlayerMP player, boolean exit, float arrivalYaw) {
+        return begin(player, exit, arrivalYaw, null);
+    }
+
+    /**
+     * Starts a transition with an explicit return position. The Shroud Gateway supplies the last
+     * position outside its threshold so returning does not put the player back in the portal.
+     */
+    public static boolean begin(EntityPlayerMP player, boolean exit, float arrivalYaw,
+                                @Nullable StasisReturnData.ReturnPoint returnPoint) {
         MinecraftServer server = player.getServer();
         if (server == null) return false;
         UUID id = player.getUniqueID();
         if (PENDING.containsKey(id)) return false;
-        PENDING.put(id, new Pending(server, id, exit, arrivalYaw));
+        PENDING.put(id, new Pending(server, id, exit, arrivalYaw, returnPoint));
         ModNetwork.INSTANCE.sendTo(new MessageStasisFade(true, exit), player);
         return true;
     }
@@ -68,7 +78,7 @@ public final class StasisDoorTransitions {
                         && StasisTransit.leave(player);
             } else {
                 success = player.dimension != ModDimensions.STASIS_ID
-                        && enter(player, pending.arrivalYaw);
+                        && enter(player, pending.arrivalYaw, pending.returnPoint);
             }
             ModNetwork.INSTANCE.sendTo(new MessageStasisFade(false, false), player);
             if (!success) {
@@ -83,9 +93,10 @@ public final class StasisDoorTransitions {
         PENDING.remove(event.player.getUniqueID());
     }
 
-    private static boolean enter(EntityPlayerMP player, float arrivalYaw) {
+    private static boolean enter(EntityPlayerMP player, float arrivalYaw,
+                                 @Nullable StasisReturnData.ReturnPoint returnPoint) {
         try {
-            StasisTransit.enter(player, player.getUniqueID(), arrivalYaw);
+            StasisTransit.enter(player, player.getUniqueID(), arrivalYaw, returnPoint);
             return true;
         } catch (IllegalStateException e) {
             NTMDoors.LOGGER.warn("Cannot enter Stasis through the Void Door: {}", e.getMessage());
@@ -98,13 +109,17 @@ public final class StasisDoorTransitions {
         final UUID playerId;
         final boolean exit;
         final float arrivalYaw;
+        @Nullable
+        final StasisReturnData.ReturnPoint returnPoint;
         int ticks = DELAY_TICKS;
 
-        Pending(MinecraftServer server, UUID playerId, boolean exit, float arrivalYaw) {
+        Pending(MinecraftServer server, UUID playerId, boolean exit, float arrivalYaw,
+                @Nullable StasisReturnData.ReturnPoint returnPoint) {
             this.server = server;
             this.playerId = playerId;
             this.exit = exit;
             this.arrivalYaw = arrivalYaw;
+            this.returnPoint = returnPoint;
         }
     }
 }

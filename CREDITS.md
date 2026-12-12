@@ -25,6 +25,7 @@ remaining third-party asset exceptions.
 | **HL Blocks** — Neorussia | LGPL-3.0 | HL block textures, models, block definitions, crate stacking and shift-scroll cycling. |
 | **aquinn** | CC0 1.0 | `sounds/speaker/facility.ogg`, derived from "Sirens and Alarm Noise". |
 | **Valve Corporation / Portal 2** | Third-party; see `NOTICE` | `sounds/emancipation/fizzler_*.ogg` and `disintegrate.ogg`, converted from Portal 2 assets obtained from the public `sourcesounds/portal2` library. |
+| **Valve Corporation / Crowbar Collective** | Third-party; see `NOTICE` | Shroud Gateway charge, thunder and portal cues, converted from Black Mesa and Portal 2 sources under `sounds/doors/door_shroud_*.ogg`. The portal hum and bass drop are original project audio. |
 | **jeremayjimenez** and **8footdino_on_scratch** | Third-party; see `NOTICE` | Speaker alarm source audio supplied to the project (`air_raid.ogg`, `industrial.ogg`, `eas.ogg`). |
 
 ## Ported and original content
@@ -64,6 +65,7 @@ the audit note.
 - The Test Door, Blast Shutter, Office Doors (including the double and 3x3
   variants) and the Bank Vault Door models and textures. Their shared door
   movement sounds are HBM-derived; `door_latch.ogg` is project-supplied.
+- The Shroud Gateway's generated portal hum and bass-drop clips.
 - Keycards, biometric identity cards, keycard scanners, keycard programmers,
   keypads and the keypad model, safes, monitors and terminals, motion sensors,
   Redstone Gates, relay keys, the Emancipation Grill, the Security Shroud, the

@@ -2,6 +2,31 @@ NTM DOORS: 1.0.96 Pre Release
 Minecraft 1.12.2 / Forge 14.23.5.2847
 
 1.0.96 Pre Release
+FEATURES
+- Added the Shroud Tech Artificial Gateway as a 3x3x1 multiblock door. The central 1x2 doorway is
+  open and the two injector assemblies lower when the door is right-clicked.
+- Added the gateway's client-side activation sequence: the ring energy fills, the injector cores
+  glow as they seat, and a top-down doorway field materializes. Opening audio follows the same
+  timeline: beep, ring power-up, bass drop and thunder, portal open, then the looping open hum.
+  Closing plays the portal close and power-down layers.
+- The doorway field is now a model plane at the frame threshold, rendered as an opaque,
+  depth-writing black surface with a pure white outline, so nothing behind it shows through. The
+  temporary injector glow overlays were removed.
+- Entering the fully open Shroud Gateway portal now sends the player to their Stasis plot with the
+  same fade as the Void Doors. The last position outside the gateway is saved as the return point,
+  so the white Void Exit Door brings the player back outside the open portal.
+FIXES
+- Redstone Gate links to Compact Cognitive Dampeners now apply immediately on a rising gate edge
+  instead of waiting for the plate's one-second scan, and the plate no longer emits a block update
+  when a linked gate changes. This keeps short gate pulses responsive and stops linked-device syncs
+  from disturbing an inverted gate.
+- Redstone Gates now ignore the neighbor updates raised by their own linked devices while applying
+  an output edge, so `Invert operation` keeps working with gates, doors, grills, speakers and
+  compact dampeners bound.
+- Turning `Invert operation` off while `Stay active after signal` is on no longer leaves the gate
+  powered by the old inverted state; it drops the output and only re-latches on a real input.
+- Moved the Compact Cognitive Dampener's `Redstone Activities` toggle to the top of its settings
+  page so gate control is visible without scrolling.
 INTERNAL
 - Removed the unused StasisPlots entry overloads left over from the door transition work. No
   behavior change.

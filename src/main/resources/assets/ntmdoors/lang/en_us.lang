@@ -518,3 +518,6 @@ death.attack.ntmdoors.chaos=%1$s was driven mad
 ntmdoors.msg.amnestics_present=Amnestics present
 tile.ntmdoors.void_door.name=Void Door
 tile.ntmdoors.void_exit_door.name=Void Exit Door
+tile.ntmdoors.shroud_gateway.name=Shroud Tech Artificial Gateway
+tile.ntmdoors.shroud_gateway_locked.name=Shroud Tech Artificial Gateway (Locked)
+tile.ntmdoors.shroud_gateway_security.name=Shroud Tech Artificial Gateway (Security)

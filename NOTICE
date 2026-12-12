@@ -164,12 +164,26 @@ Third-party audio:
     third-party assets and are not claimed under the project's GPL-3.0-only
     grant. No endorsement is implied. A fully GPL-3.0-only jar should replace
     these files or obtain a separate permission; see docs/licensing.md.
+  * assets/ntmdoors/sounds/doors/door_shroud_charge.ogg,
+    door_shroud_thunder.ogg, door_shroud_portal.ogg, door_shroud_charge_down.ogg
+    and door_shroud_portal_close.ogg are converted from third-party game audio.
+    The charge and thunder clips were extracted from an installed Black Mesa VPK
+    (Crowbar Collective / Valve Corporation). The portal clip is a Portal 2/Valve
+    sound; the close layer is its reversed derivative, and the charge-down layer
+    is the reversed charge. Source files are in source-art/shroud-gateway/audio/.
+    These files are not Valve-licensed for GPL-3.0 redistribution; they are
+    included as third-party assets and are not claimed under the project's
+    GPL-3.0-only grant. Replace them or obtain permission for a fully
+    GPL-3.0-only jar.
 
 Project-supplied audio (GPL-3.0-only to the extent the owner holds the rights):
 
   * source-art/cognitive-dampener/impact.mp3 and
     assets/ntmdoors/sounds/cognitive_dampener/impact.ogg.
   * assets/ntmdoors/sounds/doors/door_latch.ogg.
+  * assets/ntmdoors/sounds/doors/door_shroud_hum.ogg and
+    door_shroud_bass_drop.ogg are original project audio synthesised by
+    source-art/shroud-gateway/audio/convert_audio.ps1.
   * source-art/thermite-charge/audio/*.mp3 and the runtime Ogg Vorbis files
     under assets/ntmdoors/sounds/thermite/.
 

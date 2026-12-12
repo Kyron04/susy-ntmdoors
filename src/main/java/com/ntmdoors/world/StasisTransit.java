@@ -36,13 +36,26 @@ public final class StasisTransit {
     }
 
     public static void enter(EntityPlayerMP player, UUID plotOwner, float arrivalYaw) {
+        enter(player, plotOwner, arrivalYaw, null);
+    }
+
+    /**
+     * Enters the plot owned by {@code plotOwner}. {@code returnPoint} overrides the saved return
+     * position; the Shroud Gateway uses the last position outside its threshold so the player
+     * does not step back into the open portal when returning.
+     */
+    public static void enter(EntityPlayerMP player, UUID plotOwner, float arrivalYaw,
+                             @Nullable StasisReturnData.ReturnPoint returnPoint) {
         StasisPlot plot = StasisPlots.getOrCreate(plotOwner);
         if (player.dimension != ModDimensions.STASIS_ID) {
             StasisReturnData data = returnData();
             if (data != null) {
-                data.put(player.getUniqueID(), new StasisReturnData.ReturnPoint(
-                        player.dimension, player.posX, player.posY, player.posZ,
-                        arrivalYaw, 0.0F));
+                StasisReturnData.ReturnPoint point = returnPoint;
+                if (point == null) {
+                    point = new StasisReturnData.ReturnPoint(player.dimension, player.posX,
+                            player.posY, player.posZ, arrivalYaw, 0.0F);
+                }
+                data.put(player.getUniqueID(), point);
             }
         }
         StasisPlots.enter(player, plot, arrivalYaw);

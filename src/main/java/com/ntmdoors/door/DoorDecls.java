@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.door;
 
+import com.ntmdoors.util.ModSounds;
+
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 
@@ -32,6 +34,18 @@ public final class DoorDecls {
     private static final List<DoorDecl> LATE_LIST = new ArrayList<>();
     public static final List<DoorDecl> LATE = Collections.unmodifiableList(LATE_LIST);
 
+    /*
+     * Shroud Gateway activation phases, expressed as the generic door's open fraction. The client
+     * renderer and the injector PartAnim steps share these values so the mechanical and energy
+     * parts of the sequence stay in sync.
+     */
+    public static final float SHROUD_RING_START = 0.08F;
+    public static final float SHROUD_RING_END = 0.48F;
+    public static final float SHROUD_INJECTOR_START = 0.50F;
+    public static final float SHROUD_INJECTOR_END = 0.70F;
+    public static final float SHROUD_FIELD_START = 0.73F;
+    public static final float SHROUD_FIELD_END = 0.95F;
+
     private static DoorDecl regLate(DoorDecl d) {
         LATE_LIST.add(d);
         return d;
@@ -58,6 +72,14 @@ public final class DoorDecls {
     private static final SoundEvent SND_ALARM = DoorDecl.sound("door_alarm");
     private static final SoundEvent SND_LEVER = DoorDecl.sound("door_lever");
     private static final SoundEvent SND_LATCH = DoorDecl.sound("door_latch");
+    private static final SoundEvent SND_SHROUD_CHARGE = DoorDecl.sound("door_shroud_charge");
+    private static final SoundEvent SND_SHROUD_CHARGE_DOWN = DoorDecl.sound("door_shroud_charge_down");
+    private static final SoundEvent SND_SHROUD_THUNDER = DoorDecl.sound("door_shroud_thunder");
+    private static final SoundEvent SND_SHROUD_PORTAL = DoorDecl.sound("door_shroud_portal");
+    private static final SoundEvent SND_SHROUD_PORTAL_CLOSE = DoorDecl.sound("door_shroud_portal_close");
+    private static final SoundEvent SND_SHROUD_BASS_DROP = DoorDecl.sound("door_shroud_bass_drop");
+    /** Looping portal hum started by the client while the gateway is fully open. */
+    public static final SoundEvent SND_SHROUD_HUM = DoorDecl.sound("door_shroud_hum");
 
     private static DoorDecl reg(DoorDecl d) {
         LIST.add(d);
@@ -66,6 +88,50 @@ public final class DoorDecls {
 
     private static AxisAlignedBB box(double x1, double y1, double z1, double x2, double y2, double z2) {
         return new AxisAlignedBB(x1, y1, z1, x2, y2, z2);
+    }
+
+    /**
+     * Collision boxes for a vertical arc band in the door's X/Y plane. Used by the gateway's ring:
+     * a stack of short AABBs follows the 270-degree band without leaving the open lower gap solid.
+     */
+    private static AxisAlignedBB[] arcBoxes(double innerRadius, double outerRadius, double centerY,
+                                            double zMin, double zMax, int segments,
+                                            double startAngle, double sweepAngle) {
+        AxisAlignedBB[] boxes = new AxisAlignedBB[segments];
+        for (int i = 0; i < segments; i++) {
+            double a0 = startAngle + sweepAngle * i / segments;
+            double a1 = startAngle + sweepAngle * (i + 1) / segments;
+            double minX = Double.POSITIVE_INFINITY;
+            double minY = Double.POSITIVE_INFINITY;
+            double maxX = Double.NEGATIVE_INFINITY;
+            double maxY = Double.NEGATIVE_INFINITY;
+            for (double angle : new double[]{a0, a1}) {
+                double c = Math.cos(angle);
+                double s = Math.sin(angle);
+                double xInner = innerRadius * c;
+                double xOuter = outerRadius * c;
+                double yInner = centerY + innerRadius * s;
+                double yOuter = centerY + outerRadius * s;
+                minX = Math.min(minX, Math.min(xInner, xOuter));
+                maxX = Math.max(maxX, Math.max(xInner, xOuter));
+                minY = Math.min(minY, Math.min(yInner, yOuter));
+                maxY = Math.max(maxY, Math.max(yInner, yOuter));
+            }
+            boxes[i] = box(minX, minY, zMin, maxX, maxY, zMax);
+        }
+        return boxes;
+    }
+
+    /** The gateway's two injector assemblies share one downward slide when the door opens. */
+    private static DoorDecl gatewayInjectorAnims(DoorDecl door) {
+        PartAnim slide = PartAnim.translate(0, -0.36, 0,
+                SHROUD_INJECTOR_START, SHROUD_INJECTOR_END);
+        for (String side : new String[]{"Left", "Right"}) {
+            for (String part : new String[]{"Body", "Panel", "Core", "Cap"}) {
+                door.anim("Injector" + side + part, slide);
+            }
+        }
+        return door;
     }
 
     /** 5x5 roll-up vault door. The frame track deliberately extends to one side, just like HBM. */
@@ -882,6 +948,67 @@ public final class DoorDecls {
             .partTexture("Wheel", "textures/models/doors/circular_vault_door_wheel.png")
             .partTexture("RailOuter", "textures/models/doors/circular_vault_door_rail_outer.png")
             .partTexture("RailInner", "textures/models/doors/circular_vault_door_rail_inner.png")));
+
+    /**
+     * 3x3 Shroud Tech artificial gateway. The central 1x2 doorway stays open; a hand click runs the
+     * full activation sequence: warning beep, ring power-up, bass drop and thunder, portal open and
+     * the open hum. Closing reverses the portal and ring layers.
+     */
+    public static final DoorDecl SHROUD_GATEWAY = regLate(reg(gatewayInjectorAnims(new DoorDecl("shroud_gateway")
+            .displayName("Shroud Tech Artificial Gateway")
+            .footprint(-1, 1, 0, 2, 0, 0).times(160, 140).strength(15F, 2000F)
+            .modelPath("models/doors/shroud_gateway.obj",
+                    "textures/models/doors/shroud_gateway_energy_field.png")
+            // The OBJ is mirrored to face -Z; shift it forward so the 1-deep model is centred in
+            // the footprint cell. Collision boxes below use the same door-local coordinates.
+            .modelOffset(0, 0, -0.183)
+            .renderRadius(4.0)
+            .partTexture("Frame", "textures/models/doors/shroud_gateway_frame.png")
+            .partTexture("Hazard", "textures/models/doors/shroud_gateway_hazard.png")
+            .partTexture("Steel", "textures/models/doors/shroud_gateway_steel.png")
+            .partTexture("SteelDark", "textures/models/doors/shroud_gateway_steel_dark.png")
+            .partTexture("Glass", "textures/models/doors/shroud_gateway_glass.png")
+            .partTexture("InjectorLeftBody", "textures/models/doors/shroud_gateway_steel_dark.png")
+            .partTexture("InjectorLeftPanel", "textures/models/doors/shroud_gateway_steel.png")
+            .partTexture("InjectorLeftCore", "textures/models/doors/shroud_gateway_energy.png")
+            .partTexture("InjectorLeftCap", "textures/models/doors/shroud_gateway_steel.png")
+            .partTexture("InjectorRightBody", "textures/models/doors/shroud_gateway_steel_dark.png")
+            .partTexture("InjectorRightPanel", "textures/models/doors/shroud_gateway_steel.png")
+            .partTexture("InjectorRightCore", "textures/models/doors/shroud_gateway_energy.png")
+            .partTexture("InjectorRightCap", "textures/models/doors/shroud_gateway_steel.png")
+            // Energy and Field groups are generated by the OBJ converter and use the default
+            // energy texture above. The item renderer shows only the structural groups.
+            .itemGroups("Frame", "Hazard", "Steel", "SteelDark", "Glass",
+                    "InjectorLeftBody", "InjectorLeftPanel", "InjectorLeftCore", "InjectorLeftCap",
+                    "InjectorRightBody", "InjectorRightPanel", "InjectorRightCore",
+                    "InjectorRightCap")
+            // Central 1x2 frame, lower feet and the ring support posts.
+            .open(box(-0.5, 0, -0.29, -0.4, 2.1, -0.075),
+                    box(0.4, 0, -0.29, 0.5, 2.1, -0.075),
+                    box(-0.5, 2.0, -0.29, 0.5, 2.1, -0.075),
+                    box(-0.4, 0, -0.29, 0.4, 0.03, -0.075),
+                    box(-0.9946, 0, -0.29, -0.48, 0.52, -0.075),
+                    box(0.48, 0, -0.29, 0.9946, 0.52, -0.075),
+                    box(-1.019, 0.52, -0.283, -0.5, 0.793, -0.083),
+                    box(0.5, 0.52, -0.283, 1.019, 0.793, -0.083),
+                    box(-0.9946, 0, -0.258, -0.9146, 0.58, -0.108),
+                    box(0.9146, 0, -0.258, 0.9946, 0.58, -0.108),
+                    box(-0.49, 0, -0.083, -0.41, 0.8, 0.317),
+                    box(0.41, 0, -0.083, 0.49, 0.8, 0.317),
+                    box(-0.46, 2.1, -0.258, 0.46, 2.70, -0.108))
+            // The ring's 270-degree outer band. Its lower 90-degree gap stays walkable.
+            .open(arcBoxes(1.31, 1.39, 1.5, -0.258, -0.108, 18,
+                    -Math.PI / 4, Math.PI * 3 / 2))
+            // Opening: beep, ring power-up, bass drop and thunder as the ring completes, then the
+            // portal. The client adds the looping hum once the door reaches OPEN.
+            // Closing: the portal collapses first, then the ring powers down.
+            .soundCue(0, ModSounds.THERMITE_BEEP, true, false)
+            .soundCue(13, SND_SHROUD_CHARGE, true, false)
+            .soundCue(77, SND_SHROUD_BASS_DROP, true, false)
+            .soundCue(77, SND_SHROUD_THUNDER, true, false)
+            .soundCue(117, SND_SHROUD_PORTAL, true, false)
+            .soundCue(7, SND_SHROUD_PORTAL_CLOSE, false, true)
+            .soundCue(73, SND_SHROUD_CHARGE_DOWN, false, true))));
 
     private DoorDecls() {
     }

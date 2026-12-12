@@ -112,6 +112,37 @@ recordings or obtain a written license from Valve that permits redistribution
 under GPL-3.0. Until then, the jar is GPL-3.0-only for the project's original
 code and assets, with these four files as documented third-party exceptions.
 
+### Shroud Gateway sounds
+
+Files:
+
+- `src/main/resources/assets/ntmdoors/sounds/doors/door_shroud_charge.ogg`
+- `src/main/resources/assets/ntmdoors/sounds/doors/door_shroud_charge_down.ogg`
+- `src/main/resources/assets/ntmdoors/sounds/doors/door_shroud_thunder.ogg`
+- `src/main/resources/assets/ntmdoors/sounds/doors/door_shroud_portal.ogg`
+- `src/main/resources/assets/ntmdoors/sounds/doors/door_shroud_portal_close.ogg`
+- `src/main/resources/assets/ntmdoors/sounds/doors/door_shroud_hum.ogg`
+- `src/main/resources/assets/ntmdoors/sounds/doors/door_shroud_bass_drop.ogg`
+
+Sources: the charge and thunder clips were extracted from an installed Black
+Mesa VPK (Crowbar Collective / Valve Corporation). The portal clip is a
+Portal 2/Valve sound. `door_shroud_charge_down.ogg` and
+`door_shroud_portal_close.ogg` are reversed derivatives of the charge and portal
+clips. Source files and the conversion script are in
+`source-art/shroud-gateway/audio/`.
+
+The charge, charge-down, thunder, portal and portal-close files are third-party
+game audio. They are not claimed under the project's GPL-3.0-only grant.
+
+`door_shroud_hum.ogg` and `door_shroud_bass_drop.ogg` are original project audio
+synthesised by `source-art/shroud-gateway/audio/convert_audio.ps1`, and are
+licensed under GPL-3.0-only to the extent the project owner holds the rights.
+The opening beep reuses the existing Thermite Charge beep, which is listed under
+project-supplied audio.
+
+**Action for a fully GPL-3.0-only jar:** replace the third-party sounds with
+original recordings or obtain permission from the rights holders.
+
 ### Speaker alarms
 
 Files:

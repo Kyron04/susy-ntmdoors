@@ -73,6 +73,8 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
     private int invertProbeTicks;
     /** Ignore the neighbor updates caused by our own output changing. */
     private int ignoreNeighborTicks;
+    /** True while this gate is writing its own output state and driving linked receivers. */
+    private boolean applyingOutput;
 
     /** Security-net switch. Off forces the output low and ignores input and wireless pulses. */
     private boolean enabled = true;
@@ -286,8 +288,14 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
         invert = value;
         sync();
         if (stayActive) {
-            refreshPower();
-            ignoreNeighborTicks = 1;
+            if (!value && isPoweredOn()) {
+                // The output came from inversion, not a latched signal. Drop it and let the stay
+                // active latch only turn back on for a real input.
+                startInvertProbe();
+            } else {
+                refreshPower();
+                ignoreNeighborTicks = 1;
+            }
         } else if (value && isPoweredOn()) {
             startInvertProbe();
         } else if (!value && isPoweredOn()) {
@@ -380,6 +388,9 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
 
     public void onNeighborChanged() {
         if (getWorld() == null || getWorld().isRemote) return;
+        // Linked devices sync their own state while the output is being applied. Those updates
+        // must not re-enter the gate, especially an inverted gate probing its own output.
+        if (applyingOutput) return;
         if (isSystemIdle()) return;
         if (inputSettleTicks > 0 || invertProbeTicks > 0 || ignoreNeighborTicks > 0) return;
         if (stayActive && !invert) {
@@ -541,19 +552,24 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
         IBlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof BlockRedstoneGate)) return;
         if (state.getValue(BlockRedstoneGate.POWERED) == powered) return;
-        world.setBlockState(pos, state.withProperty(BlockRedstoneGate.POWERED, powered), 3);
-        world.notifyNeighborsOfStateChange(pos, state.getBlock(), false);
-        // Dust sitting on the gate's top face is the one cell that can keep a stale power value
-        // through the generic neighbour pass, so give it a direct recalculation after the state
-        // change. The update cascades through the rest of the connected wire.
-        BlockPos above = pos.up();
-        if (world.isBlockLoaded(above)) {
-            world.neighborChanged(above, state.getBlock(), pos);
+        applyingOutput = true;
+        try {
+            world.setBlockState(pos, state.withProperty(BlockRedstoneGate.POWERED, powered), 3);
+            world.notifyNeighborsOfStateChange(pos, state.getBlock(), false);
+            // Dust sitting on the gate's top face is the one cell that can keep a stale power value
+            // through the generic neighbour pass, so give it a direct recalculation after the state
+            // change. The update cascades through the rest of the connected wire.
+            BlockPos above = pos.up();
+            if (world.isBlockLoaded(above)) {
+                world.neighborChanged(above, state.getBlock(), pos);
+            }
+            // Weapons Relay Key links fire on the rising edge of the gate output.
+            if (powered) WeaponsBindings.onGatePowered(world, pos);
+            // Linked gates and doors follow every output edge.
+            redstoneBinding.applyOutput(powered);
+        } finally {
+            applyingOutput = false;
         }
-        // Weapons Relay Key links fire on the rising edge of the gate output.
-        if (powered) WeaponsBindings.onGatePowered(world, pos);
-        // Linked gates and doors follow every output edge.
-        redstoneBinding.applyOutput(powered);
     }
 
     @Override

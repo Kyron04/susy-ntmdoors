@@ -3,6 +3,7 @@ package com.ntmdoors.client;
 
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.door.DoorDecl;
+import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.door.PartAnim;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.util.Facings;
@@ -59,8 +60,11 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
         EnumFacing facing = state.getValue(BlockDoorGeneric.FACING);
 
         float open = te.getOpenFraction(partialTicks);
+        boolean oldDepthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
 
         GlStateManager.pushMatrix();
+        GlStateManager.enableDepth();
+        GlStateManager.depthMask(true);
         GlStateManager.translate(x + 0.5, y, z + 0.5);          // bottom centre of the core cell
         GlStateManager.rotate(Facings.yaw(facing) + d.modelYaw, 0F, 1F, 0F);
         GlStateManager.translate(d.modelX, d.modelY, d.modelZ);
@@ -77,12 +81,25 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
         // from one side, which is exactly the symptom we want to avoid.
         GlStateManager.disableCull();
 
-        drawParts(d, model, open, null, true, te.getSkinIndex(), te.isBreached());
+        if (d == DoorDecls.SHROUD_GATEWAY) {
+            // The energy and field are segmented groups baked into the model at the same
+            // coordinates as the ring and frame. Draw the opaque shell, the active segments,
+            // then the glass over the ring.
+            drawParts(d, model, open, RenderShroudGateway.OPAQUE_GROUPS, true,
+                    te.getSkinIndex(), te.isBreached());
+            RenderShroudGateway.drawEnergy(te, model, partialTicks);
+            RenderShroudGateway.drawField(te, model, partialTicks);
+            drawParts(d, model, open, RenderShroudGateway.GLASS_GROUPS, true,
+                    te.getSkinIndex(), te.isBreached());
+        } else {
+            drawParts(d, model, open, null, true, te.getSkinIndex(), te.isBreached());
+        }
 
         GlStateManager.enableCull();
         GlStateManager.disableAlpha();
         GlStateManager.disableBlend();
         GlStateManager.disableRescaleNormal();
+        GlStateManager.depthMask(oldDepthMask);
         GlStateManager.popMatrix();
     }
 
