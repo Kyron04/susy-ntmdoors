@@ -2,11 +2,14 @@
 package com.ntmdoors.item;
 
 import com.ntmdoors.block.BlockDoorGeneric;
+import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorPart;
+import com.ntmdoors.util.Names;
 
 import net.minecraft.block.SoundType;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -17,6 +20,11 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import javax.annotation.Nullable;
+import java.util.List;
 
 /** Places the whole multiblock footprint in one go; the door's front faces the player. */
 public class ItemDoorBlock extends ItemBlock {
@@ -33,6 +41,21 @@ public class ItemDoorBlock extends ItemBlock {
     public String getItemStackDisplayName(ItemStack stack) {
         if (stack.hasDisplayName()) return stack.getDisplayName();
         return door.getLocalizedName();
+    }
+
+    /** The gateway carries its own description; every other door stays tooltip-free. */
+    @SideOnly(Side.CLIENT)
+    @Override
+    public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip,
+                               ITooltipFlag flag) {
+        if (door.decl != DoorDecls.SHROUD_GATEWAY) return;
+        Names.addDescription(tooltip,
+                "The endgame of security.",
+                "Safeguard yourself or your stuff in stasis.",
+                "Match User is active by default with each",
+                "player getting their own share of the void",
+                "",
+                "I will see you up ahead");
     }
 
     @Override
