@@ -37,6 +37,23 @@ public final class StasisPlot {
         return originChunkZ + sizeChunks - 1;
     }
 
+    /** Block bounds are half-open: min inclusive, max exclusive. */
+    public int minBlockX() {
+        return minChunkX() * 16;
+    }
+
+    public int maxBlockX() {
+        return (maxChunkX() + 1) * 16;
+    }
+
+    public int minBlockZ() {
+        return minChunkZ() * 16;
+    }
+
+    public int maxBlockZ() {
+        return (maxChunkZ() + 1) * 16;
+    }
+
     public int centerChunkX() {
         return originChunkX + sizeChunks / 2;
     }

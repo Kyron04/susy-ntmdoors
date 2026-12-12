@@ -16,6 +16,8 @@ FEATURES
   same fade as the Void Doors. The last position outside the gateway is saved as the return point,
   so the white Void Exit Door brings the player back outside the open portal.
 - Added the gateway item tooltip describing its Stasis security role and closing message.
+- Stasis plot allocation now keeps at least 1000 blocks of empty void between plot edges. Existing
+  plots stay where they are; the guard applies to new allocations.
 FIXES
 - Redstone Gate links to Compact Cognitive Dampeners now apply immediately on a rising gate edge
   instead of waiting for the plate's one-second scan, and the plate no longer emits a block update

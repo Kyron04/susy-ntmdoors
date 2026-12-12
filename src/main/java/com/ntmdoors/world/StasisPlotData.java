@@ -19,8 +19,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Persistent UUID-to-plot registry for the Stasis dimension. Plots are random free slots in a
- * bounded grid, with a gap between cells so two players never see each other's platform.
+ * Persistent UUID-to-plot registry for the Stasis dimension. New plots are random free slots in a
+ * bounded grid, kept at least {@link StasisPlots#MIN_PLOT_DISTANCE_BLOCKS} blocks apart
+ * edge-to-edge. Existing plots are never moved; the guard only rejects new allocations that would
+ * come too close to them.
  */
 public final class StasisPlotData extends WorldSavedData {
 
@@ -80,13 +82,32 @@ public final class StasisPlotData extends WorldSavedData {
     }
 
     private StasisPlot tryCreate(UUID owner, int gridX, int gridZ) {
-        long slot = ChunkPos.asLong(gridX, gridZ);
-        if (!usedSlots.add(slot)) return null;
-        StasisPlot plot = new StasisPlot(owner, gridX * StasisPlots.STRIDE,
-                gridZ * StasisPlots.STRIDE, StasisPlots.PLOT_CHUNKS);
+        int originX = gridX * StasisPlots.STRIDE;
+        int originZ = gridZ * StasisPlots.STRIDE;
+        long slot = ChunkPos.asLong(originX, originZ);
+        if (usedSlots.contains(slot)) return null;
+
+        StasisPlot plot = new StasisPlot(owner, originX, originZ, StasisPlots.PLOT_CHUNKS);
+        if (tooCloseToExisting(plot)) return null;
+
+        usedSlots.add(slot);
         plots.put(owner, plot);
         markDirty();
         return plot;
+    }
+
+    /** True when the candidate's edge would come closer than the required void gap. */
+    private boolean tooCloseToExisting(StasisPlot candidate) {
+        long minDistanceSq = (long) StasisPlots.MIN_PLOT_DISTANCE_BLOCKS
+                * StasisPlots.MIN_PLOT_DISTANCE_BLOCKS;
+        for (StasisPlot other : plots.values()) {
+            long gapX = Math.max(0, Math.max(candidate.minBlockX(), other.minBlockX())
+                    - Math.min(candidate.maxBlockX(), other.maxBlockX()));
+            long gapZ = Math.max(0, Math.max(candidate.minBlockZ(), other.minBlockZ())
+                    - Math.min(candidate.maxBlockZ(), other.maxBlockZ()));
+            if (gapX * gapX + gapZ * gapZ < minDistanceSq) return true;
+        }
+        return false;
     }
 
     @Override
@@ -102,8 +123,7 @@ public final class StasisPlotData extends WorldSavedData {
             int originZ = tag.getInteger("z");
             int size = tag.hasKey("size") ? tag.getInteger("size") : StasisPlots.PLOT_CHUNKS;
             plots.put(owner, new StasisPlot(owner, originX, originZ, size));
-            usedSlots.add(ChunkPos.asLong(originX / StasisPlots.STRIDE,
-                    originZ / StasisPlots.STRIDE));
+            usedSlots.add(ChunkPos.asLong(originX, originZ));
         }
     }
 

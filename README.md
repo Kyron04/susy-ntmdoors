@@ -586,8 +586,9 @@ one dimension with one private plot per player, not a separate world per player.
 * **The void** is permanently dark: no sky light, no weather and no visible day/night cycle. A
   custom client sky draws a black field with drifting white streaks, and only block light
   (torches, lamps, glowstone) illuminates the plot. Time itself is not frozen.
-* **Plots** are 5x5 chunks (80x80 blocks), assigned at random from a bounded grid with a 5-chunk
-  gap between plots. The UUID-to-plot registry persists across restarts. Each plot has a 16x16
+* **Plots** are 5x5 chunks (80x80 blocks), assigned at random from a bounded grid with at least
+  1000 blocks of empty void between plot edges. The guard applies to new allocations; existing
+  plots are never moved. The UUID-to-plot registry persists across restarts. Each plot has a 16x16
   quartz arrival platform and a 2x2 **Void Fabric** centre pad.
 * **Void Fabric** is a pure-black block. The generated `locked=true` pad is unbreakable, even in
   creative, and blast-resistant; the item form places a normal breakable block.

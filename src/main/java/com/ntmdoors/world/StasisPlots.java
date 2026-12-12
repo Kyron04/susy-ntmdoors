@@ -26,15 +26,22 @@ import java.util.UUID;
  * Allocation and transit rules for the shared Stasis dimension.
  *
  * <p>Each player owns one persistent 5x5-chunk plot, chosen from a random free slot in a bounded
- * grid with a gap between plots. The "current plot" is tracked separately from ownership: a
- * visitor who follows someone through a threshold stays in the owner's plot, and crossing that
- * plot's boundary returns them to the owner's center pad, not to their own plot.</p>
+ * grid with at least {@link #MIN_PLOT_DISTANCE_BLOCKS} blocks of empty void between plot edges. The
+ * "current plot" is tracked separately from ownership: a visitor who follows someone through a
+ * threshold stays in the owner's plot, and crossing that plot's boundary returns them to the
+ * owner's center pad, not to their own plot.</p>
  */
 public final class StasisPlots {
 
     public static final int PLOT_CHUNKS = 5;
-    public static final int GAP_CHUNKS = 5;
-    public static final int STRIDE = PLOT_CHUNKS + GAP_CHUNKS;
+    /** Minimum empty void between two plot edges, in blocks. */
+    public static final int MIN_PLOT_DISTANCE_BLOCKS = 1000;
+    /**
+     * Grid spacing between plot origins. 68 chunks = 1088 blocks, leaving 1008 blocks between the
+     * edges of adjacent 5-chunk plots.
+     */
+    public static final int STRIDE = (MIN_PLOT_DISTANCE_BLOCKS + PLOT_CHUNKS * 16 + 15) / 16;
+    public static final int GAP_CHUNKS = STRIDE - PLOT_CHUNKS;
     public static final int GRID_RADIUS = 256;
     public static final int PLOT_FLOOR_Y = 63;
     public static final int PLOT_SPAWN_Y = 64;
