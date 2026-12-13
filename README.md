@@ -604,7 +604,9 @@ one dimension with one private plot per player, not a separate world per player.
   door inside Stasis to return to where you entered. Arrivals face away from the door. The screen
   fades to black or white, stays covered while the destination loads, and fades into the new
   dimension; the vanilla loading screen is hidden and no transition sounds are played. Return
-  points survive server restarts. These are debug/creative doors with no opening animation yet.
+  points survive server restarts. The white exit door is unbreakable in survival, and entering
+  through the gateway ensures one is placed near the plot's arrival platform. These are
+  debug/creative doors with no opening animation yet.
 * **Players** keep their health; active status effects are suspended on entry and restored on
   exit, and the suspended list is saved in Stasis world data so it survives server restarts.
   Natural healing is cancelled, hunger still runs and can kill, and eating works. Mobs and
@@ -806,6 +808,9 @@ as are the four Security Shroud pieces, and have no crafting recipes.
 * Aperture Science Keycard (`ntmdoors:aperture_science_keycard`): an orange and blue card using the
   supplied sprite, with the tooltip `We're making science!`. It has the same private-key storage,
   card viewer, holder, scanner and programmer-palette behaviour as the other RFID cards.
+* Void Keycard (`ntmdoors:void_keycard`) and IDEA Keycard (`ntmdoors:idea_keycard`): two themed
+  cards using the supplied black/white and blue/yellow sprites. They have the same private-key
+  storage, card viewer, holder, scanner and programmer-palette behaviour as the other RFID cards.
 * Level access keycards (`ntmdoors:level_1_access_keycard` through
   `ntmdoors:level_12_access_keycard`): twelve fixed-name cards with `Level 1 access` through
   `Level 12 access` tooltips. They use the same private-key storage, card viewer, holder, scanner

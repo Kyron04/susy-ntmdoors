@@ -10,3 +10,11 @@ runtime copy is `src/main/resources/assets/ntmdoors/textures/items/kyn_keycard.p
 `cognitive_relay_key.png` is the supplied 16x16 source sprite for the Cognitive
 Relay Key. The runtime copy is
 `src/main/resources/assets/ntmdoors/textures/items/cognitive_relay_key.png`.
+
+`void_keycard.png` is the supplied 16x16 source sprite for the Void Keycard.
+The runtime copy is
+`src/main/resources/assets/ntmdoors/textures/items/void_keycard.png`.
+
+`idea_keycard.png` is the supplied 16x16 source sprite for the IDEA Keycard.
+The runtime copy is
+`src/main/resources/assets/ntmdoors/textures/items/idea_keycard.png`.

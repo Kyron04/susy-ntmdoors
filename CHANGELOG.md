@@ -18,6 +18,9 @@ FEATURES
 - Added the gateway item tooltip describing its Stasis security role and closing message.
 - Stasis plot allocation now keeps at least 1000 blocks of empty void between plot edges. Existing
   plots stay where they are; the guard applies to new allocations.
+- Added the Void Keycard and IDEA Keycard as themed RFID cards using the supplied 16x16 sprites.
+- The white Void Exit Door is now unbreakable in survival, and each Stasis plot receives one near
+  its arrival platform when the player enters.
 FIXES
 - Redstone Gate links to Compact Cognitive Dampeners now apply immediately on a rising gate edge
   instead of waiting for the plate's one-second scan, and the plate no longer emits a block update

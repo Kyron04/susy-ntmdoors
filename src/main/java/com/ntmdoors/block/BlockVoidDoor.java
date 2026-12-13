@@ -72,11 +72,17 @@ public class BlockVoidDoor extends Block {
         setRegistryName(NTMDoors.MODID, name);
         setTranslationKey(NTMDoors.MODID + "." + name);
         setCreativeTab(NTMDoors.TAB);
-        setHardness(3.0F);
-        setResistance(6.0F);
         setSoundType(SoundType.METAL);
         setLightOpacity(0);
-        if (exitDoor) setLightLevel(1.0F);
+        if (exitDoor) {
+            // The return door must survive in the player's Stasis plot. Creative can still remove
+            // it; survival players cannot break it and trap themselves.
+            setBlockUnbreakable();
+            setLightLevel(1.0F);
+        } else {
+            setHardness(3.0F);
+            setResistance(6.0F);
+        }
         setDefaultState(blockState.getBaseState()
                 .withProperty(FACING, EnumFacing.NORTH)
                 .withProperty(HALF, Half.LOWER));

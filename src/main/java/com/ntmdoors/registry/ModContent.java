@@ -278,6 +278,11 @@ public class ModContent {
      */
     public static final ItemRfidCard APERTURE_SCIENCE_KEYCARD =
             new ItemNamedRfidCard("aperture_science_keycard", "We're making science!");
+    /** Supplied Void and IDEA themed cards; fixed sprites, otherwise ordinary RFID cards. */
+    public static final ItemRfidCard VOID_KEYCARD =
+            new ItemNamedRfidCard("void_keycard");
+    public static final ItemRfidCard IDEA_KEYCARD =
+            new ItemNamedRfidCard("idea_keycard");
     /** Numbered access keycards (Level 1-12). */
     public static final ItemRfidCard LEVEL_1_ACCESS_KEYCARD =
             new ItemNamedRfidCard("level_1_access_keycard", "Level 1 access");
@@ -377,7 +382,7 @@ public class ModContent {
             LEVEL_4_ACCESS_KEYCARD, LEVEL_5_ACCESS_KEYCARD, LEVEL_6_ACCESS_KEYCARD,
             LEVEL_7_ACCESS_KEYCARD, LEVEL_8_ACCESS_KEYCARD, LEVEL_9_ACCESS_KEYCARD,
             LEVEL_10_ACCESS_KEYCARD, LEVEL_11_ACCESS_KEYCARD, LEVEL_12_ACCESS_KEYCARD,
-            APERTURE_SCIENCE_KEYCARD));
+            APERTURE_SCIENCE_KEYCARD, VOID_KEYCARD, IDEA_KEYCARD));
 
     /** Blank first, then the colour variants and the themed cards in creative-tab order. */
     public static final List<ItemRfidCard> RFID_CARDS = Collections.unmodifiableList(Arrays.asList(
@@ -406,6 +411,10 @@ public class ModContent {
     /** Newest card; registered after everything else so saved numeric item IDs do not shift. */
     public static final List<ItemRfidCard> O5_CARDS = Collections.unmodifiableList(Arrays.asList(
             O5_KEYCARD));
+
+    /** Newest themed cards; registered last so every existing numeric item ID stays put. */
+    public static final List<ItemRfidCard> VOID_IDEA_CARDS = Collections.unmodifiableList(Arrays.asList(
+            VOID_KEYCARD, IDEA_KEYCARD));
 
     /** Security Shroud helmet, chestplate, leggings, and boots. */
     public static final ItemSecurityShroudHelmet SECURITY_SHROUD_HELMET =
@@ -652,6 +661,8 @@ public class ModContent {
                 .setRegistryName(VOID_DOOR.getRegistryName()));
         e.getRegistry().register(new ItemVoidDoor(VOID_EXIT_DOOR)
                 .setRegistryName(VOID_EXIT_DOOR.getRegistryName()));
+        // Newest themed RFID cards go last so every saved numeric item ID stays put.
+        for (ItemRfidCard card : VOID_IDEA_CARDS) e.getRegistry().register(card);
     }
 
     /** Keeps existing worlds working after registry names moved. */

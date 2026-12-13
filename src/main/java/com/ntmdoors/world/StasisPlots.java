@@ -2,6 +2,7 @@
 package com.ntmdoors.world;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.block.BlockVoidDoor;
 import com.ntmdoors.block.BlockVoidFabric;
 import com.ntmdoors.registry.ModContent;
 
@@ -10,6 +11,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentString;
@@ -197,5 +199,65 @@ public final class StasisPlots {
                 world.setBlockState(floor.add(x, 0, z), locked, 2);
             }
         }
+
+        ensureExitDoor(world, plot);
+    }
+
+    /**
+     * Places a white Void Exit Door near the platform centre so every arrival has a way back.
+     * Existing player blocks are never overwritten; the four candidate spots are checked first.
+     */
+    private static void ensureExitDoor(World world, StasisPlot plot) {
+        EnumFacing[] facings = {
+                EnumFacing.EAST, EnumFacing.WEST, EnumFacing.SOUTH, EnumFacing.NORTH
+        };
+        for (EnumFacing facing : facings) {
+            if (isExitDoor(world, exitDoorPos(plot, facing))) return;
+        }
+        for (EnumFacing facing : facings) {
+            BlockPos lower = exitDoorPos(plot, facing);
+            if (tryPlaceExitDoor(world, lower, facing)) return;
+        }
+    }
+
+    private static BlockPos exitDoorPos(StasisPlot plot, EnumFacing facing) {
+        return new BlockPos(plot.centerBlockX() + facing.getXOffset() * 6,
+                PLOT_FLOOR_Y + 1,
+                plot.centerBlockZ() + facing.getZOffset() * 6);
+    }
+
+    private static boolean isExitDoor(World world, BlockPos lower) {
+        IBlockState lowerState = world.getBlockState(lower);
+        IBlockState upperState = world.getBlockState(lower.up());
+        return lowerState.getBlock() == ModContent.VOID_EXIT_DOOR
+                && lowerState.getValue(BlockVoidDoor.HALF) == BlockVoidDoor.Half.LOWER
+                && upperState.getBlock() == ModContent.VOID_EXIT_DOOR
+                && upperState.getValue(BlockVoidDoor.HALF) == BlockVoidDoor.Half.UPPER;
+    }
+
+    private static boolean tryPlaceExitDoor(World world, BlockPos lower, EnumFacing facing) {
+        IBlockState lowerState = world.getBlockState(lower);
+        IBlockState upperState = world.getBlockState(lower.up());
+        if (!lowerState.getBlock().isReplaceable(world, lower)
+                || !upperState.getBlock().isReplaceable(world, lower.up())) {
+            return false;
+        }
+
+        BlockPos floor = lower.down();
+        IBlockState floorState = world.getBlockState(floor);
+        if (!floorState.isSideSolid(world, floor, EnumFacing.UP)) {
+            if (!floorState.getBlock().isReplaceable(world, floor)) return false;
+            world.setBlockState(floor, Blocks.QUARTZ_BLOCK.getDefaultState(), 2);
+        }
+
+        IBlockState door = ModContent.VOID_EXIT_DOOR.getDefaultState()
+                .withProperty(BlockVoidDoor.FACING, facing)
+                .withProperty(BlockVoidDoor.HALF, BlockVoidDoor.Half.LOWER);
+        // Flag 2 sends the blocks to clients without neighbour updates. Both halves must exist
+        // before the pair check in BlockVoidDoor runs, or the first half would remove itself.
+        world.setBlockState(lower, door, 2);
+        world.setBlockState(lower.up(), door.withProperty(BlockVoidDoor.HALF,
+                BlockVoidDoor.Half.UPPER), 2);
+        return true;
     }
 }

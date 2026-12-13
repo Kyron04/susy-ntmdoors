@@ -215,6 +215,12 @@ Supplied art and models
     assets/ntmdoors/textures/items/cognitive_relay_key.png are the supplied
     16x16 Cognitive Relay Key sprite. The project owner licenses it under
     GPL-3.0-only to the extent he holds the rights.
+  * source-art/keycards/void_keycard.png and
+    assets/ntmdoors/textures/items/void_keycard.png, plus
+    source-art/keycards/idea_keycard.png and
+    assets/ntmdoors/textures/items/idea_keycard.png, are the supplied 16x16
+    Void Keycard and IDEA Keycard sprites. The project owner licenses them under
+    GPL-3.0-only to the extent he holds the rights.
   * source-art/cognitive-dampener/chaos.png and
     assets/ntmdoors/textures/gui/chaos.png are the supplied 16x16 Chaos status
     icon. The project owner licenses it under GPL-3.0-only to the extent he
