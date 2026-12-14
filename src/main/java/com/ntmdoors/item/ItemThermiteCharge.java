@@ -51,7 +51,9 @@ public class ItemThermiteCharge extends ItemBlock {
         ItemStack stack = player.getHeldItem(hand);
         int count = stack.getCount();
         BlockPos placedPos = clicked.getBlock().isReplaceable(world, pos) ? pos : pos.offset(side);
-        if (DoorPlacementGuard.blocksPlacement(world, placedPos)) {
+        // The guard keeps solid blocks out of moving panels. A thermite charge is a thin
+        // surface-mounted panel, so it is allowed on a door even while that door is open.
+        if (door == null && DoorPlacementGuard.blocksPlacement(world, placedPos)) {
             return EnumActionResult.FAIL;
         }
         EnumActionResult result = onItemUse(player, world, pos, hand, side, hitX, hitY, hitZ);

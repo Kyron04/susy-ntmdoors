@@ -714,7 +714,8 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   door moves. Right-clicking the charge lights a five-second fuse with the supplied beep countdown,
   smoke and flame particles; flint and steel still takes durability when used. The door ignores
   hand clicks, redstone, keypads, scanners, safes, security nets and the screwdriver while it burns,
-  and breaking the charge defuses it. The detonation uses the supplied explosion sound and removes
+  and breaking the charge defuses it. Office doors and blast shutters remain valid targets even
+  while their moving panel is open. The detonation uses the supplied explosion sound and removes
   the door's moving panel and its collision while the static frame stays; the breached door is
   permanently unusable. A charge on a normal block destroys that block. Silo hatches, the
   transition seal, the roller blast door and the Vault-Tec door refuse placement. The placed block
