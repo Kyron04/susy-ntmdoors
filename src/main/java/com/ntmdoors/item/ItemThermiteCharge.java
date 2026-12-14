@@ -25,8 +25,9 @@ import net.minecraft.world.World;
  * a charge can be attached directly to doors, safes and other machines without opening them.
  *
  * <p>When the clicked block is a supported, closed door, the hit point is converted into a 0..15
- * pixel inset and stored on the charge's tile entity. Open or moving doors and the large/complex
- * doors in {@link #isExcludedDoor} refuse placement instead.</p>
+ * pixel inset and stored on the charge's tile entity. Invisible clearance dummy cells are stepped
+ * over so both broad faces of a door panel accept a charge. Open or moving doors and the
+ * large/complex doors in {@link #isExcludedDoor} refuse placement instead.</p>
  */
 public class ItemThermiteCharge extends ItemBlock {
 
@@ -48,8 +49,10 @@ public class ItemThermiteCharge extends ItemBlock {
             // Consume the click so the door itself does not open.
             return EnumActionResult.SUCCESS;
         }
+
+        TileEntityDoorGeneric core = null;
         if (door != null) {
-            TileEntityDoorGeneric core = door.getCore(world, pos, clicked);
+            core = door.getCore(world, pos, clicked);
             if (core == null || core.getState() != DoorState.CLOSED) {
                 if (!world.isRemote) {
                     player.sendStatusMessage(new TextComponentTranslation(
@@ -62,11 +65,29 @@ public class ItemThermiteCharge extends ItemBlock {
 
         ItemStack stack = player.getHeldItem(hand);
         int count = stack.getCount();
-        BlockPos placedPos = clicked.getBlock().isReplaceable(world, pos) ? pos : pos.offset(side);
+        BlockPos anchor = pos;
+        BlockPos placedPos;
+        int skippedParts = 0;
+        if (clicked.getBlock().isReplaceable(world, pos)) {
+            placedPos = pos;
+        } else {
+            // Office doors reserve the cell in front of the leaf with an invisible dummy part.
+            // Step over the door's own dummy cells so a charge can be attached from either side.
+            if (core != null) {
+                BlockPos target = pos.offset(side);
+                while (isOwnDoorDummy(world, target, core)) {
+                    anchor = target;
+                    target = target.offset(side);
+                    skippedParts++;
+                    if (skippedParts > 3) break;
+                }
+            }
+            placedPos = anchor.offset(side);
+        }
         if (DoorPlacementGuard.blocksPlacement(world, placedPos)) {
             return EnumActionResult.FAIL;
         }
-        EnumActionResult result = onItemUse(player, world, pos, hand, side, hitX, hitY, hitZ);
+        EnumActionResult result = onItemUse(player, world, anchor, hand, side, hitX, hitY, hitZ);
 
         // ItemBlock.onItemUse always shrinks; the normal creative path restores the count itself,
         // but onItemUseFirst bypasses that path.
@@ -75,10 +96,10 @@ public class ItemThermiteCharge extends ItemBlock {
         }
 
         if (result == EnumActionResult.SUCCESS && door != null) {
-            int inset = insetFromHit(side, hitX, hitY, hitZ);
+            // Each skipped dummy cell is one block of extra distance; the inset is capped at 15.
+            int inset = Math.min(15, insetFromHit(side, hitX, hitY, hitZ) + skippedParts * 16);
             TileEntity te = world.getTileEntity(placedPos);
             if (te instanceof TileEntityThermiteCharge) {
-                TileEntityDoorGeneric core = door.getCore(world, pos, clicked);
                 BlockPos corePos = core == null ? door.getCorePos(world, pos, clicked) : core.getPos();
                 float fraction = core == null ? 0F : core.getOpenFraction(1F);
                 ((TileEntityThermiteCharge) te).setMount(inset, corePos, fraction);
@@ -87,6 +108,17 @@ public class ItemThermiteCharge extends ItemBlock {
 
         // Only consume the click when the charge actually placed; otherwise let the block react.
         return result == EnumActionResult.SUCCESS ? EnumActionResult.SUCCESS : EnumActionResult.PASS;
+    }
+
+    /** True for an invisible dummy part belonging to the same door core. */
+    private static boolean isOwnDoorDummy(World world, BlockPos pos, TileEntityDoorGeneric core) {
+        IBlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof BlockDoorGeneric)) return false;
+        if (state.getValue(BlockDoorGeneric.PART) != BlockDoorGeneric.Part.DUMMY) return false;
+        BlockDoorGeneric part = (BlockDoorGeneric) state.getBlock();
+        if (part.decl != core.getDecl()) return false;
+        TileEntityDoorGeneric partCore = part.getCore(world, pos, state);
+        return partCore != null && partCore.getPos().equals(core.getPos());
     }
 
     private static int insetFromHit(EnumFacing side, float hitX, float hitY, float hitZ) {

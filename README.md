@@ -715,11 +715,12 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   smoke and flame particles; flint and steel still takes durability when used. The door ignores
   hand clicks, redstone, keypads, scanners, safes, security nets and the screwdriver while it burns,
   and breaking the charge defuses it. Thermite Charges can only be placed on closed doors; office
-  doors and blast shutters are supported when closed. The detonation uses the supplied explosion
-  sound and removes the door's moving panel and its collision while the static frame stays; the
-  breached door is permanently unusable. A charge on a normal block destroys that block. Silo
-  hatches, the transition seal, the roller blast door and the Vault-Tec door refuse placement. The
-  placed block uses the supplied 3D model, while the item form uses its flat 16x16 sprite.
+  doors and blast shutters are supported when closed, and both broad faces of a door panel accept
+  the charge. The detonation uses the supplied explosion sound and removes the door's moving panel
+  and its collision while the static frame stays; the breached door is permanently unusable. A
+  charge on a normal block destroys that block. Silo hatches, the transition seal, the roller blast
+  door and the Vault-Tec door refuse placement. The placed block uses the supplied 3D model, while
+  the item form uses its flat 16x16 sprite.
 * Undefined Relay Key (`ntmdoors:undefined_relay_key`): a grey programming key. Sneak + right-click
   opens an eleven-entry picker for the Relay, Biometric, Redstone, Motion, Terminal, Weapons,
   Emancipation and Cognitive Relay Keys plus the Safe Binding, Terminal Backup and Breaker Relay
