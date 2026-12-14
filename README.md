@@ -711,14 +711,14 @@ as are the four Security Shroud pieces, and have no crafting recipes.
 * Thermite Charge (`ntmdoors:thermite_charge`): a framed breaching charge that mounts flush
   against the block or door face it is clicked on, in any of the six directions, and points away
   from that surface. On supported doors it sits on the door's hitbox surface and breaks if the
-  door moves. Flint and steel lights a five-second fuse with the supplied beep countdown, smoke
-  and flame particles; the door ignores hand clicks, redstone, keypads, scanners, safes, security
-  nets and the screwdriver while it burns, and breaking the charge defuses it. The detonation uses
-  the supplied explosion sound and removes the door's moving panel and its collision while the
-  static frame stays; the breached door is permanently unusable. A charge on a normal block
-  destroys that block. Silo hatches, the transition seal, the roller blast door and the Vault-Tec
-  door refuse placement. The placed block uses the supplied 3D model, while the item form uses its
-  flat 16x16 sprite.
+  door moves. Right-clicking the charge lights a five-second fuse with the supplied beep countdown,
+  smoke and flame particles; flint and steel still takes durability when used. The door ignores
+  hand clicks, redstone, keypads, scanners, safes, security nets and the screwdriver while it burns,
+  and breaking the charge defuses it. The detonation uses the supplied explosion sound and removes
+  the door's moving panel and its collision while the static frame stays; the breached door is
+  permanently unusable. A charge on a normal block destroys that block. Silo hatches, the
+  transition seal, the roller blast door and the Vault-Tec door refuse placement. The placed block
+  uses the supplied 3D model, while the item form uses its flat 16x16 sprite.
 * Undefined Relay Key (`ntmdoors:undefined_relay_key`): a grey programming key. Sneak + right-click
   opens an eleven-entry picker for the Relay, Biometric, Redstone, Motion, Terminal, Weapons,
   Emancipation and Cognitive Relay Keys plus the Safe Binding, Terminal Backup and Breaker Relay

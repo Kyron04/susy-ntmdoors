@@ -21,6 +21,8 @@ FEATURES
 - Added the Void Keycard and IDEA Keycard as themed RFID cards using the supplied 16x16 sprites.
 - The white Void Exit Door is now unbreakable in survival, and each Stasis plot receives one near
   its arrival platform when the player enters.
+- Thermite Charges can now be lit by right-clicking them with any item or an empty hand; flint and
+  steel still takes durability when used.
 FIXES
 - Redstone Gate links to Compact Cognitive Dampeners now apply immediately on a rising gate edge
   instead of waiting for the plate's one-second scan, and the plate no longer emits a block update

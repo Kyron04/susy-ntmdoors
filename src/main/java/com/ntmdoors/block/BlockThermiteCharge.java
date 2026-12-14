@@ -40,8 +40,9 @@ import java.util.Random;
  * hitbox rather than floating at the cell boundary; the inset is stored in
  * {@link TileEntityThermiteCharge} and selected by the {@code inset} blockstate property.
  *
- * <p>Flint and steel lights the fuse. While it burns the attached door ignores its controls, and
- * detonation removes the door's moving panel and collision while leaving the static frame.</p>
+ * <p>Right-clicking lights the fuse; flint and steel still takes durability. While it burns the
+ * attached door ignores its controls, and detonation removes the door's moving panel and collision
+ * while leaving the static frame.</p>
  */
 public class BlockThermiteCharge extends Block {
 
@@ -183,20 +184,20 @@ public class BlockThermiteCharge extends Block {
         return EnumPushReaction.BLOCK;
     }
 
-    /** Flint and steel lights the fuse. */
+    /** Right-click lights the fuse; flint and steel still takes durability when used. */
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
         TileEntity te = world.getTileEntity(pos);
         if (!(te instanceof TileEntityThermiteCharge)) return false;
         ItemStack stack = player.getHeldItem(hand);
-        if (stack.getItem() != Items.FLINT_AND_STEEL) return false;
+        boolean flint = stack.getItem() == Items.FLINT_AND_STEEL;
         if (world.isRemote) return true;
         TileEntityThermiteCharge charge = (TileEntityThermiteCharge) te;
         if (charge.isLit()) return true;
         if (!charge.light()) return true;
         world.playSound(null, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1F, 0.8F);
-        if (!player.capabilities.isCreativeMode) stack.damageItem(1, player);
+        if (flint && !player.capabilities.isCreativeMode) stack.damageItem(1, player);
         player.swingArm(hand);
         return true;
     }
