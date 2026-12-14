@@ -429,6 +429,7 @@ ntmdoors.msg.weapons_gate_unlinked=Unlinked from Redstone Gate
 ntmdoors.msg.weapons_gate_regular_only=Gates can only be linked in Regular mode
 ntmdoors.msg.weapons_trap_triggered=The explosive was triggered!
 ntmdoors.msg.thermite_door_unsupported=This door cannot hold a Thermite Charge
+ntmdoors.msg.thermite_door_open=Close the door before placing a Thermite Charge
 ntmdoors.msg.door_thermite_fused=The door is armed with a Thermite Charge
 ntmdoors.msg.door_breached=The door has been breached
 ntmdoors.msg.spatial_disrupter_active=Spatial Disrupter activated. This cannot be reversed.

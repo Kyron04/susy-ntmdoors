@@ -3,6 +3,7 @@ package com.ntmdoors.item;
 
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.door.DoorPlacementGuard;
+import com.ntmdoors.door.DoorState;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityThermiteCharge;
 
@@ -23,9 +24,9 @@ import net.minecraft.world.World;
  * Item form of the Thermite Charge. Placement runs before the clicked block's own interaction, so
  * a charge can be attached directly to doors, safes and other machines without opening them.
  *
- * <p>When the clicked block is a supported door, the hit point is converted into a 0..15 pixel
- * inset and stored on the charge's tile entity. The large/complex doors in
- * {@link #isExcludedDoor} refuse placement instead.</p>
+ * <p>When the clicked block is a supported, closed door, the hit point is converted into a 0..15
+ * pixel inset and stored on the charge's tile entity. Open or moving doors and the large/complex
+ * doors in {@link #isExcludedDoor} refuse placement instead.</p>
  */
 public class ItemThermiteCharge extends ItemBlock {
 
@@ -47,13 +48,22 @@ public class ItemThermiteCharge extends ItemBlock {
             // Consume the click so the door itself does not open.
             return EnumActionResult.SUCCESS;
         }
+        if (door != null) {
+            TileEntityDoorGeneric core = door.getCore(world, pos, clicked);
+            if (core == null || core.getState() != DoorState.CLOSED) {
+                if (!world.isRemote) {
+                    player.sendStatusMessage(new TextComponentTranslation(
+                            "ntmdoors.msg.thermite_door_open"), true);
+                }
+                // Consume the click so the door itself does not open or close.
+                return EnumActionResult.SUCCESS;
+            }
+        }
 
         ItemStack stack = player.getHeldItem(hand);
         int count = stack.getCount();
         BlockPos placedPos = clicked.getBlock().isReplaceable(world, pos) ? pos : pos.offset(side);
-        // The guard keeps solid blocks out of moving panels. A thermite charge is a thin
-        // surface-mounted panel, so it is allowed on a door even while that door is open.
-        if (door == null && DoorPlacementGuard.blocksPlacement(world, placedPos)) {
+        if (DoorPlacementGuard.blocksPlacement(world, placedPos)) {
             return EnumActionResult.FAIL;
         }
         EnumActionResult result = onItemUse(player, world, pos, hand, side, hitX, hitY, hitZ);

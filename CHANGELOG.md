@@ -23,8 +23,8 @@ FEATURES
   its arrival platform when the player enters.
 - Thermite Charges can now be lit by right-clicking them with any item or an empty hand; flint and
   steel still takes durability when used.
-- Thermite Charges can now be placed on office doors and blast shutters while their moving panel is
-  open. The door-placement guard still keeps ordinary blocks out of moving panels.
+- Thermite Charges are now restricted to closed doors. Office doors and blast shutters are
+  supported when closed; open or moving doors refuse placement.
 FIXES
 - Redstone Gate links to Compact Cognitive Dampeners now apply immediately on a rising gate edge
   instead of waiting for the plate's one-second scan, and the plate no longer emits a block update
