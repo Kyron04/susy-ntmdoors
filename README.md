@@ -648,7 +648,11 @@ as are the four Security Shroud pieces, and have no crafting recipes.
 * Redstone Gate (`ntmdoors:redstone_gate`): a full-cube redstone component with separate off and on
   textures. It starts off, turns on while it receives redstone power or a wireless pulse, and emits
   a full-strength signal while on. Redstone dust sitting on top is refreshed when the gate switches,
-  so it cannot stay latched after the signal or a hold is removed. A wireless event keeps it powered
+  so it cannot stay latched after the signal or a hold is removed. Every adjacent block is notified
+  explicitly on each output change, and the gate waits two ticks after dropping its output before
+  reading input again, so attached redstone or red alloy wire cannot feed the gate back on. A gate
+  linked to another gate follows both edges and passes the off edge to its own linked devices. A
+  wireless event keeps it powered
   for its configured duration;
   another event extends the pulse. Sneak + right-click it with an Operator Keycard, Biometric
   Operator Keycard, or the Creative Keycard to open its settings screen. The screen has `Stay

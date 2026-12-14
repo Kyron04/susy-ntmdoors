@@ -26,6 +26,10 @@ FEATURES
 - Thermite Charges are now restricted to closed doors. Office doors and blast shutters are
   supported when closed; open or moving doors refuse placement.
 FIXES
+- Redstone Gates now drop their output before re-reading input, wait two ticks for attached
+  redstone or red alloy wire to settle, and explicitly refresh every adjacent block. A wire
+  powered by the gate can no longer latch it back on, and a gate turned off by a linked gate now
+  turns off its own downstream devices.
 - Thermite Charges can now be attached from both broad faces of a door panel; the invisible
   clearance dummy cells in front of office doors no longer block the front side.
 - Redstone Gate links to Compact Cognitive Dampeners now apply immediately on a rising gate edge

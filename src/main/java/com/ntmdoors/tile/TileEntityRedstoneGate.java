@@ -11,6 +11,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -37,8 +38,11 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
     public static final int MIN_ACTIVE_TICKS = 20;
     /** Longest selectable activation window: five minutes. */
     public static final int MAX_ACTIVE_TICKS = 20 * 60 * 5;
-    /** Ticks the gate stays off so attached redstone can settle before input is checked again. */
-    private static final int INPUT_SETTLE_TICKS = 1;
+    /**
+     * Ticks the gate stays off so attached redstone or red alloy wire can settle before input is
+     * checked again.
+     */
+    private static final int INPUT_SETTLE_TICKS = 2;
     /** A hold expires if its sensor stops refreshing it, e.g. because its chunk unloaded. */
     private static final int HOLD_TIMEOUT_TICKS = 60;
 
@@ -118,11 +122,20 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
         TimedSources.Update change = linkedInputs.apply(source, powered, world.getTotalWorldTime(),
                 RedstoneBinding.LINK_TIMEOUT_TICKS);
         if (change == TimedSources.Update.NONE || change == TimedSources.Update.REFRESHED) return;
-        inputSettleTicks = 0;
         invertProbeTicks = 0;
-        ignoreNeighborTicks = 1;
         markDirty();
-        refreshPower();
+        if (powered) {
+            inputSettleTicks = 0;
+            ignoreNeighborTicks = 1;
+            refreshPower();
+        } else {
+            // The source's redstone output or attached wire can still read as powered briefly
+            // after the source drops. Drop the output first, let the wire settle, then re-read
+            // every input. Stay Active deliberately keeps its latch.
+            inputSettleTicks = INPUT_SETTLE_TICKS;
+            ignoreNeighborTicks = 1;
+            if (!stayActive) setPowered(false);
+        }
     }
 
     private boolean isLinkedPowered() {
@@ -556,12 +569,14 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
         try {
             world.setBlockState(pos, state.withProperty(BlockRedstoneGate.POWERED, powered), 3);
             world.notifyNeighborsOfStateChange(pos, state.getBlock(), false);
-            // Dust sitting on the gate's top face is the one cell that can keep a stale power value
-            // through the generic neighbour pass, so give it a direct recalculation after the state
-            // change. The update cascades through the rest of the connected wire.
-            BlockPos above = pos.up();
-            if (world.isBlockLoaded(above)) {
-                world.neighborChanged(above, state.getBlock(), pos);
+            // Notify every side explicitly. Modded wires such as Project Red red alloy wire only
+            // recalculate from neighborChanged, and a stale powered wire would otherwise feed the
+            // gate back on after its own output drops.
+            for (EnumFacing facing : EnumFacing.values()) {
+                BlockPos neighbor = pos.offset(facing);
+                if (world.isBlockLoaded(neighbor)) {
+                    world.neighborChanged(neighbor, state.getBlock(), pos);
+                }
             }
             // Weapons Relay Key links fire on the rising edge of the gate output.
             if (powered) WeaponsBindings.onGatePowered(world, pos);
