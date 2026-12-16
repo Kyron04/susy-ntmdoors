@@ -39,6 +39,7 @@ public class ClientModels {
         }
         invisible(ModContent.KEYPAD);
         invisible(ModContent.KEYCARD_PROGRAMMER);
+        invisible(ModContent.KEYCARD_REVERSE_ENGINEERING_STATION);
 
         // Sweep the item registry rather than listing items by hand.
         for (Item item : Item.REGISTRY) {

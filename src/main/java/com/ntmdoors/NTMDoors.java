@@ -71,6 +71,7 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.KEYPAD));
             items.add(new ItemStack(ModContent.KEYCARD_SCANNER));
             items.add(new ItemStack(ModContent.KEYCARD_PROGRAMMER));
+            items.add(new ItemStack(ModContent.KEYCARD_REVERSE_ENGINEERING_STATION));
             items.add(new ItemStack(ModContent.SAFE));
             items.add(new ItemStack(ModContent.BIOMETRIC_SAFE));
             for (ItemRfidCard card : ModContent.RFID_CARDS) items.add(new ItemStack(card));

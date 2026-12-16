@@ -3,6 +3,10 @@ Minecraft 1.12.2 / Forge 14.23.5.2847
 
 1.0.96 Pre Release
 FEATURES
+- Added the Keycard Reverse Engineering Station placeholder: a placeable block using the Keycard
+  Programmer model and collision box in black, with the tooltip
+  `The main counter security option for bypassing security` and no GUI, inventory, recipe or
+  interaction logic yet.
 - Added the Shroud Tech Artificial Gateway as a 3x3x1 multiblock door. The central 1x2 doorway is
   open and the two injector assemblies lower when the door is right-clicked.
 - Added the gateway's client-side activation sequence: the ring energy fills, the injector cores

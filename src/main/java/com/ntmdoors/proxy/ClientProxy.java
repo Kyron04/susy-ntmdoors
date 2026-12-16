@@ -36,6 +36,7 @@ import com.ntmdoors.client.RenderDoorItem;
 import com.ntmdoors.client.RenderDoorKeypad;
 import com.ntmdoors.client.RenderEmancipationField;
 import com.ntmdoors.client.RenderKeycardProgrammer;
+import com.ntmdoors.client.RenderKeycardReverseEngineeringStation;
 import com.ntmdoors.client.RenderKeycardScanner;
 import com.ntmdoors.client.RenderMonitorDesk;
 import com.ntmdoors.door.DoorDecl;
@@ -50,6 +51,7 @@ import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
 import com.ntmdoors.tile.TileEntityKeycardProgrammer;
+import com.ntmdoors.tile.TileEntityKeycardReverseEngineeringStation;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
 import com.ntmdoors.tile.TileEntityMonitorDesk;
 import com.ntmdoors.tile.TileEntityMotionSensor;
@@ -98,6 +100,8 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityDoorKeypad.class, new RenderDoorKeypad());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityKeycardScanner.class, new RenderKeycardScanner());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityKeycardProgrammer.class, new RenderKeycardProgrammer());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityKeycardReverseEngineeringStation.class,
+                new RenderKeycardReverseEngineeringStation());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMotionSensor.class, new RenderMotionSensorArea());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityCompactCognitiveDampener.class,
                 new RenderCompactCognitiveDampenerArea());
@@ -368,6 +372,10 @@ public class ClientProxy extends CommonProxy {
         check(resources, RenderKeycardScanner.TEXTURE, "texture", "the keycard scanner");
         check(resources, RenderKeycardProgrammer.MODEL, "model", "the keycard programmer");
         check(resources, RenderKeycardProgrammer.TEXTURE, "texture", "the keycard programmer");
+        check(resources, RenderKeycardReverseEngineeringStation.MODEL, "model",
+                "the keycard reverse engineering station");
+        check(resources, RenderKeycardReverseEngineeringStation.TEXTURE, "texture",
+                "the keycard reverse engineering station");
     }
 
     private static void check(IResourceManager resources, @Nullable ResourceLocation location, String kind, String owner) {

@@ -10,6 +10,7 @@ import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockDoorKeypad;
 import com.ntmdoors.block.BlockEmancipationGrill;
 import com.ntmdoors.block.BlockKeycardProgrammer;
+import com.ntmdoors.block.BlockKeycardReverseEngineeringStation;
 import com.ntmdoors.block.BlockKeycardScanner;
 import com.ntmdoors.block.BlockMonitorDesk;
 import com.ntmdoors.block.BlockMonitorDesk2;
@@ -39,6 +40,7 @@ import com.ntmdoors.item.ItemBlockCognitiveDampener;
 import com.ntmdoors.item.ItemBlockCompactCognitiveDampener;
 import com.ntmdoors.item.ItemCognitiveRelayKey;
 import com.ntmdoors.item.ItemBlockKeycardProgrammer;
+import com.ntmdoors.item.ItemBlockKeycardReverseEngineeringStation;
 import com.ntmdoors.item.ItemBlockKeycardScanner;
 import com.ntmdoors.item.ItemBlockKeypad;
 import com.ntmdoors.item.ItemBlockRedstoneGate;
@@ -122,6 +124,9 @@ public class ModContent {
     public static final BlockDoorKeypad KEYPAD = new BlockDoorKeypad();
     public static final BlockKeycardScanner KEYCARD_SCANNER = new BlockKeycardScanner();
     public static final BlockKeycardProgrammer KEYCARD_PROGRAMMER = new BlockKeycardProgrammer();
+    /** Placeholder block using the Keycard Programmer model and collision; no logic yet. */
+    public static final BlockKeycardReverseEngineeringStation KEYCARD_REVERSE_ENGINEERING_STATION =
+            new BlockKeycardReverseEngineeringStation();
     public static final BlockSafe SAFE = new BlockSafe();
     public static final BlockBiometricSafe BIOMETRIC_SAFE = new BlockBiometricSafe();
     public static final BlockRedstoneGate REDSTONE_GATE = new BlockRedstoneGate();
@@ -510,6 +515,8 @@ public class ModContent {
         // Placeholder void threshold panels follow every existing block so saved numeric IDs stay put.
         e.getRegistry().register(VOID_DOOR);
         e.getRegistry().register(VOID_EXIT_DOOR);
+        // The Keycard Reverse Engineering Station placeholder follows every existing block.
+        e.getRegistry().register(KEYCARD_REVERSE_ENGINEERING_STATION);
     }
 
     @SubscribeEvent
@@ -663,6 +670,11 @@ public class ModContent {
                 .setRegistryName(VOID_EXIT_DOOR.getRegistryName()));
         // Newest themed RFID cards go last so every saved numeric item ID stays put.
         for (ItemRfidCard card : VOID_IDEA_CARDS) e.getRegistry().register(card);
+        // The Keycard Reverse Engineering Station item is newest, so it follows every saved item ID.
+        e.getRegistry().register(
+                new ItemBlockKeycardReverseEngineeringStation(KEYCARD_REVERSE_ENGINEERING_STATION)
+                        .setRegistryName(KEYCARD_REVERSE_ENGINEERING_STATION.getRegistryName())
+                        .setCreativeTab(NTMDoors.TAB));
     }
 
     /** Keeps existing worlds working after registry names moved. */

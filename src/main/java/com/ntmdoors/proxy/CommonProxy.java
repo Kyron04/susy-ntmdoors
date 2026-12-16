@@ -20,6 +20,7 @@ import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
 import com.ntmdoors.tile.TileEntityKeycardProgrammer;
+import com.ntmdoors.tile.TileEntityKeycardReverseEngineeringStation;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
 import com.ntmdoors.tile.TileEntityMonitorDesk;
 import com.ntmdoors.tile.TileEntityMotionSensor;
@@ -67,6 +68,9 @@ public class CommonProxy {
         registerTileEntity(TileEntityEmancipationGrill.class, "emancipation_grill");
         // Appended after the existing tile entities so saved registry data keeps its order.
         registerTileEntity(TileEntityCompactCognitiveDampener.class, "compact_cognitive_dampener");
+        // Placeholder station tile entity follows every older entry for the same reason.
+        registerTileEntity(TileEntityKeycardReverseEngineeringStation.class,
+                "keycard_reverse_engineering_station");
         // Read the OBJ group bounds used by moving collision boxes now, so the first collision
         // query on a door never has to touch the filesystem.
         for (DoorDecl d : DoorDecls.ALL) d.prepareGeometry();
