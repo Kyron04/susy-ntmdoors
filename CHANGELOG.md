@@ -5,7 +5,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847
 FEATURES
 - Added the Keycard Reverse Engineering Station placeholder: a placeable block using the Keycard
   Programmer model and collision box in black, without the two front buttons and with a black
-  screen showing green terminal code. It carries the tooltip
+  screen showing a green Closedsecurity public relations message. It carries the tooltip
   `The main counter security option for bypassing security` and no GUI, inventory, recipe or
   interaction logic yet.
 - Added the Shroud Tech Artificial Gateway as a 3x3x1 multiblock door. The central 1x2 doorway is

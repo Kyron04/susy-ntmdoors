@@ -18,5 +18,5 @@ The generated files are:
 - `src/main/resources/assets/ntmdoors/textures/items/keycard_reverse_engineering_station.png`
 
 The placed block reuses `keycard_programmer.obj`. `RenderKeycardReverseEngineeringStation` skips
-its `Buttons` group and draws the green code screen over the recessed glass. The item model uses
+its `Buttons` group and draws the green message screen over the recessed glass. The item model uses
 `assets/ntmdoors/models/item/keycard_programmer_base.json`.

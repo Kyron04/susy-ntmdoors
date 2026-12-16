@@ -190,7 +190,7 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 * Keycard Reverse Engineering Station (`ntmdoors:keycard_reverse_engineering_station`): a
   placeholder desk console that reuses the Keycard Programmer model and collision box in black,
   without the programmer's two front buttons, front label or lit indicator. Its recessed screen
-  shows glowing green code on black with a blinking terminal cursor. It carries the tooltip
+  shows a glowing green Closedsecurity public relations message on black. It carries the tooltip
   `The main counter security option for bypassing security` and has no GUI, inventory, recipe or
   interaction logic yet.
 * KYN's Keycard (`ntmdoors:kyn_keycard`): a purple-named themed Creative Keycard with the tooltip

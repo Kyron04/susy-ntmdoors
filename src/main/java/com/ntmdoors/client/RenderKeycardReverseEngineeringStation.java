@@ -22,7 +22,7 @@ import org.lwjgl.opengl.GL11;
 /**
  * Renders the Keycard Reverse Engineering Station placeholder with the Keycard Programmer's
  * console model in black. The two programmer buttons, front label and lit indicator pass are
- * omitted; the recessed screen is black with glowing green code.
+ * omitted; the recessed screen is black with a glowing green message.
  */
 @SideOnly(Side.CLIENT)
 public class RenderKeycardReverseEngineeringStation
@@ -37,31 +37,29 @@ public class RenderKeycardReverseEngineeringStation
             "Skirt", "Body", "Screen", "Trim", "Slit", "Vents", "HandPanel", "Light", "HandLight"
     };
 
-    private static final String[] CODE_LINES = {
-            "#include <card.h>",
-            "int bypass(card_t *c) {",
-            "  uint8_t key[16];",
-            "  dump(c, key);",
-            "  if (!verify(c, key))",
-            "    return -1;",
-            "  inject(c, key);",
-            "  return unlock(c);",
-            "}"
+    /** Message shown on the screen, wrapped to fit the glass. */
+    private static final String[] MESSAGE_LINES = {
+            "Goog and Blob do not",
+            "approve of the unethical",
+            "theft, and redistribution",
+            "of private keys",
+            "",
+            "Sincerely  Googa, and",
+            "Bloby, Closedsecurity",
+            "public relations office"
     };
-    private static final String STATUS_LINE = "> ACCESS GRANTED";
     private static final int TEXT_GREEN = 0xFF38FF6A;
 
-    private static final float TEXT_SCALE = 0.0025F;
+    private static final float TEXT_SCALE = 0.0024F;
     private static final float SCREEN_BACKING_LIFT = 0.002F;
     private static final float SCREEN_TEXT_LIFT = 0.003F;
     /** Backing quad in text pixels, covering the recessed glass while leaving the bevel visible. */
-    private static final float BACKING_HALF_WIDTH = 73.6F;
-    private static final float BACKING_HALF_HEIGHT = 48.3F;
-    private static final int TEXT_LEFT = -66;
-    private static final int TEXT_TOP = -44;
-    private static final int LINE_HEIGHT = 9;
-    private static final float TEXT_MAX_WIDTH = 132F;
-    private static final long CURSOR_BLINK_TICKS = 10L;
+    private static final float BACKING_HALF_WIDTH = 76.8F;
+    private static final float BACKING_HALF_HEIGHT = 50.4F;
+    private static final int TEXT_LEFT = -68;
+    private static final int TEXT_TOP = -38;
+    private static final int LINE_HEIGHT = 10;
+    private static final float TEXT_MAX_WIDTH = 136F;
 
     @Override
     protected void renderDevice(TileEntityKeycardReverseEngineeringStation te, double x, double y,
@@ -81,13 +79,13 @@ public class RenderKeycardReverseEngineeringStation
         bindTexture(TEXTURE);
         for (String group : GROUPS) model.draw(group);
 
-        // The code screen is a light source, matching the programmer's fullbright screen text.
+        // The message screen is a light source, matching the programmer's fullbright screen text.
         float brightnessX = OpenGlHelper.lastBrightnessX;
         float brightnessY = OpenGlHelper.lastBrightnessY;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
         boolean lit = GL11.glIsEnabled(GL11.GL_LIGHTING);
         GlStateManager.disableLighting();
-        drawScreen(te.getWorld().getTotalWorldTime());
+        drawScreen();
         if (lit) GlStateManager.enableLighting();
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, brightnessX, brightnessY);
 
@@ -95,10 +93,10 @@ public class RenderKeycardReverseEngineeringStation
     }
 
     /**
-     * Draws the black screen backing and green terminal text on the sloped glass. The transform
-     * matches the programmer's screen text so the two blocks keep the same screen plane.
+     * Draws the black screen backing and green message on the sloped glass. The transform matches
+     * the programmer's screen text so the two blocks keep the same screen plane.
      */
-    private static void drawScreen(long worldTime) {
+    private static void drawScreen() {
         GlStateManager.pushMatrix();
         applyScreenPlane(SCREEN_BACKING_LIFT);
         drawBacking();
@@ -108,14 +106,8 @@ public class RenderKeycardReverseEngineeringStation
         applyScreenPlane(SCREEN_TEXT_LIFT);
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         GlStateManager.color(1F, 1F, 1F, 1F);
-        for (int i = 0; i < CODE_LINES.length; i++) {
-            drawLine(font, CODE_LINES[i], TEXT_TOP + i * LINE_HEIGHT);
-        }
-        int statusY = TEXT_TOP + CODE_LINES.length * LINE_HEIGHT;
-        drawLine(font, STATUS_LINE, statusY);
-        if ((worldTime / CURSOR_BLINK_TICKS) % 2L == 0L) {
-            int cursorX = TEXT_LEFT + font.getStringWidth(STATUS_LINE) + 1;
-            font.drawString("_", cursorX, statusY, TEXT_GREEN);
+        for (int i = 0; i < MESSAGE_LINES.length; i++) {
+            drawLine(font, MESSAGE_LINES[i], TEXT_TOP + i * LINE_HEIGHT);
         }
         GlStateManager.color(1F, 1F, 1F, 1F);
         GlStateManager.popMatrix();
@@ -146,6 +138,7 @@ public class RenderKeycardReverseEngineeringStation
 
     /** Draws one left-aligned line, shrinking it only if it would overflow the glass. */
     private static void drawLine(FontRenderer font, String text, int y) {
+        if (text.isEmpty()) return;
         int width = font.getStringWidth(text);
         float scale = width > TEXT_MAX_WIDTH ? TEXT_MAX_WIDTH / width : 1F;
         GlStateManager.pushMatrix();
