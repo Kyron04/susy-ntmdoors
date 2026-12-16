@@ -746,8 +746,10 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   Sneak + right-click a device with assigned private keys (Keycard Scanner, Motion Sensor,
   Cognitive Dampener including the compact plate, or Emancipation Grill) to start a 30-second
   extraction. The key leaves the inventory for the duration, the action bar counts down the
-  remaining seconds, and the player must stay within 6 blocks of the device. When the timer
-  finishes the key returns with a copy of every private key assigned to the device. Moving out of
+  remaining seconds, and the player must stay within 6 blocks of the device. A button click plays
+  on start, the Keycard Programmer backup loop plays throughout the countdown, and the success
+  chime plays on completion (the cancel chime plays if interrupted). When the timer finishes the
+  key returns with a copy of every private key assigned to the device. Moving out of
   range, losing the device, dying or logging out cancels the extraction and returns the key
   unchanged. Extracted keys can be copied onto cards with the Keycard Programmer and stored in a
   Keycard Holder.

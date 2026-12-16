@@ -34,6 +34,7 @@ import com.ntmdoors.client.StasisSkyRenderer;
 import com.ntmdoors.client.RenderDoor;
 import com.ntmdoors.client.RenderDoorItem;
 import com.ntmdoors.client.RenderDoorKeypad;
+import com.ntmdoors.client.ExtractionLoopSound;
 import com.ntmdoors.client.RenderEmancipationField;
 import com.ntmdoors.client.RenderKeycardProgrammer;
 import com.ntmdoors.client.RenderKeycardReverseEngineeringStation;
@@ -58,6 +59,7 @@ import com.ntmdoors.tile.TileEntityMotionSensor;
 import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.item.ItemStack;
@@ -71,11 +73,15 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class ClientProxy extends CommonProxy {
 
     private final StasisSkyRenderer stasisSkyRenderer = new StasisSkyRenderer();
+    private final Map<UUID, ExtractionLoopSound> extractionLoops = new HashMap<>();
 
     @Override
     public IRenderHandler getStasisSkyRenderer() {
@@ -91,6 +97,33 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void revealStasisFade() {
         Minecraft.getMinecraft().addScheduledTask(GuiStasisFade::reveal);
+    }
+
+    @Override
+    public void startExtractionLoop(UUID owner, BlockPos pos) {
+        if (owner == null || pos == null) return;
+        Minecraft.getMinecraft().addScheduledTask(() -> {
+            stopExtractionLoopNow(owner);
+            SoundHandler handler = Minecraft.getMinecraft().getSoundHandler();
+            if (handler == null) return;
+            ExtractionLoopSound loop = new ExtractionLoopSound(pos);
+            extractionLoops.put(owner, loop);
+            handler.playSound(loop);
+        });
+    }
+
+    @Override
+    public void stopExtractionLoop(UUID owner) {
+        if (owner == null) return;
+        Minecraft.getMinecraft().addScheduledTask(() -> stopExtractionLoopNow(owner));
+    }
+
+    private void stopExtractionLoopNow(UUID owner) {
+        ExtractionLoopSound loop = extractionLoops.remove(owner);
+        if (loop == null) return;
+        loop.stop();
+        SoundHandler handler = Minecraft.getMinecraft().getSoundHandler();
+        if (handler != null) handler.stopSound(loop);
     }
 
     @Override

@@ -45,6 +45,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
 import java.util.List;
+import java.util.UUID;
 
 public class CommonProxy {
 
@@ -218,6 +219,14 @@ public class CommonProxy {
 
     /** Client only: reveal the destination after the teleport finishes. */
     public void revealStasisFade() {
+    }
+
+    /** Client only: start the repeating backup-progress loop for one extraction owner. */
+    public void startExtractionLoop(UUID owner, BlockPos pos) {
+    }
+
+    /** Client only: stop the extraction loop for one extraction owner. */
+    public void stopExtractionLoop(UUID owner) {
     }
 
     /** Client only: the custom black-and-streak sky used by the Stasis dimension. */

@@ -2,31 +2,38 @@
 package com.ntmdoors.item;
 
 import com.ntmdoors.block.BlockEmancipationGrill;
+import com.ntmdoors.network.MessageExtractionLoop;
+import com.ntmdoors.network.ModNetwork;
 import com.ntmdoors.tile.AssignedKeyDevice;
 import com.ntmdoors.util.ExtractionKeyData;
 import com.ntmdoors.util.HeldItems;
+import com.ntmdoors.util.ModSounds;
 import com.ntmdoors.util.Names;
 import com.ntmdoors.util.PrivateKeys;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Extraction Relay Key. Sneak right-clicking a device that has assigned private keys removes this
@@ -38,6 +45,9 @@ import java.util.List;
  * Relay Key picker and cannot generate a key of its own.
  */
 public class ItemExtractionRelayKey extends ItemRelayKey {
+
+    private static final float SOUND_VOLUME = 0.8F;
+    private static final double LOOP_AUDIO_RANGE = 32.0D;
 
     public ItemExtractionRelayKey() {
         super("extraction_relay_key");
@@ -112,6 +122,8 @@ public class ItemExtractionRelayKey extends ItemRelayKey {
         ExtractionKeyData.start(player, world.provider.getDimension(), target.core,
                 pos.toImmutable(), key, keys);
         HeldItems.sync(player);
+        world.playSound(null, pos, ModSounds.BUTTON9, SoundCategory.BLOCKS, SOUND_VOLUME, 1F);
+        broadcastLoop(world, true, pos, player.getUniqueID(), null);
         player.sendStatusMessage(new TextComponentTranslation("ntmdoors.msg.extraction_progress",
                 ExtractionKeyData.DURATION_TICKS / 20), true);
         return EnumActionResult.SUCCESS;
@@ -141,6 +153,9 @@ public class ItemExtractionRelayKey extends ItemRelayKey {
         session.ticksRemaining--;
         if (session.ticksRemaining <= 0) {
             ExtractionKeyData.clear(player);
+            broadcastLoop(world, false, session.anchor, player.getUniqueID(), player);
+            world.playSound(null, session.anchor, ModSounds.SCANNER_BUTTON3, SoundCategory.BLOCKS,
+                    SOUND_VOLUME, 1F);
             ItemStack key = session.key.copy();
             for (PrivateKeys.Key extracted : session.extractedKeys) {
                 PrivateKeys.add(key, extracted.name, extracted.serial);
@@ -173,9 +188,26 @@ public class ItemExtractionRelayKey extends ItemRelayKey {
         ExtractionKeyData.Session session = ExtractionKeyData.get(player);
         if (session == null) return;
         ExtractionKeyData.clear(player);
+        broadcastLoop(player.world, false, session.anchor, player.getUniqueID(), player);
+        if (messageKey != null) {
+            player.world.playSound(null, session.anchor, ModSounds.SCANNER_BUTTON8,
+                    SoundCategory.BLOCKS, SOUND_VOLUME, 1F);
+        }
         giveKey(player, session.key.copy(), sync);
         if (messageKey != null) {
             player.sendStatusMessage(new TextComponentTranslation(messageKey), true);
+        }
+    }
+
+    private static void broadcastLoop(World world, boolean start, BlockPos pos, UUID owner,
+                                      @Nullable EntityPlayer direct) {
+        if (world == null || world.isRemote || pos == null || owner == null) return;
+        MessageExtractionLoop message = new MessageExtractionLoop(start, owner, pos);
+        ModNetwork.INSTANCE.sendToAllAround(message, new NetworkRegistry.TargetPoint(
+                world.provider.getDimension(), pos.getX() + 0.5D, pos.getY() + 0.5D,
+                pos.getZ() + 0.5D, LOOP_AUDIO_RANGE));
+        if (!start && direct instanceof EntityPlayerMP) {
+            ModNetwork.INSTANCE.sendTo(message, (EntityPlayerMP) direct);
         }
     }
 

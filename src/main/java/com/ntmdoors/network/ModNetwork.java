@@ -114,6 +114,8 @@ public final class ModNetwork {
                 MessageDampenerArea.class, 50, Side.SERVER);
         INSTANCE.registerMessage(MessageStasisFade.Handler.class,
                 MessageStasisFade.class, 51, Side.CLIENT);
+        INSTANCE.registerMessage(MessageExtractionLoop.Handler.class,
+                MessageExtractionLoop.class, 52, Side.CLIENT);
     }
 
     private ModNetwork() {

@@ -9,6 +9,9 @@ FEATURES
   countdown; the player must stay within 6 blocks, after which the key returns carrying the
   device's private-key NBT. Empty devices refuse, and leaving range or losing the device returns
   the key unchanged. Logging out, death and duplicate active jobs are handled safely.
+- The Extraction Relay Key now plays the existing button click on start, the Keycard Programmer
+  backup bell loop throughout the countdown, the success chime on completion and the cancel chime
+  when interrupted.
 - Added the Keycard Reverse Engineering Station placeholder: a placeable block using the Keycard
   Programmer model and collision box in black, without the two front buttons and with a black
   screen showing a green Closedsecurity public relations message. It carries the tooltip
