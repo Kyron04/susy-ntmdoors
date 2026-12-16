@@ -35,9 +35,13 @@ HL Blocks assets.
 - KYN's Keycard subclass, model wiring and tooltip; it reuses the Creative Keycard logic. The
   16x16 sprite was supplied by the repository owner.
 - The Keycard Reverse Engineering Station placeholder: block, item, tooltip, tile entity, renderer
-  including its buttonless body and green message screen, model/item wiring and registration, plus its
-  dark and icon textures derived deterministically from the Keycard Programmer textures by
+  including its buttonless body and green message screen, model/item wiring and registration, plus
+  its dark and icon textures derived deterministically from the Keycard Programmer textures by
   `source-art/keycard-reverse-engineering-station/generate_textures.ps1`.
+- The Extraction Relay Key: item, tooltip, Undefined Relay Key picker exclusion, 30-second
+  player-bound extraction timer, 6-block range check, cancellation and key return, and extraction
+  support on the scanner, motion sensor, cognitive dampeners and emancipation grill. The 16x16
+  sprite was supplied by the repository owner.
 - Security and device fixes: the closed-door interaction guard, the Cognitive Dampener cursor and
   option-list scrolling fixes, the Cleanroom `ResourceLocation` access fix, and the Breaker Relay
   Key ownership and reach checks.
@@ -60,8 +64,8 @@ HL Blocks assets.
 
 - No textures, models, sounds or other media were produced with a generative image model. The
   Emancipation Grill warning/mode sign sprites, the Aperture Science Keycard sprite, KYN's Keycard
-  sprite, the Chaos status icon, the Amnestic Pills sprite and the Amnestisised status icon were
-  supplied by the repository owner. The Emancipation Grill field/wisp textures,
+  sprite, the Chaos status icon, the Amnestic Pills sprite, the Amnestisised status icon and the
+  Extraction Relay Key sprite were supplied by the repository owner. The Emancipation Grill field/wisp textures,
   Motion Sensor textures and Cognitive Dampener textures are deterministic procedural outputs from
   project scripts
   (`source-art/emancipation-grill/tools/FieldTextureGenerator.java`,

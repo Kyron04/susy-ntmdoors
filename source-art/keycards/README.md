@@ -18,3 +18,7 @@ The runtime copy is
 `idea_keycard.png` is the supplied 16x16 source sprite for the IDEA Keycard.
 The runtime copy is
 `src/main/resources/assets/ntmdoors/textures/items/idea_keycard.png`.
+
+`extraction_relay_key.png` is the supplied 16x16 source sprite for the
+Extraction Relay Key. The runtime copy is
+`src/main/resources/assets/ntmdoors/textures/items/extraction_relay_key.png`.

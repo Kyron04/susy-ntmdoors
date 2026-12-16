@@ -27,7 +27,8 @@ import java.util.List;
  * ]
  * </pre>
  *
- * <p>A Relay Key holds exactly one entry and can never be reset. Cards may hold any number.</p>
+ * <p>A regular Relay Key holds exactly one generated entry and can never be reset. The Extraction
+ * Relay Key can receive multiple entries copied from a device. Cards may hold any number.</p>
  */
 public final class PrivateKeys {
 

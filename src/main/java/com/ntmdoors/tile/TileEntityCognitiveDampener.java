@@ -60,7 +60,8 @@ import java.util.UUID;
  * dampeners in one chunk cannot stack the effects or repeat the entry feedback. The placer owns
  * the dampener and is the only player, besides the Creative Keycard, who can open its console.</p>
  */
-public class TileEntityCognitiveDampener extends TileEntitySynced implements ITickable {
+public class TileEntityCognitiveDampener extends TileEntitySynced
+        implements ITickable, AssignedKeyDevice {
 
     public static final int EFFECT_BLINDNESS = 0;
     public static final int EFFECT_SLOWNESS = 1;

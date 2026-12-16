@@ -740,6 +740,17 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   Undefined Relay Key picker. Right-click a Compact Cognitive Dampener with it to toggle the
   reddish-orange bound-area projection. Right-click a regular Cognitive Dampener, or shift +
   right-click a compact one, to configure its console and bound area for its owner.
+* Extraction Relay Key (`ntmdoors:extraction_relay_key`): a dark red relay key with the tooltip
+  `Extractions the private key data of devices with assigned keys, will not work on empty devices`.
+  It is not offered by the Undefined Relay Key picker and cannot create its own key.
+  Sneak + right-click a device with assigned private keys (Keycard Scanner, Motion Sensor,
+  Cognitive Dampener including the compact plate, or Emancipation Grill) to start a 30-second
+  extraction. The key leaves the inventory for the duration, the action bar counts down the
+  remaining seconds, and the player must stay within 6 blocks of the device. When the timer
+  finishes the key returns with a copy of every private key assigned to the device. Moving out of
+  range, losing the device, dying or logging out cancels the extraction and returns the key
+  unchanged. Extracted keys can be copied onto cards with the Keycard Programmer and stored in a
+  Keycard Holder.
 * Motion Relay Key (`ntmdoors:motion_relay_key`) and Terminal Relay Key
   (`ntmdoors:terminal_relay_key`): blue and orange/grey relay keys. The Motion Relay Key opens a
   Motion Sensor's console, where page three defines the 5x5x5 area it watches; sneak +

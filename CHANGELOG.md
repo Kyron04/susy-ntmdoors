@@ -3,6 +3,12 @@ Minecraft 1.12.2 / Forge 14.23.5.2847
 
 1.0.96 Pre Release
 FEATURES
+- Added the Extraction Relay Key using the supplied 16x16 sprite. It is not listed by the
+  Undefined Relay Key picker. Sneak right-clicking a Keycard Scanner, Motion Sensor, Cognitive
+  Dampener or Emancipation Grill with assigned private keys removes the key for a 30-second
+  countdown; the player must stay within 6 blocks, after which the key returns carrying the
+  device's private-key NBT. Empty devices refuse, and leaving range or losing the device returns
+  the key unchanged. Logging out, death and duplicate active jobs are handled safely.
 - Added the Keycard Reverse Engineering Station placeholder: a placeable block using the Keycard
   Programmer model and collision box in black, without the two front buttons and with a black
   screen showing a green Closedsecurity public relations message. It carries the tooltip

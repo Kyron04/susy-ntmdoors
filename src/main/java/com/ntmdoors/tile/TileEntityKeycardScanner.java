@@ -44,7 +44,8 @@ import java.util.UUID;
  * recorded on each door, so destroying the scanner leaves the doors bound; a replacement scanner
  * placed in the same spot adopts them again on its first tick.</p>
  */
-public class TileEntityKeycardScanner extends TileEntitySynced implements ITickable, RedstoneBindingHost {
+public class TileEntityKeycardScanner extends TileEntitySynced
+        implements ITickable, RedstoneBindingHost, AssignedKeyDevice {
 
     public enum State {
         IDLE, BINDING, SCANNING, GRANTED, DENIED, SYNCED

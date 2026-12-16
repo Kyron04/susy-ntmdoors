@@ -45,7 +45,8 @@ import java.util.UUID;
  * blocks from the surface outward. The centre cell is the sensor itself and always keeps at least
  * depth one when an area is bound.</p>
  */
-public class TileEntityMotionSensor extends TileEntitySynced implements ITickable, RedstoneBindingHost {
+public class TileEntityMotionSensor extends TileEntitySynced
+        implements ITickable, RedstoneBindingHost, AssignedKeyDevice {
 
     /** Four scans per second is enough for a light and keeps the inventory checks cheap. */
     private static final int SCAN_INTERVAL = 10;

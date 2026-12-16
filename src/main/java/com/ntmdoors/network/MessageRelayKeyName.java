@@ -2,6 +2,7 @@
 package com.ntmdoors.network;
 
 import com.ntmdoors.item.ItemBiometricRelayKey;
+import com.ntmdoors.item.ItemExtractionRelayKey;
 import com.ntmdoors.item.ItemRelayKey;
 import com.ntmdoors.util.HeldItems;
 import com.ntmdoors.util.ModSounds;
@@ -63,6 +64,8 @@ public class MessageRelayKeyName implements IMessage {
             if (stack.isEmpty() || !(stack.getItem() instanceof ItemRelayKey)) return;
             // The biometric key collects data instead of generating a key; it never opens this screen.
             if (stack.getItem() instanceof ItemBiometricRelayKey) return;
+            // The extraction key only receives keys from a device, never from the naming screen.
+            if (stack.getItem() instanceof ItemExtractionRelayKey) return;
             if (!PrivateKeys.isBlank(stack)) return;
 
             String name = PrivateKeys.sanitiseName(message.name);

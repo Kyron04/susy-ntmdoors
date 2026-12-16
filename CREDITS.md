@@ -66,7 +66,7 @@ the audit note.
   variants) and the Bank Vault Door models and textures. Their shared door
   movement sounds are HBM-derived; `door_latch.ogg` is project-supplied.
 - The Shroud Gateway's generated portal hum and bass-drop clips.
-- The supplied Void Keycard and IDEA Keycard sprites.
+- The supplied Void Keycard, IDEA Keycard and Extraction Relay Key sprites.
 - Keycards, biometric identity cards, keycard scanners, keycard programmers,
   keypads and the keypad model, safes, monitors and terminals, motion sensors,
   Redstone Gates, relay keys, the Emancipation Grill, the Security Shroud, the

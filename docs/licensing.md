@@ -183,6 +183,7 @@ GPL-3.0-only to the extent the owner holds the rights:
 - Void Keycard sprite.
 - IDEA Keycard sprite.
 - Cognitive Relay Key sprite.
+- Extraction Relay Key sprite.
 - `door_latch.ogg`.
 - Monitor wallpapers.
 - Office-door models and textures (original recreations, not extracted game

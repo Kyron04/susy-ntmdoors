@@ -54,6 +54,7 @@ import com.ntmdoors.item.ItemDocumentsFolder;
 import com.ntmdoors.item.ItemDoorBlock;
 import com.ntmdoors.item.ItemEmancipationGrill;
 import com.ntmdoors.item.ItemEmancipationRelayKey;
+import com.ntmdoors.item.ItemExtractionRelayKey;
 import com.ntmdoors.item.ItemKeycardHolder;
 import com.ntmdoors.item.ItemKynKeycard;
 import com.ntmdoors.item.ItemMonitorDesk;
@@ -345,6 +346,8 @@ public class ModContent {
             new ItemEmancipationRelayKey();
     /** Cognitive Relay Key; configures dampeners and toggles the compact projection. */
     public static final ItemCognitiveRelayKey COGNITIVE_RELAY_KEY = new ItemCognitiveRelayKey();
+    /** Copies assigned private keys out of a device after a 30-second extraction timer. */
+    public static final ItemExtractionRelayKey EXTRACTION_RELAY_KEY = new ItemExtractionRelayKey();
     /** Orange and grey key that binds devices to a Security Terminal net. */
     public static final ItemTerminalRelayKey TERMINAL_RELAY_KEY = new ItemTerminalRelayKey();
     /** Black and red USB key that carries terminal backup data. */
@@ -675,6 +678,8 @@ public class ModContent {
                 new ItemBlockKeycardReverseEngineeringStation(KEYCARD_REVERSE_ENGINEERING_STATION)
                         .setRegistryName(KEYCARD_REVERSE_ENGINEERING_STATION.getRegistryName())
                         .setCreativeTab(NTMDoors.TAB));
+        // The Extraction Relay Key is newest, so it takes the next free numeric item ID.
+        e.getRegistry().register(EXTRACTION_RELAY_KEY);
     }
 
     /** Keeps existing worlds working after registry names moved. */

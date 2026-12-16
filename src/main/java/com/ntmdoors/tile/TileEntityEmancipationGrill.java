@@ -68,7 +68,8 @@ import java.util.UUID;
  * Players, Detect Hostile Mobs and Detect Neutral Mobs toggles decide which living entity categories
  * the field acts on. Ownership alone does not grant passage.</p>
  */
-public class TileEntityEmancipationGrill extends TileEntitySynced implements ITickable, RedstoneBindingHost {
+public class TileEntityEmancipationGrill extends TileEntitySynced
+        implements ITickable, RedstoneBindingHost, AssignedKeyDevice {
 
     /** How an enabled field treats players and their inventories. */
     public enum FieldMode {
