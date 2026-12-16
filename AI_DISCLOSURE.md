@@ -34,9 +34,9 @@ HL Blocks assets.
   supplied by the repository owner.
 - KYN's Keycard subclass, model wiring and tooltip; it reuses the Creative Keycard logic. The
   16x16 sprite was supplied by the repository owner.
-- The Keycard Reverse Engineering Station placeholder: block, item, tooltip, tile entity, renderer,
-  model/item wiring and registration, plus its dark textures derived deterministically from the
-  Keycard Programmer textures by
+- The Keycard Reverse Engineering Station placeholder: block, item, tooltip, tile entity, renderer
+  including its buttonless body and green code screen, model/item wiring and registration, plus its
+  dark and icon textures derived deterministically from the Keycard Programmer textures by
   `source-art/keycard-reverse-engineering-station/generate_textures.ps1`.
 - Security and device fixes: the closed-door interaction guard, the Cognitive Dampener cursor and
   option-list scrolling fixes, the Cleanroom `ResourceLocation` access fix, and the Breaker Relay

@@ -189,9 +189,10 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   16x16 icon derived from the model.
 * Keycard Reverse Engineering Station (`ntmdoors:keycard_reverse_engineering_station`): a
   placeholder desk console that reuses the Keycard Programmer model and collision box in black,
-  with no screen text, front label or lit indicator. It carries the tooltip `The main counter
-  security option for bypassing security` and has no GUI, inventory, recipe or interaction logic
-  yet.
+  without the programmer's two front buttons, front label or lit indicator. Its recessed screen
+  shows glowing green code on black with a blinking terminal cursor. It carries the tooltip
+  `The main counter security option for bypassing security` and has no GUI, inventory, recipe or
+  interaction logic yet.
 * KYN's Keycard (`ntmdoors:kyn_keycard`): a purple-named themed Creative Keycard with the tooltip
   `Your favorite security propagandist`. It uses the Creative Keycard's bypass, console and viewer
   logic one-to-one.
@@ -907,8 +908,8 @@ and crafting components use flat 16x16 icons under `textures/items/` (`screwdriv
 `<colour>_rfid_card.png`, plus the themed, biometric, UAC, key and component sprites beside them).
 The Documents Folder uses a compact 3D item model, the keycard programmer has a flat 16x16 icon
 derived from its model, the Keycard Reverse Engineering Station reuses the programmer model with a
-darkened 16x16 icon, and the keycard scanner uses a flat 16x16 icon while its placed block is a 3D
-model.
+black buttonless 16x16 icon showing a green code screen, and the keycard scanner uses a flat 16x16
+icon while its placed block is a 3D model.
 
 | door | animated OBJ groups | notes |
 |---|---|---|
