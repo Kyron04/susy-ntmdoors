@@ -254,8 +254,9 @@ public class ItemExtractionRelayKey extends ItemRelayKey {
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip,
                                ITooltipFlag flag) {
         Names.addDescription(tooltip,
-                "Extractions the private key data of devices with assigned keys, "
-                        + "will not work on empty devices");
+                "Extracts the private key data of devices",
+                "with assigned keys. Will not work on",
+                "empty devices.");
         PrivateKeys.addTooltip(tooltip, stack);
     }
 
