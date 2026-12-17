@@ -48,8 +48,8 @@ HL Blocks assets.
 - Security and device fixes: the closed-door interaction guard, the Cognitive Dampener cursor and
   option-list scrolling fixes, the Cleanroom `ResourceLocation` access fix, and the Breaker Relay
   Key ownership and reach checks.
-- Repository formatting standards, asset-reference validation, housekeeping, release
-  documentation, and the GPL-3.0 relicense and credits audit.
+- Repository formatting standards, asset-reference validation, housekeeping, repository audit
+  and dead-code cleanup, release documentation, and the GPL-3.0 relicense and credits audit.
 
 ### Not AI-assisted
 

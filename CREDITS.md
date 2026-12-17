@@ -63,14 +63,17 @@ the audit note.
 ### Original to NTM Doors
 
 - The Test Door, Blast Shutter, Office Doors (including the double and 3x3
-  variants) and the Bank Vault Door models and textures. Their shared door
-  movement sounds are HBM-derived; `door_latch.ogg` is project-supplied.
+  variants), Bank Vault Door and Shroud Tech Artificial Gateway models and
+  textures. Their shared door movement sounds are HBM-derived; `door_latch.ogg`
+  is project-supplied.
 - The Shroud Gateway's generated portal hum and bass-drop clips.
-- The supplied Void Keycard, IDEA Keycard and Extraction Relay Key sprites.
+- The supplied Void Keycard, IDEA Keycard, Cognitive Relay Key and Extraction
+  Relay Key sprites.
 - Keycards, biometric identity cards, keycard scanners, keycard programmers,
-  keypads and the keypad model, safes, monitors and terminals, motion sensors,
-  Redstone Gates, relay keys, the Emancipation Grill, the Security Shroud, the
-  Thermite Charge, the Documents Folder and the Notepad.
+  the Keycard Reverse Engineering Station, keypads and the keypad model,
+  safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,
+  the Emancipation Grill, the Security Shroud, the Thermite Charge, the
+  Documents Folder and the Notepad.
 - The keycard, scanner, biometric, keypad, safe, monitor and security logic.
 - The screwdriver's door-binding logic and keypad integration.
 - The concrete integration code, HL Blocks integration code and all other code

@@ -4,7 +4,7 @@ This document records the repository's licensing position, the ported and
 original content, and the third-party assets that are not covered by the
 project's GPL-3.0-only grant.
 
-Audit date: 2026-12-09.
+Audit date: 2026-12-17.
 
 ## Project license
 
@@ -37,7 +37,7 @@ be identified and the license clarified.
 
 | Component | License | Source | Notes |
 |---|---|---|---|
-| NTM Doors original code and original assets | GPL-3.0-only | This repository | Includes the keycard, scanner, biometric, keypad, safe, monitor, motion-sensor, Emancipation Grill and Security Shroud systems. |
+| NTM Doors original code and original assets | GPL-3.0-only | This repository | Includes the keycard, scanner, biometric, keypad, safe, monitor, motion-sensor, Emancipation Grill, Keycard Reverse Engineering Station and Security Shroud systems. |
 | HBM's Nuclear Tech Mod material | GPL-3.0 | https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT | HBM's `LICENSE` file is GPL-3.0; its README says LGPL-3.0. The stricter GPL-3.0 is applied here. |
 | NTM CE material | GPL-3.0 | https://github.com/Warfactory-Official/Hbm-s-Nuclear-Tech-CE | NTM CE's `LICENSE` file is GPL-3.0; its README says GPL-3.0 / LGPL-3.0. The stricter GPL-3.0 is applied here. |
 | HL Blocks assets | LGPL-3.0 | Neorussia's HL Blocks project | Compatible with the GPL-3.0 combined work. Text in `LICENSES/LGPL-3.0.txt`. |
@@ -75,13 +75,14 @@ Neorussia ported that family into NTM Doors.
 
 ### Original NTM Doors
 
-The Test Door, Blast Shutter, Office Doors and Bank Vault Door models and
-textures are original. Their shared door movement sounds are HBM-derived;
-`door_latch.ogg` is project-supplied. The keycard,
-biometric, scanner, keypad, safe, monitor, motion-sensor, Redstone Gate, relay
-key, Emancipation Grill, Security Shroud, Thermite Charge, Documents Folder and
-Notepad systems are original NTM Doors work, including their assets and logic.
-The keypad model is original.
+The Test Door, Blast Shutter, Office Doors, Bank Vault Door and Shroud Tech
+Artificial Gateway models and textures are original. Their shared door
+movement sounds are HBM-derived; `door_latch.ogg` is project-supplied. The
+keycard, biometric, scanner, keypad, safe, monitor, motion-sensor, Redstone
+Gate, relay key, Emancipation Grill, Keycard Reverse Engineering Station,
+Security Shroud, Thermite Charge, Documents Folder and Notepad systems are
+original NTM Doors work, including their assets and logic. The keypad model is
+original.
 
 ## Third-party assets
 
@@ -174,6 +175,8 @@ GPL-3.0-only to the extent the owner holds the rights:
 - Emancipation Grill warning label and mode sign sprites.
 - Security Shroud Blockbench sources, textures and armor models.
 - Thermite Charge model, texture and audio.
+- Shroud Tech Artificial Gateway model, generated textures and the original
+  portal hum and bass-drop clips.
 - Redstone Monocle and Terminal Backup Key sprites.
 - Cognitive Dampener impact source and runtime sound.
 - Cognitive Dampener Chaos status icon.
@@ -209,10 +212,12 @@ used for identification and homage only. They are not extracted game assets.
 - [x] The project does not add restrictions beyond GPL-3.0 for the original
       code and original assets.
 - [ ] The Portal 2 fizzler sounds are replaced or separately licensed.
+- [ ] The third-party Shroud Gateway charge, thunder and portal sounds are
+      replaced or separately licensed.
 - [ ] The jeremayjimenez / 8footdino_on_scratch speaker alarms are replaced or
       separately licensed.
 
-The two unchecked items are the remaining work for a jar that is fully
+The three unchecked items are the remaining work for a jar that is fully
 GPL-3.0-only in every file. They do not affect the GPL-3.0-only grant for the
 project's original code and original assets, but they are called out here so
 the exception is explicit rather than implied.
@@ -222,8 +227,8 @@ the exception is explicit rather than implied.
 - Keep `LICENSE`, `NOTICE`, `CREDITS.md` and `LICENSES/LGPL-3.0.txt` with the
   source and the jar.
 - Keep the SPDX headers and the attribution in `NOTICE`.
-- Do not claim the Portal 2 sounds or the two credited speaker-alarm sources as
-  GPL-3.0-only material.
+- Do not claim the Portal 2 sounds, the third-party Shroud Gateway sounds or the
+  two credited speaker-alarm sources as GPL-3.0-only material.
 - If you redistribute a modified jar, state the changes and preserve the
   notices.
 - The mod's source is available at the project repository; GPL-3.0 requires

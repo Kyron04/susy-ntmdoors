@@ -1085,8 +1085,8 @@ committed blockstates use the sorted order.
 
 ## Compatibility
 
-- Existing 1.0.82 and older worlds load normally. The Emancipation Grill and filter lists default
-  safely when absent.
+- Existing worlds load normally. New blocks, items, tile entities and network messages are
+  appended, and new NBT fields default safely when absent.
 - Clients and servers must run the same NTM Doors version for Grill console and device packet
   changes.
 

@@ -39,21 +39,14 @@ public final class ConcreteSet {
             "brick_concrete", "brick_concrete_mossy", "brick_concrete_cracked", "brick_concrete_broken"
     };
 
-    /** A metadata slab family: up to eight variants plus its technical double block. */
+    /** A metadata slab family: up to eight variants on one single-slab block. */
     public static final class SlabGroup {
-        public final String name;
         public final String[] variantNames;
-        public final String[] itemModels;
         public final Block single;
-        public final Block doubled;
 
-        private SlabGroup(String name, String[] variantNames, String[] itemModels,
-                          Block single, Block doubled) {
-            this.name = name;
+        private SlabGroup(String[] variantNames, Block single) {
             this.variantNames = variantNames;
-            this.itemModels = itemModels;
             this.single = single;
-            this.doubled = doubled;
         }
     }
 
@@ -228,7 +221,7 @@ public final class ConcreteSet {
         for (int meta = 0; meta < variantNames.length; meta++) {
             CREATIVE.add(new ItemStack(item, 1, meta));
         }
-        SlabGroup group = new SlabGroup(name, variantNames, itemModels, single, doubled);
+        SlabGroup group = new SlabGroup(variantNames, single);
         SLAB_GROUPS.add(group);
         return group;
     }

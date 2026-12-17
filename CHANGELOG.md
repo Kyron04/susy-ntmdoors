@@ -62,6 +62,9 @@ FIXES
 INTERNAL
 - Removed the unused StasisPlots entry overloads left over from the door transition work. No
   behavior change.
+- Repository audit cleanup: removed unused Java helpers, accessors and fields, refreshed stale
+  placeholder comments, and updated source-art, attribution and standards notes. No behavior,
+  registry, NBT or network change.
 
 1.0.95 Pre Release
 FEATURES

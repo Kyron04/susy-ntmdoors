@@ -80,14 +80,14 @@ HBM-derived material:
 
 Original NTM Doors material:
 
-  * The Test Door, Blast Shutter, Office Doors and Bank Vault Door models and
-    textures. The shared door movement sounds remain HBM-derived as noted
-    above; door_latch.ogg is project-supplied.
+  * The Test Door, Blast Shutter, Office Doors, Bank Vault Door and Shroud Tech
+    Artificial Gateway models and textures. The shared door movement sounds
+    remain HBM-derived as noted above; door_latch.ogg is project-supplied.
   * Keycards, biometric identity cards, keycard scanners, keycard programmers,
-    keypads and the keypad model, safes, monitors and terminals, motion
-    sensors, Redstone Gates, relay keys, the Emancipation Grill, the Security
-    Shroud, the Thermite Charge, the Documents Folder, the Notepad, and the
-    keycard, scanner and security logic.
+    the Keycard Reverse Engineering Station, keypads and the keypad model,
+    safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,
+    the Emancipation Grill, the Security Shroud, the Thermite Charge, the
+    Documents Folder, the Notepad, and the keycard, scanner and security logic.
   * The screwdriver's door-binding logic and keypad integration.
   * All other code and assets not listed as third-party below.
 

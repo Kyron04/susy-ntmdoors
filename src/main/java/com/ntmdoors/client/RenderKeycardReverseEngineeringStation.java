@@ -20,7 +20,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Renders the Keycard Reverse Engineering Station placeholder with the Keycard Programmer's
+ * Renders the Keycard Reverse Engineering Station with the Keycard Programmer's
  * console model in black. The two programmer buttons, front label and lit indicator pass are
  * omitted; the recessed screen is black with a glowing green message.
  */

@@ -125,7 +125,7 @@ public class ModContent {
     public static final BlockDoorKeypad KEYPAD = new BlockDoorKeypad();
     public static final BlockKeycardScanner KEYCARD_SCANNER = new BlockKeycardScanner();
     public static final BlockKeycardProgrammer KEYCARD_PROGRAMMER = new BlockKeycardProgrammer();
-    /** Placeholder block using the Keycard Programmer model and collision; no logic yet. */
+    /** Console that stores extracted device keys and binds them onto a blank Relay Key. */
     public static final BlockKeycardReverseEngineeringStation KEYCARD_REVERSE_ENGINEERING_STATION =
             new BlockKeycardReverseEngineeringStation();
     public static final BlockSafe SAFE = new BlockSafe();
@@ -139,7 +139,7 @@ public class ModContent {
             new BlockCompactCognitiveDampener();
     /** Pure-black pad block used for the unbreakable 2x2 center of each Stasis plot. */
     public static final BlockVoidFabric VOID_FABRIC = new BlockVoidFabric();
-    /** Black 1x2 placeholder panel for entering Stasis; no transition logic yet. */
+    /** Black 1x2 threshold placeholder panel for entering Stasis. */
     public static final BlockVoidDoor VOID_DOOR = new BlockVoidDoor("void_door", false);
     /** White 1x2 placeholder panel for leaving Stasis; emits light. */
     public static final BlockVoidDoor VOID_EXIT_DOOR = new BlockVoidDoor("void_exit_door", true);
@@ -433,7 +433,7 @@ public class ModContent {
             new ItemSecurityShroudLeggings();
     public static final ItemSecurityShroudBoots SECURITY_SHROUD_BOOTS =
             new ItemSecurityShroudBoots();
-    /** No gameplay effect yet; the tooltip records the intended cognito-hazard use. */
+    /** Consumable that grants two minutes of dampener immunity and clears active effects. */
     public static final ItemAmnesticPills AMNESTIC_PILLS = new ItemAmnesticPills();
 
     static {
@@ -515,10 +515,10 @@ public class ModContent {
         // The compact front plate follows the full dampener for the same reason.
         e.getRegistry().register(COMPACT_COGNITIVE_DAMPENER);
         e.getRegistry().register(VOID_FABRIC);
-        // Placeholder void threshold panels follow every existing block so saved numeric IDs stay put.
+        // Threshold placeholder void panels follow every existing block so saved numeric IDs stay put.
         e.getRegistry().register(VOID_DOOR);
         e.getRegistry().register(VOID_EXIT_DOOR);
-        // The Keycard Reverse Engineering Station placeholder follows every existing block.
+        // The Keycard Reverse Engineering Station follows every existing block.
         e.getRegistry().register(KEYCARD_REVERSE_ENGINEERING_STATION);
     }
 
@@ -666,7 +666,7 @@ public class ModContent {
         e.getRegistry().register(new ItemBlock(VOID_FABRIC)
                 .setRegistryName(VOID_FABRIC.getRegistryName())
                 .setCreativeTab(NTMDoors.TAB));
-        // Placeholder void threshold panel items follow it for the same reason.
+        // Void threshold panel placeholder items follow it for the same reason.
         e.getRegistry().register(new ItemVoidDoor(VOID_DOOR)
                 .setRegistryName(VOID_DOOR.getRegistryName()));
         e.getRegistry().register(new ItemVoidDoor(VOID_EXIT_DOOR)

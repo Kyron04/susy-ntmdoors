@@ -62,10 +62,6 @@ public final class TimedSources {
         sources.clear();
     }
 
-    public boolean isEmpty() {
-        return sources.isEmpty();
-    }
-
     /** Current source positions, for persistence or link management. */
     public List<BlockPos> keys() {
         return new ArrayList<>(sources.keySet());

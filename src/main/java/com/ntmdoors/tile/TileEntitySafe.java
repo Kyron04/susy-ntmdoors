@@ -237,12 +237,6 @@ public class TileEntitySafe extends TileEntitySynced implements IInventory, ISid
         return voidOnDestroy;
     }
 
-    /** Player who placed this safe, or null for legacy safes and non-player placements. */
-    @Nullable
-    public UUID getOwnerId() {
-        return ownerId;
-    }
-
     public boolean hasOwner() {
         return ownerId != null;
     }

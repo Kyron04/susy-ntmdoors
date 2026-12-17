@@ -69,7 +69,7 @@ public class CommonProxy {
         registerTileEntity(TileEntityEmancipationGrill.class, "emancipation_grill");
         // Appended after the existing tile entities so saved registry data keeps its order.
         registerTileEntity(TileEntityCompactCognitiveDampener.class, "compact_cognitive_dampener");
-        // Placeholder station tile entity follows every older entry for the same reason.
+        // The station tile entity follows every older entry for the same reason.
         registerTileEntity(TileEntityKeycardReverseEngineeringStation.class,
                 "keycard_reverse_engineering_station");
         // Read the OBJ group bounds used by moving collision boxes now, so the first collision
@@ -154,11 +154,6 @@ public class CommonProxy {
 
     /** Client only: open the Emancipation Grill console. */
     public void openEmancipationGrillGui(BlockPos pos) {
-    }
-
-    /** Client only: open one screen's monitor terminal with its current password state. */
-    public void openMonitorGui(BlockPos pos, boolean hasPassword, boolean passwordSkipped,
-                               int screenIndex) {
     }
 
     /** Client only: route a password result back into the open monitor terminal. */

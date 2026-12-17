@@ -239,9 +239,8 @@ public class ClientProxy extends CommonProxy {
         Minecraft.getMinecraft().displayGuiScreen(new GuiEmancipationGrill(pos));
     }
 
-    @Override
-    public void openMonitorGui(BlockPos pos, boolean hasPassword, boolean passwordSkipped,
-                               int screenIndex) {
+    private void openMonitorGui(BlockPos pos, boolean hasPassword, boolean passwordSkipped,
+                                int screenIndex) {
         Minecraft.getMinecraft().displayGuiScreen(
                 new GuiMonitor(pos, hasPassword, passwordSkipped, screenIndex));
     }

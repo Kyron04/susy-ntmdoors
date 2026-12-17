@@ -39,10 +39,6 @@ public final class MonitorDesk {
         }
     }
 
-    public int columns() {
-        return columns;
-    }
-
     public BlockMonitorSetup.Column coreColumn() {
         return coreColumn;
     }

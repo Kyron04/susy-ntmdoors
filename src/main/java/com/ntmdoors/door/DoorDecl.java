@@ -334,16 +334,7 @@ public class DoorDecl {
     }
 
     /**
-     * Adds a collision approximation of a round panel as a stack of horizontal bands. The profile
-     * is read bottom-up as alternating band tops and half-widths, so a round door does not need a
-     * full grid of boxes. Every band follows the same animated group.
-     */
-    public DoorDecl movingDisc(String group, double xMin, double xMax, double yBottom, double... profile) {
-        return movingDisc(group, group, xMin, xMax, yBottom, profile);
-    }
-
-    /**
-     * Banded disc collision for a part whose bounds and motion use different keys. The bands are
+     * Adds a collision approximation of a round panel as a stack of horizontal bands. The bands are
      * read from {@code boundsGroup}'s model extents and animated with the steps of {@code animGroup}.
      */
     public DoorDecl movingDisc(String boundsGroup, String animGroup, double xMin, double xMax,
@@ -625,15 +616,8 @@ public class DoorDecl {
     /**
      * Collision or selection boxes active at the given open fraction, rotated for the facing and
      * relative to the core cell bottom centre. Static boxes keep their hand-authored door-local
-     * shape; boxes bound to an OBJ group are transformed by the group's animation first.
-     */
-    public AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision) {
-        return getBoxes(f, openFraction, collision, true);
-    }
-
-    /**
-     * Same as {@link #getBoxes(EnumFacing, float, boolean)}, with an option to omit the animated
-     * moving-part boxes. A breached door keeps only its static frame geometry.
+     * shape; boxes bound to an OBJ group are transformed by the group's animation first. When
+     * {@code includeMoving} is false, only the static frame geometry remains.
      */
     public synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
                                                  boolean includeMoving) {

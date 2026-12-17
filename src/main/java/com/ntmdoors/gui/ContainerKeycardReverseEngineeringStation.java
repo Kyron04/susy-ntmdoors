@@ -45,7 +45,7 @@ public class ContainerKeycardReverseEngineeringStation extends Container {
     public static final int MACHINE_SLOT_COUNT = 2;
     public static final int PLAYER_SLOT_START = 2;
     public static final int PLAYER_SLOT_COUNT = 36;
-    public static final int PLAYER_SLOT_END = 38;
+    public static final int PLAYER_SLOT_END = PLAYER_SLOT_START + PLAYER_SLOT_COUNT;
 
     /** Fake slot ids used to send the Upload and Bind buttons to the server. */
     public static final int UPLOAD_ACTION_SLOT = -2;

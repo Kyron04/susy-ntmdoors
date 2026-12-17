@@ -121,24 +121,4 @@ public final class VoidConfig {
     public static boolean blockMapScreens() {
         return blockMapScreens;
     }
-
-    public static boolean hideDate() {
-        return hideDate;
-    }
-
-    public static boolean hideLight() {
-        return hideLight;
-    }
-
-    public static boolean hideExperience() {
-        return hideExperience;
-    }
-
-    public static boolean hideOreInfo() {
-        return hideOreInfo;
-    }
-
-    public static boolean hideWeather() {
-        return hideWeather;
-    }
 }

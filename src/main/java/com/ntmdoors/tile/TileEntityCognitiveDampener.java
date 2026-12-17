@@ -132,10 +132,6 @@ public class TileEntityCognitiveDampener extends TileEntitySynced
         return ownerId;
     }
 
-    public String getOwnerName() {
-        return ownerName;
-    }
-
     /** True when this player owns the dampener, or when the dampener has no recorded owner. */
     public boolean isOwnedBy(@Nullable EntityPlayer player) {
         return player != null && (ownerId == null || ownerId.equals(player.getUniqueID()));

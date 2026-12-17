@@ -46,6 +46,7 @@ public class TileEntityBiometricSafe extends TileEntitySafe {
     }
 
     /** True when this safe was placed by a player and is bound to their biometric ID. */
+    @Override
     public boolean hasOwner() {
         return !ownerUuid.isEmpty();
     }
@@ -58,23 +59,13 @@ public class TileEntityBiometricSafe extends TileEntitySafe {
      * Server side: records the placer's biometric ID. The first owner wins, and a legacy safe with
      * no identity stays open to every valid biometric card, exactly as before.
      */
+    @Override
     public boolean bindOwner(EntityPlayer player) {
         if (world == null || world.isRemote || player == null || hasOwner()) return false;
         ownerUuid = player.getUniqueID().toString();
         ownerName = player.getName();
         sync();
         return true;
-    }
-
-    @Nullable
-    @Override
-    public UUID getOwnerId() {
-        if (ownerUuid == null || ownerUuid.isEmpty()) return null;
-        try {
-            return UUID.fromString(ownerUuid);
-        } catch (IllegalArgumentException ex) {
-            return null;
-        }
     }
 
     @Override

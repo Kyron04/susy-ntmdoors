@@ -259,10 +259,6 @@ public class TileEntityEmancipationGrill extends TileEntitySynced
         return ownerId;
     }
 
-    public String getOwnerName() {
-        return ownerName;
-    }
-
     public boolean isOwnedBy(EntityPlayer player) {
         return player != null && ownerId != null && ownerId.equals(player.getUniqueID());
     }
@@ -870,16 +866,6 @@ public class TileEntityEmancipationGrill extends TileEntitySynced
     public List<BiometricId> getAssignedIds() {
         TileEntityEmancipationGrill core = getSecurityCore();
         return core == this ? Collections.unmodifiableList(assignedIds) : core.getAssignedIds();
-    }
-
-    public boolean hasAssignedKey(String serial) {
-        TileEntityEmancipationGrill core = getSecurityCore();
-        return core == this ? hasLocalKey(serial) : core.hasLocalKey(serial);
-    }
-
-    public boolean hasAssignedId(String uuid) {
-        TileEntityEmancipationGrill core = getSecurityCore();
-        return core == this ? hasLocalId(uuid) : core.hasLocalId(uuid);
     }
 
     private boolean hasLocalKey(String serial) {

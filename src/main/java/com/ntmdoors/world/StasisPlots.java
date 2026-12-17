@@ -43,7 +43,6 @@ public final class StasisPlots {
      * edges of adjacent 5-chunk plots.
      */
     public static final int STRIDE = (MIN_PLOT_DISTANCE_BLOCKS + PLOT_CHUNKS * 16 + 15) / 16;
-    public static final int GAP_CHUNKS = STRIDE - PLOT_CHUNKS;
     public static final int GRID_RADIUS = 256;
     public static final int PLOT_FLOOR_Y = 63;
     public static final int PLOT_SPAWN_Y = 64;

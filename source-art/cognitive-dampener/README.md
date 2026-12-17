@@ -35,3 +35,10 @@ copy is the mono 44.1 kHz Ogg Vorbis file
 
 `chaos.png` is the supplied 16x16 Chaos status icon. The runtime copy is
 `src/main/resources/assets/ntmdoors/textures/gui/chaos.png`.
+
+`stress_test.ps1` runs the disposable Forge dev-server benchmark and writes
+`docs/stress/dampeners.md` plus a timestamped CSV in `docs/stress/`. It builds
+the test-only chunk-ticket mod under `stress-mod/` into
+`run/mods/ntmdoorsstress-1.0.jar`; neither the harness nor its test mod is
+packaged in the mod jar. The recorded benchmark and method notes are in
+`docs/stress/dampeners.md`.

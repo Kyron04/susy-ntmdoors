@@ -1,6 +1,6 @@
 # Keycard Reverse Engineering Station textures
 
-`generate_textures.ps1` derives the placeholder station's model and item textures from the
+`generate_textures.ps1` derives the station's model and item textures from the
 project-owned Keycard Programmer textures. Each pixel is converted to a near-black luminance ramp,
 keeping the panel detail while removing the programmer's original colour. For the 16x16 item icon,
 the script also paints out the two front button pixels with the surrounding panel colour and

@@ -76,14 +76,6 @@ public class BlockDesk extends Block {
                 .withProperty(COLUMN, coreColumn));
     }
 
-    public int columns() {
-        return columns;
-    }
-
-    public BlockMonitorSetup.Column coreColumn() {
-        return coreColumn;
-    }
-
     /** Columns this desk actually places; the shared column property still exposes all three. */
     public BlockMonitorSetup.Column[] columnValues() {
         return columns == 3 ? THREE_COLUMNS : columns == 2 ? TWO_COLUMNS : ONE_COLUMN;
