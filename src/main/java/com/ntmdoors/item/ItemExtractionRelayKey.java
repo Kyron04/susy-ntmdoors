@@ -56,7 +56,7 @@ public class ItemExtractionRelayKey extends ItemRelayKey {
 
     @Override
     protected TextFormatting nameColour() {
-        return TextFormatting.DARK_RED;
+        return TextFormatting.DARK_PURPLE;
     }
 
     /** This key only receives keys from a device, never from the blank-key naming screen. */

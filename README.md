@@ -746,7 +746,7 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   Undefined Relay Key picker. Right-click a Compact Cognitive Dampener with it to toggle the
   reddish-orange bound-area projection. Right-click a regular Cognitive Dampener, or shift +
   right-click a compact one, to configure its console and bound area for its owner.
-* Extraction Relay Key (`ntmdoors:extraction_relay_key`): a dark red relay key with the tooltip
+* Extraction Relay Key (`ntmdoors:extraction_relay_key`): a purple relay key with the tooltip
   `Extractions the private key data of devices with assigned keys, will not work on empty devices`.
   It is not offered by the Undefined Relay Key picker and cannot create its own key.
   Sneak + right-click a device with assigned private keys (Keycard Scanner, Motion Sensor,
