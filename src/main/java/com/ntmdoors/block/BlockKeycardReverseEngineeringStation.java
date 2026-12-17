@@ -2,6 +2,7 @@
 package com.ntmdoors.block;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.gui.GuiHandler;
 import com.ntmdoors.tile.TileEntityKeycardReverseEngineeringStation;
 import com.ntmdoors.util.Facings;
 
@@ -14,6 +15,7 @@ import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumBlockRenderType;
@@ -29,8 +31,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 
 /**
- * Placeholder Keycard Reverse Engineering Station. It reuses the Keycard Programmer's placement
- * facing and collision box, but has no GUI, inventory, recipe or interaction logic yet.
+ * Keycard Reverse Engineering Station. It reuses the Keycard Programmer's placement facing and
+ * collision box; right-clicking opens its Upload/Bind console.
  */
 public class BlockKeycardReverseEngineeringStation extends Block {
 
@@ -97,6 +99,25 @@ public class BlockKeycardReverseEngineeringStation extends Block {
     @Override
     public boolean rotateBlock(World world, BlockPos pos, EnumFacing axis) {
         return false;
+    }
+
+    @Override
+    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
+                                    EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+        if (!world.isRemote) {
+            player.openGui(NTMDoors.INSTANCE, GuiHandler.KEYCARD_REVERSE_ENGINEERING_STATION, world,
+                    pos.getX(), pos.getY(), pos.getZ());
+        }
+        return true;
+    }
+
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        TileEntity te = world.getTileEntity(pos);
+        if (te instanceof TileEntityKeycardReverseEngineeringStation) {
+            ((TileEntityKeycardReverseEngineeringStation) te).dropContents(world, pos);
+        }
+        super.breakBlock(world, pos, state);
     }
 
     @Override

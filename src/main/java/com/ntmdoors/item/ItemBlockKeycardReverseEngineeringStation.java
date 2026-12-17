@@ -15,8 +15,8 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Item form for the Keycard Reverse Engineering Station placeholder. Provides a hardcoded
- * fallback display name so the tooltip never shows a raw translation key.
+ * Item form for the Keycard Reverse Engineering Station. Provides a hardcoded fallback display
+ * name so the tooltip never shows a raw translation key.
  */
 public class ItemBlockKeycardReverseEngineeringStation extends ItemBlock {
 

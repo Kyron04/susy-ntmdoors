@@ -12,11 +12,13 @@ FEATURES
 - The Extraction Relay Key now plays the existing button click on start, the Keycard Programmer
   backup bell loop throughout the countdown, the success chime on completion and the cancel chime
   when interrupted.
-- Added the Keycard Reverse Engineering Station placeholder: a placeable block using the Keycard
-  Programmer model and collision box in black, without the two front buttons and with a black
-  screen showing a green Closedsecurity public relations message. It carries the tooltip
-  `The main counter security option for bypassing security` and no GUI, inventory, recipe or
-  interaction logic yet.
+- Added the Keycard Reverse Engineering Station: a placeable block using the Keycard Programmer
+  model and collision box in black, without the two front buttons and with a black screen showing
+  a green Closedsecurity public relations message. Its right-click console takes an Extraction
+  Relay Key in the top slot; Upload copies its stored private keys into a persistent scrolling
+  list, and selecting a key and pressing Bind writes it onto a blank plain Relay Key in the lower
+  slot as `Engineered <name>` with the original serial. It carries the tooltip
+  `The main counter security option for bypassing security`. No crafting recipe yet.
 - Added the Shroud Tech Artificial Gateway as a 3x3x1 multiblock door. The central 1x2 doorway is
   open and the two injector assemblies lower when the door is right-clicked.
 - Added the gateway's client-side activation sequence: the ring energy fills, the injector cores

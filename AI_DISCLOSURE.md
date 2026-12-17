@@ -34,9 +34,11 @@ HL Blocks assets.
   supplied by the repository owner.
 - KYN's Keycard subclass, model wiring and tooltip; it reuses the Creative Keycard logic. The
   16x16 sprite was supplied by the repository owner.
-- The Keycard Reverse Engineering Station placeholder: block, item, tooltip, tile entity, renderer
-  including its buttonless body and green message screen, model/item wiring and registration, plus
-  its dark and icon textures derived deterministically from the Keycard Programmer textures by
+- The Keycard Reverse Engineering Station: block, item, tooltip, tile entity, renderer including
+  its buttonless body and green message screen, model/item wiring and registration, container and
+  GUI with upload, scrolling extracted-key list, row selection and Bind onto a fresh Relay Key
+  with the Engineered name prefix, plus its dark and icon textures derived deterministically from
+  the Keycard Programmer textures by
   `source-art/keycard-reverse-engineering-station/generate_textures.ps1`.
 - The Extraction Relay Key: item, tooltip, Undefined Relay Key picker exclusion, 30-second
   player-bound extraction timer, 6-block range check, cancellation and key return, start, loop,

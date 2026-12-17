@@ -187,12 +187,18 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   is dropped into a hidden page. The GUI darkens the world like a normal container GUI and draws
   item tooltips above JEI/HEI. It is craftable and sits in the NTM Doors creative tab with a flat
   16x16 icon derived from the model.
-* Keycard Reverse Engineering Station (`ntmdoors:keycard_reverse_engineering_station`): a
-  placeholder desk console that reuses the Keycard Programmer model and collision box in black,
-  without the programmer's two front buttons, front label or lit indicator. Its recessed screen
-  shows a glowing green Closedsecurity public relations message on black. It carries the tooltip
-  `The main counter security option for bypassing security` and has no GUI, inventory, recipe or
-  interaction logic yet.
+* Keycard Reverse Engineering Station (`ntmdoors:keycard_reverse_engineering_station`): a desk
+  console that reuses the Keycard Programmer model and collision box in black, without the
+  programmer's two front buttons, front label or lit indicator. Its recessed screen shows a
+  glowing green Closedsecurity public relations message on black, and it carries the tooltip
+  `The main counter security option for bypassing security`. Right-clicking opens a two-panel
+  console: put an Extraction Relay Key in the top slot and press `Upload` to copy its stored
+  private keys into the station's persistent list; pick an extracted key from the scrolling
+  right-hand list (name above, serial below; use the mouse wheel or the scroll arrows), put a
+  blank plain Relay Key in the lower slot and press `Bind` to write that key onto it as
+  `Engineered <name>` with the same serial. The original Extraction Relay Key keeps its keys; a
+  bound Relay Key is no longer blank and must be removed before another key is bound. It has no
+  crafting recipe yet.
 * KYN's Keycard (`ntmdoors:kyn_keycard`): a purple-named themed Creative Keycard with the tooltip
   `Your favorite security propagandist`. It uses the Creative Keycard's bypass, console and viewer
   logic one-to-one.

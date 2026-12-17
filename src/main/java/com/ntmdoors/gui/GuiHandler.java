@@ -3,10 +3,12 @@ package com.ntmdoors.gui;
 
 import com.ntmdoors.client.GuiKeycardHolder;
 import com.ntmdoors.client.GuiKeycardProgrammer;
+import com.ntmdoors.client.GuiKeycardReverseEngineeringStation;
 import com.ntmdoors.client.GuiSafe;
 import com.ntmdoors.client.GuiTerminalBackup;
 import com.ntmdoors.item.ItemKeycardHolder;
 import com.ntmdoors.tile.TileEntityKeycardProgrammer;
+import com.ntmdoors.tile.TileEntityKeycardReverseEngineeringStation;
 import com.ntmdoors.tile.TileEntityMonitorDesk;
 import com.ntmdoors.tile.TileEntitySafe;
 
@@ -31,6 +33,7 @@ public class GuiHandler implements IGuiHandler {
     public static final int SAFE = 3;
     public static final int TERMINAL_BACKUP = 4;
     public static final int TERMINAL_BACKUP_RESTORE = 5;
+    public static final int KEYCARD_REVERSE_ENGINEERING_STATION = 6;
 
     @Nullable
     @Override
@@ -39,6 +42,12 @@ public class GuiHandler implements IGuiHandler {
             TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
             if (!(te instanceof TileEntityKeycardProgrammer)) return null;
             return new ContainerKeycardProgrammer(player.inventory, (TileEntityKeycardProgrammer) te);
+        }
+        if (id == KEYCARD_REVERSE_ENGINEERING_STATION) {
+            TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
+            if (!(te instanceof TileEntityKeycardReverseEngineeringStation)) return null;
+            return new ContainerKeycardReverseEngineeringStation(player.inventory,
+                    (TileEntityKeycardReverseEngineeringStation) te);
         }
         if (id == KEYCARD_HOLDER) {
             EnumHand hand = handFrom(x);
@@ -68,6 +77,12 @@ public class GuiHandler implements IGuiHandler {
             TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
             if (!(te instanceof TileEntityKeycardProgrammer)) return null;
             return new GuiKeycardProgrammer(player.inventory, (TileEntityKeycardProgrammer) te);
+        }
+        if (id == KEYCARD_REVERSE_ENGINEERING_STATION) {
+            TileEntity te = world.getTileEntity(new BlockPos(x, y, z));
+            if (!(te instanceof TileEntityKeycardReverseEngineeringStation)) return null;
+            return new GuiKeycardReverseEngineeringStation(player.inventory,
+                    (TileEntityKeycardReverseEngineeringStation) te);
         }
         if (id == KEYCARD_HOLDER) {
             EnumHand hand = handFrom(x);

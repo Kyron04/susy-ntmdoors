@@ -47,6 +47,7 @@ tile.ntmdoors.keycard_scanner.name=Keycard Scanner
 tile.ntmdoors.keycard_programmer.name=Keycard Programmer
 tile.ntmdoors.keycard_reverse_engineering_station.name=Keycard Reverse Engineering Station
 container.ntmdoors.keycard_programmer=Keycard Programmer
+container.ntmdoors.keycard_reverse_engineering_station=Keycard Reverse Engineering Station
 container.ntmdoors.terminal_backup=Terminal Backup
 tile.ntmdoors.vault_door_locked.name=Vault-Tec Blast Door (Locked)
 tile.ntmdoors.sliding_blast_door_locked.name=Sliding Blast Door (Locked)
