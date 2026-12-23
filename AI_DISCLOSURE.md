@@ -18,9 +18,137 @@ HL Blocks assets.
 ### AI-assisted content
 
 - The new, non-ported doors: Test Door, Blast Shutter, Office Doors (single, 2x2 double and 3x3
-  double), Bank Vault Door and Shroud Tech Artificial Gateway. This covers their block/item code,
-  models, textures and colour variants, animation, collision, recipes and registration, including
-  the gateway's client-side ring/field activation effect and walk-through Stasis transit.
+  double), Bank Vault Door, Shroud Tech Artificial Gateway, Hidden Door and Barred Gate. This
+  covers their block/item code, models, textures and colour variants, animation, collision, recipes
+  and registration, including the gateway's client-side ring/field activation effect and
+  walk-through Stasis transit. The Hidden Door is a 1x2x1 hinged door with brown body, dark-grey
+  subtle-noise front/door and silver hinges converted from its Blockbench source
+  (`source-art/hidden-door/`). Its item tooltip, sneak + right-click front-face block-texture
+  camouflage (block registry name + metadata persisted in tile-entity NBT and synced for
+  rendering), static frame-strip / moving leaf-front overlay groups and renderer hooks are also
+  included; a recipe is not made yet. The Barred Gate is a 1x2x1 swinging barred door with a thin
+  near-black leaf: 1 px perimeter frame, 4x4 lattice of intersecting bars, solid right-side plate
+  with four bolts and a small recessed keyhole, and two left-side hinge barrels. Its whole leaf
+  swings 90 degrees inward around the left hinge axis with its supplied open/close audio cue
+  (`steal-bar-door-close.mp3`, trimmed and converted to `door_barred_gate.ogg`); the `Leaf` and `Keyhole`
+  groups share the hinge animation, with the recessed keyhole on its own solid near-black texture
+  (`source-art/barred-gate/`). Its normal, locked and security forms are registered in
+  `DoorDecls.NEWEST` order after the Hidden Door so existing numeric IDs keep their positions, and
+  a recipe is not made yet.
+- The Barred Fence set: static `BlockBarredFence` / `ItemBarredFence` / render-anchor
+  `TileEntityBarredFence`, `RenderBarredFence` and `RenderBarredFenceItem` code, collision and
+  placement for the straight panel, inner corner and outer corner; static OBJ conversion,
+  per-fence item rendering, four-way facing and registration after every existing block and item.
+  All three pieces are 1x2 barred fence blocks in the Barred Gate's frame-and-lattice style with the
+  hinges and plate removed; the inner corner bends at the block centre and the outer corner wraps a
+  block corner. Their Blockbench source, workshop exports, conversion script and README are in
+  `source-art/barred-fence/`. No connectivity, redstone or door logic and no recipes are added.
+- The Chain Link Fence Gate: `DoorDecls.CHAIN_LINK_FENCE_GATE` (display name Chain Link Fence
+  Gate), runtime OBJ/texture conversion, and `DoorDecls.LATEST` / `ModContent.LATEST_DOORS`
+  ordered registration after the barred fence blocks so existing IDs stay put. The 1x2x1 swinging
+  gate has a round tubular dark silver steel frame, round middle crossbar, flat inner tension bars,
+  fine woven diamond chain-link lattice with knuckle loops, and two left-side hinge barrels; it
+  spins 90 degrees inward on its panel-plane hinge axis with the same 30-tick animation and
+  centred placement as the Barred Gate; the shared short `door_chain_link_gate` cue
+  (trimmed from the Portal 2 public library recording `ol12chainlinkopen.wav` in
+  `source-art/chain-link-gate-audio/`) starts with both opening and closing. The model was authored in the preview workshop and refined against a
+  public Fence Depot temporary chain-link gate product
+  reference. Its Blockbench source, workshop OBJ export, 16x16 dark silver noise map, preview
+  captures and conversion script are in `source-art/chain-link-fence-gate/`. Normal, locked and
+  security forms are included; no crafting recipe is added.
+- The 3 by 1 Chain Link Fence Gate: `DoorDecls.CHAIN_LINK_FENCE_GATE_3X1` (display name 3 by 1
+  Chain Link Fence Gate), a three-block-tall version of the gate for the big fence sets, with
+  runtime OBJ conversion and `DoorDecls.AFTER_FENCES` / `ModContent.AFTER_FENCE_DOORS` ordered
+  registration after every earlier block and item so existing IDs stay put. It extends the same
+  round tubular dark silver frame, flat inner tension bars, fine woven diamond lattice with knuckle
+  loops and left-side hinge barrels to 48 px tall, with two round middle crossbars and three hinge
+  barrels. It spins 90 degrees inward on its panel-plane hinge axis with the same 30-tick timing
+  and the same short `door_chain_link_gate` rattle cue as the 1x2 gate. Its workshop source, export,
+  preview capture, converter and README are in `source-art/chain-link-fence-gate-3x1/`. Normal,
+  locked and security forms are included; no crafting recipe is added. The shared cue's
+  source, third-party Valve/Portal 2 license note and converter are documented in
+  `source-art/chain-link-gate-audio/`.
+- Linked double gates: both Chain Link Fence Gate declarations opt into `linkAdjacent()` and
+  `mirrorLinkedHinges()`; `TileEntityDoorGeneric.isMirroredLeaf()` pairs each contiguous
+  same-facing row along the model width axis from its negative end, mirrors the first leaf of every
+  pair and leaves the second and any odd leftover on the normal hinge. The renderer (`RenderDoor`),
+  collision/selection (`DoorDecl`, `DoorGeometry`, `TileEntityDoorGeneric`, `BlockDoorGeneric`) and
+  placement guard mirror the moving boxes across the model YZ plane, and the shared click, redstone
+  and system request paths move the linked row together.
+- The Chain Link Fence set: static `BlockChainLinkFence` / `ItemChainLinkFence` / render-anchor
+  `TileEntityChainLinkFence`, `RenderChainLinkFence` and `RenderChainLinkFenceItem` code, thin
+  collision/placement for the straight panel, inner corner and outer corner, preview-workshop
+  geometry and OBJ conversion, per-fence 3D item rendering, four-way facing and registration after
+  every existing block and item. Same round-tube/tension-bar/woven chain-link design as the Chain
+  Link Fence Gate with the middle bar and hinges removed; corners follow the Barred Fence
+  inner/outer layout. Preview source snapshot, workshop exports, texture, conversion script and
+  README are in `source-art/chain-link-fence/`. Two extra straight 1x2 variants with a round 1 px
+  diagonal beam across the face — Chain Link Fence Left Beam (`chain_link_fence_1_by_2_left_beam`,
+  top-left to bottom-right) and Chain Link Fence Right Beam (`chain_link_fence_1_by_2_right_beam`,
+  bottom-left to top-right) — are included in the same classes, preview source and converter. The
+  wide 1 by 2 set adds `BlockChainLinkFenceWide` / `ItemChainLinkFenceWide` with three static
+  2-across x 1-tall panels — 1 by 2 Chain Link Fence (`chain_link_fence_wide`), 1 by 2 Chain Link
+  Fence (Left Beam) (`chain_link_fence_wide_left_beam`) and 1 by 2 Chain Link Fence (Right Beam)
+  (`chain_link_fence_wide_right_beam`) — reusing the `TileEntityChainLinkFence` anchor,
+  `RenderChainLinkFence` and `RenderChainLinkFenceItem`, with thin per-cell collision, four-way
+  facing and registration after the other chain-link fences. The 2 by 2 set adds
+  `BlockChainLinkFence2x2` / `ItemChainLinkFence2x2` with three static 2-across x 2-tall panels —
+  2 by 2 Chain Link Fence (`chain_link_fence_2x2`), 2 by 2 Chain Link Fence (Left Beam)
+  (`chain_link_fence_2x2_left_beam`) and 2 by 2 Chain Link Fence (Right Beam)
+  (`chain_link_fence_2x2_right_beam`) — with four-cell placement, thin per-cell collision,
+  four-way facing, shared anchor tile entity/renderers and registration after the wide fences. The
+  1 by 2 corners add `BlockChainLinkFenceWideCorner` / `ItemChainLinkFenceWideCorner` for
+  1 by 2 Chain Link Fence Inner Corner (`chain_link_fence_wide_inner_corner`) and 1 by 2 Chain Link
+  Fence Outer Corner (`chain_link_fence_wide_outer_corner`): single-cell, one-block-tall corner
+  geometry matching the wide panels, with four-way facing, thin arm collision and registration
+  after every older block and item. The 3 by 3 set adds `BlockChainLinkFence3x3` /
+  `ItemChainLinkFence3x3` and the `TileEntityChainLinkFencePart` core-link tile entity for
+  3 by 3 Chain Link Fence (`chain_link_fence_3x3`), its Left Beam (`_left_beam`) and Right Beam
+  (`_right_beam`) forms, and 3 by 3 Chain Link Fence Inner Corner (`_inner_corner`) and Outer
+  Corner (`_outer_corner`), covering whole-panel (nine-cell) and corner-column (three-cell)
+  placement, core/dummy states, thin per-cell collision, four-way facing and registration after
+  every older block and item. The 3 by 1 set reuses the same classes and `Shape.COLUMN` footprint
+  for 3 by 1 Chain Link Fence (`chain_link_fence_3x1`), 3 by 1 Chain Link Fence (Left Beam)
+  (`chain_link_fence_3x1_left_beam`) and 3 by 1 Chain Link Fence (Right Beam)
+  (`chain_link_fence_3x1_right_beam`): one block wide, three blocks tall static panels placed as
+  three-cell columns, registered after the 3 by 1 gate. The T junction and four-way junction pieces
+  add `Kind.T_JUNCTION` / `Kind.FOUR_WAY_JUNCTION` to `BlockChainLinkFenceWideCorner`,
+  `BlockChainLinkFence` and `BlockChainLinkFence3x3` (with `Shape.JUNCTION` for the three stacked
+  cells), preview-workshop arm geometry built from each height's corner arm pattern, workshop
+  exports, runtime OBJs, item placement, creative-tab listing and registration after every older
+  fence and gate. No connectivity, redstone, door or recipe logic is added for the fences.
+- The Black Mesa Approved Armor Cage (`black_mesa_approved_armor_cage`), its wall-mounted variant
+  Black Mesa Approved Armor Cage (Wall Mount) (`black_mesa_approved_armor_cage_wall_mount`) and the
+  Armor Cage Ramp (`armor_cage_ramp`): `BlockArmorCage`, `BlockArmorCageWall`, `BlockArmorCageRamp`,
+  `ItemArmorCage`, `ItemArmorCageRamp`, `TileEntityArmorCage`,
+  `TileEntityArmorCagePart`, `RenderArmorCage` and `RenderArmorCageItem`; CORE/DUMMY one-click
+  placement and whole-structure dismantle, four-way facing, cage tooltip, creative-tab ordering
+  and appended registration; wall-mount footprint geometry in `BlockArmorCage` (shared 3x5x2 cell
+  set and per-cell collision bands) and shared `ItemArmorCage` placement for both cage variants
+  (the wall mount can be placed anywhere, with no backing-wall requirement); the wall runtime OBJ
+  is built by
+  `source-art/armor-cage/build_armor_cage_wall_obj.ps1` (clip at z = +0.48, flat green back plate
+  at z = +0.50 with dark-green liner face, rear glass arc clipped into fixed left/right side glass
+  panels, rear fittings shifted forward, front geometry and front-panel groups preserved);
+  circular-band collision and selection for the 3x3x5 cage,
+  open-chamber collision and the locked-by-default access control added to the existing cage
+  code (placer ownership, screwdriver-bound keypad codes, screwdriver-bound keycard scanners with
+  toggle scans and no auto-close, keypad/scanner exclusivity and shared 9-target limit, owner-only
+  Redstone Monocle toggle and Redstone Gate link, Breaker Relay Key support, direct right-click
+  toggle by Creative Keycards / themed creative cards (bypassing the cage lock and scanner
+  lockdown), the single soft ceiling lamp (block light level 9 from the
+  centre cell above the stand) and the functional armor stand on the open cage's floor pad with
+  vanilla armor-layer rendering, sync and drop handling), uniform client glass animation across
+  the three front panels (wide centre panel replacing the removed centre stay), the 3 s open/close
+  cues edited from the existing sliding-door audio by
+  `source-art/armor-cage/audio/build_armor_cage_audio.ps1`, staircase/lip collision for the 1x2x2
+  ramp; core-link syncing for dummy cells; height-trimmed Blockbench-to-mod conversion of the
+  preview workshop armour cage (raw workshop export, converter, runtime OBJ models including the
+  wall mount, separate front-panel groups and 13 generated 16x16 palette textures in
+  `source-art/armor-cage/`); and the disposable-server verification command and script (19
+  checks, including the wall mount's placement, footprint, collision/light, toggle and breaker
+  behavior). No energy, GUI, recipe, direct cage redstone
+  power or Redstone Activities toggle pages are added, and the ramp stays independent.
 - The native security logic and devices: keycards, biometric identity cards, keycard programmers,
   keycard scanners, keypads, safes, monitors and terminals, motion sensors, Redstone Gates, relay
   keys, the Emancipation Grill, the Security Shroud, the Cognitive Dampener, the Thermite Charge,
@@ -45,6 +173,38 @@ HL Blocks assets.
   completion and cancellation audio cues using existing project sounds, and extraction support on
   the scanner, motion sensor, cognitive dampeners and emancipation grill. The 16x16 sprite was
   supplied by the repository owner.
+- The Wraith Helmet: plain armor scaffold item sharing the Security Shroud material's configured
+  durability and helmet protection, registration, creative-tab wiring, shared head-model renderer
+  reuse, Blockbench-to-OBJ conversion script, and placeholder armor-layer atlas built from the
+  Blockbench model's baked near-black grey, vibrant orange and charcoal textures by
+  `source-art/wraith-helmet/generate_placeholder_textures.ps1`. The 16x16 item icon is the
+  repository owner's Pixilart edit of the supplied Security Shroud Helmet sprite. The blocky
+  helmet cube model was authored in the standalone preview workshop and converted to Blockbench
+  before this pass.
+- The Wraith Chestplate: plain armor scaffold item sharing the Security Shroud material's configured
+  durability and chestplate protection, registration, creative-tab wiring, and the temporary
+  default-model worn placeholder layer built from the supplied 16x16 item sprite by
+  `source-art/wraith-chestplate/generate_placeholder_layer.ps1`. A custom chestplate model is not
+  made yet; the 16x16 item sprite was supplied by the repository owner.
+- The Wraith Leggings: plain armor scaffold item sharing the Security Shroud material's configured
+  durability and leggings protection, registration, creative-tab wiring, and the temporary
+  default-model worn placeholder layer built from the supplied 16x16 item sprite by
+  `source-art/wraith-leggings/generate_placeholder_layer.ps1`. A custom leggings model is not made
+  yet; the 16x16 item sprite was supplied by the repository owner.
+- The Wraith Boots: plain armor scaffold item sharing the Security Shroud material's configured
+  durability and boots protection, registration, creative-tab wiring, and the temporary
+  default-model worn placeholder layer built from the supplied 16x16 item sprite by
+  `source-art/wraith-boots/generate_placeholder_layer.ps1`, completing the four Wraith armor
+  items. A custom boots model is not made yet; the 16x16 item sprite was supplied by the
+  repository owner.
+- Energy system: the Energy Gate tile entity and capability bridges (optional GTCEu EU plus Forge
+  Energy FE/RF, higher-voltage GT packet acceptance with average-rate throttling), Energy Relay Key
+  linking/session flow, Energy Monocle blue overlay, live-reload `EnergyConfig` with malformed-edit
+  rejection, device energy buffers and consumption for Grills, Compact Cognitive Dampeners and
+  Armor Cages/Wall Mounts, third-party Forge Energy/GTCEu `IElectricItem` armor charging in cages,
+  optional The One Probe providers, per-piece Security Shroud armor buffers, drain rules, numeric
+  tooltip energy line and worn-armor HUD bars. The Energy Relay Key texture is a blue channel swap
+  of the project's existing Redstone Relay Key sprite.
 - Security and device fixes: the closed-door interaction guard, the Cognitive Dampener cursor and
   option-list scrolling fixes, the Cleanroom `ResourceLocation` access fix, and the Breaker Relay
   Key ownership and reach checks.
@@ -67,15 +227,57 @@ HL Blocks assets.
 
 - No textures, models, sounds or other media were produced with a generative image model. The
   Emancipation Grill warning/mode sign sprites, the Aperture Science Keycard sprite, KYN's Keycard
-  sprite, the Chaos status icon, the Amnestic Pills sprite, the Amnestisised status icon and the
-  Extraction Relay Key sprite were supplied by the repository owner. The Emancipation Grill field/wisp textures,
+  sprite, the Chaos status icon, the Amnestic Pills sprite, the Amnestisised status icon, the
+  Extraction Relay Key sprite, the Wraith Helmet item icon (a Pixilart edit of the supplied
+  Shroud Helmet sprite), the Wraith Chestplate item icon, the Wraith Leggings item icon, the
+  Wraith Boots item icon and the Barred Gate open/close audio clip
+  (`source-art/barred-gate/audio/steal-bar-door-close.mp3`) were supplied by the repository owner.
+  The runtime `door_barred_gate.ogg` is a deterministic trim and mono Ogg conversion of that clip by
+  `source-art/barred-gate/audio/convert_audio.ps1`. The Emancipation Grill field/wisp textures,
   Motion Sensor textures and Cognitive Dampener textures are deterministic procedural outputs from
   project scripts
   (`source-art/emancipation-grill/tools/FieldTextureGenerator.java`,
   `source-art/motion-sensor/scripts/generate_motion_sensor_textures.ps1` and
   `source-art/cognitive-dampener/generate_textures.ps1`). The Shroud Gateway model is deterministic
   geometry authored in Blockbench and its six textures are generated by
-  `source-art/shroud-gateway/generate_textures.ps1`. The HBM door assets, NTM CE concrete
+  `source-art/shroud-gateway/generate_textures.ps1`. The Barred Gate model is deterministic
+  geometry authored in the preview workshop and converted to Blockbench, and its two original
+  16x16 textures (a near-black subtle-noise map and a solid `#07090c` keyhole map) are embedded in
+  `source-art/barred-gate/barred_gate.bbmodel`; its runtime OBJ is converted from the closed-pose
+  workshop export by `source-art/barred-gate/workshop_obj_to_mod_obj.ps1`. The Barred Fence set's
+  three models are deterministic geometry authored in the preview workshop and converted to one
+  Blockbench project (`source-art/barred-fence/barred_fences.bbmodel`); their runtime OBJs are
+  converted from the closed-pose workshop exports by
+  `source-art/barred-fence/workshop_objs_to_mod_objs.ps1`, reusing the Barred Gate's embedded
+  near-black noise texture. The Chain Link Fence Gate model is deterministic geometry authored in
+  the preview workshop and converted to Blockbench (`source-art/chain-link-fence-gate/chain_link_gate.bbmodel`);
+  its 16x16 dark silver noise map (base RGB 112/120/130 with +/-5 grain) is a deterministic
+  project output, and its runtime OBJ is produced by
+  `source-art/chain-link-fence-gate/obj_to_mod_obj.ps1`. The 3 by 1 Chain Link Fence Gate model is
+  deterministic geometry authored in the preview workshop
+  (`source-art/chain-link-fence-gate-3x1/workshop_model_chain_link_gate_3x1.js`); its runtime OBJ
+  is produced by `source-art/chain-link-fence-gate-3x1/obj_to_mod_obj.ps1` and reuses the same
+  dark silver noise texture. The shared `door_chain_link_gate.ogg` cue is a deterministic trim and
+  mono Ogg conversion of `ol12chainlinkopen.wav` from the Portal 2 public sound library
+  (`sourcesounds/portal2`, Valve Corporation; third-party asset) by
+  `source-art/chain-link-gate-audio/convert_audio.ps1`. The Chain Link Fence set's straight,
+  inner-corner, outer-corner, beam, wide 2-across x 1-tall, 2-across x 2-tall and
+  3-across x 3-tall panel/corner models are deterministic geometry authored in the preview
+  workshop (`source-art/chain-link-fence/workshop_model_chain_link_fences.js`); their runtime
+  OBJs are produced by `source-art/chain-link-fence/workshop_objs_to_mod_objs.ps1` and share the
+  same dark silver noise texture. The 3-tall x 1-wide 3 by 1 panels are also deterministic
+  preview-workshop geometry in the same source and converter. The Wraith Helmet's
+  placeholder armor-layer atlas is a deterministic output of
+  `source-art/wraith-helmet/generate_placeholder_textures.ps1`
+  built from the three baked textures embedded in its Blockbench model, and its runtime OBJ is
+  converted from the Blockbench cube source by
+  `source-art/wraith-helmet/bbmodel_to_mod_obj.ps1`. The Wraith Chestplate's placeholder armor
+  layer is a deterministic tiling of its supplied item sprite by
+  `source-art/wraith-chestplate/generate_placeholder_layer.ps1`; the Wraith Leggings placeholder
+  armor layer is a deterministic tiling of its supplied item sprite by
+  `source-art/wraith-leggings/generate_placeholder_layer.ps1`; the Wraith Boots placeholder armor
+  layer is a deterministic tiling of their supplied item sprite by
+  `source-art/wraith-boots/generate_placeholder_layer.ps1`. The HBM door assets, NTM CE concrete
   assets and HL Blocks assets are upstream or contributed assets, not AI-generated. The office-door
   models and textures are original NTM Doors recreations, not extracted game assets; their
   AI-assisted status is recorded in the scope above. This section only records that no generative

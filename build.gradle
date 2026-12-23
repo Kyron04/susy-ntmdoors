@@ -49,6 +49,8 @@ dependencies {
     deobfCompile 'curse.maven:ctm-267602:2915363'
     // JEI/HEI is optional at runtime; the ghost handler only loads when the API is present.
     deobfProvided 'mezz.jei:jei_1.12.2:4.16.1.301'
+    // The One Probe API is optional; its provider only loads when TOP sends its IMC callback.
+    deobfProvided 'curse.maven:the-one-probe-245211:2667280'
 }
 
 processResources {
@@ -87,6 +89,11 @@ processResources {
 
 def minifyJson(File file) {
     String text = file.getText('UTF-8')
+    // Some editors save JSON with a UTF-8 byte order mark. Drop it so strict parsers such as
+    // libnine's model probe do not reject the packaged copy.
+    if (text.startsWith('\uFEFF')) {
+        text = text.substring(1)
+    }
     StringBuilder out = new StringBuilder(text.length())
     boolean inString = false
     boolean escaped = false

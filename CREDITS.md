@@ -24,9 +24,10 @@ remaining third-party asset exceptions.
 | **HBM's Nuclear Tech Mod Community Edition (NTM CE)** — Warfactory-Official and contributors | GPL-3.0 (README also says GPL-3.0 / LGPL-3.0) | Concrete textures, block names, metadata order, material values, recipe layout and Über Concrete decay. |
 | **HL Blocks** — Neorussia | LGPL-3.0 | HL block textures, models, block definitions, crate stacking and shift-scroll cycling. |
 | **aquinn** | CC0 1.0 | `sounds/speaker/facility.ogg`, derived from "Sirens and Alarm Noise". |
-| **Valve Corporation / Portal 2** | Third-party; see `NOTICE` | `sounds/emancipation/fizzler_*.ogg` and `disintegrate.ogg`, converted from Portal 2 assets obtained from the public `sourcesounds/portal2` library. |
+| **Valve Corporation / Portal 2** | Third-party; see `NOTICE` | `sounds/emancipation/fizzler_*.ogg`, `disintegrate.ogg` and `sounds/doors/door_chain_link_gate.ogg`, converted from Portal 2 assets obtained from the public `sourcesounds/portal2` library. |
 | **Valve Corporation / Crowbar Collective** | Third-party; see `NOTICE` | Shroud Gateway charge, thunder and portal cues, converted from Black Mesa and Portal 2 sources under `sounds/doors/door_shroud_*.ogg`. The portal hum and bass drop are original project audio. |
 | **jeremayjimenez** and **8footdino_on_scratch** | Third-party; see `NOTICE` | Speaker alarm source audio supplied to the project (`air_raid.ogg`, `industrial.ogg`, `eas.ogg`). |
+| **Supplied Barred Gate audio** (`steal-bar-door-close.mp3`) | Third-party; see `NOTICE` | Barred Gate open/close cue supplied to the project, converted to `sounds/doors/door_barred_gate.ogg`; no separate license or creator credit recorded. |
 
 ## Ported and original content
 
@@ -63,17 +64,33 @@ the audit note.
 ### Original to NTM Doors
 
 - The Test Door, Blast Shutter, Office Doors (including the double and 3x3
-  variants), Bank Vault Door and Shroud Tech Artificial Gateway models and
-  textures. Their shared door movement sounds are HBM-derived; `door_latch.ogg`
-  is project-supplied.
+  variants), Bank Vault Door, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
+  Fence Gate, Barred Fence set, Chain Link Fence set (including the T junctions and four-way
+  junctions) and Shroud Tech Artificial Gateway models and
+  textures. Their shared door movement sounds are HBM-derived; `door_latch.ogg` is project-supplied.
+  The Barred Gate Blockbench source, conversion script and two 16x16 textures in
+  `source-art/barred-gate/` are original NTM Doors work as well, as are the Barred Fence set's
+  Blockbench source, conversion script and runtime models in `source-art/barred-fence/`, the
+  Chain Link Fence Gate Blockbench source, conversion script and 16x16 dark silver texture in
+  `source-art/chain-link-fence-gate/`, the 3 by 1 Chain Link Fence Gate workshop source, converter
+  and runtime model in `source-art/chain-link-fence-gate-3x1/`, and the Chain Link Fence set's
+  preview source, conversion script and runtime models in `source-art/chain-link-fence/`.
+  The Black Mesa Approved Armor Cage and Armor Cage Ramp models and 13 generated 16x16 textures
+  are original NTM Doors work as well, along with their Blockbench source, workshop export,
+  preview source, conversion script and verification script in `source-art/armor-cage/`.
+  `door_armor_cage_open.ogg` and `door_armor_cage_close.ogg` are edited 3.0 s derivatives of the
+  HBM-derived sliding door movement sounds, built by `source-art/armor-cage/audio/`.
 - The Shroud Gateway's generated portal hum and bass-drop clips.
-- The supplied Void Keycard, IDEA Keycard, Cognitive Relay Key and Extraction
-  Relay Key sprites.
+- The supplied Void Keycard, IDEA Keycard, Cognitive Relay Key, Extraction
+  Relay Key, Wraith Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots sprites.
 - Keycards, biometric identity cards, keycard scanners, keycard programmers,
   the Keycard Reverse Engineering Station, keypads and the keypad model,
   safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,
   the Emancipation Grill, the Security Shroud, the Thermite Charge, the
-  Documents Folder and the Notepad.
+  Documents Folder and the Notepad. The Wraith Helmet model, Blockbench source,
+  conversion scripts and generated placeholder armor-layer atlas, plus the
+  Wraith Chestplate, Wraith Leggings and Wraith Boots items and their generated
+  placeholder armor layers, are original NTM Doors work as well.
 - The keycard, scanner, biometric, keypad, safe, monitor and security logic.
 - The screwdriver's door-binding logic and keypad integration.
 - The concrete integration code, HL Blocks integration code and all other code
@@ -87,9 +104,9 @@ not extracted game assets. Portal 2, Half-Life, Black Mesa and Aperture Science
 are properties of Valve Corporation and their respective owners; no
 endorsement is implied.
 
-The Portal 2 fizzler sounds and the two credited speaker-alarm sources are
-third-party material and are not claimed under the project's GPL-3.0-only
-grant. See `NOTICE` for the exact files and `docs/licensing.md` for the
+The Portal 2 sounds (fizzlers, disintegration and the chain-link gate cue) and the two credited
+speaker-alarm sources are third-party material and are not claimed under the project's
+GPL-3.0-only grant. See `NOTICE` for the exact files and `docs/licensing.md` for the
 remaining work needed for a fully GPL-3.0-only jar.
 
 ## License

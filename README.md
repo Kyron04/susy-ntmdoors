@@ -14,7 +14,7 @@ equipment and concrete building set.
 
 ## Overview
 
-NTM Doors adds 29 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
+NTM Doors adds 33 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
 motion sensors, speakers, the Emancipation Grill, the concrete and HL Blocks building sets and the
 configurable Security Shroud armor set. It is a standalone port: no NTM installation is required, and
 every model, texture and sound is bundled.
@@ -55,6 +55,7 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Features](#features)
+- [Energy system](#energy-system)
 - [Security Shroud](#security-shroud)
 - [Emancipation Grill](#emancipation-grill)
 - [Project Stasis](#project-stasis)
@@ -72,10 +73,38 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 - [AI assistance](#ai-assistance)
 
 ## Features
+* Energy system (disabled by default): the Energy Gate accepts GTCEu EU, Forge Energy FE/RF and
+  distributes it wirelessly to linked Emancipation Grills, Compact Cognitive Dampeners and Armor
+  Cages/Wall Mounts. The Energy Relay Key manages links and the Energy Monocle displays them in
+  blue. Security Shroud armor has per-piece energy buffers and drains while its abilities run. All
+  tuning lives in `config/ntmdoors-energy.cfg`; see [Energy system](#energy-system).
 * Security Shroud armor set: helmet, chestplate, leggings and boots rendered from custom OBJ models
   with their own layer textures. By default the pieces have 2500 durability and 20 total armor
   points; the full set makes Motion Sensors and Emancipation Grills ignore the wearer. Every effect
   and the list of accepted armor items are tunable in `config/ntmdoors.cfg`.
+* Wraith Helmet (`ntmdoors:wraith_helmet`): a creative-only helmet rendered from its own blocky
+  OBJ model with a supplied orange-and-dark 16x16 item icon and placeholder layer textures using the
+  Blockbench model's near-black grey, vibrant orange and charcoal maps. The model has orange side
+  columns joining the stepped face fills to the wrap ring, an orange top front bar and a stepped
+  orange top crest connected to the ring's rear bar. It shares the Security Shroud material's
+  configured durability and helmet protection but has no Security Shroud tooltips, item-list
+  enrollment, or effects yet, and has no crafting recipe.
+* Wraith Chestplate (`ntmdoors:wraith_chestplate`): a creative-only chestplate using the supplied
+  orange-and-dark 16x16 item icon. It shares the Security Shroud material's configured durability
+  and chestplate protection but has no Security Shroud tooltips, item-list enrollment, or effects
+  yet, and wears the default vanilla armor model with a placeholder layer texture until a custom
+  chestplate model is made. It has no crafting recipe.
+* Wraith Leggings (`ntmdoors:wraith_leggings`): creative-only leggings using the supplied
+  orange-and-dark 16x16 item icon. They share the Security Shroud material's configured durability
+  and leggings protection but have no Security Shroud tooltips, item-list enrollment, effects, or
+  movement speed bonus yet, and wear the default vanilla armor model with a placeholder layer
+  texture until a custom leggings model is made. They have no crafting recipe.
+* Wraith Boots (`ntmdoors:wraith_boots`): creative-only boots using the supplied orange-and-dark
+  16x16 item icon, completing the four-piece Wraith armor item set. They share the Security Shroud
+  material's configured durability and boots protection but have no Security Shroud tooltips,
+  item-list enrollment, effects, or lethal-fall protection yet, and wear the default vanilla armor
+  model with a placeholder layer texture until a custom boots model is made. They have no crafting
+  recipe.
 * Multiblock doors of any footprint, placed in one click, rotate with the player, removed as one piece
 * Core tile entity with state machine CLOSED / OPENING / OPEN / CLOSING, synced to clients
 * Redstone from any cell of the door (edge triggered), right click toggle
@@ -86,18 +115,158 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   security door records the player who placed it as its owner; that owner can sneak + right-click
   it with the Redstone Monocle to opt it in to redstone and Redstone Gate links. Security doors
   placed before this owner tracking was added have no recorded owner and cannot be enabled until
-  they are replaced. All 29 doors, including both silo hatches, the office-door family and the
-  Test Door, now have normal, locked and security forms.
+  they are replaced. All 33 doors, including both silo hatches, the office-door family, the
+  Test Door, the Hidden Door, the Barred Gate and the Chain Link Fence Gates, now have normal,
+  locked and security forms.
   Security doors take three real hours to mine with any tool, and keypads may bind and drive locked
   doors exactly like normal ones; security doors are off limits to keypads.
+* Hidden Door (`ntmdoors:hidden_door`): a 1x2x1 hinged door with a thin, 1-block-deep brown frame,
+  dark-grey subtle-noise front faces and door leaf, and silver rear hinges. The leaf swings 90
+  degrees inward around its left-side hinge axis into the frame. Sneak + right-clicking the closed
+  door's front face with a block item assigns that block's texture to the clicked top or bottom
+  half of the full 1x1 front tile (frame strips plus door leaf); the block registry name and
+  metadata are saved in the door's NBT and synced to clients, and the front halves use the world
+  lightmap and block-style shading/AO of their adjacent air cells. It is registered in normal,
+  locked and security forms; a crafting recipe is not implemented yet.
+* Barred Gate (`ntmdoors:barred_gate`): a 1x2x1 swinging barred door with a thin near-black leaf:
+  a 1 px perimeter frame around a 4x4 lattice of intersecting bars, a solid right-side plate with
+  four bolts and a small recessed keyhole, and two left-side hinge barrels. The closed leaf is
+  centred in its cell like the Barred Fence panels, so adjacent gates and fences share one depth
+  plane. Its hinge barrels and rotation axis lie in the leaf panel plane, so the whole leaf swings
+  90 degrees inward on its axis without shifting ahead of the bars or fence plane, with a dedicated
+ open/close audio cue. It is registered in normal, locked and security forms after the Hidden Door, so
+  every existing numeric block and item ID stays unchanged; a crafting recipe is not implemented
+  yet.
+* Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate`): a 1x2x1 swinging gate with a round
+  tubular silver steel frame, round middle crossbar, flat inner tension bars, fine woven diamond
+  chain-link lattice with knuckle loops, and two left-side hinge barrels. The closed panel is
+  centred in its cell; the whole leaf spins 90 degrees inward on its panel-plane hinge axis with
+  the same 30-tick timing as the Barred Gate, with a dedicated short chain-link rattle cue
+  (`door_chain_link_gate`) at the start of both opening and closing. Adjacent gates of the same
+  facing and form (normal, locked or security) link into one row and open and close together, and
+  pair from the end of the row into mirrored double doors: each pair hinges on its outer edges and
+  the leaves meet and swing inward from the middle, with an odd leftover gate keeping its normal
+  hinge. It is registered in normal, locked and security forms after the barred fence blocks so
+  every existing numeric block and item ID (including the fences) stays unchanged; a crafting
+  recipe is not implemented yet.
+* 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
+  gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
+  flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge
+  barrels, with two round middle crossbars at the one-third and two-thirds heights bracing the
+  taller leaf. The closed panel is centred in its cell; the whole leaf spins 90 degrees inward on
+  its panel-plane hinge axis with the same 30-tick timing and the same dedicated short chain-link
+  rattle cue as the 1x2 gate. Adjacent 3 by 1 gates follow the same rule: same-facing gates of the
+  same form link into one row, open and close together, and pair into mirrored double doors with an
+  odd leftover keeping the normal hinge. It is registered in normal, locked and security forms
+  after the 3 by 3 fences so every existing numeric block and item ID stays unchanged; a crafting
+  recipe is not implemented yet.
+* Barred Fence set (`ntmdoors:barred_fence`, `ntmdoors:barred_fence_inner_corner`,
+  `ntmdoors:barred_fence_outer_corner`): three static 1x2 barred fence blocks sharing the Barred
+  Gate's near-black 1 px frame and 4x4 lattice with the hinges and plate removed. Barred Fence is a
+  full-width straight panel, Barred Fence Inner Corner bends at the block centre, and Barred Fence
+  Outer Corner wraps around a block corner; both corners join straight panels at the face centres.
+  All three place as a single 1x2 column, rotate four ways horizontally with the placing player,
+  and have thin collision and selection matching the bars. They are registered after every existing
+  block and item, add no connectivity, redstone or door logic, and have no crafting recipes yet.
+* Chain Link Fence set (`ntmdoors:chain_link_fence`, `ntmdoors:chain_link_fence_inner_corner`,
+  `ntmdoors:chain_link_fence_outer_corner`): three static 1x2 chain-link fence blocks matching the
+  gate's round tubular dark silver steel frame, flat inner tension bars and woven diamond lattice
+  with knuckle loops, with the middle crossbar and hinge barrels removed. Chain Link Fence is the
+  straight panel, Chain Link Fence Inner Corner bends at the block centre, and Chain Link Fence
+  Outer Corner wraps around a block corner, following the Barred Fence corner layout. All three
+  place as a single 1x2 column, rotate four ways horizontally with the placing player, and have
+  thin collision and selection matching the arms. They are registered after every existing block
+  and item, add no connectivity, redstone, door or crafting logic, and reuse the gate's dark silver
+  texture.
+* Chain Link Fence diagonal-beam panels (`ntmdoors:chain_link_fence_1_by_2_left_beam`,
+  `ntmdoors:chain_link_fence_1_by_2_right_beam`): straight 1x2 chain-link fence panels with a
+  round 1 px diagonal beam spanning corner to corner across the panel face. Left Beam has its
+  upper end at the top-left corner (top-left to bottom-right); Right Beam has its upper end at the
+  top-right corner (bottom-left to top-right). Same placement, four-way facing, thin collision and
+  shared dark silver texture as Chain Link Fence; registered after the other chain-link fences so
+  existing IDs stay put; no crafting recipes.
+* 1 by 2 Chain Link Fence set (`ntmdoors:chain_link_fence_wide` — 1 by 2 Chain Link Fence;
+  `ntmdoors:chain_link_fence_wide_left_beam` — 1 by 2 Chain Link Fence (Left Beam);
+  `ntmdoors:chain_link_fence_wide_right_beam` — 1 by 2 Chain Link Fence (Right Beam)): three
+  static wide chain-link fence panels with a 1-block-deep, 2-blocks-across, 1-block-tall
+  footprint. They use the same round tubular dark silver frame, flat inner tension bars and woven
+  diamond lattice with knuckle loops as Chain Link Fence. The beam variants add a round 1 px
+  diagonal beam across the face: Left Beam has its upper end at the top-left corner (top-left to
+  bottom-right), and Right Beam has its upper end at the top-right corner (bottom-left to
+  top-right). Each item places both side-by-side cells in one click, with four-way horizontal
+  facing, thin per-cell collision/selection matching the panel and the shared dark silver texture.
+  They register after the other chain-link fences so existing IDs stay put, and have no
+  connectivity, redstone, door or crafting logic.
+* 1 by 2 Chain Link Fence corners (`ntmdoors:chain_link_fence_wide_inner_corner` — 1 by 2 Chain
+  Link Fence Inner Corner; `ntmdoors:chain_link_fence_wide_outer_corner` — 1 by 2 Chain Link Fence
+  Outer Corner): static one-block-tall corner pieces matching the 1-block-tall wide panels. The
+  inner corner bends at the block centre, and the outer corner wraps a block corner around a round
+  corner post; both join the 1 by 2 panels at the face centres. Each occupies one cell, rotates
+  four ways horizontally with the placing player, and has thin collision/selection matching its
+  arms. They register after every older block and item so existing IDs stay put, and have no
+  connectivity, redstone, door or crafting logic.
+* 2 by 2 Chain Link Fence set (`ntmdoors:chain_link_fence_2x2` — 2 by 2 Chain Link Fence;
+  `ntmdoors:chain_link_fence_2x2_left_beam` — 2 by 2 Chain Link Fence (Left Beam);
+  `ntmdoors:chain_link_fence_2x2_right_beam` — 2 by 2 Chain Link Fence (Right Beam)): three
+  static chain-link fence panels two blocks across and two blocks tall with a 1-block-deep
+  footprint. They use the same round tubular dark silver frame, flat inner tension bars and woven
+  diamond lattice with knuckle loops as Chain Link Fence. The beam variants add a round 1 px
+  diagonal beam across the face: Left Beam has its upper end at the top-left corner (top-left to
+  bottom-right), and Right Beam has its upper end at the top-right corner (bottom-left to
+  top-right). Each item places all four cells in one click, with four-way horizontal facing, thin
+  per-cell collision/selection matching the panel and the shared dark silver texture. They register
+  after the wide chain-link fences so existing IDs stay put, and have no connectivity, redstone,
+  door or crafting logic.
+* 3 by 3 Chain Link Fence set (`ntmdoors:chain_link_fence_3x3` — 3 by 3 Chain Link Fence;
+  `ntmdoors:chain_link_fence_3x3_left_beam` — 3 by 3 Chain Link Fence (Left Beam);
+  `ntmdoors:chain_link_fence_3x3_right_beam` — 3 by 3 Chain Link Fence (Right Beam);
+  `ntmdoors:chain_link_fence_3x3_inner_corner` — 3 by 3 Chain Link Fence Inner Corner;
+  `ntmdoors:chain_link_fence_3x3_outer_corner` — 3 by 3 Chain Link Fence Outer Corner): five
+  static chain-link fence pieces using the same round tubular dark silver frame, flat inner
+  tension bars and woven diamond lattice with knuckle loops. The panel forms are three blocks
+  across and three blocks tall with a 1-block-deep footprint; the beam forms add a round 1 px
+  diagonal beam across the face (Left Beam: top-left to bottom-right; Right Beam: bottom-left to
+  top-right). The inner corner bends at the block centre and the outer corner wraps a block corner
+  around a round corner post; both occupy one cell footprint and are three blocks tall. One click
+  places the whole nine-cell panel or three-cell corner column with the same per-cell thin
+  collision and selection. They register after the older chain-link fences so existing IDs stay
+  put, and have no connectivity, redstone, door or crafting logic.
+* 3 by 1 Chain Link Fence set (`ntmdoors:chain_link_fence_3x1` — 3 by 1 Chain Link Fence;
+  `ntmdoors:chain_link_fence_3x1_left_beam` — 3 by 1 Chain Link Fence (Left Beam);
+  `ntmdoors:chain_link_fence_3x1_right_beam` — 3 by 1 Chain Link Fence (Right Beam)): three
+  static narrow chain-link fence panels three blocks tall and one block wide with a 1-block-deep
+  footprint, matching the 3 by 1 Chain Link Fence Gate. They use the same round tubular dark silver
+  frame, flat inner tension bars and woven diamond lattice with knuckle loops; the beam variants
+  add a round 1 px diagonal beam across the face (Left Beam: top-left to bottom-right; Right Beam:
+  bottom-left to top-right). Each item places its three stacked cells in one click, with four-way
+  horizontal facing, thin per-cell collision/selection matching the panel and the shared dark
+  silver texture. They register after every older block and item so existing IDs stay put, and
+  have no connectivity, redstone, door or crafting logic.
+* Chain Link Fence T and Four Way Junctions (`ntmdoors:chain_link_fence_wide_t_junction` —
+  1 by 2 Chain Link Fence T Junction; `ntmdoors:chain_link_fence_wide_four_way_junction` —
+  1 by 2 Chain Link Fence Four Way Junction; `ntmdoors:chain_link_fence_t_junction` —
+  Chain Link Fence T Junction; `ntmdoors:chain_link_fence_four_way_junction` — Chain Link Fence
+  Four Way Junction; `ntmdoors:chain_link_fence_3x3_t_junction` — 3 by 3 Chain Link Fence T
+  Junction; `ntmdoors:chain_link_fence_3x3_four_way_junction` — 3 by 3 Chain Link Fence Four Way
+  Junction): six static single-cell chain-link fence pieces adding T junctions and four-way
+  junctions at all three fence heights. The 1-tall pair match the 1 by 2 wide panels and corners,
+  the 2-tall pair match the 1x2 Chain Link Fence columns and corners, and the 3-tall pair match the
+  3 by 3 corners and 3 by 1 columns. Each T joins three face centres (west, east and the facing
+  side, stem toward the facing) and each four-way junction joins all four face centres, so they
+  slot between the existing straight and corner pieces at the face centres. They use the same round
+  tubular dark silver frame, flat inner tension bars and woven diamond lattice with knuckle loops,
+  rotate four ways horizontally with the placing player, and have thin collision/selection
+  following their arms. Each item places its whole 1, 2 or 3-cell column in one click. They
+  register after every older block and item so existing IDs stay put, and have no connectivity,
+  redstone, door or crafting logic.
 * State dependent collision and selection boxes that follow the door animation continuously
   (walk through when open, click-through gaps)
 * OBJ renderer (TESR) with per-group translate/rotate animations, X/Y/Z clipping and sounds
 * 3D door item rendering (inventory, hand, ground) from the same OBJ model, matching HBM's door item renderer
-* 29 multiblock OBJ doors: 16 HBM-ported classic doors, the original `test_door` 3x3 containment
-  door, the original Blast Shutter, Bank Vault Door and Shroud Tech Artificial Gateway, and Office
-  Doors 1-3 in single, 2x2 double
-  and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
+* 33 multiblock OBJ doors: 16 HBM-ported classic doors, the original `test_door` 3x3 containment
+  door, the original Blast Shutter, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden Door,
+  Barred Gate, Chain Link Fence Gate and 3 by 1 Chain Link Fence Gate, and Office Doors 1-3 in
+  single, 2x2 double and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
   [Included door assets](#included-door-assets) for the full door list, the ported/original split
   and animated groups.
 * Screwdriver: sneak + right click on a door with alternate skins cycles through them; right click
@@ -132,6 +301,12 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   security code; the screen then sets the first door code, toggles `On fail` / `On success`
   Redstone Gate outputs, resets the door code, overrides door locks, or force-closes its doors.
   A normal click with the Redstone Relay Key starts/finishes its wireless gate binding session.
+  Keypads record the placing player as owner: only the owner can open that security-code screen,
+  start or finish the pad's gate binding, or use the screwdriver to reset or rebind it, while
+  anyone may still type door codes on the pad. A keypad placed next to an already-bound door or
+  armor cage inherits the original keypad's owner, and the door or cage stores that owner so a
+  replacement pad inherits it after the original is broken. Legacy ownerless pads stay unrestricted.
+  Remote terminal access to the keypad screen is unchanged.
 * Keycard Scanner (`ntmdoors:keycard_scanner`): wall-mounted card reader with a black display, a
   blue security stripe and green / yellow / red indicator lenses. Sneak + right click it with the
   screwdriver to start a binding session, sneak + right click up to nine closed doors within 32
@@ -155,7 +330,14 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   rows and wheel scrolling. Assigned keys and biometric IDs are stored on the scanner and copied
   from the card, so any card carrying one can open its doors; the screen stays usable for two
   minutes after the code. Placement and facing match the keypad; the item uses a flat 16x16 icon
-  while the placed block uses its matching 3D model.
+  while the placed block uses its matching 3D model. The placing player is recorded as the
+  scanner's owner: only the owner can start, collect or confirm a screwdriver binding session, and
+  binding a security door or armor cage owned by another player is refused. A new scanner placed
+  next to an already scanner-bound door or armor cage joins that setup and takes its original owner
+  (the security door's or cage's owner, or the owner of another scanner bound to the door). Door
+  and cage ownership checks use the target's owner; normal and locked doors have no owners. Scanner
+  admin screen access stays open to Operator Keycards (with holder matching when enabled), remote
+  terminal access is unchanged, and legacy ownerless scanners or targets keep the old behaviour.
 * Scanner options: the assignment screen also carries the switches `Match biometric holder`,
   `Lockdown mode`, `Lockout mode`, `Ignore private keys`, `Ignore biometric IDs`, `Override door
   locks`, `Force close` and `Reset security code`. Lockdown is an emergency lock: raising it closes
@@ -350,7 +532,12 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   hashes on a tile entity on the desk
   core and are checked server-side; a successful check creates a short-lived session, and terminal
   actions sent without that session are ignored. Most pages carry an `EXIT` button in the footer;
-  the Notepad's `EXIT` is in its title bar.
+  the Notepad's `EXIT` is in its title bar. Each desk records its placing player as owner: opening
+  the normal terminal still requires the password for everyone, including the owner, while starting
+  or confirming a Terminal Relay Key binding session on a password-protected desk prompts anyone
+  other than the owner for the password and starts no session without it; the owner skips that
+  prompt only for binding. Passwordless and legacy ownerless desks bind as before, and restoring a
+  terminal backup never changes who owns the desk.
   The desk/keyboard row stays inert, and sneak-right-click still lets blocks be placed against the
   monitors. Security-net events provide the redstone side of the terminal, including shutdown,
   lockdown, alarms, and per-family device disables.
@@ -412,6 +599,126 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   (`ntmdoors:emancipation_relay_key`): paired field emitters with five modes, a six-page console,
   field colour, redstone event outputs, an inventory filter and optional contraband containment.
   See [Emancipation Grill](#emancipation-grill).
+* Black Mesa Approved Armor Cage (`ntmdoors:black_mesa_approved_armor_cage`), Black Mesa Approved
+  Armor Cage (Wall Mount) (`ntmdoors:black_mesa_approved_armor_cage_wall_mount`) and Armor Cage
+  Ramp (`ntmdoors:armor_cage_ramp`): three multiblock pieces converted from the Blockbench armour
+  cage source in `source-art/armor-cage/`. Each is one CORE + DUMMY structure placed by one item
+  click, facing the placing player and rotating four ways horizontally; breaking any cell
+  removes the whole structure and drops one item (plus any armor mounted on the interior stand).
+  The full cage is 3x3x5 cells (45 cells, 44 DUMMY) with its CORE at the bottom centre and its top
+  tower trimmed so the model is exactly 5 blocks tall. The wall-mounted cage is a separate
+  semicircle variant occupying 3 wide x 5 high x 2 deep cells (30 cells, 29 DUMMY) with its CORE
+  at the bottom-centre back row; its front geometry, stand, floor pad, front glass, lamp and core
+  origin are unchanged so the ramp docks identically, while the rear closes into a flat green
+  steel housing flush with the back face of the footprint, keeping the dark-green inner liner and
+  no rear-facing lamps or ports; the chamber keeps fixed left and right side glass panels joining
+  the front panels to the flat back. It can be placed anywhere like the full cage (no backing wall is
+  required, so it also works as a freestanding flat-backed semicircle), and it shares the full
+  cage's tooltip, access control, lamp,
+  stand, glass animation, audio and breaker behavior. The full cage's collision and selection
+  follow the round silhouette of the model as horizontal
+  circular bands (base plinth and drum radius 1.25, rim band 1.28, platform 1.23, deck ring 1.17,
+  glass chamber 1.10, upper tower 1.30) sliced inside the 3x3 grid, so the footprint corners stay
+  open instead of forming a full cube (the wall mount reuses the same per-cell bands inside its
+  3x5x2 footprint, with the back flat at the rear face). The cage is locked by default and plain right-clicks do
+  nothing. It opens and closes only through a screwdriver-bound keypad (the door keypad flow:
+  armed binding modes, closed-cage requirement, 1-6 digit code, shared 9-target limit, multiple
+  adjacent pads sharing a code), a screwdriver-bound keycard scanner (the door scanner flow:
+  shared 9-target limit, assigned keys/private keys/biometric IDs, creative card, lockdown and
+  lockout rules; a valid scan toggles the cage, which never auto-closes), or a Redstone Gate
+  linked after its owner enables the cage's Redstone function with a sneak + right-click Redstone
+  Monocle (owner-only Monocle toggle and gate link; a powered gate holds the cage open and an
+  unpowered gate closes it; direct redstone power at the cage is not yet supported). Keypad and
+  scanner bindings are mutually exclusive per cage until the keypad is reset/unbound. The placing
+  player is recorded as owner, and the Breaker Relay Key breaks an owned cage for its owner (or an
+  ownerless cage). A Creative Keycard in either hand (including themed creative cards such as
+  KYN's Keycard) overrides the cage lock on right-click, toggling the cage directly like it does
+  for doors; net-wide system shutdown/lockdown still refuse, matching doors. The centre front
+  stay rod is removed and the two old inner glass panels are
+  merged into one wide 90-degree centre panel, giving a clear view of the mounted armor. The three
+  front glass panels move uniformly together, sliding down into the base
+  on a slow 3 s ease-in-out move and rising back on the next authorized toggle, cut off with a
+  clip plane at the top of the base deck so the retracting glass is never visible below the cage
+  or through the base or ground. Each move plays one continuous 3 s cue edited from the existing
+  Sliding Blast Door audio (`door_armor_cage_open` / `door_armor_cage_close`, built from the
+  slowed `door_sliding_opening` movement clip plus the matching `door_sliding_opened` or
+  `door_sliding_shut` end cue), so it lasts exactly as long as the animation instead of looping.
+  Both sound events are appended after every existing sound so saved numeric IDs keep their
+  positions. While open, the chamber collision keeps the rear half and thin front stay posts
+  solid so the entrance is walkable, and closing is refused while a living entity stands inside.
+  A single recessed ceiling lamp is centred directly above the dark wooden stand on the floor pad
+  and adds soft block light level 9 only at that centre cell, with a lightly warm-tinted
+  fullbright lens, so the cage is lit from above without glaring or lighting the surroundings
+  like a full block lamp. With the cage open, the stand works like a typical armor stand for
+  armor mounting: right-clicking any cage cell with an armor piece mounts or swaps it into its
+  slot (taking one item from a stack, or none in creative), an empty hand takes the mounted piece
+  nearest the clicked height, and non-armor items are ignored. Mounted armor is saved and synced
+  on the cage core, rendered through the vanilla armor-stand armor layers, and drops when the cage
+  is broken; closed cages refuse the interaction and sneaking keeps normal item/block gestures.
+  The cage has 13 generated 16x16 noise textures, translucent glass, a soft fullbright ceiling
+  lamp and the grey tooltip "Secure your armor in a glorified armor stand inspired by the BMRF". The ramp
+  is a separate 1x2x2 piece (CORE at the bottom-back cell) with a staircase collision matching its
+  sloped deck and raised foot lip; its top docking lip overhangs about 0.33 blocks into the cell
+  behind the core so it still meets the cage platform rim when placed directly in front of the
+  cage. All three are appended after every existing block and item so saved numeric IDs keep their
+  positions (ramp, full cage, then wall mount); in the creative tab the full cage is listed next to
+  the Emancipation Grills, the wall mount directly after it, and the ramp is listed last after the
+  fences. With the energy system enabled, an Energy Gate can charge the cage's buffer and the cage
+  charges configured Security Shroud armor mounted on its stand or worn by a living entity inside,
+  regardless of the cage's open/closed state and even when unlinked. Opening, closing and access
+  control need no energy. The Armor Cage Ramp remains decorative and has no energy logic; none of
+  the three has a recipe or GUI.
+
+## Energy system
+
+Energy mechanics are off by default in `config/ntmdoors-energy.cfg`; the Energy Gate, Energy Relay
+Key and Energy Monocle still exist but are inert, and existing device and armor behavior is
+unchanged. Turning `energy.enabled` on enforces the mechanics. The config supports live reload, and
+every device buffer and usage has a master value plus a per-device override (`-1` inherits the
+master). Full defaults and the config table are in [Energy system configuration](docs/energy.md).
+
+* **Energy Gate (`ntmdoors:energy_gate`)** - accepts GregTech EU through an optional
+  `IEnergyContainer` capability when GregTech CEu is installed, and Forge Energy (FE/RF) on any
+  face; 4 FE/RF convert to 1 EU. Higher-voltage GT packets (MV/HV/EV and multi-amp) are accepted
+  whole when the buffer has room, with `gate.inputPerTick` acting as an average EU/t throttle.
+  It never outputs energy through cables, pipes or capabilities and
+  cannot be drawn from conventionally. It wirelessly sends energy round-robin to linked powered
+  devices in the same dimension and within `gate.linkRange` (64 blocks by default). Full device
+  buffers are skipped and the gate holds its own charge until a device has room; out-of-range or
+  unloaded devices pause transfer without losing their links. It ignores GT voltage tiers and does
+  not explode on overvoltage. Defaults are LV scale: 32 EU/t input and transfer, 32,000 EU buffer.
+* **Energy Relay Key (`ntmdoors:energy_relay_key`)** - sneak + right-click an Energy Gate to start
+  or end a binding session, then sneak + right-click eligible devices to toggle their links. Links
+  already on the gate are present in the session, so linked devices can be clicked off. Outside a
+  session, sneak + right-clicking a linked device removes its link directly when exactly one loaded
+  gate links it. Gates cannot link to gates. Each gate accepts at most `gate.linkLimit` devices
+  (16 by default) and rejects a further device; links are same-dimension and new links must be
+  within range. Any player may link or unlink, and sessions expire after a minute.
+* **Energy Monocle (`ntmdoors:energy_monocle`)** - while held, draws only Energy Gate-to-device
+  links in blue, through walls, when both endpoints are within four chunks. It does not show
+  Redstone links or energy levels; the Redstone Monocle is unchanged.
+* **Energy readouts** - with The One Probe installed, looking at the gate, grill, compact dampener,
+  armor cage or wall mount shows its buffer amount and bar; armor cages also list bars for mounted
+  Shroud armor. Worn Shroud armor gets a compact four-row energy bar/amount HUD panel above the
+  vanilla armor bar (`energy.ShowArmorHud`, default true), and the item tooltip shows the numeric
+  `Energy: stored / capacity EU` line.
+* **Emancipation Grills** consume their configured usage each tick while the field is up. At zero
+  EU the field shuts off without changing the configured on/off switch and resumes once charged.
+* **Compact Cognitive Dampeners only** consume usage while their field controls are active and a
+  player is inside the bound area; zero EU disables the field and cancels an active Chaos countdown.
+  Regular Cognitive Dampeners are not powered devices.
+* **Armor Cages and Wall Mounts** keep working at zero energy but only charge armor while their
+  buffer has energy. They charge the interior stand and worn armor of living entities in the
+  chamber, open or closed, and can use their buffer even if no longer linked to a gate. With
+  `energy.AcceptThirdPartyArmors` enabled (default true), non-Shroud armor with Forge Energy or
+  GTCEu electric storage is charged too; disable it to charge only configured Shroud pieces. The
+  Armor Cage Ramp is excluded.
+* **Security Shroud armor** has per-piece buffers. The helmet drains while hiding name tags, the
+  leggings drain while granting speed, the chestplate does not drain for its own effect, and the
+  boots drain only when they prevent a lethal fall. The full-set Unity effect drains all four pieces
+  every tick. Abilities stop at zero. Wraith armor is not enrolled and is unaffected. The standard
+  durability bar remains, and while energy is enabled each Shroud tooltip shows
+  `Energy: stored / capacity EU`.
 
 ## Security Shroud
 
@@ -440,6 +747,44 @@ Other armor sets can use the same behavior. Add their registry names to the matc
 the config, for example `examplemod:kevlar_helmet`. The full-set check reads the same four lists, so
 pieces from different mods can be mixed. `modid:*` accepts every item from a mod. See
 [Security Shroud configuration](docs/security-shroud.md) for the full key list and an example.
+
+When the energy system is enabled, each configured piece also needs charge in its own buffer for
+its ability to work. Helmet and leggings drain continuously while their effects are active,
+chestplate only drains under Unity, boots drain when they prevent a lethal fall, and Unity drains
+all four pieces every tick. Buffers are charged in an Armor Cage or Wall Mount and shown as an
+energy bar in the built-in tooltips alongside the durability line. See
+[Energy system configuration](docs/energy.md) for buffer and usage values.
+
+The Wraith Helmet is a separate creative-only helmet that is not part of the Security Shroud set.
+It uses the Security Shroud material's configured durability and helmet protection values and rare
+rarity, but it has no Shroud tooltips, is not listed in `HelmetItems`, and has no unique behavior
+yet. Its blocky OBJ model uses placeholder armor-layer textures derived from the Blockbench model's
+near-black grey, vibrant orange and charcoal maps, and its 16x16 item icon is the supplied
+orange-and-dark Shroud-style sprite; source art and conversion scripts are in
+`source-art/wraith-helmet/`.
+
+The Wraith Chestplate is a separate creative-only chestplate that is not part of the Security Shroud
+set. It uses the Security Shroud material's configured durability and chestplate protection values
+and rare rarity, but has no Shroud tooltips, is not listed in `ChestplateItems`, and has no unique
+behavior yet. Its 16x16 item icon is the supplied orange-and-dark sprite; wearing it currently
+renders the default vanilla chestplate model with a tiled placeholder layer texture until a custom
+chestplate model is made. Source art is in `source-art/wraith-chestplate/`.
+
+The Wraith Leggings are a separate creative-only leg piece that is not part of the Security Shroud
+set. They use the Security Shroud material's configured durability and leggings protection values
+and rare rarity, but have no Shroud tooltips, are not listed in `LeggingsItems`, and have no unique
+behavior or movement speed bonus yet. Their 16x16 item icon is the supplied orange-and-dark sprite;
+wearing them currently renders the default vanilla leggings model with a tiled placeholder layer
+texture until a custom leggings model is made. Source art is in `source-art/wraith-leggings/`.
+
+The Wraith Boots are a separate creative-only feet piece that is not part of the Security Shroud
+set. They use the Security Shroud material's configured durability and boots protection values and
+rare rarity, but have no Shroud tooltips, are not listed in `BootsItems`, and have no unique
+behavior or lethal-fall protection yet. Their 16x16 item icon is the supplied orange-and-dark
+sprite; wearing them currently renders the default vanilla boots model with a tiled placeholder
+layer texture until a custom boots model is made. Source art is in `source-art/wraith-boots/`. With
+the Wraith Helmet, Wraith Chestplate and Wraith Leggings, this completes the four Wraith armor item
+icons and items; only the helmet has its custom OBJ model so far.
 
 ## Emancipation Grill
 
@@ -646,17 +991,31 @@ All HUD and minimap changes are gated on dimension `1000`, so the overworld disp
 
 Most content has a crafting recipe, registered in `ModRecipes`: the six components, craftable
 keycards, craftable utility keys, Keycard Holder, Documents Folder, security machines, monitor
-desks, decorative desks, monitor-only blocks and all 29 doors. Office doors use framed vanilla
+desks, decorative desks, monitor-only blocks and 29 of the 33 doors. Office doors use framed vanilla
 doors; the other doors use iron doors, iron bars, ingots, glass, iron blocks and pistons. Both
 Silo Hatches replace the iron-door core with iron blocks and an empty center (the smaller hatch
 also uses iron bars), and the Fire Door uses iron ingots instead of glass.
 Locked and security door variants are upgrades from the normal door using two redstone or two
 ID Chips; office-door variants use full shaped recipes, while industrial and large-door upgrades
-are shapeless.
-The Relay, Biometric Relay, Redstone, Motion, Terminal, Weapons, Breaker and Emancipation Relay
-Keys, programmer-made RFID card colours, the Creative Keycard, Developer Keycard and Spatial
-Disrupter are recipe-free. The Emancipation Grill and its horizontal variant are also creative-only,
-as are the four Security Shroud pieces, and have no crafting recipes.
+are shapeless. The Hidden Door, Barred Gate, Chain Link Fence Gate and 3 by 1 Chain Link Fence
+Gate have no crafting or upgrade recipes yet, and the three Barred Fence blocks and twenty-seven
+Chain Link Fence blocks (including the junction pieces) also have no crafting recipes yet.
+The Relay, Biometric Relay, Redstone, Energy, Motion, Terminal, Weapons, Breaker and Emancipation
+Relay Keys, programmer-made RFID card colours, the Creative Keycard, Developer Keycard, Energy
+Monocle and Energy Gate, and Spatial Disrupter are recipe-free. The Emancipation Grill and its
+horizontal variant are also creative-only, as are the four Security Shroud pieces and the Wraith
+Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots, and have no crafting recipes.
+* Energy Gate (`ntmdoors:energy_gate`): a blue-named full-cube block using the Redstone Gate shape
+  with blue panels. It accepts EU, FE and RF on every face into its internal buffer and sends energy
+  wirelessly to devices linked with an Energy Relay Key. It never outputs energy through cables or
+  pipes, and is inert while `energy.enabled` is false in `config/ntmdoors-energy.cfg`. The block,
+  item and tile entity are appended after every existing registration.
+* Energy Relay Key (`ntmdoors:energy_relay_key`): a blue key with the standard relay key shape.
+  Sneak + right-click an Energy Gate to start or end a link session, then sneak + right-click an
+  Emancipation Grill, Compact Cognitive Dampener, Armor Cage or Wall Mount to toggle its link.
+  Entirely server-validated: gates cannot link to gates, devices must be in the same dimension and
+  within range, each gate accepts up to 16 devices by default, and any player may link or unlink.
+  The key is appended after every existing item.
 * Redstone Gate (`ntmdoors:redstone_gate`): a full-cube redstone component with separate off and on
   textures. It starts off, turns on while it receives redstone power or a wireless pulse, and emits
   a full-strength signal while on. Redstone dust sitting on top is refreshed when the gate switches,
@@ -702,6 +1061,10 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   right-click a security door as its owner to toggle whether that door accepts redstone and gate
   links; other players are refused. Turning access off also clears the door's linked gate power and
   can close it if it was being driven.
+* Energy Monocle (`ntmdoors:energy_monocle`): a blue-named diagnostic item using the Redstone
+  Monocle shape with its shades recoloured blue. While held in either hand it draws only Energy
+  Gate-to-device links in blue through walls, when both endpoints are within four chunks. It does
+  not show energy levels; One Probe reports those. The Redstone Monocle overlay is unaffected.
 * Breaker Relay Key (`ntmdoors:breaker_relay_key`): an orange relay key. Sneak + right-click a
   security door or safe opens a confirmation screen; confirming breaks it instantly. Ownerless
   security doors can be broken by anyone with the key; an owned security door or a safe is
@@ -759,6 +1122,14 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   range, losing the device, dying or logging out cancels the extraction and returns the key
   unchanged. Extracted keys can be copied onto cards with the Keycard Programmer and stored in a
   Keycard Holder.
+* Creative Relay Key (`ntmdoors:creative_relay_key`): a light-purple debug key using the standard
+  relay key shape with the Creative Keycard's gold border and flat pink fill, and the tooltip
+  `Right Click any security device with assigned keys to acquire keys`. Right-click a Keycard
+  Scanner, Motion Sensor, Cognitive Dampener (including the compact plate) or Emancipation Grill
+  to copy all of its assigned private keys and biometric IDs onto the key without removing them
+  from the device. Copies are stored in the standard `PrivateKeys` NBT list and a `BiometricIds`
+  list. Sneak + right-click away from an interactive block opens the keycard viewer showing every
+  copied key and ID.
 * Motion Relay Key (`ntmdoors:motion_relay_key`) and Terminal Relay Key
   (`ntmdoors:terminal_relay_key`): blue and orange/grey relay keys. The Motion Relay Key opens a
   Motion Sensor's console, where page three defines the 5x5x5 area it watches; sneak +
@@ -766,7 +1137,9 @@ as are the four Security Shroud pieces, and have no crafting recipes.
   binding session with a sneak + right click on a monitor desk, adds doors, keypads, keycard
   scanners, motion sensors, Redstone Gates and speakers with further sneak + right clicks, asks
   for a name for each device, and confirms the whole list by sneak + right clicking the same desk
-  again. Security opens on a landing page that lists each named security net with its device count;
+  again. On a password-protected desk, a non-owner is prompted for the desk password before the
+  binding session starts or confirms, and the session is refused without it; the owner skips that
+  prompt for binding, not for the normal terminal screen. Security opens on a landing page that lists each named security net with its device count;
   an `Add security net` row sits beneath them. Adding a net prompts for a name, uses
   `Security net N` when the name is left blank, and opens that net's empty device list. Each net
   page has a Terminal Relay Key slot: hold a key, click the slot, then press `Bind` to link the key
@@ -961,6 +1334,10 @@ icon while its placed block is a 3D model.
 | `office_door_2_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled red double office door; two-cell front footprint for the open leaves |
 | `office_door_3_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled brown double office door; two-cell front footprint for the open leaves |
 | `shroud_gateway` | `Frame`, `Hazard`, `Steel`, `SteelDark`, `Glass`, `InjectorLeftBody/Panel/Core/Cap`, `InjectorRightBody/Panel/Core/Cap`, `EnergyRight/Left0…23`, `Field` | 3x3 Shroud Tech artificial gateway with a clear 1x2 centre; normal, locked and security forms; right-click runs the ring energy fill, injector seat, top-down doorway field and the beep/charge/bass-drop/portal/hum audio sequence; stepping into the fully open portal sends the player to their Stasis plot with the Void Door fade, and the white Void Exit Door returns them outside the gateway; ring energy is segmented model geometry behind the glass and the portal is an opaque black plane with a pure white outline |
+| `hidden_door` | `Door`, `DoorHinges`, `DoorFrontTop`, `DoorFrontBottom` | 1x2x1 hinged door with a thin 1-block-deep brown frame, dark-grey subtle-noise front faces and flush door leaf, and silver rear hinges; normal, locked and security forms; leaf, hinges and front overlay swing 90 degrees inward around the left-side hinge axis; sneak + right-clicking the closed front face with a block item camouflages the clicked top/bottom half with that block's texture (saved in NBT and synced); frame front strips stay static and the moving leaf front rotates with the leaf; no crafting recipe yet |
+| `barred_gate` | `Leaf`, `Keyhole` | 1x2x1 swinging barred gate with a thin near-black leaf: 1 px perimeter frame, 4x4 lattice of intersecting bars, solid right-side plate with four bolts and a small recessed keyhole, and two left-side hinge barrels; normal, locked and security forms registered after the Hidden Door so existing numeric IDs stay put; the whole leaf swings 90 degrees inward around the left hinge axis with its dedicated `door_barred_gate` open/close cue; the recessed keyhole uses its own solid near-black texture via `partTexture`; no crafting recipe yet |
+| `chain_link_fence_gate` | `Leaf` | 1x2x1 swinging chain-link gate with a round tubular silver steel frame, round middle crossbar, flat inner tension bars, fine woven diamond chain-link lattice with knuckle loops, and two left-side hinge barrels; normal, locked and security forms registered after the barred fence blocks so existing numeric IDs stay put; the whole leaf spins 90 degrees inward on its panel-plane hinge axis with the same 30-tick animation as the Barred Gate and the dedicated short `door_chain_link_gate` rattle cue on open/close; no crafting recipe yet |
+| `chain_link_fence_gate_3x1` | `Leaf` | 3x1x1 (3 blocks tall, 1 wide, 1 deep) swinging chain-link gate for the big fence sets: the same round tubular silver steel frame, flat inner tension bars, fine woven diamond lattice with knuckle loops and left-side hinge barrels as the 1x2 gate, extended to three blocks tall with upper and lower round middle crossbars and three hinge barrels; normal, locked and security forms appended after every earlier block and item so existing numeric IDs stay put; the whole leaf spins 90 degrees inward on the same panel-plane hinge axis with the same 30-tick animation and the dedicated short `door_chain_link_gate` rattle cue; no crafting recipe yet |
 
 **Ported from HBM:** `vault_door`, `sliding_blast_door`, `qe_sliding_door`, `qe_sliding_panel`,
 `fire_door`, `secure_access_door`, `sliding_seal_door`, `round_airlock_door`, `silo_hatch`,
@@ -970,9 +1347,133 @@ dimensions, timings, clipping and behaviour are HBM-derived. The shared door mov
 used by every door, including the original doors; `door_latch.ogg` is project-supplied.
 
 **Original to NTM Doors:** `test_door`, `blast_shutter`, `office_door_1/2/3` and their double and
-3x3 variants, `shroud_gateway`, and `circular_vault_door` (the Bank Vault Door). Their models and
-textures are original recreations. The keycard, scanner, keypad, safe, monitor, motion-sensor,
-Emancipation Grill and Security Shroud systems are also original NTM Doors work.
+3x3 variants, `shroud_gateway`, `circular_vault_door` (the Bank Vault Door), `hidden_door`
+(the Hidden Door), `barred_gate` (the Barred Gate), `chain_link_fence_gate` (the Chain Link Fence
+Gate) and `chain_link_fence_gate_3x1` (the 3 by 1 Chain Link Fence Gate). Their models and textures
+are original recreations. The keycard, scanner, keypad,
+safe, monitor, motion-sensor, Emancipation Grill and Security Shroud systems are also original NTM
+Doors work.
+
+**Barred fence pieces (not doors):** `barred_fence`, `barred_fence_inner_corner` and
+`barred_fence_outer_corner` are static 1x2 blocks, each drawn from a single `Fence` OBJ group by the
+fence renderer. Their runtime models are `models/doors/barred_fence.obj`,
+`barred_fence_inner_corner.obj` and `barred_fence_outer_corner.obj`, and all three share
+`textures/models/doors/barred_gate.png`. `barred_fence` is the straight 16x32 px centre panel;
+`barred_fence_inner_corner` bends at the block centre; `barred_fence_outer_corner` wraps the
+outside of a block corner. Both corners join adjacent straight panels at their face centres, and all
+three rotate four ways horizontally. Their blocks and items register after every existing block and
+item, preserving saved numeric IDs; no crafting recipes yet.
+
+**Chain-link fence gate:** `chain_link_fence_gate` uses one `Leaf` OBJ group (runtime model
+`models/doors/chain_link_fence_gate.obj`, runtime texture `textures/models/doors/chain_link_fence_gate.png`).
+Its Blockbench source (`chain_link_gate.bbmodel`), workshop export, dark silver 16x16 noise map and
+converter are in `source-art/chain-link-fence-gate/`. Its open/close cue is the shared short
+`door_chain_link_gate` cue built from `source-art/chain-link-gate-audio/` (a trim of the Portal 2
+public sound library recording `ol12chainlinkopen.wav`). Its normal, locked and
+security forms register after the barred fence blocks, keeping every earlier numeric ID; no
+crafting recipe yet.
+
+**3 by 1 chain-link fence gate:** `chain_link_fence_gate_3x1` is the three-block-tall version of
+the gate for the big fence sets, using one `Leaf` OBJ group (runtime model
+`models/doors/chain_link_fence_gate_3x1.obj`, shared texture `textures/models/doors/chain_link_fence_gate.png`).
+It extends the round tubular frame, flat inner tension bars, diamond lattice with knuckle loops and
+left-side hinge barrels to 48 px tall, with two round middle crossbars at the one-third and
+two-thirds heights and three hinge barrels. The whole leaf still swings 90 degrees inward around
+the same panel-plane hinge axis with the same 30-tick timing and the same short `door_chain_link_gate`
+rattle cue as the 1x2 gate. Its workshop source, export, converter and README are in
+`source-art/chain-link-fence-gate-3x1/`; the shared cue is built from
+`source-art/chain-link-gate-audio/`. Its normal, locked and security forms register after every
+earlier block and item, keeping every previously saved numeric ID; no crafting recipe yet.
+
+**Linked double gates:** both gate declarations opt into `.linkAdjacent()` and
+`.mirrorLinkedHinges()`. Contiguous same-facing gates of the same block (normal, locked and security
+forms never mix) form one linked row along the width axis, so a hand click, redstone or system
+request moves the whole row. `TileEntityDoorGeneric.isMirroredLeaf()` orders the row along the
+model +X width axis and pairs leaves from the negative end: the first leaf of each pair is the
+mirrored right-hand leaf, hinged on its negative-X edge, and the second keeps the normal positive-X
+hinge, so pairs meet and swing inward in the middle; an odd leftover at the positive end keeps its
+normal hinge. Mirrored leaves draw through the same `Leaf` model reflected across the model YZ
+plane before their animation (`RenderDoor.drawParts`), and collision, selection and the placement
+guard mirror through `DoorDecl.getBoxes` / `DoorGeometry.transform` so boxes follow the reflected
+swing.
+
+**Chain-link fence pieces (not doors):** `chain_link_fence`, `chain_link_fence_inner_corner` and
+`chain_link_fence_outer_corner` are static 1x2 blocks drawn from single `Fence` OBJ groups by the
+chain-link fence renderer. Their runtime models are `models/doors/chain_link_fence.obj`,
+`chain_link_fence_inner_corner.obj` and `chain_link_fence_outer_corner.obj`; all three share the
+gate's `textures/models/doors/chain_link_fence_gate.png` dark silver texture. `chain_link_fence`
+is the straight round-tube panel without the middle bar/hinges, `chain_link_fence_inner_corner`
+bends at the block centre, and `chain_link_fence_outer_corner` wraps the outside of a block corner.
+`chain_link_fence_1_by_2_left_beam` and `chain_link_fence_1_by_2_right_beam` are straight 1x2
+panels with a round 1 px diagonal beam across the face (Left Beam: top-left to bottom-right;
+Right Beam: bottom-left to top-right; runtime models `chain_link_fence_1_by_2_left_beam.obj` and
+`chain_link_fence_1_by_2_right_beam.obj`).
+
+The wide 1 by 2 pieces `chain_link_fence_wide`, `chain_link_fence_wide_left_beam` and
+`chain_link_fence_wide_right_beam` are static panels two blocks across and one block tall, one
+block deep, with runtime models `models/doors/chain_link_fence_wide.obj`,
+`chain_link_fence_wide_left_beam.obj` and `chain_link_fence_wide_right_beam.obj`. Each is drawn
+from the left cell's `TileEntityChainLinkFence` as a single `Fence` group centred between the two
+cells (the renderer offsets the model half a block toward the right-hand partner). The straight
+panel has the same dark silver frame, tension bars and lattice as Chain Link Fence; `_left_beam`
+and `_right_beam` add the round 1 px diagonal beam (Left Beam: top-left to bottom-right; Right
+Beam: bottom-left to top-right). These wide chain-link fence blocks and their items register after the older chain-link sets, preserving all saved numeric IDs, and have no crafting recipes yet.
+
+The 1 by 2 corner pieces `chain_link_fence_wide_inner_corner` and
+`chain_link_fence_wide_outer_corner` are single-cell, one-block-tall corners with runtime models
+`models/doors/chain_link_fence_wide_inner_corner.obj` and
+`chain_link_fence_wide_outer_corner.obj`. The inner corner bends at the block centre; the outer
+corner wraps the NORTH-WEST block corner around a round corner post. Both join the 1-tall wide
+panels at the WEST and NORTH face centres in their default NORTH facing, rotate with the four
+horizontal facing values, and are drawn centred on their own cell from `TileEntityChainLinkFence`
+as a single `Fence` group.
+
+The 2 by 2 pieces `chain_link_fence_2x2`, `chain_link_fence_2x2_left_beam` and
+`chain_link_fence_2x2_right_beam` are static panels two blocks across and two blocks tall, one
+block deep, with runtime models `models/doors/chain_link_fence_2x2.obj`,
+`chain_link_fence_2x2_left_beam.obj` and `chain_link_fence_2x2_right_beam.obj`. Each occupies
+four cells and is drawn from the lower-left cell's `TileEntityChainLinkFence` as a single `Fence`
+group centred between the two columns (the renderer offsets the model half a block toward the
+right-hand partner). The straight panel uses the same dark silver frame, tension bars and lattice;
+`_left_beam` and `_right_beam` add the round 1 px diagonal beam (Left Beam: top-left to
+bottom-right; Right Beam: bottom-left to top-right). The 2 by 2 chain-link fence blocks and their
+items register after the wide sets, preserving all saved numeric IDs, and have no crafting recipes
+yet.
+
+The 3 by 3 pieces `chain_link_fence_3x3`, `chain_link_fence_3x3_left_beam`,
+`chain_link_fence_3x3_right_beam`, `chain_link_fence_3x3_inner_corner` and
+`chain_link_fence_3x3_outer_corner` use runtime models of the same names under
+`models/doors/`: the three panel forms span 3 blocks across and 3 blocks tall (1 block deep), and
+the inner/outer corner forms occupy one cell and are 3 blocks tall. Each piece has one CORE cell
+(lower-left for panels, bottom for corners) owning `TileEntityChainLinkFence`; the other cells are
+DUMMY cells with `TileEntityChainLinkFencePart` remembering the core. The blockstate stores only
+`facing` and `part` (`core`/`dummy`), keeping all states in the four metadata bits. The renderer
+draws the full OBJ from the core, offset one block toward the middle/right columns for 3x3 panels
+and centred on the core cell for corners.
+
+The 3 by 1 pieces `chain_link_fence_3x1`, `chain_link_fence_3x1_left_beam` and
+`chain_link_fence_3x1_right_beam` use runtime models `models/doors/chain_link_fence_3x1.obj`,
+`chain_link_fence_3x1_left_beam.obj` and `chain_link_fence_3x1_right_beam.obj`. They reuse the
+`BlockChainLinkFence3x3` / `ItemChainLinkFence3x3` column shape: one block wide, three blocks tall,
+1 block deep, placed as a three-cell CORE/DUMMY column from the bottom core cell and drawn centred
+on that cell. The straight panel has the same dark silver frame, tension bars and lattice; the
+`_left_beam` and `_right_beam` forms add the round 1 px diagonal beam (Left Beam: top-left to
+bottom-right; Right Beam: bottom-left to top-right). The 3 by 1 blocks follow the 3 by 1 gate in
+registration order and have no crafting recipes yet.
+
+The T junctions and four-way junctions reuse the three single-cell fence families:
+`chain_link_fence_wide_t_junction` and `chain_link_fence_wide_four_way_junction` are extra
+`BlockChainLinkFenceWideCorner` kinds one block tall; `chain_link_fence_t_junction` and
+`chain_link_fence_four_way_junction` are extra `BlockChainLinkFence` kinds placed as a lower/upper
+column like the other 1x2 pieces; and `chain_link_fence_3x3_t_junction` and
+`chain_link_fence_3x3_four_way_junction` are extra `BlockChainLinkFence3x3` kinds with
+`Shape.JUNCTION`, using three stacked CORE/DUMMY cells. Each runtime model has the same name as its
+registry ID under `models/doors/` and is a single `Fence` group drawn centred on the cell. For
+default NORTH facing the T joins the WEST, EAST and NORTH face centres (stem toward the facing) and
+the four-way junction joins all four face centres. All twenty-seven chain-link fence blocks and
+their items register after every older block and item, preserving all saved numeric IDs (including
+the gates), and have no crafting recipes yet. Their preview source, workshop OBJ exports, texture,
+converter and verification scripts are in `source-art/chain-link-fence/`.
 
 Skin variants recolour only the red warning paint on the secure access door; all other pixels are
 unchanged. Its base colours are green `#2b401a`, blue `#162138` and yellow `#4a3f1a` (dark muted
@@ -1138,10 +1639,14 @@ set; its `LICENSE` is also GPL-3.0. Builder's Choice is part of the HBM/NTM conc
 separate mod. The HL Blocks assets and original block definitions come from Neorussia's HL Blocks
 project and are used under LGPL-3.0.
 
-The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artificial Gateway, keycards,
+The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden
+Door, Barred Gate, Chain Link Fence Gate, Barred Fence set, Chain Link Fence set, keycards,
 scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
-Doors work. See [CREDITS.md](CREDITS.md) for the exact split.
+Doors work. The shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of
+`sound/ambient/levels/outland/ol12chainlinkopen.wav` from the Portal 2 public sound library
+(`sourcesounds/portal2`, Valve Corporation; third-party asset, not GPL-3.0).
+See [CREDITS.md](CREDITS.md) for the exact split.
 
 Portal 2, Half-Life, Black Mesa and Aperture Science are properties of Valve Corporation and their
 respective owners. HBM's Nuclear Tech Mod and NTM CE are properties of their respective authors.

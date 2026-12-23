@@ -10,6 +10,7 @@ import com.ntmdoors.network.MessageDampenerOpen;
 import com.ntmdoors.network.ModNetwork;
 import com.ntmdoors.potion.PotionAmnestisised;
 import com.ntmdoors.potion.PotionChaos;
+import com.ntmdoors.util.BiometricIds;
 import com.ntmdoors.util.Biometrics;
 import com.ntmdoors.util.HeldItems;
 import com.ntmdoors.util.ModSounds;
@@ -281,6 +282,13 @@ public class TileEntityCognitiveDampener extends TileEntitySynced
 
     public List<BiometricId> getAssignedIds() {
         return Collections.unmodifiableList(assignedIds);
+    }
+
+    @Override
+    public List<BiometricIds.Entry> getAssignedBiometricIds() {
+        List<BiometricIds.Entry> ids = new ArrayList<>(assignedIds.size());
+        for (BiometricId id : assignedIds) ids.add(new BiometricIds.Entry(id.uuid, id.name));
+        return Collections.unmodifiableList(ids);
     }
 
     public boolean hasAssignedId(String uuid) {

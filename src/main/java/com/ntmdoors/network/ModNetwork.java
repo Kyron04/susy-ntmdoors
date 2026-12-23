@@ -116,6 +116,12 @@ public final class ModNetwork {
                 MessageStasisFade.class, 51, Side.CLIENT);
         INSTANCE.registerMessage(MessageExtractionLoop.Handler.class,
                 MessageExtractionLoop.class, 52, Side.CLIENT);
+        INSTANCE.registerMessage(MessageTerminalBindAuth.Handler.class,
+                MessageTerminalBindAuth.class, 53, Side.SERVER);
+        INSTANCE.registerMessage(MessageTerminalBindPrompt.Handler.class,
+                MessageTerminalBindPrompt.class, 54, Side.CLIENT);
+        INSTANCE.registerMessage(MessageTerminalBindAuthResult.Handler.class,
+                MessageTerminalBindAuthResult.class, 55, Side.CLIENT);
     }
 
     private ModNetwork() {

@@ -3,6 +3,8 @@ package com.ntmdoors.event;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.armor.SecurityShroudLogic;
+import com.ntmdoors.armor.ShroudArmorEnergy;
+import com.ntmdoors.config.EnergyConfig;
 import com.ntmdoors.config.SecurityShroudConfig;
 
 import net.minecraft.entity.EntityLivingBase;
@@ -11,6 +13,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingUpdateEvent;
@@ -45,8 +48,9 @@ public final class SecurityShroudEvents {
     public static void onLivingUpdate(LivingUpdateEvent event) {
         EntityLivingBase entity = event.getEntityLiving();
         if (entity == null || entity.world == null || entity instanceof EntityArmorStand) return;
-        // The server updates every living entity's attribute. The client only needs the local
-        // player's copy for movement prediction; world positions remain server-authoritative.
+        // Energy drain is server-authoritative. The client only runs the speed modifier below
+        // for its own player so movement prediction matches the server.
+        if (!entity.world.isRemote) ShroudArmorEnergy.tick(entity);
         if (entity.world.isRemote
                 && (!(entity instanceof EntityPlayer) || !((EntityPlayer) entity).isUser())) {
             return;
@@ -100,6 +104,11 @@ public final class SecurityShroudEvents {
         float minimumHealth = SecurityShroudConfig.minimumHealthAfterFall();
         float maximumDamage = Math.max(0.0F, entity.getHealth() - minimumHealth);
         if (event.getAmount() <= maximumDamage) return;
+        // Boots only drain when this fall is actually lethal enough to trigger protection.
+        if (!ShroudArmorEnergy.consume(entity.getItemStackFromSlot(EntityEquipmentSlot.FEET),
+                EnergyConfig.shroudBootsUsage())) {
+            return;
+        }
 
         event.setAmount(maximumDamage);
         // Only a fall the boots actually softened starts the cooldown. ForgeData is saved with

@@ -18,22 +18,31 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Renders the supplied Security Shroud helmet OBJ on the player's head. The OBJ is converted from
- * a Blockbench Java Block/Item model; all of its faces are axis-aligned boxes with their original
- * per-face UVs.
+ * Renders the supplied Security Shroud helmet OBJ, and other head-local armor OBJs, on the player's
+ * head. Each instance binds one OBJ resource and group; the OBJ is converted from a Blockbench
+ * cube model whose faces are axis-aligned boxes with per-face UVs.
  */
 @SideOnly(Side.CLIENT)
-public final class ModelSecurityShroudHelmet extends ModelBiped {
+public class ModelSecurityShroudHelmet extends ModelBiped {
 
-    private static final ResourceLocation MODEL = new ResourceLocation(
+    private static final ResourceLocation SECURITY_SHROUD_MODEL = new ResourceLocation(
             NTMDoors.MODID, "models/armor/security_shroud_helmet.obj");
-    private static final String GROUP = "helmet";
+    private static final String HELMET_GROUP = "helmet";
     private static final float DEG_TO_RAD = 0.017453292F;
 
     public static final ModelSecurityShroudHelmet INSTANCE = new ModelSecurityShroudHelmet();
 
+    private final ResourceLocation modelLocation;
+    private final String group;
+
     private ModelSecurityShroudHelmet() {
+        this(SECURITY_SHROUD_MODEL, HELMET_GROUP);
+    }
+
+    protected ModelSecurityShroudHelmet(ResourceLocation modelLocation, String group) {
         super(0.0F, 0.0F, 64, 64);
+        this.modelLocation = modelLocation;
+        this.group = group;
     }
 
     @Override
@@ -52,7 +61,7 @@ public final class ModelSecurityShroudHelmet extends ModelBiped {
                     scale, entity);
         }
 
-        ObjModel model = ObjModel.get(MODEL);
+        ObjModel model = ObjModel.get(this.modelLocation);
         if (model == null) return;
         if (!this.bipedHead.showModel || this.bipedHead.isHidden) return;
 
@@ -79,7 +88,7 @@ public final class ModelSecurityShroudHelmet extends ModelBiped {
         // Entity renderers disable culling; draw both sides so custom OBJ winding cannot hide a
         // face in armor-stand previews.
         GlStateManager.disableCull();
-        model.draw(GROUP);
+        model.draw(this.group);
         if (cull) GlStateManager.enableCull();
         GlStateManager.popMatrix();
     }

@@ -24,6 +24,7 @@ public final class SecurityShroudTooltips {
 
     public static void add(@Nullable ItemStack stack, @Nullable List<String> tooltip) {
         if (stack == null || tooltip == null) return;
+        ShroudArmorEnergy.addTooltipLine(stack, tooltip);
         if (!SecurityShroudConfig.showTooltips()) return;
 
         Item item = stack.getItem();

@@ -12,9 +12,15 @@ import com.ntmdoors.monitor.MonitorDevice;
 import com.ntmdoors.monitor.NotepadDocument;
 import com.ntmdoors.monitor.SecurityNetSummary;
 import com.ntmdoors.network.ModNetwork;
+import com.ntmdoors.tile.TileEntityArmorCage;
+import com.ntmdoors.tile.TileEntityArmorCagePart;
+import com.ntmdoors.tile.TileEntityBarredFence;
+import com.ntmdoors.tile.TileEntityChainLinkFence;
+import com.ntmdoors.tile.TileEntityChainLinkFencePart;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityDoorPart;
+import com.ntmdoors.tile.TileEntityEnergyGate;
 import com.ntmdoors.tile.TileEntityBiometricSafe;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
@@ -39,6 +45,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLInterModComms;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
@@ -72,6 +79,22 @@ public class CommonProxy {
         // The station tile entity follows every older entry for the same reason.
         registerTileEntity(TileEntityKeycardReverseEngineeringStation.class,
                 "keycard_reverse_engineering_station");
+        // The barred fence render anchor is appended after every existing tile entity.
+        registerTileEntity(TileEntityBarredFence.class, "barred_fence");
+        // The chain-link fence render anchor follows the barred fence anchor.
+        registerTileEntity(TileEntityChainLinkFence.class, "chain_link_fence");
+        // Non-core 3 by 3 fence cells follow every earlier tile entity so saved IDs stay put.
+        registerTileEntity(TileEntityChainLinkFencePart.class, "chain_link_fence_part");
+        // Decorative armor cage render anchor and part cells follow every earlier tile entity.
+        registerTileEntity(TileEntityArmorCage.class, "armor_cage");
+        registerTileEntity(TileEntityArmorCagePart.class, "armor_cage_part");
+        // The Energy Gate tile entity is appended after every earlier entry for compatible IDs.
+        registerTileEntity(TileEntityEnergyGate.class, "energy_gate");
+        // The One Probe is optional; its callback class only loads when TOP processes this IMC.
+        if (Loader.isModLoaded("theoneprobe")) {
+            FMLInterModComms.sendFunctionMessage("theoneprobe", "getTheOneProbe",
+                    "com.ntmdoors.compat.TOPIntegration$GetTheOneProbe");
+        }
         // Read the OBJ group bounds used by moving collision boxes now, so the first collision
         // query on a door never has to touch the filesystem.
         for (DoorDecl d : DoorDecls.ALL) d.prepareGeometry();
@@ -159,6 +182,14 @@ public class CommonProxy {
     /** Client only: route a password result back into the open monitor terminal. */
     public void handleMonitorState(BlockPos pos, int result, boolean hasPassword,
                                    boolean passwordSkipped, int screenIndex) {
+    }
+
+    /** Client only: open the Terminal Relay Key binding password prompt. */
+    public void openTerminalBindPasswordGui(BlockPos pos) {
+    }
+
+    /** Client only: deliver the password prompt result to the open binding password screen. */
+    public void handleTerminalBindAuthResult(BlockPos pos, boolean accepted) {
     }
 
     /** Client only: route one Security net's device list into the open terminal. */

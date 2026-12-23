@@ -1,4 +1,4 @@
-﻿{
+{
   "variants": {
     "facing=north": { "model": "ntmdoors:cognitive_dampener" },
     "facing=east": { "model": "ntmdoors:cognitive_dampener", "y": 90 },

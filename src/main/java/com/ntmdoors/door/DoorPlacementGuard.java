@@ -60,13 +60,13 @@ public final class DoorPlacementGuard {
             DoorDecl decl = core.getDecl();
             if (decl == null) continue;
             EnumFacing facing = state.getValue(BlockDoorGeneric.FACING);
-            if (intersectsMovingPanel(decl, corePos, facing, block)) return true;
+            if (intersectsMovingPanel(decl, corePos, facing, block, core.isMirroredLeaf())) return true;
         }
         return false;
     }
 
     private static boolean intersectsMovingPanel(DoorDecl decl, BlockPos corePos, EnumFacing facing,
-                                                 AxisAlignedBB target) {
+                                                 AxisAlignedBB target, boolean mirrored) {
         double ox = corePos.getX() + 0.5D;
         double oy = corePos.getY();
         double oz = corePos.getZ() + 0.5D;
@@ -75,7 +75,7 @@ public final class DoorPlacementGuard {
         // doors this covers the parked position and the path the panel currently occupies.
         for (float fraction : OPEN_FRACTIONS) {
             for (boolean collision : new boolean[]{true, false}) {
-                for (AxisAlignedBB box : decl.getMovingBoxes(facing, fraction, collision)) {
+                for (AxisAlignedBB box : decl.getMovingBoxes(facing, fraction, collision, mirrored)) {
                     if (target.intersects(box.offset(ox, oy, oz))) return true;
                 }
             }

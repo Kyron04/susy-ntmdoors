@@ -39,6 +39,9 @@ public final class ModSounds {
     public static final SoundEvent SPEAKER_EAS = create("speaker_eas");
     /** Cognitive Dampener entry impact. */
     public static final SoundEvent COGNITIVE_DAMPENER_IMPACT = create("cognitive_dampener_impact");
+    /** Armor cage glass slide open/close, 3 s each, built from the sliding door audio. */
+    public static final SoundEvent DOOR_ARMOR_CAGE_OPEN = create("door_armor_cage_open");
+    public static final SoundEvent DOOR_ARMOR_CAGE_CLOSE = create("door_armor_cage_close");
     /** Speaker sound choices, in the order shown by the screen. */
     public static final List<SoundEvent> SPEAKER_SOUNDS = Collections.unmodifiableList(Arrays.asList(
             SPEAKER_AIR_RAID, SPEAKER_FACILITY, SPEAKER_INDUSTRIAL, SPEAKER_EAS));
@@ -49,7 +52,8 @@ public final class ModSounds {
             THERMITE_BEEP, THERMITE_EXPLOSION,
             EMANCIPATION_START, EMANCIPATION_LOOP, EMANCIPATION_SHUTDOWN, EMANCIPATION_DISINTEGRATE,
             SPEAKER_AIR_RAID, SPEAKER_FACILITY, SPEAKER_INDUSTRIAL, SPEAKER_EAS,
-            COGNITIVE_DAMPENER_IMPACT));
+            COGNITIVE_DAMPENER_IMPACT,
+            DOOR_ARMOR_CAGE_OPEN, DOOR_ARMOR_CAGE_CLOSE));
 
     private ModSounds() {
     }

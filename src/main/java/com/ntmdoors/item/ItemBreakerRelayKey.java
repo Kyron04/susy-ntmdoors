@@ -2,11 +2,14 @@
 package com.ntmdoors.item;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.block.BlockArmorCage;
+import com.ntmdoors.block.BlockArmorCageWall;
 import com.ntmdoors.block.BlockCognitiveDampener;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockEmancipationGrill;
 import com.ntmdoors.network.MessageBreakerPrompt;
 import com.ntmdoors.network.ModNetwork;
+import com.ntmdoors.tile.TileEntityArmorCage;
 import com.ntmdoors.tile.TileEntityBiometricSafe;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
@@ -35,9 +38,9 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Breaker Relay Key. Sneak right-clicking a security door or safe you own opens a confirmation
- * screen. The server revalidates ownership and reach before removing the target, so a modified
- * client cannot break another player's property.
+ * Breaker Relay Key. Sneak right-clicking a security door, safe or armor cage you own opens a
+ * confirmation screen. The server revalidates ownership and reach before removing the target, so
+ * a modified client cannot break another player's property.
  */
 public class ItemBreakerRelayKey extends Item {
 
@@ -45,6 +48,7 @@ public class ItemBreakerRelayKey extends Item {
     private static final int TARGET_SAFE = 2;
     private static final int TARGET_GRILL = 3;
     private static final int TARGET_DAMPENER = 4;
+    private static final int TARGET_CAGE = 5;
 
     public ItemBreakerRelayKey() {
         setRegistryName(NTMDoors.MODID, "breaker_relay_key");
@@ -131,6 +135,15 @@ public class ItemBreakerRelayKey extends Item {
             return world.destroyBlock(dampener.getPos(), true);
         }
 
+        if (target.type == TARGET_CAGE) {
+            TileEntity te = world.getTileEntity(target.breakPos);
+            if (!(te instanceof TileEntityArmorCage)) return false;
+            TileEntityArmorCage core = (TileEntityArmorCage) te;
+            if (!core.isCageCore()) return false;
+            if (core.getOwnerId() != null && !core.isOwnedBy(player)) return false;
+            return world.destroyBlock(core.getPos(), true);
+        }
+
         TileEntity te = world.getTileEntity(target.breakPos);
         if (!(te instanceof TileEntitySafe)) return false;
         TileEntitySafe safe = (TileEntitySafe) te;
@@ -152,6 +165,7 @@ public class ItemBreakerRelayKey extends Item {
                     instanceof TileEntityEmancipationGrill;
         }
         if (state.getBlock() instanceof BlockCognitiveDampener) return true;
+        if (state.getBlock() instanceof BlockArmorCage) return true;
         return world.getTileEntity(pos) instanceof TileEntitySafe;
     }
 
@@ -160,6 +174,13 @@ public class ItemBreakerRelayKey extends Item {
         if (world == null || clicked == null) return null;
 
         IBlockState state = world.getBlockState(clicked);
+        if (state.getBlock() instanceof BlockArmorCage) {
+            TileEntityArmorCage core = ((BlockArmorCage) state.getBlock()).getCoreTile(world, clicked, state);
+            if (core == null) return null;
+            String label = state.getBlock() instanceof BlockArmorCageWall
+                    ? "Armor Cage (Wall Mount)" : "Armor Cage";
+            return new Target(clicked, core.getPos(), label, TARGET_CAGE);
+        }
         if (state.getBlock() instanceof BlockDoorGeneric) {
             BlockDoorGeneric door = (BlockDoorGeneric) state.getBlock();
             if (!door.isSecurity()) return null;
@@ -224,6 +245,12 @@ public class ItemBreakerRelayKey extends Item {
                         && (((TileEntityCognitiveDampener) te).getOwnerId() == null
                         || ((TileEntityCognitiveDampener) te).isOwnedBy(player));
             }
+            if (type == TARGET_CAGE) {
+                if (!(te instanceof TileEntityArmorCage)) return false;
+                TileEntityArmorCage core = (TileEntityArmorCage) te;
+                return core.isCageCore()
+                        && (core.getOwnerId() == null || core.isOwnedBy(player));
+            }
             return te instanceof TileEntitySafe && ((TileEntitySafe) te).isOwnedBy(player);
         }
     }
@@ -234,8 +261,8 @@ public class ItemBreakerRelayKey extends Item {
                                ITooltipFlag flag) {
         Names.addDescription(tooltip,
                 "Breaks ownerless security doors and grills,",
-                "and doors, safes, grills or cognitive",
-                "dampeners you own.",
+                "and doors, safes, grills, cognitive dampeners",
+                "or armor cages you own.",
                 "Sneak + Right Click a target,",
                 "then confirm the break.");
     }

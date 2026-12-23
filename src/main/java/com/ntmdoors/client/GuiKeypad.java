@@ -283,7 +283,7 @@ public class GuiKeypad extends GuiScreen {
             drawString(fontRenderer, "A code is already set.", left + 16, top + 54, COLOUR);
             drawString(fontRenderer, "Use Reset Code on the toggles page to clear it.",
                     left + 16, top + 68, MUTED);
-            drawString(fontRenderer, "Doors linked: " + keypad.getDoorCount(),
+            drawString(fontRenderer, "Targets linked: " + keypad.getDoorCount(),
                     left + 16, top + 86, DIM);
         } else {
             drawString(fontRenderer, "Choose the first door code for this keypad.",

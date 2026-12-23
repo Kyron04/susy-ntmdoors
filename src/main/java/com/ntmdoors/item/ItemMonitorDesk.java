@@ -5,6 +5,7 @@ import com.ntmdoors.block.BlockMonitorDesk;
 import com.ntmdoors.block.BlockMonitorSetup;
 import com.ntmdoors.block.MonitorDesk;
 import com.ntmdoors.door.DoorPlacementGuard;
+import com.ntmdoors.tile.TileEntityMonitorDesk;
 
 import net.minecraft.block.SoundType;
 import net.minecraft.block.state.IBlockState;
@@ -63,6 +64,8 @@ public class ItemMonitorDesk extends ItemBlock {
                     world.notifyNeighborsOfStateChange(corePos.add(block.offset(column, facing)), block, true);
                 }
             }
+            TileEntityMonitorDesk monitor = TileEntityMonitorDesk.at(world, corePos);
+            if (monitor != null) monitor.setOwner(player);
         }
 
         SoundType sound = desk.core().getSoundType(desk.core().getDefaultState(), world, corePos, player);

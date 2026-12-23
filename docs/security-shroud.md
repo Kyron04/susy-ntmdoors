@@ -124,6 +124,17 @@ This applies to players and to armored mobs/enemies. Only the armored living ent
 mounts, vehicles, projectiles and dropped items are still handled by the normal Motion Sensor and
 Emancipation Grill rules.
 
+## Energy
+
+When `energy.enabled` is true in `config/ntmdoors-energy.cfg`, each configured piece must also have
+charge in its own item buffer for its effect (and Unity, for the full set) to work. The helmet drains
+while hiding name tags, the leggings drain while granting speed, the chestplate does not drain for
+its own effect, the boots drain only when they prevent a lethal fall, and Unity drains all four
+pieces every tick. Buffers are refilled in an Armor Cage or Wall Mount and are shown as an energy
+bar in the built-in armor tooltip next to the normal durability bar. Wraith armor is not enrolled.
+See [Energy system](energy.md) for the config keys and defaults. With the master energy switch off,
+the original behavior above applies unchanged.
+
 ## Multiplayer note
 
 The client reads the same config for name-tag concealment, the movement speed modifier and

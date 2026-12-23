@@ -110,6 +110,11 @@ public class DoorDecl {
     public int passRadius = 1;
     /** Adjacent doors of this type along their width axis share a single open/close request. */
     public boolean linkAdjacent;
+    /**
+     * Linked copies mirror their hinge in pairs along the width axis, so a row of single-leaf
+     * doors opens like double doors. Only meaningful together with {@link #linkAdjacent}.
+     */
+    public boolean mirrorLinkedHinges;
 
     /**
      * Whole-door skin list. Index 0 is the default texture. A door with more than one entry can be
@@ -258,6 +263,16 @@ public class DoorDecl {
     /** Adjacent copies of this door along its width axis move as one. */
     public DoorDecl linkAdjacent() {
         this.linkAdjacent = true;
+        return this;
+    }
+
+    /**
+     * Mirrors linked copies into double-door pairs along the width axis. The first leaf of each
+     * pair, from the negative width end, takes the mirrored hinge; an odd leftover at the positive
+     * end keeps its normal hinge. Pair with {@link #linkAdjacent()}.
+     */
+    public DoorDecl mirrorLinkedHinges() {
+        this.mirrorLinkedHinges = true;
         return this;
     }
 
@@ -621,16 +636,33 @@ public class DoorDecl {
      */
     public synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
                                                  boolean includeMoving) {
-        return getBoxes(f, openFraction, collision, true, includeMoving);
+        return getBoxes(f, openFraction, collision, true, includeMoving, false);
+    }
+
+    /**
+     * Collision or selection boxes for a leaf, optionally with its hinge mirrored across the
+     * model's YZ plane (the right-hand leaf of a double-door pair). Mirroring affects only the
+     * animated moving boxes; static boxes keep their authored shape.
+     */
+    public synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
+                                                 boolean includeMoving, boolean mirrored) {
+        return getBoxes(f, openFraction, collision, true, includeMoving, mirrored);
     }
 
     /** Only the animated moving-part boxes, with no static frame geometry. */
     public synchronized AxisAlignedBB[] getMovingBoxes(EnumFacing f, float openFraction, boolean collision) {
-        return getBoxes(f, openFraction, collision, false, true);
+        return getBoxes(f, openFraction, collision, false, true, false);
+    }
+
+    /** Only the animated moving-part boxes, optionally with a mirrored hinge. */
+    public synchronized AxisAlignedBB[] getMovingBoxes(EnumFacing f, float openFraction, boolean collision,
+                                                       boolean mirrored) {
+        return getBoxes(f, openFraction, collision, false, true, mirrored);
     }
 
     private synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
-                                                  boolean includeStatic, boolean includeMoving) {
+                                                  boolean includeStatic, boolean includeMoving,
+                                                  boolean mirrored) {
         int i = f.getHorizontalIndex();
         if (rotBoxes[i] == null) {
             List<BoxDef> out = new ArrayList<>(boxDefs.size());
@@ -663,7 +695,7 @@ public class DoorDecl {
                 int splits = b.splits > 0 ? b.splits : collisionSplits;
                 AxisAlignedBB[] boxes = DoorGeometry.transform(
                         anims.get(b.anim != null ? b.anim : b.group), t, src, splits,
-                        yaw, modelX, modelY, modelZ, clip);
+                        yaw, modelX, modelY, modelZ, clip, mirrored);
                 for (AxisAlignedBB box : boxes) active.add(box);
             }
         }

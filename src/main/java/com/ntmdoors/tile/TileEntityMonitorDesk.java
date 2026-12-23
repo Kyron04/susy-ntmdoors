@@ -141,6 +141,10 @@ public class TileEntityMonitorDesk extends TileEntitySynced implements ITickable
     private String passwordHash = "";
     private boolean passwordSet;
     private boolean passwordSkipped;
+    /** Player who placed this desk; null on legacy desks. Owner skips the password for key binding only. */
+    @Nullable
+    private UUID ownerId;
+    private String ownerName = "";
     private final List<SecurityNet> nets = new ArrayList<>();
     private final List<NotepadDocument> notepadDocuments = new ArrayList<>();
     private int nextNetId;
@@ -190,6 +194,33 @@ public class TileEntityMonitorDesk extends TileEntitySynced implements ITickable
         TileEntityMonitorDesk monitor = new TileEntityMonitorDesk();
         world.setTileEntity(pos, monitor);
         return monitor;
+    }
+
+    // ------------------------------------------------------------ ownership
+
+    public boolean hasOwner() {
+        return ownerId != null;
+    }
+
+    @Nullable
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public boolean isOwnedBy(@Nullable EntityPlayer player) {
+        return player != null && ownerId != null && ownerId.equals(player.getUniqueID());
+    }
+
+    /** Server side: records the placing player as the desk owner when none is recorded yet. */
+    public void setOwner(@Nullable EntityPlayer player) {
+        if (world == null || world.isRemote || player == null || ownerId != null) return;
+        ownerId = player.getUniqueID();
+        ownerName = player.getName();
+        markDirty();
     }
 
     public boolean hasPassword() {
@@ -518,6 +549,8 @@ public class TileEntityMonitorDesk extends TileEntitySynced implements ITickable
         String currentHash = passwordHash;
         boolean currentSet = passwordSet;
         boolean currentSkipped = passwordSkipped;
+        UUID currentOwner = ownerId;
+        String currentOwnerName = ownerName;
 
         NBTTagCompound copy = snapshot.copy();
         // A snapshot is terminal data, not desk storage or live client cache.
@@ -537,6 +570,9 @@ public class TileEntityMonitorDesk extends TileEntitySynced implements ITickable
         copy.setInteger("y", pos.getY());
         copy.setInteger("z", pos.getZ());
         readFromNBT(copy);
+        // Restoring terminal data never changes who owns the physical desk.
+        ownerId = currentOwner;
+        ownerName = currentOwnerName;
 
         // Backups made before password support did not capture the lock; keep the current one.
         if (!copy.hasKey("PasswordSet")) {
@@ -1220,6 +1256,8 @@ public class TileEntityMonitorDesk extends TileEntitySynced implements ITickable
         tag.setString("PasswordHash", passwordHash);
         tag.setBoolean("PasswordSet", passwordSet);
         tag.setBoolean("PasswordSkipped", passwordSkipped);
+        tag.setString("Owner", ownerId == null ? "" : ownerId.toString());
+        tag.setString("OwnerName", ownerName);
         NBTTagList list = new NBTTagList();
         for (SecurityNet net : nets) list.appendTag(net.toNBT());
         tag.setTag("SecurityNets", list);
@@ -1268,6 +1306,16 @@ public class TileEntityMonitorDesk extends TileEntitySynced implements ITickable
             passwordSet = !passwordHash.isEmpty();
         }
         passwordSkipped = tag.getBoolean("PasswordSkipped");
+        ownerId = null;
+        String ownerTag = tag.getString("Owner");
+        if (!ownerTag.isEmpty()) {
+            try {
+                ownerId = UUID.fromString(ownerTag);
+            } catch (IllegalArgumentException ignored) {
+                // Malformed owner data leaves the desk as a legacy ownerless desk.
+            }
+        }
+        ownerName = ownerId == null ? "" : tag.getString("OwnerName");
         if (tag.hasKey("BackupItems", Constants.NBT.TAG_LIST)) {
             Arrays.fill(backupSlots, ItemStack.EMPTY);
             NBTTagList backupItems = tag.getTagList("BackupItems", Constants.NBT.TAG_COMPOUND);

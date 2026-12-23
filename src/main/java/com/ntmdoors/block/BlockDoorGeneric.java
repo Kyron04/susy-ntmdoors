@@ -300,12 +300,14 @@ public class BlockDoorGeneric extends Block {
         // the renderer, cached once per tick by the core. Selection uses partial ticks so the
         // outline hugs the panel between ticks.
         float boxOpen = core.isBreached() ? 1F : open;
+        boolean mirrored = core.isMirroredLeaf();
         AxisAlignedBB[] boxes = forSelection
-                ? decl.getBoxes(facing, boxOpen, false, !core.isBreached())
+                ? decl.getBoxes(facing, boxOpen, false, !core.isBreached(), mirrored)
                 : core.getCollisionBoxes(facing);
         if (forSelection && boxOpen >= 0.9999F && boxes.length == 0) {
             // Pass-through doors (for example the transition seal) still need a click target when open.
-            boxes = decl.getBoxes(facing, core.isBreached() ? 1F : 0F, false, !core.isBreached());
+            boxes = decl.getBoxes(facing, core.isBreached() ? 1F : 0F, false, !core.isBreached(),
+                    mirrored);
         }
         double ox = corePos.getX() + 0.5 - pos.getX();
         double oy = corePos.getY() - pos.getY();

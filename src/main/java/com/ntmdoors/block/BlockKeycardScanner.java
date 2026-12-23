@@ -107,6 +107,18 @@ public class BlockKeycardScanner extends Block {
         return new TileEntityKeycardScanner();
     }
 
+    @Override
+    public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state,
+                                EntityLivingBase placer, ItemStack stack) {
+        super.onBlockPlacedBy(world, pos, state, placer, stack);
+        if (!world.isRemote && placer instanceof EntityPlayer) {
+            TileEntity te = world.getTileEntity(pos);
+            if (te instanceof TileEntityKeycardScanner) {
+                ((TileEntityKeycardScanner) te).setOwner((EntityPlayer) placer);
+            }
+        }
+    }
+
     /**
      * The scanner's world-space box for the given facing. The body sits against the wall on the
      * block's low-Z side for NORTH and is rotated with the same helper the renderer uses.

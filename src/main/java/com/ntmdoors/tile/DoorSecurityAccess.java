@@ -97,6 +97,10 @@ final class DoorSecurityAccess {
         return ownerId;
     }
 
+    String getOwnerName() {
+        return ownerName;
+    }
+
     boolean isOwnedBy(EntityPlayer player) {
         return player != null && ownerId != null && ownerId.equals(player.getUniqueID());
     }

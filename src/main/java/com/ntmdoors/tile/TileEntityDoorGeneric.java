@@ -22,6 +22,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -34,6 +35,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -52,8 +54,21 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     /** Opposite request received while moving; null when nothing is queued. */
     private Boolean queuedOpen;
     private int skinIndex;
+    /**
+     * Hidden Door front-panel camouflage: block registry name and item metadata for the top and
+     * bottom halves of the front face. Empty means the default dark-grey panel texture. Synced to
+     * clients for rendering and saved with the door.
+     */
+    private String hiddenTopBlock = "";
+    private int hiddenTopMeta;
+    private String hiddenBottomBlock = "";
+    private int hiddenBottomMeta;
     /** Code a keypad has bound to this door; empty when no keypad controls it. Server-only. */
     private String keypadCode = "";
+    /** Owner of the keypad that bound the code, so a replacement keypad inherits the same owner. */
+    @Nullable
+    private UUID keypadOwnerId;
+    private String keypadOwnerName = "";
     /**
      * Security code the controlling scanner set, kept on the door so breaking and replacing the
      * scanner cannot reset it. Server-only.
@@ -91,6 +106,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     private DoorState boxCacheState;
     private EnumFacing boxCacheFacing;
     private boolean boxCacheBreached;
+    private boolean boxCacheMirrored;
     private AxisAlignedBB[] boxCache = EMPTY_BOXES;
 
     /*
@@ -127,6 +143,40 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
 
     public int getSkinIndex() {
         return skinIndex;
+    }
+
+    /** Registry name stored for a Hidden Door front half, or empty for the default texture. */
+    public String getHiddenFrontBlock(boolean top) {
+        return top ? hiddenTopBlock : hiddenBottomBlock;
+    }
+
+    /** Block item metadata stored for a Hidden Door front half. */
+    public int getHiddenFrontMeta(boolean top) {
+        return top ? hiddenTopMeta : hiddenBottomMeta;
+    }
+
+    /**
+     * Server side: assigns a block's texture to the top or bottom half of a Hidden Door's front
+     * face. The block registry name and metadata are saved in NBT and synced to clients; the
+     * renderer resolves the block's atlas sprite. Only valid while the door is closed and intact.
+     */
+    public boolean setHiddenFrontBlock(boolean top, @Nullable Block block, int meta) {
+        if (world == null || world.isRemote || breached || isThermiteFused()) return false;
+        if (state != DoorState.CLOSED || getDecl() != DoorDecls.HIDDEN_DOOR) return false;
+        ResourceLocation id = block == null ? null : block.getRegistryName();
+        if (id == null) return false;
+        String blockId = id.toString();
+        if (top) {
+            if (blockId.equals(hiddenTopBlock) && meta == hiddenTopMeta) return false;
+            hiddenTopBlock = blockId;
+            hiddenTopMeta = meta;
+        } else {
+            if (blockId.equals(hiddenBottomBlock) && meta == hiddenBottomMeta) return false;
+            hiddenBottomBlock = blockId;
+            hiddenBottomMeta = meta;
+        }
+        sync();
+        return true;
     }
 
     public boolean isBreached() {
@@ -207,20 +257,48 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
      * following the animation does not put the model transform on the collision hot path.
      */
     public AxisAlignedBB[] getCollisionBoxes(EnumFacing facing) {
+        boolean mirrored = isMirroredLeaf();
         if (boxCacheTimer == timer && boxCacheState == state && boxCacheFacing == facing
-                && boxCacheBreached == breached) {
+                && boxCacheBreached == breached && boxCacheMirrored == mirrored) {
             return boxCache;
         }
         DoorDecl d = getDecl();
         if (d == null) return EMPTY_BOXES;
         // A breached door keeps the open-state residual frame boxes. The closed-only boxes are
         // the removed panel, and the moving boxes are already excluded.
-        boxCache = d.getBoxes(facing, breached ? 1F : getOpenFraction(1F), true, !breached);
+        boxCache = d.getBoxes(facing, breached ? 1F : getOpenFraction(1F), true, !breached, mirrored);
         boxCacheTimer = timer;
         boxCacheState = state;
         boxCacheFacing = facing;
         boxCacheBreached = breached;
+        boxCacheMirrored = mirrored;
         return boxCache;
+    }
+
+    /**
+     * True when this door is the mirrored-hinge leaf of a linked double-door pair. Doors that opt
+     * in through {@code DoorDecl.mirrorLinkedHinges} pair their contiguous same-facing row along
+     * the model width axis from the negative end: the first leaf of each pair is mirrored, the
+     * second keeps the normal hinge, and an odd leftover leaf at the positive end also keeps the
+     * normal hinge. Both sides derive the same answer from the loaded neighbour blocks.
+     */
+    public boolean isMirroredLeaf() {
+        DoorDecl d = getDecl();
+        if (world == null || d == null || !d.mirrorLinkedHinges) return false;
+        List<TileEntityDoorGeneric> group = linkedGroup();
+        if (group.size() < 2) return false;
+        IBlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof BlockDoorGeneric)) return false;
+        EnumFacing width = state.getValue(BlockDoorGeneric.FACING).rotateY();
+        group.sort(Comparator.comparingInt(door -> {
+            BlockPos p = door.getPos();
+            return p.getX() * width.getXOffset() + p.getZ() * width.getZOffset();
+        }));
+        int paired = group.size() - (group.size() & 1);
+        for (int i = 0; i < paired; i++) {
+            if (group.get(i) == this) return (i & 1) == 0;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------ ticking / state machine
@@ -567,10 +645,33 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         sync();
     }
 
+    /** Remembers the keypad owner on the binding so a replacement keypad can inherit it. */
+    public void setKeypadOwner(@Nullable UUID ownerId, String ownerName) {
+        if (keypadOwnerId != null && ownerId == null) return;
+        keypadOwnerId = ownerId;
+        keypadOwnerName = ownerName == null ? "" : ownerName;
+        markDirty();
+    }
+
+    public boolean hasKeypadOwner() {
+        return keypadOwnerId != null;
+    }
+
+    @Nullable
+    public UUID getKeypadOwner() {
+        return keypadOwnerId;
+    }
+
+    public String getKeypadOwnerName() {
+        return keypadOwnerName;
+    }
+
     /** Called by a confirmed keypad reset; the door can then be bound again. */
     public void clearKeypadCode() {
-        if (keypadCode.isEmpty()) return;
+        if (keypadCode.isEmpty() && keypadOwnerId == null) return;
         keypadCode = "";
+        keypadOwnerId = null;
+        keypadOwnerName = "";
         sync();
     }
 
@@ -860,6 +961,10 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         return security.getOwnerId();
     }
 
+    public String getOwnerName() {
+        return security.getOwnerName();
+    }
+
     /** True when {@code player} is the recorded owner of this security door. */
     public boolean isOwnedBy(EntityPlayer player) {
         return security.isOwnedBy(player);
@@ -921,7 +1026,13 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         tag.setBoolean("powered", powered);
         tag.setInteger("queued", queuedOpen == null ? -1 : queuedOpen ? 1 : 0);
         tag.setInteger("skin", skinIndex);
+        tag.setString("hiddenTopBlock", hiddenTopBlock);
+        tag.setInteger("hiddenTopMeta", hiddenTopMeta);
+        tag.setString("hiddenBottomBlock", hiddenBottomBlock);
+        tag.setInteger("hiddenBottomMeta", hiddenBottomMeta);
         tag.setString("keypadCode", keypadCode);
+        tag.setString("keypadOwner", keypadOwnerId == null ? "" : keypadOwnerId.toString());
+        tag.setString("keypadOwnerName", keypadOwnerName);
         tag.setString("scannerCode", scannerCode);
         tag.setString("boundScanners", BlockPositions.encodeList(boundScanners));
         tag.setString("boundSafe", BlockPositions.encode(boundSafe));
@@ -937,6 +1048,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     protected NBTTagCompound writeSyncTag(NBTTagCompound tag) {
         writeToNBT(tag);
         tag.removeTag("keypadCode");
+        tag.removeTag("keypadOwner");
+        tag.removeTag("keypadOwnerName");
         tag.removeTag("scannerCode");
         tag.removeTag("boundScanners");
         tag.removeTag("boundSafe");
@@ -955,7 +1068,21 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         int queued = tag.hasKey("queued") ? tag.getInteger("queued") : -1;
         queuedOpen = queued < 0 ? null : queued == 1;
         skinIndex = tag.hasKey("skin") ? tag.getInteger("skin") : 0;
+        hiddenTopBlock = tag.getString("hiddenTopBlock");
+        hiddenTopMeta = tag.getInteger("hiddenTopMeta");
+        hiddenBottomBlock = tag.getString("hiddenBottomBlock");
+        hiddenBottomMeta = tag.getInteger("hiddenBottomMeta");
         keypadCode = tag.getString("keypadCode");
+        keypadOwnerId = null;
+        String keypadOwnerTag = tag.getString("keypadOwner");
+        if (!keypadOwnerTag.isEmpty() && !keypadCode.isEmpty()) {
+            try {
+                keypadOwnerId = UUID.fromString(keypadOwnerTag);
+            } catch (IllegalArgumentException ignored) {
+                // Malformed owner data leaves the binding legacy/ownerless.
+            }
+        }
+        keypadOwnerName = keypadOwnerId == null ? "" : tag.getString("keypadOwnerName");
         scannerCode = tag.getString("scannerCode");
         autoCloseTicks = tag.getInteger("autoClose");
         boundScanners.clear();

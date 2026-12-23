@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors;
 
+import com.ntmdoors.block.BlockBarredFence;
+import com.ntmdoors.block.BlockChainLinkFence;
+import com.ntmdoors.block.BlockChainLinkFence2x2;
+import com.ntmdoors.block.BlockChainLinkFence3x3;
+import com.ntmdoors.block.BlockChainLinkFenceWide;
+import com.ntmdoors.block.BlockChainLinkFenceWideCorner;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockDesk;
 import com.ntmdoors.block.BlockMonitorOnly;
 import com.ntmdoors.command.CommandStasis;
 import com.ntmdoors.concrete.ConcreteSet;
+import com.ntmdoors.config.EnergyConfig;
 import com.ntmdoors.config.RecipeConfig;
 import com.ntmdoors.config.SecurityShroudConfig;
 import com.ntmdoors.config.VoidConfig;
@@ -34,7 +41,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.96",
+@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.111",
         acceptedMinecraftVersions = "[1.12.2]", dependencies = "required-after:chisel")
 public class NTMDoors {
 
@@ -102,7 +109,10 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.EMANCIPATION_RELAY_KEY));
             items.add(new ItemStack(ModContent.COGNITIVE_RELAY_KEY));
             items.add(new ItemStack(ModContent.EXTRACTION_RELAY_KEY));
+            items.add(new ItemStack(ModContent.CREATIVE_RELAY_KEY));
+            items.add(new ItemStack(ModContent.ENERGY_RELAY_KEY));
             items.add(new ItemStack(ModContent.REDSTONE_GATE));
+            items.add(new ItemStack(ModContent.ENERGY_GATE));
             items.add(new ItemStack(ModContent.SPEAKER));
             items.add(new ItemStack(ModContent.COGNITIVE_DAMPENER));
             items.add(new ItemStack(ModContent.COMPACT_COGNITIVE_DAMPENER));
@@ -118,11 +128,19 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.THERMITE_CHARGE));
             items.add(new ItemStack(ModContent.EMANCIPATION_GRILL));
             items.add(new ItemStack(ModContent.EMANCIPATION_GRILL_HORIZONTAL));
+            // The armor cages sit next to the grills in the tab.
+            items.add(new ItemStack(ModContent.ARMOR_CAGE));
+            items.add(new ItemStack(ModContent.ARMOR_CAGE_WALL));
             items.add(new ItemStack(ModContent.REDSTONE_MONOCLE));
+            items.add(new ItemStack(ModContent.ENERGY_MONOCLE));
             items.add(new ItemStack(ModContent.SECURITY_SHROUD_HELMET));
             items.add(new ItemStack(ModContent.SECURITY_SHROUD_CHESTPLATE));
             items.add(new ItemStack(ModContent.SECURITY_SHROUD_LEGGINGS));
             items.add(new ItemStack(ModContent.SECURITY_SHROUD_BOOTS));
+            items.add(new ItemStack(ModContent.WRAITH_HELMET));
+            items.add(new ItemStack(ModContent.WRAITH_CHESTPLATE));
+            items.add(new ItemStack(ModContent.WRAITH_LEGGINGS));
+            items.add(new ItemStack(ModContent.WRAITH_BOOTS));
             ConcreteSet.addCreativeStacks(items);
             HLBlocksContent.addCreativeStacks(items);
             // New crafting components and desk-only blocks go at the end.
@@ -134,6 +152,42 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.RFID_CHIP));
             for (BlockDesk desk : ModContent.DESKS) items.add(new ItemStack(desk));
             for (BlockMonitorOnly monitor : ModContent.MONITORS) items.add(new ItemStack(monitor));
+            // Newest barred fence pieces sit at the very bottom of the registry/tab.
+            for (BlockBarredFence fence : ModContent.BARRED_FENCE_BLOCKS) items.add(new ItemStack(fence));
+            // Chain-link fence pieces follow them at the bottom.
+            for (BlockChainLinkFence fence : ModContent.CHAIN_LINK_FENCE_BLOCKS) items.add(new ItemStack(fence));
+            // Wide chain-link fences sit after the other chain-link fences at the bottom.
+            for (BlockChainLinkFenceWide fence : ModContent.WIDE_CHAIN_LINK_FENCE_BLOCKS) {
+                items.add(new ItemStack(fence));
+            }
+            // 2x2 chain-link fences sit after the wide chain-link fences at the bottom.
+            for (BlockChainLinkFence2x2 fence : ModContent.TWO_BY_TWO_CHAIN_LINK_FENCE_BLOCKS) {
+                items.add(new ItemStack(fence));
+            }
+            // 1 by 2 wide corner pieces sit after the 2x2 chain-link fences at the bottom.
+            for (BlockChainLinkFenceWideCorner fence : ModContent.WIDE_CORNER_CHAIN_LINK_FENCE_BLOCKS) {
+                items.add(new ItemStack(fence));
+            }
+            // 3 by 3 chain-link fence pieces follow the earlier chain-link fences.
+            for (BlockChainLinkFence3x3 fence : ModContent.THREE_BY_THREE_CHAIN_LINK_FENCE_BLOCKS) {
+                items.add(new ItemStack(fence));
+            }
+            // 3 by 1 chain-link fence pieces sit at the very bottom of the tab.
+            for (BlockChainLinkFence3x3 fence : ModContent.THREE_BY_ONE_CHAIN_LINK_FENCE_BLOCKS) {
+                items.add(new ItemStack(fence));
+            }
+            // Chain-link fence T and four-way junctions follow the 3 by 1 pieces at the bottom.
+            for (BlockChainLinkFenceWideCorner fence : ModContent.WIDE_CORNER_CHAIN_LINK_FENCE_JUNCTIONS) {
+                items.add(new ItemStack(fence));
+            }
+            for (BlockChainLinkFence fence : ModContent.CHAIN_LINK_FENCE_JUNCTIONS) {
+                items.add(new ItemStack(fence));
+            }
+            for (BlockChainLinkFence3x3 fence : ModContent.THREE_BY_THREE_CHAIN_LINK_FENCE_JUNCTIONS) {
+                items.add(new ItemStack(fence));
+            }
+            // The armor cage ramp sits at the very bottom after the fences, as requested.
+            items.add(new ItemStack(ModContent.ARMOR_CAGE_RAMP));
         }
 
         @Override
@@ -177,6 +231,8 @@ public class NTMDoors {
                 RecipeConfig.FILE_NAME));
         VoidConfig.load(new File(event.getSuggestedConfigurationFile().getParentFile(),
                 VoidConfig.FILE_NAME));
+        EnergyConfig.load(new File(event.getSuggestedConfigurationFile().getParentFile(),
+                EnergyConfig.FILE_NAME));
         proxy.preInit(event);
     }
 

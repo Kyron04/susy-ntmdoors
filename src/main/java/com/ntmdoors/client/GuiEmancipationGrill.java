@@ -254,9 +254,9 @@ public class GuiEmancipationGrill extends GuiScreen {
             case MessageGrillOption.IGNORE_BIOMETRIC_ID:
                 return grill != null && grill.isIgnoreBiometricId();
             case MessageGrillOption.ENABLE_FIELD:
-                return grill == null || grill.isFieldEnabled();
+                return grill == null || grill.isFieldConfiguredEnabled();
             case MessageGrillOption.DISABLE_FIELD:
-                return grill != null && !grill.isFieldEnabled();
+                return grill != null && !grill.isFieldConfiguredEnabled();
             case MessageGrillOption.IGNORE_INVENTORY:
                 return grill != null && grill.isIgnoreInventory();
             case MessageGrillOption.IGNORE_ITEMS:
@@ -1228,7 +1228,7 @@ public class GuiEmancipationGrill extends GuiScreen {
             hint = "Choose one isolation mode - Back returns to the lists";
         } else if (page == FILTER_PAGE) {
             TileEntityEmancipationGrill grill = grill();
-            if (grill == null || !grill.isFieldEnabled()) {
+            if (grill == null || !grill.isFieldConfiguredEnabled()) {
                 hint = "Field is disabled - enable it on page 2";
                 colour = 0xFFE6A0A0;
             } else if (grill.getFieldMode() != FieldMode.FILTER) {
@@ -1243,7 +1243,7 @@ public class GuiEmancipationGrill extends GuiScreen {
             }
         } else {
             TileEntityEmancipationGrill grill = grill();
-            if (grill == null || !grill.isFieldEnabled()) {
+            if (grill == null || !grill.isFieldConfiguredEnabled()) {
                 hint = "Field is disabled - enable it on page 2";
                 colour = 0xFFE6A0A0;
             } else if (grill.getFieldMode() != FieldMode.FILTER) {

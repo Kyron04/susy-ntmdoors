@@ -56,6 +56,9 @@ public class StressTestMod {
         event.registerServerCommand(new CommandStressChunk());
         event.registerServerCommand(new CommandStressFill());
         event.registerServerCommand(new CommandStressMax());
+        event.registerServerCommand(new CommandStressFences());
+        event.registerServerCommand(new CommandStressVerify());
+        event.registerServerCommand(new CommandVerifyArmorCage());
     }
 
     public static void queueFill(World world, int x1, int y1, int z1, int x2, int y2, int z2,
@@ -92,6 +95,8 @@ public class StressTestMod {
                     fillMessage = String.valueOf(t);
                 }
             }
+            CommandStressFences.tick();
+            CommandStressVerify.tick();
             return;
         }
         if (tickStartNanos == 0L) {

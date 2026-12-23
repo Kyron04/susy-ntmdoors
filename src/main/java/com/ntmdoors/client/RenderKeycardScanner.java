@@ -148,7 +148,7 @@ public class RenderKeycardScanner extends DeviceRenderer<TileEntityKeycardScanne
             switch (te.getState()) {
                 case BINDING:
                     first = BINDING_TEXT;
-                    second = "Bound doors " + te.getVisibleCount();
+                    second = "Bound targets " + te.getVisibleCount();
                     color = COLOR_BINDING;
                     break;
                 case SCANNING:

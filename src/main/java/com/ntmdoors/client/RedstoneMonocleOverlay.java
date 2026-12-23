@@ -29,9 +29,9 @@ import java.util.List;
 
 /**
  * Draws the Redstone Monocle's wireless-link overlay while the item is held in either hand.
- * Device-to-gate links are blue, gate-to-gate links are red, door targets are amber, grill
- * targets are cyan, speaker targets are green and compact dampener targets are orange. The
- * overlay ignores depth so wiring is visible through walls.
+ * Device-to-gate links are blue, gate-to-gate links are red, door and armor cage targets are
+ * amber, grill targets are cyan, speaker targets are green and compact dampener targets are
+ * orange. The overlay ignores depth so wiring is visible through walls.
  */
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = NTMDoors.MODID, value = Side.CLIENT)
@@ -85,6 +85,9 @@ public final class RedstoneMonocleOverlay {
                 (gateHost ? gateGate : deviceGate).add(new Link(hostPos, target));
             }
             for (BlockPos target : binding.getDoors()) {
+                if (inRange(player, target)) targetDoor.add(new Link(hostPos, target));
+            }
+            for (BlockPos target : binding.getCages()) {
                 if (inRange(player, target)) targetDoor.add(new Link(hostPos, target));
             }
             for (BlockPos target : binding.getGrills()) {

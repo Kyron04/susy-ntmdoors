@@ -66,7 +66,10 @@ HBM-derived material:
     door_latch.ogg. These sounds are shared by all doors, including the
     original NTM Doors doors. door_latch.ogg was supplied by the project owner
     and is licensed under GPL-3.0-only to the extent the owner holds the
-    rights.
+    rights. door_armor_cage_open.ogg and door_armor_cage_close.ogg are edited
+    derivatives of the HBM-derived door_sliding_opening, door_sliding_opened
+    and door_sliding_shut clips, slowed and joined to 3.0 s by
+    source-art/armor-cage/audio/build_armor_cage_audio.ps1.
   * Door geometry, animation dimensions and behaviour in
     src/main/java/com/ntmdoors/door/DoorDecls.java for the doors listed above.
   * The transition seal model, converted from HBM's Collada source (seal.dae)
@@ -80,15 +83,48 @@ HBM-derived material:
 
 Original NTM Doors material:
 
-  * The Test Door, Blast Shutter, Office Doors, Bank Vault Door and Shroud Tech
-    Artificial Gateway models and textures. The shared door movement sounds
-    remain HBM-derived as noted above; door_latch.ogg is project-supplied.
+  * The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Hidden Door, Barred Gate, Chain
+    Link Fence Gate, 3 by 1 Chain Link Fence Gate, Barred Fence set, Chain Link Fence set and
+    Shroud Tech Artificial Gateway models and textures. The shared door movement sounds remain
+    HBM-derived as noted above; door_latch.ogg is project-supplied.
+  * The Barred Gate Blockbench source, closed-pose workshop export, conversion script, runtime
+    OBJ model and two original 16x16 textures (`source-art/barred-gate/`).
+  * The Barred Fence set (Barred Fence, Barred Fence Inner Corner and Barred Fence Outer Corner)
+    Blockbench source, closed-pose workshop exports, conversion script and runtime OBJ models
+    (`source-art/barred-fence/`), which reuse the Barred Gate texture.
+  * The Chain Link Fence Gate Blockbench source, workshop OBJ export, conversion script, runtime
+    OBJ model and 16x16 dark silver noise texture (`source-art/chain-link-fence-gate/`).
+  * The 3 by 1 Chain Link Fence Gate workshop source, closed-pose workshop export, conversion
+    script and runtime OBJ model (`source-art/chain-link-fence-gate-3x1/`), reusing the Chain
+    Link Fence Gate texture.
+  * The Chain Link Fence set (Chain Link Fence, Chain Link Fence Inner Corner, Chain Link Fence
+    Outer Corner, Chain Link Fence Left Beam, Chain Link Fence Right Beam, 1 by 2 Chain Link
+    Fence, 1 by 2 Chain Link Fence (Left Beam), 1 by 2 Chain Link Fence (Right Beam), 1 by 2
+    Chain Link Fence Inner Corner, 1 by 2 Chain Link Fence Outer Corner, 2 by 2 Chain Link Fence,
+    2 by 2 Chain Link Fence (Left Beam), 2 by 2 Chain Link Fence (Right Beam), 3 by 3 Chain Link
+    Fence, 3 by 3 Chain Link Fence (Left Beam), 3 by 3 Chain Link Fence (Right Beam), 3 by 3
+    Chain Link Fence Inner Corner, 3 by 3 Chain Link Fence Outer Corner, 3 by 1 Chain Link Fence,
+    3 by 1 Chain Link Fence (Left Beam), 3 by 1 Chain Link Fence (Right Beam), 1 by 2 Chain Link
+    Fence T Junction, 1 by 2 Chain Link Fence Four Way Junction, Chain Link Fence T Junction,
+    Chain Link Fence Four Way Junction, 3 by 3 Chain Link Fence T Junction and 3 by 3 Chain Link
+    Fence Four Way Junction) preview-workshop source, closed-pose workshop exports, conversion
+    script and runtime OBJ models (`source-art/chain-link-fence/`), which reuse the Chain Link
+    Fence Gate texture. The linked-gate pairing and mirrored leaf rendering, collision, selection
+    and placement-guard code are original NTM Doors work.
+  * The Black Mesa Approved Armor Cage and Armor Cage Ramp Blockbench source, workshop OBJ
+    export, conversion script, runtime OBJ models and 13 generated 16x16 noise textures
+    (`source-art/armor-cage/`), converted from the preview workshop armour cage source.
   * Keycards, biometric identity cards, keycard scanners, keycard programmers,
     the Keycard Reverse Engineering Station, keypads and the keypad model,
     safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,
     the Emancipation Grill, the Security Shroud, the Thermite Charge, the
     Documents Folder, the Notepad, and the keycard, scanner and security logic.
   * The screwdriver's door-binding logic and keypad integration.
+  * The Wraith Helmet item, Blockbench source and conversion, runtime OBJ, and generated
+    placeholder armor-layer atlas built from the model's baked maps.
+  * The Wraith Chestplate item and its generated tiled placeholder armor layer.
+  * The Wraith Leggings item and their generated tiled placeholder armor layer.
+  * The Wraith Boots item and their generated tiled placeholder armor layer.
   * All other code and assets not listed as third-party below.
 
 HBM's Nuclear Tech Mod Community Edition (NTM CE)
@@ -148,6 +184,16 @@ Third-party audio:
     "Sirens and Alarm Noise" by aquinn (OpenGameArt, CC0 1.0).
     https://opengameart.org/content/sirens-and-alarm-noise
     CC0 1.0 is compatible with the project's GPL-3.0-only distribution.
+  * assets/ntmdoors/sounds/doors/door_chain_link_gate.ogg is a trimmed and converted
+    excerpt (0.00-1.20 s, mono Ogg Vorbis) of the Portal 2 sound asset
+    sound/ambient/levels/outland/ol12chainlinkopen.wav obtained from the public
+    sourcesounds/portal2 library: https://github.com/sourcesounds/portal2
+    Source file: source-art/chain-link-gate-audio/ol12chainlinkopen.wav.
+    Portal 2 is a property of Valve Corporation. This file is not Valve-licensed for
+    GPL-3.0 redistribution; it is included as a third-party asset and is not claimed
+    under the project's GPL-3.0-only grant. No endorsement is implied. A fully
+    GPL-3.0-only jar should replace it or obtain permission; see docs/licensing.md.
+    The cue is shared by both Chain Link Fence Gates.
   * assets/ntmdoors/sounds/speaker/air_raid.ogg, industrial.ogg and eas.ogg
     were supplied to the project by the project owner. The supplied filenames
     credit jeremayjimenez and 8footdino_on_scratch. No separate license text is
@@ -164,6 +210,13 @@ Third-party audio:
     third-party assets and are not claimed under the project's GPL-3.0-only
     grant. No endorsement is implied. A fully GPL-3.0-only jar should replace
     these files or obtain a separate permission; see docs/licensing.md.
+  * assets/ntmdoors/sounds/doors/door_barred_gate.ogg is converted (trimmed, faded and mixed to
+    mono Ogg Vorbis) from source-art/barred-gate/audio/steal-bar-door-close.mp3, which was
+    supplied to the project by the project owner. No separate license text or creator credit is
+    recorded in the repository. It is excluded from the project's GPL-3.0-only grant to the
+    extent any third-party rights exist; the project owner licenses his contribution under
+    GPL-3.0-only to the extent he holds the rights. A fully GPL-3.0-only jar should record the
+    source and permission or replace the clip; see docs/licensing.md.
   * assets/ntmdoors/sounds/doors/door_shroud_charge.ogg,
     door_shroud_thunder.ogg, door_shroud_portal.ogg, door_shroud_charge_down.ogg
     and door_shroud_portal_close.ogg are converted from third-party game audio.
@@ -203,6 +256,23 @@ Supplied art and models
     armor layers are under assets/ntmdoors/models/{item,armor}/ and
     assets/ntmdoors/textures/{items,models/armor}/. They are licensed under
     GPL-3.0-only to the extent the project owner holds the rights.
+  * source-art/wraith-helmet/wraith_helmet.png and
+    assets/ntmdoors/textures/items/wraith_helmet.png are the supplied 16x16
+    Wraith Helmet item icon, edited in Pixilart by the project owner from the
+    supplied Security Shroud Helmet sprite. The project owner licenses it under
+    GPL-3.0-only to the extent he holds the rights.
+  * source-art/wraith-chestplate/wraith_chestplate.png and
+    assets/ntmdoors/textures/items/wraith_chestplate.png are the supplied 16x16
+    Wraith Chestplate item icon. The project owner licenses it under
+    GPL-3.0-only to the extent he holds the rights.
+  * source-art/wraith-leggings/wraith_leggings.png and
+    assets/ntmdoors/textures/items/wraith_leggings.png are the supplied 16x16
+    Wraith Leggings item icon. The project owner licenses it under
+    GPL-3.0-only to the extent he holds the rights.
+  * source-art/wraith-boots/wraith_boots.png and
+    assets/ntmdoors/textures/items/wraith_boots.png are the supplied 16x16
+    Wraith Boots item icon. The project owner licenses it under GPL-3.0-only to
+    the extent he holds the rights.
   * source-art/keycards/aperture_science_keycard.png is the supplied 16x16
     source sprite for the Aperture Science Keycard. The runtime copy is
     assets/ntmdoors/textures/items/aperture_science_keycard.png. The project

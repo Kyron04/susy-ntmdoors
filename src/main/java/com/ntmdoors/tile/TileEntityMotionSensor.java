@@ -7,6 +7,7 @@ import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.item.ItemMotionRelayKey;
 import com.ntmdoors.item.ItemRfidCard;
 import com.ntmdoors.monitor.SecurityEvents;
+import com.ntmdoors.util.BiometricIds;
 import com.ntmdoors.util.Biometrics;
 import com.ntmdoors.util.HeldItems;
 import com.ntmdoors.util.PrivateKeys;
@@ -463,6 +464,13 @@ public class TileEntityMotionSensor extends TileEntitySynced
 
     public List<BiometricId> getAssignedIds() {
         return Collections.unmodifiableList(assignedIds);
+    }
+
+    @Override
+    public List<BiometricIds.Entry> getAssignedBiometricIds() {
+        List<BiometricIds.Entry> ids = new ArrayList<>(assignedIds.size());
+        for (BiometricId id : assignedIds) ids.add(new BiometricIds.Entry(id.uuid, id.name));
+        return Collections.unmodifiableList(ids);
     }
 
     public boolean hasAssignedKey(String serial) {

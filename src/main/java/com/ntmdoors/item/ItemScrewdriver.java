@@ -2,8 +2,10 @@
 package com.ntmdoors.item;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.block.BlockArmorCage;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.door.DoorDecl;
+import com.ntmdoors.tile.TileEntityArmorCage;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
@@ -31,10 +33,11 @@ import java.util.List;
 
 /**
  * Screwdriver. Right click a keypad to start its code-reset sequence; sneak + right click a keypad
- * to enter a binding mode, then sneak + right click closed doors to link them. Sneak + right click
- * a keycard scanner to enter its binding mode, sneak + right click closed doors to collect them and
- * right click the scanner again to commit. Sneak + right click a door with alternate skins cycles
- * through them. Every interaction the tool handles clicks once.
+ * to enter a binding mode, then sneak + right click closed doors or armor cages to link them.
+ * Sneak + right click a keycard scanner to enter its binding mode, sneak + right click closed
+ * doors or armor cages to collect them and right click the scanner again to commit. Sneak + right
+ * click a door with alternate skins cycles through them. Every interaction the tool handles clicks
+ * once.
  */
 public class ItemScrewdriver extends Item {
 
@@ -123,26 +126,34 @@ public class ItemScrewdriver extends Item {
                 return EnumActionResult.PASS;
             }
             if (!keypad.hasStoredCode()) return EnumActionResult.PASS;
-            if (!world.isRemote) keypad.onScrewdriverUse();
+            if (!world.isRemote) keypad.onScrewdriverUse(player);
             return EnumActionResult.SUCCESS;
         }
 
         if (!player.isSneaking()) return EnumActionResult.PASS;
         TileEntityDoorGeneric core = findCore(world, pos);
-        if (core == null) return EnumActionResult.PASS;
+        TileEntityArmorCage cage = core == null ? findCage(world, pos) : null;
+        if (core == null && cage == null) return EnumActionResult.PASS;
 
         TileEntityKeycardScanner scanner = bindScanner(world, player, hand);
         if (scanner != null) {
-            if (!world.isRemote) scanner.selectDoor(core, player);
+            if (!world.isRemote) {
+                if (core != null) scanner.selectDoor(core, player);
+                else scanner.selectCage(cage, player);
+            }
             return EnumActionResult.SUCCESS;
         }
 
         TileEntityDoorKeypad binder = bindKeypad(world, player, hand);
         if (binder != null) {
-            if (!world.isRemote) binder.bindDoor(core, player);
+            if (!world.isRemote) {
+                if (core != null) binder.bindDoor(core, player);
+                else binder.bindCage(cage, player);
+            }
             return EnumActionResult.SUCCESS;
         }
 
+        if (core == null) return EnumActionResult.PASS;
         DoorDecl decl = core.getDecl();
         if (decl == null || !decl.hasSkinVariants()) return EnumActionResult.PASS;
 
@@ -159,14 +170,23 @@ public class ItemScrewdriver extends Item {
     @Override
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         Names.addDescription(tooltip,
-                "For establishing connections to doors from keypads",
-                "and keycard scanners via Sneak + Right Click.");
+                "For establishing connections to doors and",
+                "armor cages from keypads and keycard",
+                "scanners via Sneak + Right Click.");
     }
 
     private static TileEntityDoorGeneric findCore(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         return state.getBlock() instanceof BlockDoorGeneric
                 ? ((BlockDoorGeneric) state.getBlock()).getCore(world, pos, state)
+                : null;
+    }
+
+    @Nullable
+    private static TileEntityArmorCage findCage(World world, BlockPos pos) {
+        IBlockState state = world.getBlockState(pos);
+        return state.getBlock() instanceof BlockArmorCage
+                ? ((BlockArmorCage) state.getBlock()).getCoreTile(world, pos, state)
                 : null;
     }
 

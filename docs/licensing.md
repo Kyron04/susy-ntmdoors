@@ -42,9 +42,11 @@ be identified and the license clarified.
 | NTM CE material | GPL-3.0 | https://github.com/Warfactory-Official/Hbm-s-Nuclear-Tech-CE | NTM CE's `LICENSE` file is GPL-3.0; its README says GPL-3.0 / LGPL-3.0. The stricter GPL-3.0 is applied here. |
 | HL Blocks assets | LGPL-3.0 | Neorussia's HL Blocks project | Compatible with the GPL-3.0 combined work. Text in `LICENSES/LGPL-3.0.txt`. |
 | aquinn, "Sirens and Alarm Noise" | CC0 1.0 | OpenGameArt | `sounds/speaker/facility.ogg`. |
+| Portal 2 chain-link gate sound (`door_chain_link_gate.ogg`) | Third-party; not GPL-3.0 | `sourcesounds/portal2` | Shared short open/close cue for both Chain Link Fence Gates; included as a separate third-party asset, not claimed under the project grant. See the third-party assets section below. |
 | Portal 2 fizzler sounds | Third-party; not GPL-3.0 | `sourcesounds/portal2` | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
 | jeremayjimenez / 8footdino_on_scratch speaker alarms | Third-party; permission not recorded | Supplied to the project | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
-| Project-supplied art and audio | GPL-3.0-only to the extent of the owner's rights | This repository | Includes the Aperture Science Keycard, KYN's Keycard, Void Keycard, IDEA Keycard, Grill sprites, Security Shroud, Thermite Charge, monitor wallpapers, Cognitive Dampener impact, Chaos status icon, Amnestic Pills sprite, Amnestisised status icon and device models. |
+| Barred Gate open/close cue (`door_barred_gate.ogg`) | Third-party; permission not recorded | Supplied to the project (`source-art/barred-gate/audio/steal-bar-door-close.mp3`) | Trimmed, faded mono Ogg conversion; excluded from the project's GPL-3.0-only grant to the extent of third-party rights. See the third-party assets section below. |
+| Project-supplied art and audio | GPL-3.0-only to the extent of the owner's rights | This repository | Includes the Aperture Science Keycard, KYN's Keycard, Void Keycard, IDEA Keycard, Grill sprites, Security Shroud, Wraith Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots item icons, Thermite Charge, monitor wallpapers, Cognitive Dampener impact, Chaos status icon, Amnestic Pills sprite, Amnestisised status icon and device models. |
 
 ## Ported and original content
 
@@ -75,22 +77,44 @@ Neorussia ported that family into NTM Doors.
 
 ### Original NTM Doors
 
-The Test Door, Blast Shutter, Office Doors, Bank Vault Door and Shroud Tech
+The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Hidden Door, Barred Gate, Chain Link
+Fence Gate, 3 by 1 Chain Link Fence Gate, Barred Fence set, Chain Link Fence set and Shroud Tech
 Artificial Gateway models and textures are original. Their shared door
 movement sounds are HBM-derived; `door_latch.ogg` is project-supplied. The
 keycard, biometric, scanner, keypad, safe, monitor, motion-sensor, Redstone
 Gate, relay key, Emancipation Grill, Keycard Reverse Engineering Station,
 Security Shroud, Thermite Charge, Documents Folder and Notepad systems are
-original NTM Doors work, including their assets and logic. The keypad model is
-original.
+original NTM Doors work, including their assets and logic. The Wraith Helmet
+model, Blockbench source, conversion scripts and generated placeholder
+armor-layer atlas, plus the Wraith Chestplate, Wraith Leggings and Wraith Boots
+items and their generated placeholder armor layers, are original NTM Doors work
+as well. The Barred Gate Blockbench source, closed-pose workshop export, conversion
+script, runtime model and two 16x16 textures (`source-art/barred-gate/`) are
+original NTM Doors work as well. The Barred Fence set's Blockbench source, closed-pose
+workshop exports, conversion script and runtime models (`source-art/barred-fence/`)
+are original NTM Doors work as well, reusing the Barred Gate's noise texture. The
+Chain Link Fence Gate Blockbench source, workshop OBJ export, conversion script,
+runtime model and 16x16 dark silver noise texture (`source-art/chain-link-fence-gate/`)
+are original NTM Doors work as well. The 3 by 1 Chain Link Fence Gate workshop source,
+workshop export, conversion script and runtime model (`source-art/chain-link-fence-gate-3x1/`)
+are original NTM Doors work as well, reusing the Chain Link Fence Gate texture. The Chain Link
+Fence set's preview-workshop
+source, closed-pose workshop exports, conversion script and runtime models
+(`source-art/chain-link-fence/`) are original NTM Doors work as well, reusing the
+Chain Link Fence Gate texture. The Black Mesa Approved Armor Cage and Armor Cage Ramp Blockbench
+source, workshop export, conversion script, runtime models and 13 generated 16x16 textures
+(`source-art/armor-cage/`) are original NTM Doors work as well. Its two 3.0 s cage glass cues
+(`door_armor_cage_open.ogg`, `door_armor_cage_close.ogg`) are edited derivatives of the
+HBM-derived sliding door movement sounds, built by `source-art/armor-cage/audio/`. The keypad
+model is original.
 
 ## Third-party assets
 
 The GPL-3.0-only grant covers the project's original code and original assets.
-The following files are separate third-party material. The CC0 alarm is
-compatible with GPL-3.0. The Portal 2 sounds and the two credited speaker-alarm
-sources are included in the repository and jar for compatibility, but they are
-**not** claimed under the project's GPL-3.0-only grant.
+The CC0 alarm is compatible with GPL-3.0. The Portal 2 sounds (including the
+chain-link gate cue) and the two credited speaker-alarm sources are included in
+the repository and jar for compatibility, but they are **not** claimed under the
+project's GPL-3.0-only grant.
 
 ### Portal 2 fizzler sounds
 
@@ -160,11 +184,48 @@ excluded from the project's GPL-3.0-only grant.
 **Action for a fully GPL-3.0-only jar:** record the creators' permission, or
 replace these three files with original alarm recordings.
 
+### Barred Gate audio
+
+File:
+
+- `src/main/resources/assets/ntmdoors/sounds/doors/door_barred_gate.ogg`
+
+Source: `source-art/barred-gate/audio/steal-bar-door-close.mp3`, supplied to the
+project by the project owner. `source-art/barred-gate/audio/convert_audio.ps1`
+trims the 5.73 s mp3 (2.125 s leading silence, 1.10 s trailing silence) to the
+active 2.64 s cue, applies a 10 ms fade-in and 60 ms fade-out, and writes mono
+44.1 kHz Ogg Vorbis (`-q:a 4`). No separate license text or creator credit is
+recorded in the repository. It is excluded from the project's GPL-3.0-only grant
+to the extent any third-party rights exist; the project owner licenses his
+contribution under GPL-3.0-only to the extent he holds the rights.
+
+**Action for a fully GPL-3.0-only jar:** record the creator and permission, or
+replace the clip with an original recording.
+
 ### CC0 alarm
 
 `src/main/resources/assets/ntmdoors/sounds/speaker/facility.ogg` is derived from
 "Sirens and Alarm Noise" by aquinn, released under CC0 1.0. CC0 is compatible
 with GPL-3.0. Attribution is retained.
+
+### Portal 2 chain-link gate sound
+
+`src/main/resources/assets/ntmdoors/sounds/doors/door_chain_link_gate.ogg` is the
+shared open/close cue for both Chain Link Fence Gates. It is a 1.20 s mono
+44.1 kHz Ogg Vorbis trim (0.00-1.20 s, 20 ms fade-in, 200 ms fade-out, +3.0 dB)
+of `source-art/chain-link-gate-audio/ol12chainlinkopen.wav`, obtained from the
+Portal 2 public sound library `https://github.com/sourcesounds/portal2`
+(`sound/ambient/levels/outland/ol12chainlinkopen.wav`). Portal 2 is a property of
+Valve Corporation; the repository obtained the file from a public sound library,
+but public availability is not by itself a license for GPL-3.0 redistribution.
+The cue is treated as a third-party asset, excluded from the project's
+GPL-3.0-only grant, and credited in `NOTICE` and `CREDITS.md`. The sound event
+`door_chain_link_gate` is appended after `door_barred_gate` in
+`DoorDecl.ALL_SOUNDS`, so every existing sound registry ID keeps its position.
+
+**Action for a fully GPL-3.0-only jar:** replace this sound with an original
+recording or obtain permission from Valve that permits redistribution under
+GPL-3.0.
 
 ### Project-supplied art and audio
 
@@ -174,9 +235,41 @@ GPL-3.0-only to the extent the owner holds the rights:
 - Aperture Science Keycard sprite.
 - Emancipation Grill warning label and mode sign sprites.
 - Security Shroud Blockbench sources, textures and armor models.
+- Wraith Helmet 16x16 item icon (a Pixilart edit of the supplied Security
+  Shroud Helmet sprite).
+- Wraith Chestplate 16x16 item icon.
+- Wraith Leggings 16x16 item icon.
+- Wraith Boots 16x16 item icon.
 - Thermite Charge model, texture and audio.
 - Shroud Tech Artificial Gateway model, generated textures and the original
   portal hum and bass-drop clips.
+- Hidden Door Blockbench source, runtime model and three generated group
+  textures (`source-art/hidden-door/`).
+- Barred Gate Blockbench source, closed-pose workshop export, runtime model and
+  two original 16x16 textures (`source-art/barred-gate/`).
+- Barred Gate open/close audio clip supplied by the project owner
+  (`source-art/barred-gate/audio/steal-bar-door-close.mp3`, converted to
+  `sounds/doors/door_barred_gate.ogg`; attribution status above).
+- Barred Fence set (Barred Fence, Barred Fence Inner Corner, Barred Fence Outer
+  Corner) Blockbench source, closed-pose workshop exports and runtime models
+  (`source-art/barred-fence/`), reusing the Barred Gate's noise texture.
+- Chain Link Fence Gate Blockbench source, workshop OBJ export and runtime model
+  (`source-art/chain-link-fence-gate/`), plus its 16x16 dark silver noise texture
+  (base RGB 112/120/130 with +/-5 grain).
+- 3 by 1 Chain Link Fence Gate workshop source, closed-pose workshop export, converter
+  and runtime model (`source-art/chain-link-fence-gate-3x1/`), reusing the Chain Link
+  Fence Gate texture.
+- Chain Link Fence set (Chain Link Fence, Chain Link Fence Inner Corner, Chain Link
+  Fence Outer Corner, Chain Link Fence Left Beam, Chain Link Fence Right Beam, 1 by 2
+  Chain Link Fence, 1 by 2 Chain Link Fence (Left Beam), 1 by 2 Chain Link Fence
+  (Right Beam), 1 by 2 Chain Link Fence Inner Corner, 1 by 2 Chain Link Fence Outer
+  Corner, 2 by 2 Chain Link Fence, 2 by 2 Chain Link Fence (Left Beam), 2 by 2 Chain
+  Link Fence (Right Beam), 3 by 3 Chain Link Fence, 3 by 3 Chain Link Fence (Left
+  Beam), 3 by 3 Chain Link Fence (Right Beam), 3 by 3 Chain Link Fence Inner Corner,
+  3 by 3 Chain Link Fence Outer Corner, 3 by 1 Chain Link Fence, 3 by 1 Chain Link
+  Fence (Left Beam) and 3 by 1 Chain Link Fence (Right Beam)) preview-workshop source,
+  closed-pose workshop exports and runtime models (`source-art/chain-link-fence/`),
+  reusing the Chain Link Fence Gate texture.
 - Redstone Monocle and Terminal Backup Key sprites.
 - Cognitive Dampener impact source and runtime sound.
 - Cognitive Dampener Chaos status icon.
@@ -216,8 +309,10 @@ used for identification and homage only. They are not extracted game assets.
       replaced or separately licensed.
 - [ ] The jeremayjimenez / 8footdino_on_scratch speaker alarms are replaced or
       separately licensed.
+- [ ] The Barred Gate open/close clip (`door_barred_gate.ogg`) is replaced or
+      separately licensed.
 
-The three unchecked items are the remaining work for a jar that is fully
+The four unchecked items are the remaining work for a jar that is fully
 GPL-3.0-only in every file. They do not affect the GPL-3.0-only grant for the
 project's original code and original assets, but they are called out here so
 the exception is explicit rather than implied.
@@ -227,8 +322,9 @@ the exception is explicit rather than implied.
 - Keep `LICENSE`, `NOTICE`, `CREDITS.md` and `LICENSES/LGPL-3.0.txt` with the
   source and the jar.
 - Keep the SPDX headers and the attribution in `NOTICE`.
-- Do not claim the Portal 2 sounds, the third-party Shroud Gateway sounds or the
-  two credited speaker-alarm sources as GPL-3.0-only material.
+- Do not claim the Portal 2 sounds, the third-party Shroud Gateway sounds, the
+  two credited speaker-alarm sources or the supplied Barred Gate clip as
+  GPL-3.0-only material.
 - If you redistribute a modified jar, state the changes and preserve the
   notices.
 - The mod's source is available at the project repository; GPL-3.0 requires

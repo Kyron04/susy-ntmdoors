@@ -40,12 +40,14 @@ public final class DoorGeometry {
      * @param oy     model offset Y
      * @param oz     model offset Z
      * @param clip   clip volume in raw model space (before the model offset), or null
+     * @param mirrored true for a leaf whose model is reflected across the YZ plane before the
+     *                 animation, as used by the right-hand leaf of a mirrored double-door pair
      * @return boxes in door-local space, relative to the core cell's bottom centre
      */
     public static AxisAlignedBB[] transform(List<PartAnim> steps, float open, AxisAlignedBB box,
                                             int splits, float yaw,
                                             double ox, double oy, double oz,
-                                            @Nullable AxisAlignedBB clip) {
+                                            @Nullable AxisAlignedBB clip, boolean mirrored) {
         if (box == null) return EMPTY;
 
         boolean rotates = false;
@@ -84,6 +86,23 @@ public final class DoorGeometry {
         int splitAxis = n > 1 ? splitAxis(box, axisX, axisY, axisZ) : 0;
         double[] point = new double[3];
         List<AxisAlignedBB> result = new ArrayList<>(n);
+        // The renderer draws a mirrored leaf as S * M: the ordinary animated model reflected across
+        // the YZ plane. The clip planes are fixed before that reflection, so M's output is clipped
+        // against the clip volume reflected the same way, then the surviving box is reflected.
+        double clipMinX = Double.NEGATIVE_INFINITY;
+        double clipMaxX = Double.POSITIVE_INFINITY;
+        double clipMinY = Double.NEGATIVE_INFINITY;
+        double clipMaxY = Double.POSITIVE_INFINITY;
+        double clipMinZ = Double.NEGATIVE_INFINITY;
+        double clipMaxZ = Double.POSITIVE_INFINITY;
+        if (clip != null) {
+            clipMinX = mirrored ? -clip.maxX : clip.minX;
+            clipMaxX = mirrored ? -clip.minX : clip.maxX;
+            clipMinY = clip.minY;
+            clipMaxY = clip.maxY;
+            clipMinZ = clip.minZ;
+            clipMaxZ = clip.maxZ;
+        }
         for (int i = 0; i < n; i++) {
             AxisAlignedBB slice = slice(box, splitAxis, i, n);
             // Animate the slice into raw model space first. The renderer's clip planes are fixed
@@ -103,15 +122,18 @@ public final class DoorGeometry {
                 if (point[1] > my2) my2 = point[1];
                 if (point[2] > mz2) mz2 = point[2];
             }
-            if (clip != null) {
-                mx1 = Math.max(mx1, clip.minX);
-                my1 = Math.max(my1, clip.minY);
-                mz1 = Math.max(mz1, clip.minZ);
-                mx2 = Math.min(mx2, clip.maxX);
-                my2 = Math.min(my2, clip.maxY);
-                mz2 = Math.min(mz2, clip.maxZ);
-            }
+            mx1 = Math.max(mx1, clipMinX);
+            my1 = Math.max(my1, clipMinY);
+            mz1 = Math.max(mz1, clipMinZ);
+            mx2 = Math.min(mx2, clipMaxX);
+            my2 = Math.min(my2, clipMaxY);
+            mz2 = Math.min(mz2, clipMaxZ);
             if (mx2 - mx1 <= EPS || my2 - my1 <= EPS || mz2 - mz1 <= EPS) continue;
+            if (mirrored) {
+                double reflectedMinX = -mx2;
+                mx2 = -mx1;
+                mx1 = reflectedMinX;
+            }
 
             // The renderer translates by the model offset after the fixed clip planes, so the
             // offset moves the animated box without moving the clip volume.

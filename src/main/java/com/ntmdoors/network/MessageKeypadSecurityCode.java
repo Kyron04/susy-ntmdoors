@@ -63,6 +63,10 @@ public class MessageKeypadSecurityCode implements IMessage {
             TileEntity te = player.world.getTileEntity(message.pos);
             if (!(te instanceof TileEntityDoorKeypad)) return;
             TileEntityDoorKeypad keypad = (TileEntityDoorKeypad) te;
+            if (!remote && keypad.hasOwner() && !keypad.isOwnedBy(player)) {
+                result(player, message.pos, MessageKeypadSecurityCodeResult.DENIED);
+                return;
+            }
 
             String code = Codes.sanitise(message.code, TileEntityDoorKeypad.CODE_LENGTH);
             if (code.isEmpty()) {

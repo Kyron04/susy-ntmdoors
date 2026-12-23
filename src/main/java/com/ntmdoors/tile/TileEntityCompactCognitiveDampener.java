@@ -2,6 +2,8 @@
 package com.ntmdoors.tile;
 
 import com.ntmdoors.block.BlockCompactCognitiveDampener;
+import com.ntmdoors.config.EnergyConfig;
+import com.ntmdoors.energy.EnergyDevice;
 import com.ntmdoors.util.BlockPositions;
 import com.ntmdoors.util.TimedSources;
 
@@ -29,7 +31,8 @@ import java.util.List;
  * depth one when an area is bound. With Redstone Activities on, a powered linked Redstone Gate is
  * also required for the field to run.</p>
  */
-public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampener {
+public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampener
+        implements EnergyDevice {
 
     public static final int GRID_SIZE = 5;
     public static final int MAX_DEPTH = 5;
@@ -49,6 +52,8 @@ public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampe
     /** Powered gate sources currently activating this plate. */
     private final TimedSources linkedPower = new TimedSources();
     private boolean redstoneActivities;
+    private long energyStored;
+    private boolean energyPowered = true;
 
     /** The compact plate never joins the full dampener's chunk controller. */
     @Override
@@ -69,19 +74,101 @@ public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampe
 
     @Override
     public void update() {
-        if (world != null && !world.isRemote && linkedPower.prune(world.getTotalWorldTime())) {
+        if (world == null || world.isRemote) {
+            super.update();
+            return;
+        }
+        if (linkedPower.prune(world.getTotalWorldTime())) {
             requestScan();
             markDirty();
         }
+        updateEnergy();
         super.update();
     }
 
     /** With Redstone Activities on, a powered linked gate must also be present. */
     @Override
     protected boolean isFieldEnabled() {
+        if (!baseControlsActive()) return false;
+        return !EnergyConfig.enabled() || energyPowered;
+    }
+
+    private boolean baseControlsActive() {
         if (!super.isFieldEnabled()) return false;
         if (!redstoneActivities) return true;
         return linkedPower.isActive(world == null ? 0L : world.getTotalWorldTime());
+    }
+
+    /** Server side: consumes power only while a player is in the selected area. */
+    private void updateEnergy() {
+        long capacity = EnergyConfig.compactDampenerBuffer();
+        boolean dirty = false;
+        if (energyStored > capacity) {
+            energyStored = capacity;
+            dirty = true;
+        } else if (energyStored < 0L) {
+            energyStored = 0L;
+            dirty = true;
+        }
+
+        boolean powered;
+        if (!EnergyConfig.enabled()) {
+            powered = true;
+        } else {
+            long usage = EnergyConfig.compactDampenerUsage();
+            boolean active = baseControlsActive() && isAnyPlayerInArea();
+            if (active && energyStored > 0L) {
+                energyStored -= Math.min(usage, energyStored);
+                dirty = true;
+                // Stay enabled for this tick; the next tick sees the drained buffer.
+                powered = true;
+            } else {
+                powered = false;
+            }
+        }
+        if (dirty) markDirty();
+        if (energyPowered != powered) {
+            energyPowered = powered;
+            sync();
+        }
+    }
+
+    private boolean isAnyPlayerInArea() {
+        if (world == null || !areaBound) return false;
+        for (EntityPlayer player : world.playerEntities) {
+            if (player == null || !player.isEntityAlive() || player.isDead
+                    || player.isSpectator()) {
+                continue;
+            }
+            if (isPlayerInArea(player)) return true;
+        }
+        return false;
+    }
+
+    @Override
+    public long receiveEnergyFromGate(long maxReceive, boolean simulate) {
+        if (world == null || world.isRemote || !EnergyConfig.enabled() || maxReceive <= 0L) {
+            return 0L;
+        }
+        long capacity = EnergyConfig.compactDampenerBuffer();
+        long stored = Math.max(0L, Math.min(energyStored, capacity));
+        long accepted = Math.min(maxReceive, capacity - stored);
+        if (accepted <= 0L) return 0L;
+        if (!simulate) {
+            energyStored = stored + accepted;
+            markDirty();
+        }
+        return accepted;
+    }
+
+    @Override
+    public long getStoredEnergy() {
+        return Math.max(0L, Math.min(energyStored, EnergyConfig.compactDampenerBuffer()));
+    }
+
+    @Override
+    public long getEnergyCapacity() {
+        return EnergyConfig.compactDampenerBuffer();
     }
 
     // ------------------------------------------------------------ redstone activities
@@ -271,6 +358,8 @@ public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampe
         writeArea(tag);
         tag.setBoolean("redstoneActivities", redstoneActivities);
         tag.setString("linkedPower", BlockPositions.encodeList(linkedPower.keys()));
+        tag.setLong("energyStored", energyStored);
+        tag.setBoolean("energyPowered", energyPowered);
         return tag;
     }
 
@@ -279,6 +368,8 @@ public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampe
         super.readFromNBT(tag);
         readArea(tag);
         redstoneActivities = tag.getBoolean("redstoneActivities");
+        energyStored = Math.max(0L, tag.getLong("energyStored"));
+        energyPowered = !tag.hasKey("energyPowered") || tag.getBoolean("energyPowered");
         linkedPower.clear();
         long now = world == null ? 0L : world.getTotalWorldTime();
         if (tag.hasKey("linkedPower") && world != null) {

@@ -1,0 +1,1402 @@
+{
+  "name": "ArmorCage",
+  "type": "group",
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "children": [
+    {
+      "name": "ArmorCage_Base",
+      "type": "group",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        {
+          "name": "Base_Kick",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_Drum",
+          "type": "mesh",
+          "material": "CagePlate",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_DrumSeamLow",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_DrumSeamHigh",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_Band",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_BandRidgeLow",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_BandRidgeHigh",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_Platform",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_DeckRing",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_Deck",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_RimHazard_-30",
+          "type": "mesh",
+          "material": "Hazard",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_RimHazard_30",
+          "type": "mesh",
+          "material": "Hazard",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_RimHazard_150",
+          "type": "mesh",
+          "material": "Hazard",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_RimHazard_-150",
+          "type": "mesh",
+          "material": "Hazard",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServicePanel_-72",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlot_-72",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlotLow_-72",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServicePanel_72",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlot_72",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlotLow_72",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServicePanel_116",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlot_116",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlotLow_116",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServicePanel_-116",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlot_-116",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlotLow_-116",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServicePanel_180",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlot_180",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Base_ServiceSlotLow_180",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "ArmorCage_FloorPad",
+          "type": "group",
+          "origin": [
+            0,
+            0,
+            3.2
+          ],
+          "children": [
+            {
+              "name": "FloorPad_Plate",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_CautionRing",
+              "type": "mesh",
+              "material": "Hazard",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_InnerRing",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_Bolt_0",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_Bolt_1",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_Bolt_2",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_Bolt_3",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_Bolt_4",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_Bolt_5",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_Bolt_6",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_Bolt_7",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "FloorPad_SuitStand",
+              "type": "group",
+              "origin": [
+                0,
+                0,
+                3.2
+              ],
+              "children": [
+                {
+                  "name": "SuitStand_RailBase",
+                  "type": "mesh",
+                  "material": "CageStandBlack",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_RailTop",
+                  "type": "mesh",
+                  "material": "CageStandBlack",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_RailEnd_Left",
+                  "type": "mesh",
+                  "material": "CageStandBlack",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_RailEnd_Right",
+                  "type": "mesh",
+                  "material": "CageStandBlack",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_ContactPlate",
+                  "type": "mesh",
+                  "material": "CageStandBlack",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_ContactInlay",
+                  "type": "mesh",
+                  "material": "CageSteelDark",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_ContactBolt_LF",
+                  "type": "mesh",
+                  "material": "CageSteel",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_ContactBolt_RF",
+                  "type": "mesh",
+                  "material": "CageSteel",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_ContactBolt_LB",
+                  "type": "mesh",
+                  "material": "CageSteel",
+                  "materialCount": 1
+                },
+                {
+                  "name": "SuitStand_ContactBolt_RB",
+                  "type": "mesh",
+                  "material": "CageSteel",
+                  "materialCount": 1
+                }
+              ]
+            },
+            {
+              "name": "FloorPad_ArmorStand",
+              "type": "group",
+              "origin": [
+                0,
+                0,
+                3.2
+              ],
+              "children": [
+                {
+                  "name": "ArmorStand_RightLeg",
+                  "type": "mesh",
+                  "material": "CageDarkWood",
+                  "materialCount": 1
+                },
+                {
+                  "name": "ArmorStand_LeftLeg",
+                  "type": "mesh",
+                  "material": "CageDarkWood",
+                  "materialCount": 1
+                },
+                {
+                  "name": "ArmorStand_RightSide",
+                  "type": "mesh",
+                  "material": "CageDarkWood",
+                  "materialCount": 1
+                },
+                {
+                  "name": "ArmorStand_LeftSide",
+                  "type": "mesh",
+                  "material": "CageDarkWood",
+                  "materialCount": 1
+                },
+                {
+                  "name": "ArmorStand_Waist",
+                  "type": "mesh",
+                  "material": "CageDarkWood",
+                  "materialCount": 1
+                },
+                {
+                  "name": "ArmorStand_Body",
+                  "type": "mesh",
+                  "material": "CageDarkWood",
+                  "materialCount": 1
+                },
+                {
+                  "name": "ArmorStand_RightArm",
+                  "type": "mesh",
+                  "material": "CageDarkWood",
+                  "materialCount": 1
+                },
+                {
+                  "name": "ArmorStand_LeftArm",
+                  "type": "mesh",
+                  "material": "CageDarkWood",
+                  "materialCount": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Base_EnergyPort",
+          "type": "group",
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "children": [
+            {
+              "name": "Base_EnergyPort_Back",
+              "type": "mesh",
+              "material": "CagePortOrange",
+              "materialCount": 1
+            },
+            {
+              "name": "Base_EnergyPort_Front",
+              "type": "mesh",
+              "material": "CagePortOrange",
+              "materialCount": 1
+            },
+            {
+              "name": "Base_EnergyPort_Left",
+              "type": "mesh",
+              "material": "CagePortOrange",
+              "materialCount": 1
+            },
+            {
+              "name": "Base_EnergyPort_Right",
+              "type": "mesh",
+              "material": "CagePortOrange",
+              "materialCount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArmorCage_Ramp",
+      "type": "group",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        {
+          "name": "Ramp_Deck",
+          "type": "group",
+          "origin": [
+            0,
+            8.8461,
+            36.44
+          ],
+          "children": [
+            {
+              "name": "Ramp_DeckBase",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            },
+            {
+              "name": "Ramp_DeckHazard",
+              "type": "mesh",
+              "material": "Hazard",
+              "materialCount": 1
+            },
+            {
+              "name": "Ramp_SkirtLeft",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            },
+            {
+              "name": "Ramp_SkirtRight",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            },
+            {
+              "name": "Ramp_RailLeft",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Ramp_RailRight",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Ramp_LipTop",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            },
+            {
+              "name": "Ramp_FootLip",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            }
+          ]
+        },
+        {
+          "name": "Ramp_HingeLeft",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_HingeRight",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPad_L1",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadHub_L1",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadRing_L1",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Leg_L1",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPad_R1",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadHub_R1",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadRing_R1",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Leg_R1",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Tie_1",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPad_L2",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadHub_L2",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadRing_L2",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Leg_L2",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPad_R2",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadHub_R2",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadRing_R2",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Leg_R2",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Tie_2",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPad_L3",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadHub_L3",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadRing_L3",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Leg_L3",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPad_R3",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadHub_R3",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_LegPadRing_R3",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Leg_R3",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_Tie_3",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Ramp_FootPlate",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        }
+      ]
+    },
+    {
+      "name": "ArmorCage_Chamber",
+      "type": "group",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        {
+          "name": "Chamber_GlassBack",
+          "type": "mesh",
+          "material": "CageGlass",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_GlassPanel_LeftOuter",
+          "type": "mesh",
+          "material": "CageGlassPanel",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_GlassPanel_Center",
+          "type": "mesh",
+          "material": "CageGlassPanel",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_GlassPanel_RightOuter",
+          "type": "mesh",
+          "material": "CageGlassPanel",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_BottomRing",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_TopRing",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Stay_45",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Stay_90",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Stay_135",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Stay_180",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Stay_225",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Stay_270",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Stay_315",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Liner",
+          "type": "mesh",
+          "material": "CageLiner",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_BackShell",
+          "type": "mesh",
+          "material": "CageGreen",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_LinerTrimLeft",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_LinerTrimRight",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Rim_Left_Bottom",
+          "type": "mesh",
+          "material": "CagePlate",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Rim_Left_Mid",
+          "type": "mesh",
+          "material": "CagePlate",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Rim_Left_Top",
+          "type": "mesh",
+          "material": "CagePlate",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Rim_Right_Bottom",
+          "type": "mesh",
+          "material": "CagePlate",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Rim_Right_Mid",
+          "type": "mesh",
+          "material": "CagePlate",
+          "materialCount": 1
+        },
+        {
+          "name": "Chamber_Rim_Right_Top",
+          "type": "mesh",
+          "material": "CagePlate",
+          "materialCount": 1
+        }
+      ]
+    },
+    {
+      "name": "ArmorCage_Top",
+      "type": "group",
+      "origin": [
+        0,
+        3.5034,
+        0
+      ],
+      "children": [
+        {
+          "name": "Top_CeilingRing",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CeilingLip",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_LampBezel_Center",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_LampLens_Center",
+          "type": "mesh",
+          "material": "CageLamp",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_LowerDrum",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_LowerDrumRidgeLow",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_LowerDrumRidgeHigh",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_Flange",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_RivetBand",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_Shoulder",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_Collar",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_0",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_1",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_2",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_3",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_4",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_5",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_6",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_7",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_8",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_9",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_10",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_11",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_12",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_13",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_14",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_15",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_16",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_17",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_18",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_CollarRib_19",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_Drum",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_DrumRimLow",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_DrumRimHigh",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_VentLeft",
+          "type": "group",
+          "origin": [
+            0,
+            3.5034,
+            0
+          ],
+          "children": [
+            {
+              "name": "Top_VentLeft_Housing",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentLeft_Back",
+              "type": "mesh",
+              "material": "CageBlack",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentLeft_Slat_1",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentLeft_Slat_2",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentLeft_Slat_3",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentLeft_Slat_4",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentLeft_Slat_5",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentLeft_Slat_6",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentLeft_Slat_7",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            }
+          ]
+        },
+        {
+          "name": "Top_VentCenter",
+          "type": "group",
+          "origin": [
+            0,
+            3.5034,
+            0
+          ],
+          "children": [
+            {
+              "name": "Top_VentCenter_Housing",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentCenter_Back",
+              "type": "mesh",
+              "material": "CageBlack",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentCenter_Slat_1",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentCenter_Slat_2",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentCenter_Slat_3",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentCenter_Slat_4",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentCenter_Slat_5",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentCenter_Slat_6",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentCenter_Slat_7",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            }
+          ]
+        },
+        {
+          "name": "Top_VentRight",
+          "type": "group",
+          "origin": [
+            0,
+            3.5034,
+            0
+          ],
+          "children": [
+            {
+              "name": "Top_VentRight_Housing",
+              "type": "mesh",
+              "material": "CageSteelDark",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentRight_Back",
+              "type": "mesh",
+              "material": "CageBlack",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentRight_Slat_1",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentRight_Slat_2",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentRight_Slat_3",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentRight_Slat_4",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentRight_Slat_5",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentRight_Slat_6",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            },
+            {
+              "name": "Top_VentRight_Slat_7",
+              "type": "mesh",
+              "material": "CageSteel",
+              "materialCount": 1
+            }
+          ]
+        },
+        {
+          "name": "Top_CollarUpper",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_Cap",
+          "type": "mesh",
+          "material": "CageGreen",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_PipeLeft",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_PipeLeft_UpperFitting",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_PipeLeft_LowerFitting",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_PipeRight",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_PipeRight_UpperFitting",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_PipeRight_LowerFitting",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_SideBoxLeft",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_SideBoxLeft_Lamp",
+          "type": "mesh",
+          "material": "CageLampAmber",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_SideBoxRight",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Top_SideBoxRight_Lamp",
+          "type": "mesh",
+          "material": "CageLampAmber",
+          "materialCount": 1
+        }
+      ]
+    },
+    {
+      "name": "ArmorCage_Interior",
+      "type": "group",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "children": [
+        {
+          "name": "Rear_PipeLeft",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeLeft_HazardLow",
+          "type": "mesh",
+          "material": "Hazard",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeLeft_HazardHigh",
+          "type": "mesh",
+          "material": "Hazard",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeLeft_ClampLow",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeLeft_ClampHigh",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeRight",
+          "type": "mesh",
+          "material": "CageSteel",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeRight_HazardLow",
+          "type": "mesh",
+          "material": "Hazard",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeRight_HazardHigh",
+          "type": "mesh",
+          "material": "Hazard",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeRight_ClampLow",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_PipeRight_ClampHigh",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_ConduitLeft",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        },
+        {
+          "name": "Rear_ConduitRight",
+          "type": "mesh",
+          "material": "CageSteelDark",
+          "materialCount": 1
+        }
+      ]
+    }
+  ]
+}

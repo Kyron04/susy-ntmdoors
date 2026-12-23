@@ -3,6 +3,7 @@ package com.ntmdoors.client;
 
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.item.ItemDeveloperKeycard;
+import com.ntmdoors.util.BiometricIds;
 import com.ntmdoors.util.Biometrics;
 import com.ntmdoors.util.PrivateKeys;
 
@@ -15,6 +16,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -40,6 +42,7 @@ public class GuiKeycardViewer extends GuiScreen {
 
     private final ItemStack card;
     private final List<PrivateKeys.Key> keys;
+    private final List<BiometricIds.Entry> biometricIds;
     private final boolean creative;
     private final boolean redacted;
     private final boolean biometric;
@@ -55,6 +58,7 @@ public class GuiKeycardViewer extends GuiScreen {
         this.creative = card.getItem() instanceof ItemCreativeKeycard;
         this.redacted = !creative && ItemDeveloperKeycard.isRedacted(card);
         this.keys = PrivateKeys.get(card);
+        this.biometricIds = creative ? Collections.emptyList() : BiometricIds.get(card);
         this.biometric = !creative && Biometrics.isBound(card);
         this.biometricName = biometric ? Biometrics.ownerName(card) : "";
     }
@@ -73,25 +77,33 @@ public class GuiKeycardViewer extends GuiScreen {
     private int entryCount() {
         if (creative) return 1;
         if (redacted) return (biometric ? 1 : 0) + (keys.isEmpty() ? 0 : 1);
-        return keys.size() + (biometric ? 1 : 0);
+        return biometricIds.size() + (biometric ? 1 : 0) + keys.size();
     }
 
     private String entryName(int index) {
         if (creative) return CREATIVE_ENTRY;
-        if (biometric && index == 0) return Biometrics.label(redacted ? "Unknown" : biometricName);
+        int idCount = biometricIds.size();
+        if (index < idCount) return Biometrics.label(biometricIds.get(index).name);
+        index -= idCount;
+        if (biometric) {
+            if (index == 0) return Biometrics.label(redacted ? "Unknown" : biometricName);
+            index--;
+        }
         if (redacted) return "Unknown";
-        return keys.get(keyIndex(index)).name;
+        return keys.get(index).name;
     }
 
     private String entrySerial(int index) {
         if (creative) return "";
-        if (biometric && index == 0) return redacted ? "Unknown" : shortId(Biometrics.ownerUuid(card));
+        int idCount = biometricIds.size();
+        if (index < idCount) return shortId(biometricIds.get(index).uuid);
+        index -= idCount;
+        if (biometric) {
+            if (index == 0) return redacted ? "Unknown" : shortId(Biometrics.ownerUuid(card));
+            index--;
+        }
         if (redacted) return "Unknown";
-        return keys.get(keyIndex(index)).serial;
-    }
-
-    private int keyIndex(int index) {
-        return biometric ? index - 1 : index;
+        return keys.get(index).serial;
     }
 
     private static String shortId(String uuid) {

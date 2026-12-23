@@ -4,7 +4,10 @@ package com.ntmdoors.item;
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.monitor.MonitorDevice;
 import com.ntmdoors.monitor.SecurityNet;
+import com.ntmdoors.monitor.TerminalBindingAuth;
 import com.ntmdoors.monitor.TerminalKeyData;
+import com.ntmdoors.network.MessageTerminalBindPrompt;
+import com.ntmdoors.network.ModNetwork;
 import com.ntmdoors.tile.TileEntityMonitorDesk;
 import com.ntmdoors.util.HeldItems;
 import com.ntmdoors.util.ModSounds;
@@ -12,6 +15,7 @@ import com.ntmdoors.util.Names;
 
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumActionResult;
@@ -102,8 +106,28 @@ public class ItemTerminalRelayKey extends Item {
         return EnumActionResult.SUCCESS;
     }
 
-    private static void startOrConfirm(EntityPlayer player, World world, ItemStack stack,
-                                       BlockPos deskPos) {
+    /**
+     * True when a binding session on this desk needs the password prompt: the desk is protected,
+     * the player is not its owner, and they have not already passed the prompt for its current
+     * password. Owners and passwordless or legacy ownerless desks skip the prompt.
+     */
+    private static boolean needsBindingPassword(EntityPlayer player, TileEntityMonitorDesk desk,
+                                                BlockPos deskPos) {
+        return desk.hasOwner()
+                && desk.hasPassword()
+                && !desk.isOwnedBy(player)
+                && !TerminalBindingAuth.isAuthorized(player, deskPos, desk);
+    }
+
+    private static void promptBindingPassword(EntityPlayer player, BlockPos deskPos) {
+        if (player instanceof EntityPlayerMP) {
+            ModNetwork.INSTANCE.sendTo(new MessageTerminalBindPrompt(deskPos),
+                    (EntityPlayerMP) player);
+        }
+    }
+
+    public static void startOrConfirm(EntityPlayer player, World world, ItemStack stack,
+                                      BlockPos deskPos) {
         TerminalKeyData.Session session = TerminalKeyData.getSession(stack);
         int dimension = world.provider.getDimension();
         if (session != null && session.dimension == dimension && session.desk.equals(deskPos)) {
@@ -115,6 +139,10 @@ public class ItemTerminalRelayKey extends Item {
         if (desk == null) {
             player.sendStatusMessage(new TextComponentTranslation(
                     "ntmdoors.msg.terminal_unavailable"), true);
+            return;
+        }
+        if (needsBindingPassword(player, desk, deskPos)) {
+            promptBindingPassword(player, deskPos);
             return;
         }
 
@@ -166,6 +194,10 @@ public class ItemTerminalRelayKey extends Item {
         if (desk == null) {
             player.sendStatusMessage(new TextComponentTranslation(
                     "ntmdoors.msg.terminal_unavailable"), true);
+            return;
+        }
+        if (needsBindingPassword(player, desk, deskPos)) {
+            promptBindingPassword(player, deskPos);
             return;
         }
 

@@ -74,6 +74,7 @@ public class MessageKeypadOption implements IMessage {
             TileEntity te = player.world.getTileEntity(message.pos);
             if (!(te instanceof TileEntityDoorKeypad)) return;
             TileEntityDoorKeypad keypad = (TileEntityDoorKeypad) te;
+            if (!remote && keypad.hasOwner() && !keypad.isOwnedBy(player)) return;
             if (!keypad.hasCodeSessionFor(player)) return;
 
             switch (message.option) {

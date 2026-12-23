@@ -34,6 +34,30 @@ public final class DoorDecls {
     private static final List<DoorDecl> LATE_LIST = new ArrayList<>();
     public static final List<DoorDecl> LATE = Collections.unmodifiableList(LATE_LIST);
 
+    /**
+     * Newest doors, in registration order. ModContent expands each declaration into its normal,
+     * locked and security forms consecutively, so a later door appends after earlier newest doors
+     * while every previously registered block and item keeps its numeric ID.
+     */
+    private static final List<DoorDecl> NEWEST_LIST = new ArrayList<>();
+    public static final List<DoorDecl> NEWEST = Collections.unmodifiableList(NEWEST_LIST);
+
+    /**
+     * Latest doors, appended after both the older newest doors and the barred fence blocks.
+     * ModContent expands each declaration into normal, locked and security forms consecutively,
+     * so every previously registered block and item (including the fences) keeps its numeric ID.
+     */
+    private static final List<DoorDecl> LATEST_LIST = new ArrayList<>();
+    public static final List<DoorDecl> LATEST = Collections.unmodifiableList(LATEST_LIST);
+
+    /**
+     * Fence gate doors appended after every chain-link fence block. ModContent expands each
+     * declaration into normal, locked and security forms consecutively, so every previously
+     * saved block and item numeric ID keeps its position.
+     */
+    private static final List<DoorDecl> AFTER_FENCES_LIST = new ArrayList<>();
+    public static final List<DoorDecl> AFTER_FENCES = Collections.unmodifiableList(AFTER_FENCES_LIST);
+
     /*
      * Shroud Gateway activation phases, expressed as the generic door's open fraction. The client
      * renderer and the injector PartAnim steps share these values so the mechanical and energy
@@ -48,6 +72,27 @@ public final class DoorDecls {
 
     private static DoorDecl regLate(DoorDecl d) {
         LATE_LIST.add(d);
+        return d;
+    }
+
+    private static DoorDecl regNewest(DoorDecl d) {
+        LIST.add(d);
+        LATE_LIST.add(d);
+        NEWEST_LIST.add(d);
+        return d;
+    }
+
+    private static DoorDecl regLatest(DoorDecl d) {
+        LIST.add(d);
+        LATE_LIST.add(d);
+        LATEST_LIST.add(d);
+        return d;
+    }
+
+    private static DoorDecl regAfterFences(DoorDecl d) {
+        LIST.add(d);
+        LATE_LIST.add(d);
+        AFTER_FENCES_LIST.add(d);
         return d;
     }
 
@@ -80,6 +125,10 @@ public final class DoorDecls {
     private static final SoundEvent SND_SHROUD_BASS_DROP = DoorDecl.sound("door_shroud_bass_drop");
     /** Looping portal hum started by the client while the gateway is fully open. */
     public static final SoundEvent SND_SHROUD_HUM = DoorDecl.sound("door_shroud_hum");
+    /** Barred Gate open/close cue, appended last so existing sound registry IDs stay put. */
+    private static final SoundEvent SND_BARRED_GATE = DoorDecl.sound("door_barred_gate");
+    /** Shared Chain Link Fence Gate open/close rattle, appended after every older cue. */
+    private static final SoundEvent SND_CHAIN_LINK_GATE = DoorDecl.sound("door_chain_link_gate");
 
     private static DoorDecl reg(DoorDecl d) {
         LIST.add(d);
@@ -1009,6 +1058,123 @@ public final class DoorDecls {
             .soundCue(117, SND_SHROUD_PORTAL, true, false)
             .soundCue(7, SND_SHROUD_PORTAL_CLOSE, false, true)
             .soundCue(73, SND_SHROUD_CHARGE_DOWN, false, true))));
+
+    /**
+     * 1x2x1 hinged door. A thin frame wraps a flush 1 px-thick door leaf with silver rear hinges;
+     * the leaf swings 90 degrees inward around its left-side hinge axis into the 1-block-deep
+     * frame. Sneak + right-clicking the closed front with a block item camouflages the clicked
+     * top/bottom half with that block's texture (see HiddenDoorEvents). ModContent registers the
+     * three forms after every existing block and item so saved numeric IDs stay put.
+     */
+    public static final DoorDecl HIDDEN_DOOR = regNewest(new DoorDecl("hidden_door")
+            .displayName("Hidden Door")
+            .footprint(0, 0, 0, 1, 0, 0).times(30, 30).strength(8F, 1200F)
+            // Door leaf follows the hinge rotation; eight slices keep its moving box tight.
+            .collisionSplits(8)
+            .movingBox("Door", box(-0.4375, 0.0625, -0.5, 0.4375, 1.9375, -0.4375), 8)
+            // Fixed frame rails and the left jamb stop stay solid in every state.
+            .open(box(-0.5, 0, -0.5, -0.4375, 2, 0.5),
+                    box(0.4375, 0, -0.5, 0.5, 2, 0.5),
+                    box(-0.4375, 1.9375, -0.5, 0.4375, 2, 0.5),
+                    box(-0.4375, 0, -0.5, 0.4375, 0.0625, 0.5),
+                    box(0.375, 0.0625, -0.375, 0.4375, 1.9375, 0.5))
+            .anim("Door", PartAnim.rotate(90, 0, 1, 0, 0.4375, 0, -0.375, 0F, 1F))
+            .anim("DoorHinges", PartAnim.rotate(90, 0, 1, 0, 0.4375, 0, -0.375, 0F, 1F))
+            .anim("DoorFrontTop", PartAnim.rotate(90, 0, 1, 0, 0.4375, 0, -0.375, 0F, 1F))
+            .anim("DoorFrontBottom", PartAnim.rotate(90, 0, 1, 0, 0.4375, 0, -0.375, 0F, 1F))
+            .modelPath("models/doors/hidden_door.obj", "textures/models/doors/hidden_door.png")
+            .partTexture("Frame", "textures/models/doors/hidden_door.png")
+            .partTexture("FrameFrontTop", "textures/models/doors/hidden_door_dark.png")
+            .partTexture("FrameFrontBottom", "textures/models/doors/hidden_door_dark.png")
+            .partTexture("DoorFrontTop", "textures/models/doors/hidden_door_dark.png")
+            .partTexture("DoorFrontBottom", "textures/models/doors/hidden_door_dark.png")
+            .partTexture("Door", "textures/models/doors/hidden_door_dark.png")
+            .partTexture("DoorHinges", "textures/models/doors/hidden_door_silver.png"));
+
+    /**
+     * 1x2x1 barred gate. A thin near-black leaf carries a 4x4 lattice of intersecting bars inside
+     * a 1 px perimeter frame, a solid right-side plate with four bolts and a small recessed
+     * keyhole, and two left-side hinge barrels. The whole leaf (frame, bars, plate, keyhole and
+     * hinges) swings 90 degrees inward around the left hinge axis. ModContent registers its
+     * normal, locked and security forms in DoorDecls.NEWEST order after every existing block and
+     * item, so the Hidden Door and all older numeric IDs stay put.
+     */
+    public static final DoorDecl BARRED_GATE = regNewest(new DoorDecl("barred_gate")
+            .displayName("Barred Gate")
+            .footprint(0, 0, 0, 1, 0, 0).times(30, 30).strength(8F, 1200F)
+            // The whole thin leaf moves; eight slices keep its rotated box tight.
+            .collisionSplits(8)
+            // Raw OBJ bounds of the Leaf group (frame, bars, plate, bolts and hinge barrels).
+            .movingBox("Leaf", box(-0.5, 0, -0.046875, 0.5, 2, 0.046875), 8)
+            // The hinge barrels and pivot lie in the leaf panel plane (z = 0), so the gate spins
+            // in place on its axis instead of sliding ahead of the fence/bars plane.
+            .anim("Leaf", PartAnim.rotate(90, 0, 1, 0, 0.453125, 0, 0, 0F, 1F))
+            .anim("Keyhole", PartAnim.rotate(90, 0, 1, 0, 0.453125, 0, 0, 0F, 1F))
+            // The raw OBJ is centred on the cell like the Barred Fence pieces, so no model offset
+            // is applied; closed gates and adjacent fence panels share the same depth plane.
+            .modelPath("models/doors/barred_gate.obj", "textures/models/doors/barred_gate.png")
+            .partTexture("Keyhole", "textures/models/doors/barred_gate_keyhole.png")
+            // Dedicated cue starts with both opening and closing; its peak lands near the end
+            // of the 30-tick swing.
+            .sounds(SND_BARRED_GATE, null, null));
+
+    /**
+     * 1x2x1 chain-link fence gate. A round tubular steel frame with welded square corners wraps
+     * flat inner tension bars, a round middle crossbar, a fine woven diamond chain-link lattice
+     * with knuckle loops, and two left-side hinge barrels centred on the panel plane. The whole
+     * leaf spins 90 degrees inward around its left hinge axis with the same 30-tick timing and
+     * centred placement as the Barred Gate. Adjacent gates of the same facing and variant link into
+     * one row and pair into mirrored double doors: each pair hinges on its outer edges and swings
+     * inward together when either leaf is clicked, and an odd leftover gate keeps the normal hinge.
+     * ModContent registers its normal, locked and security forms in DoorDecls.LATEST order after
+     * the barred fence blocks, so every previously saved block and item numeric ID keeps its
+     * position.
+     */
+    public static final DoorDecl CHAIN_LINK_FENCE_GATE = regLatest(new DoorDecl("chain_link_fence_gate")
+            .displayName("Chain Link Fence Gate")
+            .footprint(0, 0, 0, 1, 0, 0).times(30, 30).strength(8F, 1200F)
+            .linkAdjacent().mirrorLinkedHinges()
+            // The whole thin panel moves; eight slices keep its rotated box tight.
+            .collisionSplits(8)
+            // Raw OBJ bounds of the Leaf group (frame, bars, lattice, knuckles and hinge barrels).
+            .movingBox("Leaf", box(-0.5, 0, -0.046875, 0.5, 2, 0.046875), 8)
+            // Same hinge axis and inward 90-degree swing as the Barred Gate; the hinge barrels
+            // and pivot lie in the panel plane (z = 0) so the gate spins in place on its axis.
+            .anim("Leaf", PartAnim.rotate(90, 0, 1, 0, 0.453125, 0, 0, 0F, 1F))
+            // Raw OBJ is centred on the cell like the Barred Gate and fence panels: no model offset.
+            .modelPath("models/doors/chain_link_fence_gate.obj",
+                    "textures/models/doors/chain_link_fence_gate.png")
+            // Dedicated short chain-link rattle starts with both opening and closing.
+            .sounds(SND_CHAIN_LINK_GATE, null, null));
+
+    /**
+     * 3x1x1 chain-link fence gate: the Chain Link Fence Gate's round tubular steel frame, flat
+     * inner tension bars, fine woven diamond lattice with knuckle loops and left-side hinge
+     * barrels extended to three blocks tall for the big fence sets. Two round middle crossbars at
+     * the one-third and two-thirds heights brace the taller leaf, with three hinge barrels on the
+     * left rail. The whole leaf spins 90 degrees inward around the same panel-plane hinge axis
+     * with the same 30-tick timing and centred placement as the other gates. Like the 1x2 gate,
+     * adjacent 3 by 1 gates of the same facing and variant open together and pair into mirrored
+     * double doors with an odd leftover keeping the normal hinge. ModContent registers its normal,
+     * locked and security forms after every chain-link fence block and item, so all previously
+     * saved numeric IDs keep their positions.
+     */
+    public static final DoorDecl CHAIN_LINK_FENCE_GATE_3X1 =
+            regAfterFences(new DoorDecl("chain_link_fence_gate_3x1")
+                    .displayName("3 by 1 Chain Link Fence Gate")
+                    .footprint(0, 0, 0, 2, 0, 0).times(30, 30).strength(8F, 1200F)
+                    .linkAdjacent().mirrorLinkedHinges()
+                    // The whole thin panel moves; twelve slices keep its rotated box tight.
+                    .collisionSplits(12)
+                    // Raw OBJ bounds of the Leaf group (frame, bars, lattice, knuckles and hinges).
+                    .movingBox("Leaf", box(-0.5, 0, -0.046875, 0.5, 3, 0.046875), 12)
+                    // Hinge barrels and pivot lie in the panel plane (z = 0), matching the 1x2 gate.
+                    .anim("Leaf", PartAnim.rotate(90, 0, 1, 0, 0.453125, 0, 0, 0F, 1F))
+                    // Raw OBJ is centred on the cell like the other gates and fence panels.
+                    .modelPath("models/doors/chain_link_fence_gate_3x1.obj",
+                            "textures/models/doors/chain_link_fence_gate.png")
+                    // Shared short chain-link rattle starts with both opening and closing.
+                    .sounds(SND_CHAIN_LINK_GATE, null, null));
 
     private DoorDecls() {
     }

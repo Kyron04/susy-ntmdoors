@@ -2,10 +2,24 @@
 package com.ntmdoors.client;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.block.BlockBarredFence;
+import com.ntmdoors.block.BlockChainLinkFence;
+import com.ntmdoors.block.BlockChainLinkFence2x2;
+import com.ntmdoors.block.BlockChainLinkFence3x3;
+import com.ntmdoors.block.BlockChainLinkFenceWide;
+import com.ntmdoors.block.BlockChainLinkFenceWideCorner;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.concrete.ItemConcreteSlab;
 import com.ntmdoors.hlblocks.ItemBlockGroup;
+import com.ntmdoors.item.ItemArmorCage;
+import com.ntmdoors.item.ItemArmorCageRamp;
+import com.ntmdoors.item.ItemBarredFence;
 import com.ntmdoors.item.ItemBlockConcreteVariant;
+import com.ntmdoors.item.ItemChainLinkFence;
+import com.ntmdoors.item.ItemChainLinkFence2x2;
+import com.ntmdoors.item.ItemChainLinkFence3x3;
+import com.ntmdoors.item.ItemChainLinkFenceWide;
+import com.ntmdoors.item.ItemChainLinkFenceWideCorner;
 import com.ntmdoors.item.ItemDoorBlock;
 import com.ntmdoors.registry.ModContent;
 import com.ntmdoors.util.ResourceLocations;
@@ -37,6 +51,55 @@ public class ClientModels {
             // Like HBM's ItemRenderLibraryDoors: draw the OBJ in the inventory instead of a flat icon.
             Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderDoorItem.INSTANCE);
         }
+        for (BlockBarredFence block : ModContent.BARRED_FENCE_BLOCKS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderBarredFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFence block : ModContent.CHAIN_LINK_FENCE_BLOCKS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFenceWide block : ModContent.WIDE_CHAIN_LINK_FENCE_BLOCKS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFence2x2 block : ModContent.TWO_BY_TWO_CHAIN_LINK_FENCE_BLOCKS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFenceWideCorner block : ModContent.WIDE_CORNER_CHAIN_LINK_FENCE_BLOCKS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFence3x3 block : ModContent.THREE_BY_THREE_CHAIN_LINK_FENCE_BLOCKS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFence3x3 block : ModContent.THREE_BY_ONE_CHAIN_LINK_FENCE_BLOCKS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFenceWideCorner block : ModContent.WIDE_CORNER_CHAIN_LINK_FENCE_JUNCTIONS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFence block : ModContent.CHAIN_LINK_FENCE_JUNCTIONS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        for (BlockChainLinkFence3x3 block : ModContent.THREE_BY_THREE_CHAIN_LINK_FENCE_JUNCTIONS) {
+            invisible(block);
+            Item.getItemFromBlock(block).setTileEntityItemStackRenderer(RenderChainLinkFenceItem.INSTANCE);
+        }
+        invisible(ModContent.ARMOR_CAGE);
+        invisible(ModContent.ARMOR_CAGE_WALL);
+        invisible(ModContent.ARMOR_CAGE_RAMP);
+        Item.getItemFromBlock(ModContent.ARMOR_CAGE)
+                .setTileEntityItemStackRenderer(RenderArmorCageItem.INSTANCE);
+        Item.getItemFromBlock(ModContent.ARMOR_CAGE_WALL)
+                .setTileEntityItemStackRenderer(RenderArmorCageItem.INSTANCE);
+        Item.getItemFromBlock(ModContent.ARMOR_CAGE_RAMP)
+                .setTileEntityItemStackRenderer(RenderArmorCageItem.INSTANCE);
         invisible(ModContent.KEYPAD);
         invisible(ModContent.KEYCARD_PROGRAMMER);
         invisible(ModContent.KEYCARD_REVERSE_ENGINEERING_STATION);
@@ -45,7 +108,14 @@ public class ClientModels {
         for (Item item : Item.REGISTRY) {
             ResourceLocation name = item.getRegistryName();
             if (name == null || !NTMDoors.MODID.equals(ResourceLocations.namespace(name))) continue;
-            if (item instanceof ItemDoorBlock) {
+            if (item instanceof ItemDoorBlock || item instanceof ItemBarredFence
+                    || item instanceof ItemChainLinkFence || item instanceof ItemChainLinkFenceWide
+                    || item instanceof ItemChainLinkFence2x2
+                    || item instanceof ItemChainLinkFenceWideCorner
+                    || item instanceof ItemChainLinkFence3x3
+                    || item instanceof ItemArmorCage
+                    || item instanceof ItemArmorCageRamp) {
+                // door_item is the builtin/entity 3D item model; the custom item renderer draws the OBJ.
                 ModelLoader.setCustomModelResourceLocation(item, 0, DOOR_ITEM);
             } else if (item instanceof ItemBlockGroup) {
                 hlGroup((ItemBlockGroup) item);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.tile;
 
+import com.ntmdoors.block.BlockArmorCage;
 import com.ntmdoors.block.BlockDoorKeypad;
 import com.ntmdoors.door.DoorState;
 import com.ntmdoors.monitor.SecurityEvents;
@@ -31,11 +32,11 @@ import java.util.UUID;
 /**
  * Server-authoritative keypad.
  *
- * <p>A keypad stores its own 1-6 digit door code. The first code set on a door binds that code to
- * the door core, and every keypad linked to the door must use the same code to open it. The
- * binding lives on the door, so destroying a keypad does not unlock the door. A second security
- * code gates the Redstone Relay Key screen. A screwdriver starts a reset sequence that clears the
- * door code from the door and from every keypad linked to it.</p>
+ * <p>A keypad stores its own 1-6 digit code. The first code set on a door or armor cage binds
+ * that code to its core, and every keypad linked to it must use the same code to open it. The
+ * binding lives on the core, so destroying a keypad does not unlock it. A second security code
+ * gates the Redstone Relay Key screen. A screwdriver starts a reset sequence that clears the code
+ * from the core and from every keypad linked to it.</p>
  *
  * <p>A keypad only links to a door when it is placed directly next to one of the door's cells.
  * This keeps a keypad from binding or auto-syncing to a door elsewhere in the room.</p>
@@ -165,7 +166,9 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
     private boolean pendingConfirm;
     /** Doors linked in distance or multi mode. Server-only; validated when used. */
     private final List<BlockPos> boundDoors = new ArrayList<>();
-    /** Synced link count so clients can draw the confirmation without receiving positions. */
+    /** Armor cages linked in distance or multi mode. Server-only; validated when used. */
+    private final List<BlockPos> boundCages = new ArrayList<>();
+    /** Synced link count (doors and armor cages) so clients can draw the confirmation without receiving positions. */
     private int doorCount;
     /** Security-net switch. Off ignores every key press without firing the fail event. */
     private boolean enabled = true;
@@ -182,7 +185,41 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
     /** Event outputs for a refused or accepted keypad code. Off by default. */
     private final boolean[] redstoneEvents = new boolean[RS_EVENT_COUNT];
 
-    // ------------------------------------------------------------ state queries
+    /** Player who owns this keypad; null on legacy pads placed before ownership existed. */
+    @Nullable
+    private UUID ownerId;
+    private String ownerName = "";
+
+    // ------------------------------------------------------------ ownership
+
+    /** True when this keypad has a recorded owner. Legacy keypads stay ownerless and unrestricted. */
+    public boolean hasOwner() {
+        return ownerId != null;
+    }
+
+    @Nullable
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public boolean isOwnedBy(@Nullable EntityPlayer player) {
+        return player != null && ownerId != null && ownerId.equals(player.getUniqueID());
+    }
+
+    private void setOwner(@Nullable UUID id, String name) {
+        ownerId = id;
+        ownerName = name == null ? "" : name;
+    }
+
+    private void setPlacerOwner(@Nullable EntityPlayer placer) {
+        if (ownerId != null || placer == null) return;
+        ownerId = placer.getUniqueID();
+        ownerName = placer.getName();
+    }
 
     public Mode getMode() {
         return mode;
@@ -225,12 +262,17 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         return pendingConfirm;
     }
 
-    /** Number of doors linked in distance or multi mode. */
+    /** Number of doors and armor cages linked in distance or multi mode. */
+    /** Number of doors and armor cages linked in distance or multi mode. */
     public int getDoorCount() {
         return doorCount;
     }
 
-    /** True once the pad has a code or at least one linked door. Locks the binding mode. */
+    private void refreshCount() {
+        doorCount = boundDoors.size() + boundCages.size();
+    }
+
+    /** True once the pad has a code or at least one linked door or armor cage. Locks the binding mode. */
     public boolean isBound() {
         return hasStoredCode() || doorCount > 0;
     }
@@ -359,7 +401,16 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         mode = Mode.ENTER_CODE;
         pendingConfirm = false;
         for (TileEntityDoorGeneric door : controlDoors()) {
-            if (!door.isKeypadBound()) door.bindKeypadCode(code);
+            if (!door.isKeypadBound()) {
+                door.bindKeypadCode(code);
+                door.setKeypadOwner(ownerId, ownerName);
+            }
+        }
+        for (TileEntityArmorCage cage : controlCages()) {
+            if (!cage.isKeypadBound()) {
+                cage.bindKeypadCode(code);
+                cage.setKeypadOwner(ownerId, ownerName);
+            }
         }
         showFeedback(Feedback.CODE_SET);
         sync();
@@ -370,12 +421,12 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
     public boolean resetCodeFromGui() {
         if (world == null || world.isRemote) return false;
         if (!hasStoredCode() && doorCount == 0) return false;
-        resetCodes(controlDoors());
+        resetCodes(controlDoors(), controlCages());
         sync();
         return true;
     }
 
-    /** Server side: opens every controlled door through a scanner lockdown. */
+    /** Server side: opens every controlled door and armor cage through a scanner lockdown. */
     public void forceOpenDoors() {
         if (world == null || world.isRemote) return;
         if (!enabled) return;
@@ -385,13 +436,19 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
             door.request(true, true);
             door.closeAfter(0);
         }
+        for (TileEntityArmorCage cage : controlCages()) {
+            cage.requestOpen(true);
+        }
     }
 
-    /** Server side: closes every controlled door. */
+    /** Server side: closes every controlled door and armor cage. */
     public void forceCloseDoors() {
         if (world == null || world.isRemote) return;
         for (TileEntityDoorGeneric door : controlDoors()) {
             door.request(false);
+        }
+        for (TileEntityArmorCage cage : controlCages()) {
+            cage.requestClose();
         }
     }
 
@@ -500,7 +557,7 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         sync();
     }
 
-    /** R closes an open door when this keypad is authorised, otherwise it clears the entry. */
+    /** R closes an open door or armor cage when this keypad is authorised, otherwise it clears the entry. */
     private void pressReset() {
         if (mode == Mode.RESET_ENTER) {
             mode = storedCode.isEmpty() ? Mode.SET_CODE : Mode.ENTER_CODE;
@@ -511,6 +568,11 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         for (TileEntityDoorGeneric door : controlDoors()) {
             if (door.getState() != DoorState.CLOSED && isAuthorized(door)) {
                 door.request(false);
+            }
+        }
+        for (TileEntityArmorCage cage : controlCages()) {
+            if (cage.isOpen() && isAuthorized(cage)) {
+                cage.requestClose();
             }
         }
         entry = "";
@@ -527,49 +589,66 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
             return;
         }
         List<TileEntityDoorGeneric> doors = controlDoors();
+        List<TileEntityArmorCage> cages = controlCages();
         if (mode == Mode.SET_CODE) {
-            setCode(entered, doors);
+            setCode(entered, doors, cages);
         } else {
-            openWithCode(entered, doors);
+            openWithCode(entered, doors, cages);
         }
     }
 
     /**
      * Stores the keypad's first code. Any code can be set; a keypad whose code differs from the
-     * door's binding simply cannot open it (the door keeps the first code it was given).
+     * door's or cage's binding simply cannot open it (it keeps the first code it was given).
      */
-    private void setCode(String entered, List<TileEntityDoorGeneric> doors) {
+    private void setCode(String entered, List<TileEntityDoorGeneric> doors,
+                         List<TileEntityArmorCage> cages) {
         storedCode = entered;
         mode = Mode.ENTER_CODE;
         pendingConfirm = false;
         for (TileEntityDoorGeneric door : doors) {
-            if (!door.isKeypadBound()) door.bindKeypadCode(entered);
+            if (!door.isKeypadBound()) {
+                door.bindKeypadCode(entered);
+                door.setKeypadOwner(ownerId, ownerName);
+            }
+        }
+        for (TileEntityArmorCage cage : cages) {
+            if (!cage.isKeypadBound()) {
+                cage.bindKeypadCode(entered);
+                cage.setKeypadOwner(ownerId, ownerName);
+            }
         }
         showFeedback(Feedback.CODE_SET);
     }
 
-    /** Clears the door and every linked keypad once the current code has been confirmed. */
+    /** Clears every linked door and armor cage once the current code has been confirmed. */
     private void resetCode(String entered) {
         List<TileEntityDoorGeneric> doors = controlDoors();
-        if (isResetCode(entered, doors)) {
-            resetCodes(doors);
+        List<TileEntityArmorCage> cages = controlCages();
+        if (isResetCode(entered, doors, cages)) {
+            resetCodes(doors, cages);
             showFeedback(Feedback.RESET_DONE);
         } else {
             showFeedback(Feedback.DENIED);
         }
     }
 
-    /** The reset accepts the pad's code or any code one of its doors still carries. */
-    private boolean isResetCode(String entered, List<TileEntityDoorGeneric> doors) {
+    /** The reset accepts the pad's code or any code one of its doors or armor cages still carries. */
+    private boolean isResetCode(String entered, List<TileEntityDoorGeneric> doors,
+                                List<TileEntityArmorCage> cages) {
         if (!storedCode.isEmpty() && storedCode.equals(entered)) return true;
         for (TileEntityDoorGeneric door : doors) {
             if (door.isKeypadBound() && door.getKeypadCode().equals(entered)) return true;
         }
+        for (TileEntityArmorCage cage : cages) {
+            if (cage.isKeypadBound() && cage.getKeypadCode().equals(entered)) return true;
+        }
         return false;
     }
 
-    /** Opens (or closes) every controlled door when both codes match. */
-    private void openWithCode(String entered, List<TileEntityDoorGeneric> doors) {
+    /** Opens (or closes) every controlled door and armor cage when the codes match. */
+    private void openWithCode(String entered, List<TileEntityDoorGeneric> doors,
+                              List<TileEntityArmorCage> cages) {
         if (!entered.equals(storedCode)) {
             showFeedback(Feedback.DENIED);
             return;
@@ -577,7 +656,10 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         boolean toggled = false;
         for (TileEntityDoorGeneric door : doors) {
             // A keypad that was configured before its door existed adopts the door on first use.
-            if (!door.isKeypadBound()) door.bindKeypadCode(storedCode);
+            if (!door.isKeypadBound()) {
+                door.bindKeypadCode(storedCode);
+                door.setKeypadOwner(ownerId, ownerName);
+            }
             if (!entered.equals(door.getKeypadCode())) continue;
             // A scanner or net-wide lockdown outranks the keypad; report a denial rather than a
             // silent success.
@@ -589,6 +671,20 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
             door.toggle();
             toggled = true;
         }
+        for (TileEntityArmorCage cage : cages) {
+            // A keypad that was configured before its cage existed adopts the cage on first use.
+            if (!cage.isKeypadBound()) {
+                cage.bindKeypadCode(storedCode);
+                cage.setKeypadOwner(ownerId, ownerName);
+            }
+            if (!entered.equals(cage.getKeypadCode())) continue;
+            if (cage.isLockedDown()
+                    || SecurityEvents.isLockdown(world, cage.getPos())
+                    || SecurityEvents.isShutdown(world, cage.getPos())) {
+                continue;
+            }
+            if (cage.toggle()) toggled = true;
+        }
         showFeedback(toggled ? Feedback.SUCCESS : Feedback.DENIED);
     }
 
@@ -596,9 +692,17 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         return !storedCode.isEmpty() && storedCode.equals(door.getKeypadCode());
     }
 
+    private boolean isAuthorized(TileEntityArmorCage cage) {
+        return !storedCode.isEmpty() && storedCode.equals(cage.getKeypadCode());
+    }
+
     /** Server side: advances the screwdriver reset sequence. */
-    public void onScrewdriverUse() {
+    public void onScrewdriverUse(EntityPlayer player) {
         if (world == null || world.isRemote || !hasStoredCode()) return;
+        if (hasOwner() && !isOwnedBy(player)) {
+            msg(player, "ntmdoors.msg.keypad_owner_only");
+            return;
+        }
         entry = "";
         linking = false;
         advanceReset();
@@ -612,6 +716,10 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
      */
     public void onScrewdriverSneak(EntityPlayer player) {
         if (world == null || world.isRemote) return;
+        if (hasOwner() && !isOwnedBy(player)) {
+            msg(player, "ntmdoors.msg.keypad_owner_only");
+            return;
+        }
         entry = "";
         showFeedback(Feedback.NONE);
         if (isBound()) {
@@ -653,6 +761,10 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
      */
     public boolean bindDoor(TileEntityDoorGeneric door, EntityPlayer player) {
         if (world == null || world.isRemote || door == null) return false;
+        if (hasOwner() && !isOwnedBy(player)) {
+            msg(player, "ntmdoors.msg.keypad_owner_only");
+            return false;
+        }
         if (!linking || bindMode == BindMode.NONE) return false;
         if (mode == Mode.RESET_CONFIRM || mode == Mode.RESET_ENTER) return false;
         if (!door.acceptsKeypad()) {
@@ -683,7 +795,7 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
             pendingConfirm = true;
             sync();
             if (bindMode == BindMode.MULTI) {
-                msgMultiBound(player, boundDoors.size());
+                msgMultiBound(player, doorCount);
             } else {
                 msg(player, "ntmdoors.msg.bind_success");
             }
@@ -696,21 +808,87 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         }
 
         if (bindMode == BindMode.DISTANCE) {
-            if (!boundDoors.isEmpty()) {
+            if (!boundDoors.isEmpty() || !boundCages.isEmpty()) {
                 msg(player, "ntmdoors.msg.bind_one");
                 return false;
             }
-        } else if (boundDoors.size() >= MULTI_SLOTS) {
+        } else if (boundDoors.size() + boundCages.size() >= MULTI_SLOTS) {
             msg(player, "ntmdoors.msg.bind_full");
             return false;
         }
 
-        boundDoors.add(door.getPos());
-        doorCount = boundDoors.size();
+        boundDoors.add(door.getPos().toImmutable());
+        refreshCount();
         pendingConfirm = true;
         sync();
         if (bindMode == BindMode.MULTI) {
-            msgMultiBound(player, boundDoors.size());
+            msgMultiBound(player, doorCount);
+        } else {
+            msg(player, "ntmdoors.msg.bind_success");
+        }
+        return true;
+    }
+
+    /**
+     * Server side: links an armor cage while the player is linking. The cage must be closed,
+     * within range and not already locked to a keypad code or a keycard scanner.
+     */
+    public boolean bindCage(TileEntityArmorCage cage, EntityPlayer player) {
+        if (world == null || world.isRemote || cage == null) return false;
+        if (hasOwner() && !isOwnedBy(player)) {
+            msg(player, "ntmdoors.msg.keypad_owner_only");
+            return false;
+        }
+        if (!linking || bindMode == BindMode.NONE) return false;
+        if (mode == Mode.RESET_CONFIRM || mode == Mode.RESET_ENTER) return false;
+        if (cage.isOpen()) {
+            msg(player, "ntmdoors.msg.bind_cage_open");
+            return false;
+        }
+        if (cage.isBoundToScanner()) {
+            showFeedback(Feedback.UNABLE);
+            sync();
+            msg(player, "ntmdoors.msg.bind_cage_scanner");
+            return false;
+        }
+        if (pos.distanceSq(cage.getPos()) > MAX_BIND_DISTANCE * MAX_BIND_DISTANCE) {
+            msg(player, "ntmdoors.msg.bind_far");
+            return false;
+        }
+
+        int existing = boundCages.indexOf(cage.getPos());
+        if (existing >= 0) {
+            pendingConfirm = true;
+            sync();
+            if (bindMode == BindMode.MULTI) {
+                msgMultiBound(player, doorCount);
+            } else {
+                msg(player, "ntmdoors.msg.bind_success");
+            }
+            return true;
+        }
+
+        if (cage.isKeypadBound()) {
+            msg(player, "ntmdoors.msg.bind_cage_code");
+            return false;
+        }
+
+        if (bindMode == BindMode.DISTANCE) {
+            if (!boundDoors.isEmpty() || !boundCages.isEmpty()) {
+                msg(player, "ntmdoors.msg.bind_one");
+                return false;
+            }
+        } else if (boundDoors.size() + boundCages.size() >= MULTI_SLOTS) {
+            msg(player, "ntmdoors.msg.bind_full");
+            return false;
+        }
+
+        boundCages.add(cage.getPos().toImmutable());
+        refreshCount();
+        pendingConfirm = true;
+        sync();
+        if (bindMode == BindMode.MULTI) {
+            msgMultiBound(player, doorCount);
         } else {
             msg(player, "ntmdoors.msg.bind_success");
         }
@@ -759,7 +937,7 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         }
     }
 
-    /** Drops the keypad back to "unconfigured", without touching any door. */
+    /** Drops the keypad back to "unconfigured", without touching any door or armor cage. */
     private void clearBindings() {
         storedCode = "";
         entry = "";
@@ -769,10 +947,11 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         pendingConfirm = false;
         bindMode = BindMode.NONE;
         boundDoors.clear();
+        boundCages.clear();
         doorCount = 0;
     }
 
-    // ------------------------------------------------------------ door linking
+    // ------------------------------------------------------------ door and armor cage linking
 
     /**
      * The door this keypad is attached to, or null when no door cell touches the keypad. Only the
@@ -782,6 +961,100 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
     @Nullable
     public TileEntityDoorGeneric findDoor() {
         return findAdjacentDoor(false);
+    }
+
+    /** The armor cage core touching this keypad, or null when no cage cell is adjacent. */
+    @Nullable
+    public TileEntityArmorCage findCage() {
+        return findAdjacentCage();
+    }
+
+    /** Closest armor cage core touching this keypad (any of the 45 cage cells). */
+    @Nullable
+    private TileEntityArmorCage findAdjacentCage() {
+        if (world == null) return null;
+        TileEntityArmorCage best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+                    BlockPos p = pos.add(dx, dy, dz);
+                    if (!world.isBlockLoaded(p)) continue;
+                    if (!(world.getBlockState(p).getBlock() instanceof BlockArmorCage)) continue;
+                    TileEntity te = world.getTileEntity(p);
+                    BlockPos corePos;
+                    if (te instanceof TileEntityArmorCage) {
+                        corePos = p;
+                    } else if (te instanceof TileEntityArmorCagePart) {
+                        corePos = ((TileEntityArmorCagePart) te).getCorePos();
+                    } else {
+                        continue;
+                    }
+                    if (corePos == null) continue;
+                    TileEntity coreTe = world.getTileEntity(corePos);
+                    if (!(coreTe instanceof TileEntityArmorCage)) continue;
+                    TileEntityArmorCage core = (TileEntityArmorCage) coreTe;
+                    if (!core.isCageCore()) continue;
+                    double d2 = p.distanceSq(pos);
+                    if (d2 < bestDist) {
+                        bestDist = d2;
+                        best = core;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Every armor cage this keypad can operate. Unconfigured pads use an adjacent cage only when
+     * no bindable door touches the pad; distance and multi pads use their linked cages. Stale
+     * links are dropped as they are found.
+     */
+    public List<TileEntityArmorCage> controlCages() {
+        List<TileEntityArmorCage> cages = new ArrayList<>();
+        if (world == null) return cages;
+
+        if (bindMode == BindMode.NONE) {
+            if (findDoor() == null) {
+                TileEntityArmorCage adjacent = findAdjacentCage();
+                if (adjacent != null && !adjacent.isBoundToScanner()) cages.add(adjacent);
+            }
+            return cages;
+        }
+
+        boolean dropped = false;
+        for (Iterator<BlockPos> it = boundCages.iterator(); it.hasNext(); ) {
+            BlockPos p = it.next();
+            if (!world.isBlockLoaded(p)) continue;
+            TileEntity te = world.getTileEntity(p);
+            if (te instanceof TileEntityArmorCage && ((TileEntityArmorCage) te).isCageCore()) {
+                TileEntityArmorCage cage = (TileEntityArmorCage) te;
+                if (cage.isBoundToScanner()) {
+                    it.remove();
+                    dropped = true;
+                    continue;
+                }
+                if (!containsCage(cages, cage.getPos())) cages.add(cage);
+            } else {
+                it.remove();
+                dropped = true;
+            }
+        }
+        if (dropped) {
+            refreshCount();
+            markDirty();
+            sync();
+        }
+        return cages;
+    }
+
+    private static boolean containsCage(List<TileEntityArmorCage> cages, BlockPos pos) {
+        for (TileEntityArmorCage cage : cages) {
+            if (cage.getPos().equals(pos)) return true;
+        }
+        return false;
     }
 
     /**
@@ -863,7 +1136,7 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
             }
         }
         if (dropped) {
-            doorCount = boundDoors.size();
+            refreshCount();
             markDirty();
             sync();
         }
@@ -884,18 +1157,34 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
     public void unbindDoor(BlockPos doorPos) {
         if (world == null || world.isRemote || doorPos == null) return;
         if (!boundDoors.remove(doorPos)) return;
-        doorCount = boundDoors.size();
-        if (boundDoors.isEmpty()) pendingConfirm = false;
+        refreshCount();
+        if (boundDoors.isEmpty() && boundCages.isEmpty()) pendingConfirm = false;
+        sync();
+    }
+
+    /** Server side: forgets an armor cage that was destroyed or rebound. */
+    public void unbindCage(BlockPos cagePos) {
+        if (world == null || world.isRemote || cagePos == null) return;
+        if (!boundCages.remove(cagePos)) return;
+        refreshCount();
+        if (boundDoors.isEmpty() && boundCages.isEmpty()) pendingConfirm = false;
         sync();
     }
 
     /**
-     * Called when a keypad is placed. If the adjacent door is already bound to a code, the new
-     * keypad adopts it so both sides of the door work without re-entering the code. Auto-sync is
-     * exempt from the confirmation prompt: the code is already known.
+     * Called when a keypad is placed. If the adjacent door or cage is already bound to a code, the
+     * new keypad adopts it so both sides work without re-entering the code. Ownership of the new
+     * pad transfers to the owner of the existing keypad protecting that target (or the owner
+     * remembered on the target when the original keypad was broken); legacy ownerless setups stay
+     * ownerless.
      */
-    public void syncWithDoor() {
+    public void syncWithDoor(@Nullable EntityPlayer placer) {
         if (world == null || world.isRemote) return;
+        setPlacerOwner(placer);
+        if (placer != null) {
+            // The owner is server-only at placement time; let nearby clients see it.
+            sync();
+        }
 
         // Prefer a door a keypad is allowed to drive. Security doors are deliberately skipped by
         // findDoor(), so they are only consulted when there is nothing bindable next to the pad.
@@ -906,8 +1195,28 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
                 sync();
                 return;
             }
-            if (!door.isKeypadBound()) return;
+            if (!door.isKeypadBound() || placer == null) return;
+            inheritOwner(door, null);
             storedCode = door.getKeypadCode();
+            mode = Mode.ENTER_CODE;
+            entry = "";
+            pendingConfirm = false;
+            showFeedback(Feedback.CODE_SYNCED);
+            sync();
+            return;
+        }
+
+        // An armor cage touching the pad adopts its saved code the same way.
+        TileEntityArmorCage cage = findAdjacentCage();
+        if (cage != null) {
+            if (cage.isBoundToScanner()) {
+                showFeedback(Feedback.UNABLE);
+                sync();
+                return;
+            }
+            if (!cage.isKeypadBound() || placer == null) return;
+            inheritOwner(null, cage);
+            storedCode = cage.getKeypadCode();
             mode = Mode.ENTER_CODE;
             entry = "";
             pendingConfirm = false;
@@ -922,6 +1231,36 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         if (security != null && !security.acceptsKeypad()) {
             showFeedback(Feedback.UNABLE);
             sync();
+        }
+    }
+
+    /**
+     * Takes ownership from the keypad(s) already controlling the target, or from the owner
+     * remembered on the target's binding when the old keypad was broken. When neither exists the
+     * pad becomes ownerless, matching legacy behaviour.
+     */
+    private void inheritOwner(@Nullable TileEntityDoorGeneric door, @Nullable TileEntityArmorCage cage) {
+        // Scan every loaded keypad: remote keypad bindings can sit up to 32 blocks from the door,
+        // which may be slightly beyond 32 blocks from this new pad next to the door.
+        for (TileEntity te : new ArrayList<>(world.loadedTileEntityList)) {
+            if (!(te instanceof TileEntityDoorKeypad)) continue;
+            TileEntityDoorKeypad other = (TileEntityDoorKeypad) te;
+            if (other == this || !other.hasOwner()) continue;
+            if (door != null && other.controls(door)) {
+                setOwner(other.getOwnerId(), other.getOwnerName());
+                return;
+            }
+            if (cage != null && other.controls(cage)) {
+                setOwner(other.getOwnerId(), other.getOwnerName());
+                return;
+            }
+        }
+        if (door != null && door.hasKeypadOwner()) {
+            setOwner(door.getKeypadOwner(), door.getKeypadOwnerName());
+        } else if (cage != null && cage.hasKeypadOwner()) {
+            setOwner(cage.getKeypadOwner(), cage.getKeypadOwnerName());
+        } else {
+            setOwner(null, "");
         }
     }
 
@@ -942,6 +1281,20 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         return keypads;
     }
 
+    /** Other keypads within binding range that are linked to the same armor cage. */
+    private List<TileEntityDoorKeypad> keypadsSharing(TileEntityArmorCage cage) {
+        List<TileEntityDoorKeypad> keypads = new ArrayList<>();
+        if (world == null) return keypads;
+        double max = MAX_BIND_DISTANCE * MAX_BIND_DISTANCE;
+        for (TileEntity te : new ArrayList<>(world.loadedTileEntityList)) {
+            if (!(te instanceof TileEntityDoorKeypad)) continue;
+            TileEntityDoorKeypad other = (TileEntityDoorKeypad) te;
+            if (other == this || other.getPos().distanceSq(pos) > max) continue;
+            if (other.controls(cage)) keypads.add(other);
+        }
+        return keypads;
+    }
+
     /** True when this keypad can operate the door in its current configuration. */
     private boolean controls(TileEntityDoorGeneric door) {
         if (bindMode == BindMode.NONE) {
@@ -954,19 +1307,48 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         return false;
     }
 
+    /** True when this keypad can operate the armor cage in its current configuration. */
+    private boolean controls(TileEntityArmorCage cage) {
+        if (bindMode == BindMode.NONE) {
+            if (findDoor() != null) return false;
+            TileEntityArmorCage adjacent = findAdjacentCage();
+            return adjacent != null && adjacent.getPos().equals(cage.getPos());
+        }
+        for (BlockPos p : boundCages) {
+            if (p.equals(cage.getPos())) return true;
+        }
+        return false;
+    }
+
     /**
-     * Unbinds every controlled door and clears the code from this keypad and its neighbours.
-     * The reset follows the whole cluster: a keypad that shares one of these doors may also control
-     * further doors, and those doors must be cleared too or they stay bound with no usable pad.
+     * Unbinds every controlled door and armor cage and clears the code from this keypad and its
+     * neighbours. The reset follows the whole cluster: a keypad that shares one of these targets
+     * may also control further targets, and those must be cleared too or they stay bound with no
+     * usable pad.
      */
-    private void resetCodes(List<TileEntityDoorGeneric> doors) {
+    private void resetCodes(List<TileEntityDoorGeneric> doors, List<TileEntityArmorCage> cages) {
         List<TileEntityDoorGeneric> allDoors = new ArrayList<>(doors);
+        List<TileEntityArmorCage> allCages = new ArrayList<>(cages);
         List<TileEntityDoorKeypad> pads = new ArrayList<>();
         for (int i = 0; i < allDoors.size(); i++) {
             for (TileEntityDoorKeypad other : keypadsSharing(allDoors.get(i))) {
                 if (!pads.contains(other)) pads.add(other);
                 for (TileEntityDoorGeneric otherDoor : other.controlDoors()) {
                     if (!containsDoor(allDoors, otherDoor.getPos())) allDoors.add(otherDoor);
+                }
+                for (TileEntityArmorCage otherCage : other.controlCages()) {
+                    if (!containsCage(allCages, otherCage.getPos())) allCages.add(otherCage);
+                }
+            }
+        }
+        for (int i = 0; i < allCages.size(); i++) {
+            for (TileEntityDoorKeypad other : keypadsSharing(allCages.get(i))) {
+                if (!pads.contains(other)) pads.add(other);
+                for (TileEntityDoorGeneric otherDoor : other.controlDoors()) {
+                    if (!containsDoor(allDoors, otherDoor.getPos())) allDoors.add(otherDoor);
+                }
+                for (TileEntityArmorCage otherCage : other.controlCages()) {
+                    if (!containsCage(allCages, otherCage.getPos())) allCages.add(otherCage);
                 }
             }
         }
@@ -975,6 +1357,7 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
             pad.sync();
         }
         for (TileEntityDoorGeneric door : allDoors) door.clearKeypadCode();
+        for (TileEntityArmorCage cage : allCages) cage.clearKeypadCode();
         clearBindings();
     }
 
@@ -1023,6 +1406,8 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
         tag.setBoolean("enabled", enabled);
         tag.setBoolean("onFail", redstoneEvents[RS_FAIL]);
         tag.setBoolean("onSuccess", redstoneEvents[RS_SUCCESS]);
+        tag.setString("owner", ownerId == null ? "" : ownerId.toString());
+        tag.setString("ownerName", ownerName);
         redstoneBinding.writeToNBT(tag);
 
         NBTTagList links = new NBTTagList();
@@ -1034,16 +1419,26 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
             links.appendTag(link);
         }
         tag.setTag("boundDoors", links);
+        NBTTagList cageLinks = new NBTTagList();
+        for (BlockPos p : boundCages) {
+            NBTTagCompound link = new NBTTagCompound();
+            link.setInteger("x", p.getX());
+            link.setInteger("y", p.getY());
+            link.setInteger("z", p.getZ());
+            cageLinks.appendTag(link);
+        }
+        tag.setTag("boundCages", cageLinks);
         return tag;
     }
 
-    /** Update packets need the LCD state but never the code or the door positions. */
+    /** Update packets need the LCD state but never the code or the target positions. */
     @Override
     protected NBTTagCompound writeSyncTag(NBTTagCompound tag) {
         writeToNBT(tag);
         tag.removeTag("stored");
         tag.removeTag("securityCode");
         tag.removeTag("boundDoors");
+        tag.removeTag("boundCages");
         return tag;
     }
 
@@ -1087,10 +1482,30 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
             NBTTagCompound link = links.getCompoundTagAt(i);
             boundDoors.add(new BlockPos(link.getInteger("x"), link.getInteger("y"), link.getInteger("z")));
         }
-        doorCount = tag.hasKey("doorCount") ? tag.getInteger("doorCount") : boundDoors.size();
+        boundCages.clear();
+        NBTTagList cageLinks = tag.getTagList("boundCages", 10);
+        for (int i = 0; i < cageLinks.tagCount(); i++) {
+            NBTTagCompound link = cageLinks.getCompoundTagAt(i);
+            boundCages.add(new BlockPos(link.getInteger("x"), link.getInteger("y"), link.getInteger("z")));
+        }
+        if (tag.hasKey("boundDoors")) {
+            refreshCount();
+        } else {
+            doorCount = tag.hasKey("doorCount") ? tag.getInteger("doorCount") : (boundDoors.size() + boundCages.size());
+        }
         enabled = !tag.hasKey("enabled") || tag.getBoolean("enabled");
         redstoneEvents[RS_FAIL] = tag.getBoolean("onFail");
         redstoneEvents[RS_SUCCESS] = tag.getBoolean("onSuccess");
+        ownerId = null;
+        String ownerTag = tag.getString("owner");
+        if (!ownerTag.isEmpty()) {
+            try {
+                ownerId = UUID.fromString(ownerTag);
+            } catch (IllegalArgumentException ignored) {
+                // Malformed owner data is treated as a legacy ownerless keypad.
+            }
+        }
+        ownerName = ownerId == null ? "" : tag.getString("ownerName");
         redstoneBinding.readFromNBT(tag);
 
         byte[] cd = tag.getByteArray("cooldowns");

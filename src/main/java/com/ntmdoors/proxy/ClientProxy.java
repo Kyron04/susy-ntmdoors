@@ -26,11 +26,24 @@ import com.ntmdoors.client.GuiSafeCode;
 import com.ntmdoors.client.GuiScannerCode;
 import com.ntmdoors.client.GuiScannerKeys;
 import com.ntmdoors.client.GuiSpeaker;
+import com.ntmdoors.client.GuiTerminalBindingPassword;
 import com.ntmdoors.client.GuiUndefinedRelayKey;
 import com.ntmdoors.client.KeyframeAnimation;
 import com.ntmdoors.client.ObjModel;
 import com.ntmdoors.client.GuiStasisFade;
 import com.ntmdoors.client.StasisSkyRenderer;
+import com.ntmdoors.block.BlockBarredFence;
+import com.ntmdoors.block.BlockChainLinkFence;
+import com.ntmdoors.block.BlockChainLinkFence2x2;
+import com.ntmdoors.block.BlockChainLinkFence3x3;
+import com.ntmdoors.block.BlockChainLinkFenceWide;
+import com.ntmdoors.block.BlockChainLinkFenceWideCorner;
+import com.ntmdoors.client.RenderArmorCage;
+import com.ntmdoors.client.RenderArmorCageItem;
+import com.ntmdoors.client.RenderBarredFence;
+import com.ntmdoors.client.RenderBarredFenceItem;
+import com.ntmdoors.client.RenderChainLinkFence;
+import com.ntmdoors.client.RenderChainLinkFenceItem;
 import com.ntmdoors.client.RenderDoor;
 import com.ntmdoors.client.RenderDoorItem;
 import com.ntmdoors.client.RenderDoorKeypad;
@@ -48,6 +61,9 @@ import com.ntmdoors.item.ItemUndefinedRelayKey;
 import com.ntmdoors.monitor.MonitorDevice;
 import com.ntmdoors.monitor.NotepadDocument;
 import com.ntmdoors.monitor.SecurityNetSummary;
+import com.ntmdoors.tile.TileEntityArmorCage;
+import com.ntmdoors.tile.TileEntityBarredFence;
+import com.ntmdoors.tile.TileEntityChainLinkFence;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityEmancipationGrill;
@@ -141,6 +157,12 @@ public class ClientProxy extends CommonProxy {
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityMonitorDesk.class, new RenderMonitorDesk());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityEmancipationGrill.class,
                 new RenderEmancipationField());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBarredFence.class,
+                new RenderBarredFence());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityChainLinkFence.class,
+                new RenderChainLinkFence());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityArmorCage.class,
+                new RenderArmorCage());
     }
 
     @Override
@@ -254,6 +276,22 @@ public class ClientProxy extends CommonProxy {
                 openMonitorGui(pos, hasPassword, passwordSkipped, screenIndex);
             } else if (mc.currentScreen instanceof GuiMonitor) {
                 ((GuiMonitor) mc.currentScreen).handleServerResult(result, hasPassword);
+            }
+        });
+    }
+
+    @Override
+    public void openTerminalBindPasswordGui(BlockPos pos) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> mc.displayGuiScreen(new GuiTerminalBindingPassword(pos)));
+    }
+
+    @Override
+    public void handleTerminalBindAuthResult(BlockPos pos, boolean accepted) {
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> {
+            if (mc.currentScreen instanceof GuiTerminalBindingPassword) {
+                ((GuiTerminalBindingPassword) mc.currentScreen).handleResult(pos, accepted);
             }
         });
     }
@@ -376,6 +414,10 @@ public class ClientProxy extends CommonProxy {
                     KeyframeAnimation.clear();
                     ObjBounds.clear();
                     RenderDoorItem.clearCache();
+                    RenderBarredFenceItem.clearCache();
+                    RenderChainLinkFenceItem.clearCache();
+                    RenderArmorCageItem.clearCache();
+                    RenderArmorCage.clearAnimationCache();
                     logMissingAssets(resourceManager);
                 });
         logMissingAssets(Minecraft.getMinecraft().getResourceManager());
@@ -408,6 +450,32 @@ public class ClientProxy extends CommonProxy {
                 "the keycard reverse engineering station");
         check(resources, RenderKeycardReverseEngineeringStation.TEXTURE, "texture",
                 "the keycard reverse engineering station");
+        for (BlockBarredFence.Kind kind : BlockBarredFence.Kind.values()) {
+            check(resources, kind.model, "model", "the barred fences");
+        }
+        check(resources, RenderBarredFence.TEXTURE, "texture", "the barred fences");
+        for (BlockChainLinkFence.Kind kind : BlockChainLinkFence.Kind.values()) {
+            check(resources, kind.model, "model", "the chain-link fences");
+        }
+        check(resources, RenderChainLinkFence.TEXTURE, "texture", "the chain-link fences");
+        for (BlockChainLinkFenceWide.Kind kind : BlockChainLinkFenceWide.Kind.values()) {
+            check(resources, kind.model, "model", "the wide chain-link fences");
+        }
+        for (BlockChainLinkFence2x2.Kind kind : BlockChainLinkFence2x2.Kind.values()) {
+            check(resources, kind.model, "model", "the 2x2 chain-link fences");
+        }
+        for (BlockChainLinkFenceWideCorner.Kind kind : BlockChainLinkFenceWideCorner.Kind.values()) {
+            check(resources, kind.model, "model", "the 1 by 2 corner chain-link fences");
+        }
+        for (BlockChainLinkFence3x3.Kind kind : BlockChainLinkFence3x3.Kind.values()) {
+            check(resources, kind.model, "model", "the 3-tall chain-link fences");
+        }
+        check(resources, RenderArmorCage.CAGE_MODEL, "model", "the armor cage");
+        check(resources, RenderArmorCage.WALL_CAGE_MODEL, "model", "the armor cage wall mount");
+        check(resources, RenderArmorCage.RAMP_MODEL, "model", "the armor cage ramp");
+        for (ResourceLocation texture : RenderArmorCage.TEXTURES) {
+            check(resources, texture, "texture", "the armor cage");
+        }
     }
 
     private static void check(IResourceManager resources, @Nullable ResourceLocation location, String kind, String owner) {

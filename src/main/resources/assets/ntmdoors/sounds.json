@@ -238,5 +238,29 @@
     "sounds": [
       "ntmdoors:doors/door_shroud_bass_drop"
     ]
+  },
+  "door_barred_gate": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_barred_gate"
+    ]
+  },
+  "door_chain_link_gate": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_chain_link_gate"
+    ]
+  },
+  "door_armor_cage_open": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_armor_cage_open"
+    ]
+  },
+  "door_armor_cage_close": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_armor_cage_close"
+    ]
   }
 }

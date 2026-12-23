@@ -2,7 +2,9 @@
 package com.ntmdoors.item;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.block.BlockArmorCage;
 import com.ntmdoors.block.BlockDoorGeneric;
+import com.ntmdoors.tile.TileEntityArmorCage;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.util.HeldItems;
 import com.ntmdoors.util.Names;
@@ -25,8 +27,10 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Redstone Monocle. A diagnostic item: while held in either hand it asks the client
- * overlay to draw the wireless Redstone links around the player. It has no server-side behaviour.
+ * Redstone Monocle. While held in either hand it asks the client overlay to draw the wireless
+ * Redstone links around the player, and sneak + right-clicking a security door or armor cage asks
+ * the server to toggle that object's Redstone function (owner only). The server revalidates every
+ * click.
  */
 public class ItemRedstoneMonocle extends Item {
 
@@ -43,14 +47,21 @@ public class ItemRedstoneMonocle extends Item {
     }
 
     /**
-     * Sneak + right-click a placed security door to toggle its Redstone access. The server checks
-     * the owner; the client only prevents the click from reaching the door as a normal use.
+     * Sneak + right-click a placed security door or armor cage to toggle its Redstone function.
+     * The server checks the owner; the client only prevents the click from reaching the block as
+     * a normal use.
      */
     @Override
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand,
                                       EnumFacing facing, float hitX, float hitY, float hitZ) {
         if (!player.isSneaking()) return EnumActionResult.PASS;
         IBlockState state = world.getBlockState(pos);
+        if (state.getBlock() instanceof BlockArmorCage) {
+            if (world.isRemote) return EnumActionResult.SUCCESS;
+            TileEntityArmorCage cage = ((BlockArmorCage) state.getBlock()).getCoreTile(world, pos, state);
+            if (cage != null) cage.toggleRedstoneAccess(player);
+            return EnumActionResult.SUCCESS;
+        }
         if (!(state.getBlock() instanceof BlockDoorGeneric)) return EnumActionResult.PASS;
         BlockDoorGeneric block = (BlockDoorGeneric) state.getBlock();
         if (!block.isSecurity()) return EnumActionResult.PASS;
@@ -75,6 +86,7 @@ public class ItemRedstoneMonocle extends Item {
                 "Blue: device to gate",
                 "Only links within 4 chunks are shown.",
                 "Sneak + Right Click a security door",
-                "to toggle Redstone access (owner only).");
+                "or armor cage to toggle Redstone",
+                "access (owner only).");
     }
 }

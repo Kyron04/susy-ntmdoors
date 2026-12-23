@@ -2,10 +2,13 @@
 package com.ntmdoors.tile;
 
 import com.ntmdoors.armor.SecurityShroudLogic;
+import com.ntmdoors.config.EnergyConfig;
+import com.ntmdoors.energy.EnergyDevice;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.item.ItemEmancipationRelayKey;
 import com.ntmdoors.item.ItemOperatorKeycard;
 import com.ntmdoors.item.ItemRfidCard;
+import com.ntmdoors.util.BiometricIds;
 import com.ntmdoors.util.Biometrics;
 import com.ntmdoors.util.BlockPositions;
 import com.ntmdoors.util.ContrabandContainers;
@@ -69,7 +72,7 @@ import java.util.UUID;
  * the field acts on. Ownership alone does not grant passage.</p>
  */
 public class TileEntityEmancipationGrill extends TileEntitySynced
-        implements ITickable, RedstoneBindingHost, AssignedKeyDevice {
+        implements ITickable, RedstoneBindingHost, AssignedKeyDevice, EnergyDevice {
 
     /** How an enabled field treats players and their inventories. */
     public enum FieldMode {
@@ -170,6 +173,10 @@ public class TileEntityEmancipationGrill extends TileEntitySynced
     private boolean fieldEnabled = true;
     private FieldMode fieldMode = FieldMode.SOLID;
     private FieldColour fieldColour = FieldColour.BLUE;
+    /** EU cached in the security core for the field; synced only with normal state updates. */
+    private long energyStored;
+    /** False while energy is required but the core buffer is empty; synced with the field state. */
+    private boolean energyPowered = true;
     private FilterIsolation filterIsolation = FilterIsolation.NONE;
     private final List<ItemStack> filterWhitelist =
             new ArrayList<>(Collections.nCopies(FILTER_SLOTS, ItemStack.EMPTY));
@@ -469,7 +476,83 @@ public class TileEntityEmancipationGrill extends TileEntitySynced
 
     public boolean isFieldEnabled() {
         TileEntityEmancipationGrill core = getSecurityCore();
-        return core == this ? fieldEnabled : core.isFieldEnabled();
+        if (core != this) return core.isFieldEnabled();
+        return fieldEnabled && (!EnergyConfig.enabled() || energyPowered);
+    }
+
+    /** The console's on/off switch state, independent of whether energy currently allows the field. */
+    public boolean isFieldConfiguredEnabled() {
+        TileEntityEmancipationGrill core = getSecurityCore();
+        return core == this ? fieldEnabled : core.isFieldConfiguredEnabled();
+    }
+
+    // ------------------------------------------------------------ device energy
+
+    @Override
+    public long receiveEnergyFromGate(long maxReceive, boolean simulate) {
+        if (world == null || world.isRemote || !EnergyConfig.enabled() || maxReceive <= 0L) {
+            return 0L;
+        }
+        TileEntityEmancipationGrill core = getSecurityCore();
+        if (core != this) return core.receiveEnergyFromGate(maxReceive, simulate);
+        long capacity = EnergyConfig.grillBuffer();
+        long stored = Math.max(0L, Math.min(energyStored, capacity));
+        long accepted = Math.min(maxReceive, capacity - stored);
+        if (accepted <= 0L) return 0L;
+        if (!simulate) {
+            energyStored = stored + accepted;
+            markDirty();
+        }
+        return accepted;
+    }
+
+    @Override
+    public long getStoredEnergy() {
+        TileEntityEmancipationGrill core = getSecurityCore();
+        if (core != this) return core.getStoredEnergy();
+        return Math.max(0L, Math.min(energyStored, EnergyConfig.grillBuffer()));
+    }
+
+    @Override
+    public long getEnergyCapacity() {
+        return EnergyConfig.grillBuffer();
+    }
+
+    /**
+     * Server side: consumes the field's per-tick energy while the field is up and updates the
+     * synced powered flag. At zero EU the field turns off without changing the configured toggle;
+     * it resumes once recharged.
+     */
+    private void updateFieldEnergy() {
+        if (world == null || world.isRemote) return;
+        long capacity = EnergyConfig.grillBuffer();
+        boolean dirty = false;
+        if (energyStored > capacity) {
+            energyStored = capacity;
+            dirty = true;
+        } else if (energyStored < 0L) {
+            energyStored = 0L;
+            dirty = true;
+        }
+        boolean powered;
+        if (!EnergyConfig.enabled()) {
+            powered = true;
+        } else if (fieldEnabled) {
+            powered = energyStored > 0L;
+            if (powered) {
+                long usage = EnergyConfig.grillUsage();
+                energyStored -= Math.min(usage, energyStored);
+                dirty = true;
+                // Stay active for this tick; the next tick sees the drained buffer.
+            }
+        } else {
+            powered = energyStored > 0L;
+        }
+        if (dirty) markDirty();
+        if (energyPowered != powered) {
+            energyPowered = powered;
+            sync();
+        }
     }
 
     /** Server side: turns the whole field and its barrier on or off. */
@@ -868,6 +951,15 @@ public class TileEntityEmancipationGrill extends TileEntitySynced
         return core == this ? Collections.unmodifiableList(assignedIds) : core.getAssignedIds();
     }
 
+    @Override
+    public List<BiometricIds.Entry> getAssignedBiometricIds() {
+        TileEntityEmancipationGrill core = getSecurityCore();
+        if (core != this) return core.getAssignedBiometricIds();
+        List<BiometricIds.Entry> ids = new ArrayList<>(assignedIds.size());
+        for (BiometricId id : assignedIds) ids.add(new BiometricIds.Entry(id.uuid, id.name));
+        return Collections.unmodifiableList(ids);
+    }
+
     private boolean hasLocalKey(String serial) {
         for (PrivateKeys.Key key : assignedKeys) {
             if (key.serial.equals(serial)) return true;
@@ -1019,6 +1111,7 @@ public class TileEntityEmancipationGrill extends TileEntitySynced
             clearFilterTracking();
             return;
         }
+        updateFieldEnergy();
 
         AxisAlignedBB box = getFieldBox();
         if (box == null) {
@@ -1883,6 +1976,8 @@ public class TileEntityEmancipationGrill extends TileEntitySynced
         }
         wirelessHold.readFromNBT(tag, "wireless", wirelessNow);
         wirelessFieldOwned = tag.getBoolean("wirelessFieldOwned");
+        energyStored = Math.max(0L, tag.getLong("energyStored"));
+        energyPowered = !tag.hasKey("energyPowered") || tag.getBoolean("energyPowered");
 
         ownerId = null;
         String owner = tag.getString("owner");
@@ -1952,6 +2047,8 @@ public class TileEntityEmancipationGrill extends TileEntitySynced
         tag.setString("directSources", BlockPositions.encodeList(directSources.keys()));
         wirelessHold.writeToNBT(tag, "wireless");
         tag.setBoolean("wirelessFieldOwned", wirelessFieldOwned);
+        tag.setLong("energyStored", energyStored);
+        tag.setBoolean("energyPowered", energyPowered);
 
         tag.setString("owner", ownerId == null ? "" : ownerId.toString());
         tag.setString("ownerName", ownerName);

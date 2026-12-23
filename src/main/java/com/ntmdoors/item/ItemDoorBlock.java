@@ -43,19 +43,25 @@ public class ItemDoorBlock extends ItemBlock {
         return door.getLocalizedName();
     }
 
-    /** The gateway carries its own description; every other door stays tooltip-free. */
+    /** Only the gateway and Hidden Door carry descriptions; every other door stays tooltip-free. */
     @SideOnly(Side.CLIENT)
     @Override
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip,
                                ITooltipFlag flag) {
-        if (door.decl != DoorDecls.SHROUD_GATEWAY) return;
-        Names.addDescription(tooltip,
-                "The endgame of security.",
-                "Safeguard yourself or your stuff in stasis.",
-                "Match User is active by default with each",
-                "player getting their own share of the void",
-                "",
-                "I will see you up ahead");
+        if (door.decl == DoorDecls.SHROUD_GATEWAY) {
+            Names.addDescription(tooltip,
+                    "The endgame of security.",
+                    "Safeguard yourself or your stuff in stasis.",
+                    "Match User is active by default with each",
+                    "player getting their own share of the void",
+                    "",
+                    "I will see you up ahead");
+        } else if (door.decl == DoorDecls.HIDDEN_DOOR) {
+            Names.addDescription(tooltip,
+                    "Bye bye paintings! Sneak + Right Click the top/bottom half",
+                    "of the door panel with a block of your choice to assign",
+                    "a texture to the front panel");
+        }
     }
 
     @Override

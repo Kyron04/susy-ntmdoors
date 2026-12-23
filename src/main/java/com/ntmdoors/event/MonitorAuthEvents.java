@@ -3,6 +3,7 @@ package com.ntmdoors.event;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.monitor.MonitorAuth;
+import com.ntmdoors.monitor.TerminalBindingAuth;
 
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -14,7 +15,10 @@ public final class MonitorAuthEvents {
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.player != null) MonitorAuth.clear(event.player);
+        if (event.player != null) {
+            MonitorAuth.clear(event.player);
+            TerminalBindingAuth.clear(event.player);
+        }
     }
 
     private MonitorAuthEvents() {

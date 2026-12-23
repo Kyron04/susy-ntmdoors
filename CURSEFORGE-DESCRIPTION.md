@@ -4,9 +4,9 @@
 
 NTM Doors is a standalone Forge 1.12.2 port of the multiblock door system, security equipment and concrete building set from HBM's Nuclear Tech Mod. No NTM installation is required. Chisel 1.12.2-1.0.2.45 and its client-side companion CTM 1.12.2-1.0.2.31 are required. Every model, texture and sound is bundled.
 
-**Current version: 1.0.83 Pre Release**
+**Current version: 1.0.111 Pre Release**
 
-## 28 multiblock doors
+## 33 multiblock doors
 
 - **Vault-Tec Blast Door** — 5x5 rolling gear door
 - **Sliding Blast Door** — 7x4 double-panel blast door
@@ -32,6 +32,11 @@ NTM Doors is a standalone Forge 1.12.2 port of the multiblock door system, secur
 - **Office Door 3** — 1x2 brown wood office door with straight levers
 - **Office Door 1/2/3 (Double)** — 2x2 mirrored-leaf versions of each office door
 - **Office Door 1/2/3 (3x3)** - 3x3 scaled double versions with a two-cell-deep front footprint
+- **Shroud Tech Artificial Gateway** — 3x3x1 portal gateway with lowering injectors, energy ring activation and Project Stasis transit
+- **Hidden Door** — 1x2x1 hinged frame door whose front halves take on the texture of a placed block
+- **Barred Gate** — 1x2x1 swinging barred gate with a solid side plate, keyhole and hinge barrels
+- **Chain Link Fence Gate** — 1x2x1 swinging chain-link gate; adjacent gates link into rows and mirrored double doors
+- **3 by 1 Chain Link Fence Gate** — 3-tall chain-link swing gate; adjacent gates link into rows and mirrored double doors
 
 Every door:
 
@@ -40,15 +45,16 @@ Every door:
 - has state-dependent collision and selection boxes — walk through when open, click-through gaps
 - responds to redstone from any cell (edge-triggered) and right-click
 - is also registered as a redstone-only `<door>_locked` twin for adventure maps
-- has a `<door>_security` variant (all twenty-eight doors, including both silo hatches, the Test Door, the Bank Vault Door and the office-door family) that by default only a keycard scanner or the Creative Keycard can open
+- has a `<door>_security` variant (all thirty-three doors, including both silo hatches, the Test Door, the Bank Vault Door, the Shroud Tech Artificial Gateway, the Hidden Door, the Barred Gate, both Chain Link Fence Gates and the office-door family) that by default only a keycard scanner or the Creative Keycard can open
 - security doors record the player who placed them as their owner; the owner can sneak + right-click with the Redstone Monocle to allow redstone and Redstone Gate links. Older security doors without an owner cannot be enabled until replaced
 - security doors take three real hours of continuous mining with any tool and resist explosions; normal and locked doors keep their original break times
 
 ## Crafting
 
-All 28 doors have normal, locked and security recipes. Locked variants add two redstone; security
-variants add two ID Chips. Office-door variants use full shaped recipes; industrial and large-door
-upgrades are shapeless.
+29 of the 33 doors have normal, locked and security recipes (the Hidden Door, Barred Gate, Chain
+Link Fence Gate and 3 by 1 Chain Link Fence Gate have no recipes yet). Locked variants add two
+redstone; security variants add two ID Chips. Office-door variants use full shaped recipes;
+industrial and large-door upgrades are shapeless.
 
 Pack authors can enable or disable recipe categories in `config/ntmdoors-recipes.cfg`: `All`,
 `Doors`, `DoorUpgrades`, `Devices`, `Monitors`, `Components`, `CardsAndKeys`, `Tools` and
@@ -65,9 +71,13 @@ Pack authors can enable or disable recipe categories in `config/ntmdoors-recipes
   blocks with an empty center (the smaller hatch also uses iron bars), and the Fire Door uses iron
   ingots instead of glass.
 - The six crafting components, craftable keycards, craftable utility keys, Keycard Holder,
-  Documents Folder, security machines, monitor desks, decorative desks and monitor-only blocks
-  also have recipes.
-- The Emancipation Grill and its horizontal variant are creative-only and have no crafting recipe.
+  Documents Folder, security machines, monitor desks, decorative desks, monitor-only blocks and the
+  Shroud Tech Artificial Gateway also have recipes.
+- The Emancipation Grill and its horizontal variant, the four Security Shroud pieces, the Wraith
+  armor set, the three Barred Fence blocks, all 27 Chain Link Fence blocks (including junctions),
+  the three Black Mesa Approved Armor Cage pieces, the Energy Gate, Energy Relay Key and Energy
+  Monocle are creative-only and have no crafting recipes. The Keycard Reverse Engineering Station
+  also has no recipe yet.
 
 ## Keypad
 
@@ -86,6 +96,7 @@ A wall-mounted code panel that binds to the door it touches:
 - keypads have a separate GUI security code in addition to the normal door code
 - Redstone Relay Key: normal right-click starts/finishes a wireless gate-binding session
 - Redstone Relay Key: sneak + right-click opens a security-code screen, then a two-page keypad screen. Page one sets the first door code; page two has `On fail` / `On success` gate outputs plus `Reset Code`, `Override Door Locks` and `Force Close`
+- keypads record the placer as owner: only the owner can open the security-code screen, start/finish the pad's gate binding, or reset/rebind with the screwdriver; anyone can still type door codes on the pad. Replacement keypads inherit the stored owner from the door/cage; legacy ownerless pads stay unrestricted, and remote terminal access is unchanged
 
 Keypads can bind and drive locked doors. Security doors stay off limits, and a door is never driven by both a keypad and a scanner.
 
@@ -106,16 +117,18 @@ Screwdriver + sneak + right-click cycles door skins:
 
 ## Keycard access control
 
-- **Keycard Scanner** — wall-mounted reader with an LCD, security stripe and green/yellow/red lenses. Bind up to nine closed doors within 32 blocks using the screwdriver; bound doors close again after ten seconds. Cards only open a scanner when they carry one of its assigned private keys, and the Creative Keycard opens everything.
-- **Keycard Programmer** - desk console with a card slot, live screen and three GUI pages. Bind Relay Keys to Operator Keycards and RFID cards, restyle a card from the 36-entry palette (seven colours, three UAC cards, six themed cards, six SCP clearance cards, the Googa card, the O5 card and the Level 1-12 access cards) displayed as a six-column grid on page two, and run the Legacy Backup Programmer with its five-stage progress bar.
+- **Keycard Scanner** — wall-mounted reader with an LCD, security stripe and green/yellow/red lenses. Bind up to nine closed doors within 32 blocks using the screwdriver; bound doors close again after ten seconds. Cards only open a scanner when they carry one of its assigned private keys, and the Creative Keycard opens everything. The placer is recorded as owner: only the owner can bind with the screwdriver, binding another player's security door or armor cage is refused, and a new scanner placed next to an established scanner-controlled door/cage setup joins it and takes the original owner. Operator Keycard screens, remote terminal access and legacy ownerless setups are unchanged.
+- **Keycard Programmer** - desk console with a card slot, live screen and three GUI pages. Bind Relay Keys to Operator Keycards and RFID cards, restyle a card from the six-column, four-row card-style palette of every non-privileged, non-biometric card style on page two (the remaining styles scroll), and run the Legacy Backup Programmer with its five-stage progress bar.
+- **Keycard Reverse Engineering Station** - a desk console reusing the Keycard Programmer model and collision box in black, without the front buttons, label or lit indicator, with a black screen showing a green Closedsecurity public relations message and the tooltip `The main counter security option for bypassing security`. Put an Extraction Relay Key in the top slot and press `Upload` to copy its private keys into a persistent scrolling list; choose a key and press `Bind` to write it onto a blank plain Relay Key in the lower slot as `Engineered <name>` with the original serial. No crafting recipe yet.
+- **Extraction Relay Key** - a purple relay key (not listed by the Undefined Relay Key picker). Sneak right-clicking a Keycard Scanner, Motion Sensor, Cognitive Dampener or Emancipation Grill with assigned private keys removes the key for a 30-second countdown; stay within 6 blocks and the key returns carrying the device's private-key NBT. Empty devices refuse, and leaving range or losing the device returns the key unchanged; logout, death and duplicate jobs are handled safely. It plays the button click on start, the Programmer backup bell loop during the countdown, the success chime on completion and the cancel chime when interrupted.
 - **RFID cards** - blank plus red, violet, green, blue, black, orange and yellow variants, plus Yellow, Blue and Red UAC cards and the O5 Keycard.
-- **Themed keycards** — Keycard with Blue Marking, Labyrinth, Engine Room, Terminal, Terragroup Labs Access and Aperture Science.
+- **Themed keycards** — Keycard with Blue Marking, Labyrinth, Engine Room, Terminal, Terragroup Labs Access, Aperture Science, Void and IDEA.
 - **Operator Keycard** - aimed at a bound scanner, opens its security code screen; aimed at a Redstone Gate, opens its settings screen. The Biometric Operator Keycard does the same. Elsewhere it shows its private keys.
 - **Creative Keycard** - bypasses card checks on bound doors, opens every scanner, opens both safes, and sneak + right-clicking a scanner opens its full console without a code or bound doors. It also opens the Redstone Gate screen and the Emancipation Grill console.
 - **KYN's Keycard** - a purple-named themed Creative Keycard with the tooltip `Your favorite security propagandist`. It uses the Creative Keycard's bypass, console and viewer logic one-to-one.
 - **Relay Key and Biometric Relay Key** — create named private keys; the biometric version captures the holder's identity instead.
-- **Undefined Relay Key** - a grey programming key. Sneak + right-click opens a picker for the seven relay keys, including the Emancipation Relay Key, plus the Safe Binding, Terminal Backup and Breaker Relay Keys; choosing one replaces the held key with a fresh blank key of that type. Crafted from a Circuit Board, an Uncased USB and an ID Chip.
-- **Breaker Relay Key** - an orange relay key. Sneak + right-click a security door or safe to open a confirmation screen; confirming breaks it instantly. Ownerless security doors can be broken by anyone with the key; an owned security door or a safe is restricted to its recorded owner. Security doors drop their door item, and safes drop their safe item plus every stored stack even when Void on Destroy is enabled. Code and biometric safes record their placer as owner; legacy ownerless safes refuse the key.
+- **Undefined Relay Key** - a grey programming key. Sneak + right-click opens a picker for the seven relay keys, including the Emancipation Relay Key, plus the Safe Binding, Terminal Backup and Breaker Relay Keys; choosing one replaces the held key with a fresh blank key of that type. The Extraction Relay Key is not listed in the picker. Crafted from a Circuit Board, an Uncased USB and an ID Chip.
+- **Breaker Relay Key** - an orange relay key. Sneak + right-click a security door, safe or armor cage to open a confirmation screen; confirming breaks it instantly. Ownerless security doors and cages can be broken by anyone with the key; an owned security door, cage or safe is restricted to its recorded owner. Security doors and cages drop their item, and safes drop their safe item plus every stored stack even when Void on Destroy is enabled. Code and biometric safes record their placer as owner; legacy ownerless safes refuse the key.
 - **Biometric Keycard and Biometric Operator Keycard** — carry an identity, show the owner in the tooltip, and work with the scanner's Match biometric holder option. The Operator version also lists its stored private keys in the tooltip.
 - **Keycard Holder** - carried case with two 4x4 grids: 16 keycards and 16 relay/utility keys. It has its own NBT storage, separate keycard and relay-key ghost icons, and shift-click transfer. The tooltip also notes `Also holds Relay Keys`.
 - **Keycard Viewer** — sneak-right-click a card to read every private key stored on it.
@@ -150,7 +163,7 @@ Screwdriver + sneak + right-click cycles door skins:
 - **Desk-only blocks** — **Single Desk** (1x1), **1x2 Desk** and **1x3 Desk**. Decorative versions of the monitor desk bottom row with no monitors, terminal, password or tile entity. The 1x2 and 1x3 versions place and break as one structure.
 - **Monitor-only blocks** — **Single Monitor** (1x1), **1x2 Monitor** and **1x3 Monitor**. Decorative monitor banks without desks, terminal or tile entity, using the same half-depth monitor collision as the desks. A Single Monitor is crafted from a Monitor Screen, a Circuit Board and an iron ingot; the 1x2 and 1x3 versions combine two or three Single Monitors. The 1x2 and 1x3 versions place and break as one structure.
 - **Crafting components** — **ID Chip**, **Monitor Screen**, **Uncased USB**, **Circuit Board**, **Card Reader** and **RFID Chip**. Plain items used in the mod's crafting recipes.
-- Every monitor cell opens the same **password-gated terminal**. The first open offers to set a per-desk password; later opens require it. Passwords are stored as SHA-256 hashes on the desk core and checked server-side; a successful check creates a short-lived session, and terminal actions sent without that session are ignored.
+- Every monitor cell opens the same **password-gated terminal**. The first open offers to set a per-desk password; later opens require it. Passwords are stored as SHA-256 hashes on the desk core and checked server-side; a successful check creates a short-lived session, and terminal actions sent without that session are ignored. The placer is recorded as the desk owner. Starting or confirming a Terminal Relay Key binding session on a password-protected desk prompts non-owners for the password and refuses the session without it; the owner skips only that binding prompt. Normal terminal opens still require the password for everyone, legacy ownerless/passwordless desks bind as before, and restoring a terminal backup keeps the desk owner.
 - The terminal task menu lists **Security**, **Opencomputers**, **Factory**, **Display**, **Notepad** and **Terminal Backup**. Opencomputers and Factory are reserved entries; the other four are fully implemented.
 - Physical monitor screens mirror the live terminal page. Each screen keeps its own page, selected Security net, tab and scroll position, so using one monitor never changes another.
 - **Security nets** — named device lists stored per desk. Add, rename and delete nets, then bind doors, keypads, keycard scanners, motion sensors, Redstone Gates, speakers and Emancipation Grills with the **Terminal Relay Key**. A net page has a key slot with Bind, Rename and Unlink controls.
@@ -174,6 +187,62 @@ Screwdriver + sneak + right-click cycles door skins:
 - **Ignore Items** - in Lethal mode, dropped items are stopped at the plane instead of being erased.
 - **Optional JEI/HEI** - the filter overlay appears beside page five and only loads when JEI/HEI is present. Without it the console still opens, but patterns can only be cleared, not set.
 
+## Project Stasis
+
+- **Project Stasis** is a shared pocket void dimension (ID `1000`) with a custom black sky and drifting white streaks, no sky light, no weather and normal time. Each player owns a persistent 5x5-chunk (80x80 block) plot in a random slot on a bounded grid, with at least 1000 blocks of empty void between new plot edges. Each plot has a 16x16 quartz arrival platform and a 2x2 Void Fabric centre pad.
+- **Void Fabric** is a pure-black block. The generated locked pad is unbreakable, even in creative, and blast-resistant; player-placed Void Fabric is a normal breakable block.
+- Boundaries follow the current plot: crossing the 5x5-chunk edge or falling below y=0 returns the player to the plot's centre, and a visitor stays in the owner's plot. Health is preserved, active status effects are suspended on entry and restored on exit (persisted across restarts), natural healing is cancelled, hunger still runs and eating works. Mobs and dropped items behave normally. All fire and fluid placement is rejected (items, dispensers, fluid flow and sources), fire/fluid-capable dispenser items are voided, stray fire/fluid blocks are removed and fire spread is disabled. Visitors can build and interact like the owner for now.
+- **Void Door** (pure black) and **Void Exit Door** (pure white) are 1x2 panels using the vanilla door's three-pixel edge geometry and facing convention. Placement requires the top face of a solid block. Both render fullbright; only the white door emits light. Stand against either broad face and right-click the black door to enter your own plot; right-click the white door inside Stasis to return to where you entered. Arrivals face away from the door, and return points survive server restarts. The transition fades to black or white, stays covered while the destination loads and fades in with no transition sounds. The white exit door is unbreakable in survival, and entering through the Shroud Gateway ensures one is placed near the plot's arrival platform. These are debug/creative doors with no opening animation yet.
+- `/stasis` enters your own plot and returns you; `/stasis visit <player>` enters another player's plot. Both use the same transit path as the doors.
+- `config/ntmdoors-void.cfg` controls the dimension-1000 overlays: F3 coordinates (`HideCoordinates`), JourneyMap minimap, waypoints and map screens, and InGameInfoXML date/light/experience/ore/weather lines (written to `config/ntmdoors/void-*.txt`). The overworld display is unchanged.
+
+## Armor Cages
+
+- **Black Mesa Approved Armor Cage** (`ntmdoors:black_mesa_approved_armor_cage`) — a decorative 3x3x5 multiblock (45 cells: one CORE at the bottom centre and 44 DUMMY cells) with its top tower trimmed to exactly 5 blocks tall. Collision and selection follow the round silhouette in horizontal circular bands so the footprint corners stay open.
+- **Black Mesa Approved Armor Cage (Wall Mount)** (`ntmdoors:black_mesa_approved_armor_cage_wall_mount`) — a separate 3 wide x 5 high x 2 deep semicircle variant (30 cells: one CORE at the bottom-centre back row and 29 DUMMY cells). Its front geometry, stand, floor pad, front glass, lamp and core origin are unchanged so the Armor Cage Ramp docks identically. The rear closes into a flat green steel housing flush with the rear footprint face, keeping the dark-green inner liner, fixed left and right side glass panels joining the front panels to the flat back, and no rear-facing lamps or ports. It can be placed anywhere with no backing-wall requirement.
+- **Armor Cage Ramp** (`ntmdoors:armor_cage_ramp`) — a separate decorative 1x2x2 multiblock (one CORE at the bottom-back cell and three DUMMY cells) with walkable staircase collision and a top docking lip that meets the cage platform rim when placed directly in front of either cage.
+- Both cages are locked by default; plain right-clicks do nothing. They open and close through a screwdriver-bound keypad code (shared 9-target limit, adjacent pads sharing a code), a screwdriver-bound keycard scanner (valid scan toggles the cage and never auto-closes; keypad/scanner bindings are mutually exclusive until reset), or a Redstone Gate linked after the owner enables the cage's Redstone function with the Redstone Monocle (owner-only toggle and link; powered gate holds it open, unpowered closes; direct redstone power at the cage is not supported). Creative Keycards (including themed cards such as KYN's Keycard) override the cage lock on right-click. The placer is recorded as owner, and the Breaker Relay Key breaks an owned cage for its owner (or an ownerless cage).
+- A single recessed ceiling lamp adds block light level 9 only at the centre cell above the stand. The three front glass panels slide down into the base on a slow uniform 3 s ease-in-out move and rise on the next authorized toggle, clipped at the top of the base deck; each move plays one continuous 3 s cue (`door_armor_cage_open` / `door_armor_cage_close`, edited from the Sliding Blast Door audio). While open, the baked dark wooden stand works like an armor stand (mount/swap with armor in hand, remove with an empty hand, non-armor ignored); mounted armor renders through vanilla armor-stand layers, syncs and drops on dismantle. Closed cages refuse the interaction, and closing is refused while a living entity stands inside.
+- All three pieces have no recipe or GUI. In the creative tab the full cage sits next to the Emancipation Grills, the wall mount directly after it, and the ramp stays last.
+
+## Fences and gates
+
+- **Barred Gate** (`ntmdoors:barred_gate`) — a 1x2x1 swinging barred door with a thin near-black leaf, 1 px perimeter frame, 4x4 bar lattice, solid right-side plate with four bolts and a recessed keyhole, and two left-side hinge barrels. The leaf swings 90 degrees inward on its left hinge axis with the shared `door_barred_gate` cue at open start and close end. Normal, locked and security forms; no recipe yet.
+- **Barred Fence set** (`ntmdoors:barred_fence`, `ntmdoors:barred_fence_inner_corner`, `ntmdoors:barred_fence_outer_corner`) — three static 1x2 barred fence blocks sharing the Barred Gate's frame and lattice with hinges and plate removed. They place as one column, rotate four ways and have thin collision matching the bars. Creative-only, no recipes yet.
+- **Chain Link Fence Gate** (`ntmdoors:chain_link_fence_gate`) and **3 by 1 Chain Link Fence Gate** (`ntmdoors:chain_link_fence_gate_3x1`) — swinging gates with a round tubular dark silver steel frame, flat inner tension bars, fine woven diamond chain-link lattice with knuckle loops and left-side hinge barrels. The 1x2x1 gate has a round middle crossbar; the 1-wide, 3-tall gate has two crossbars and three hinge barrels. Both spin 90 degrees inward with 30-tick timing and play the shared short chain-link rattle cue `door_chain_link_gate` at open start and close end (trimmed from the Portal 2 public sound library, a third-party Valve asset). Both have normal, locked and security forms; no recipes yet.
+- Adjacent Chain Link Fence Gates or 3 by 1 Chain Link Fence Gates of the same facing and form link into one row and open and close together. Rows pair from one end into mirrored double doors with outer-edge hinges so leaves meet and swing inward from the middle; an odd leftover keeps its normal hinge. Hand clicks, redstone and system requests move the whole linked row.
+- **Chain Link Fence set** — 27 static pieces matching the gate's dark silver frame and woven diamond lattice: the 1x2 base column, inner corner and outer corner; left/right diagonal-beam columns; 1 by 2 wide panels, beams and inner/outer corners; 2x2 panels and beams; 3x3 panels, beams and inner/outer corners; 3 by 1 panels and beams; and T/four-way junctions at the 1 by 2, column and 3x3 heights. Each places its full panel or column in one click, rotates four ways with the player, and has thin per-cell collision and selection. They register after every older block and item; no connectivity, redstone, door or crafting logic is added and the static fences have no recipes yet. All 27 items are listed in the creative tab.
+
+## Energy system
+
+Optional and **disabled by default** in `config/ntmdoors-energy.cfg` with live config reload, so packs
+without GregTech keep the original behavior.
+
+- **Energy Gate** (`ntmdoors:energy_gate`) — accepts GregTech CEu EU through an optional
+  `IEnergyContainer` capability and Forge Energy (FE/RF) on any face at 4 FE/RF per EU. It has an
+  internal buffer, accepts whole higher-voltage and multi-amp GT packets, never outputs through
+  cables or pipes, and wirelessly sends energy round-robin to linked devices. Links are
+  same-dimension, range-limited and capped at 16 devices by default; out-of-range or unloaded
+  devices pause without losing their link.
+- **Energy Relay Key** (`ntmdoors:energy_relay_key`) — sneak + right-click an Energy Gate to start
+  or end a session, then sneak + right-click a Grill, Compact Cognitive Dampener, Armor Cage or
+  Wall Mount to toggle its link. Existing links can be clicked off. Gates cannot link to gates;
+  anyone may link or unlink.
+- **Energy Monocle** (`ntmdoors:energy_monocle`) — shows only Energy Gate-to-device links in blue,
+  through walls, within four chunks. It does not show energy levels; The One Probe reports buffers
+  for gates and devices on its HUD.
+- **Powered devices** — Emancipation Grills drain while the field is active and shut off at zero;
+  Compact Cognitive Dampeners drain only while a player is in the bound area; Armor Cages and Wall
+  Mounts keep working at zero energy and charge Security Shroud armor on the stand or worn inside.
+  With `energy.AcceptThirdPartyArmors` enabled (default), cages also charge third-party armor using
+  Forge Energy or GregTech CEu `IElectricItem` storage.
+- **Security Shroud armor** — per-piece buffers; helmet and leggings drain while active, chestplate
+  only under Unity, boots only when preventing a lethal fall, Unity drains all pieces constantly.
+  Abilities stop at zero. A compact armor HUD shows worn piece bars and amounts, and tooltips show
+  `Energy: stored / capacity EU`. Wraith armor is unaffected.
+- Tuning covers master enable, gate buffer/input/transfer, link range/limit, master device
+  buffer/usage and per-device overrides (see `docs/energy.md`).
+
 ## Security Shroud
 
 A four-piece utility armor set with custom 3D models and textures. It is creative-only and has no recipes.
@@ -186,6 +255,11 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 - Each piece has 2500 durability by default. Default protection is 3/8/6/3 for 20 armor points, the vanilla cap. Item names use rare (aqua) rarity, and tooltips show durability and damage resistance.
 - `config/ntmdoors.cfg` controls durability, protection, effect values, the fall-protection cooldown and the per-slot armor item lists. Other mods' armor can be added to those lists and mixed into a full set.
 
+## Wraith armor
+
+- **Wraith Helmet** (`ntmdoors:wraith_helmet`) — a creative-only helmet rendered from its own blocky OBJ model with a supplied orange-and-dark 16x16 icon and placeholder layer textures. It shares the Security Shroud material's configured durability and helmet protection (2500 durability and 3 armor points by default) and rare rarity, but has no Security Shroud tooltips, item-list enrollment or unique effects yet. No crafting recipe.
+- **Wraith Chestplate**, **Wraith Leggings** and **Wraith Boots** (`ntmdoors:wraith_chestplate`, `ntmdoors:wraith_leggings`, `ntmdoors:wraith_boots`) — creative-only pieces using supplied 16x16 icons and placeholder layer textures on the default vanilla armor models. They share the Security Shroud material's configured durability and protection (2500 durability and 8/6/3 armor points by default) and rare rarity, with no Security Shroud tooltips, item-list enrollment or unique effects yet, and no crafting recipes.
+
 ## Cognitive Dampener
 
 - **Cognitive Dampener** - a light-grey speaker cabinet. While a player is in its chunk it refreshes Blindness, Slowness, Mining Fatigue, Nausea, Weakness and Hunger at the maximum safe amplifier for ten seconds, so the effects fade after leaving. Creative and spectator players are unaffected. A full Security Shroud set bypasses the effects and plays the neural-protection message and confirmation chime instead.
@@ -193,6 +267,9 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 - **Chaos** - the seventh effect, off by default. While enabled and the player stays in the chunk, it starts a one-shot 2-minute countdown. At zero the player dies with `was driven mad` unless the full Security Shroud is worn. Leaving the chunk resets the countdown, and turning the dampener or Chaos off cancels it. A subtle red HUD tint shows while Chaos is active.
 - Assigned keys and IDs bypass all effects, including Chaos, under the same holder rules as the Keycard Scanner.
 - Survival mining cannot remove the dampener; the Breaker Relay Key can break an owned dampener, and regular explosives still destroy it.
+- **Compact Cognitive Dampener** (`ntmdoors:compact_cognitive_dampener`) — the regular Dampener's 14x14 front plate as a 2-pixel-deep surface-mounted block on walls, floors and ceilings. It breaks normally. Its console, owner, assigned keys and IDs, and effect toggles match the full Dampener; page three selects a 5x5 footprint projecting up to five blocks from the mounting surface. Effects apply only while the player's model touches a selected box and fade within roughly 1.5 seconds after contact ends. A new plate starts unbound and records its placer as owner. Its compact-only **Redstone Activities** toggle (off by default, at the top of the settings page) allows a Redstone Gate session to link the plate; a powered linked gate runs the field and an unpowered gate turns it off. Links apply on a rising gate edge without a block update from the plate.
+- **Cognitive Relay Key** — appears in the Undefined Relay Key picker. Right-clicking a Compact Cognitive Dampener toggles its reddish-orange bound-area projection; right-clicking a regular Cognitive Dampener, or shift + right-clicking a compact one, opens the console for its owner.
+- Cognitive Dampener hazard and Amnestics feedback now stays on the action bar instead of spilling into the chat log.
 
 ## Concrete and HL Blocks
 
@@ -213,14 +290,14 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 - **Speaker** - a 1x1x1 black-ash cabinet with a woofer, tweeter and bass reflex port. Shift-right-click (with any item other than the Redstone Relay Key, or an empty hand) opens a screen with **SETTINGS** and **REDSTONE** tabs. Settings has **Enabled**, four selectable sounds (**Air Raid**, **Facility**, **Industrial**, **EAS**), a 1-64 block range slider and a 0-100% volume slider; anyone may use it. While enabled and receiving redstone power, it loops the selected alarm until the signal or **Enabled** is removed. The sound, range, volume and enabled state are saved with the block. A normal right-click with the Redstone Relay Key starts/finishes the speaker's own wireless binding session, and starting the alarm pulses every linked Redstone Gate. A Redstone Gate or Motion Sensor can also drive the speaker directly: sneak + right-click it while that source's session is active. The **REDSTONE** tab has `Remain active` (starts off; latch the alarm until **Enabled** is switched off) and an `ACTIVATION DURATION` timer from 1 second to 5 minutes; the timer starts when the wireless signal ends and applies while `Remain active` is off.
 - **Motion Sensor** - a compact 8x8x1.375 surface-mounted PIR sensor with an off-white ABS housing, charcoal bezel, ringed concentric Fresnel lens and a status light. It can be placed on floors, walls and ceilings; the clicked face becomes the lens direction. Green means idle, blue means authorized players are inside, red means an unauthorized player or mob is inside, and yellow means no area is bound or the sensor is disabled. Creative right-click cycles the light for preview. The sensor scans its configured 5x5 area, checks the cards and biometric IDs assigned to it, and drives linked Redstone Gates. It can also link doors, grills and speakers directly, without an intermediate gate. A **Motion Relay Key** opens its console for the 5x5 depth grid, player/hostile/neutral detection toggles, persist-within/persist-out-of-bounds modes, the four redstone entry events and a `PULSE` control for the event duration (1 second to 5 minutes).
 - **Spatial Disrupter** - a decorative machine block with a blue/red emblem on the sides and a grey plate on the top and bottom. Tooltip: `Weakens the structural integrity of UHPC`. Right-click opens a one-action screen; activating it scans a 16x16 chunk area and turns every hard UHPC block into the soft UHPC Panel of the same shade, then consumes itself. The machine is bedrock-hard in survival and cannot be blown up or pushed; creative players can break it, and its own completed operation also removes it.
-- **Thermite Charge** - a framed breaching charge that mounts flush to the clicked block or door face in any direction. Flint and steel lights a five-second fuse with a beep countdown, smoke and flame particles; the attached door locks its controls while burning, and breaking the charge defuses it. Detonation removes the door's moving panel and collision while leaving the static frame, permanently disabling that door; on a normal block it destroys the attached block. Silo hatches, the transition seal, the roller blast door and the Vault-Tec door refuse placement. The placed block uses a 3D model, while the item form uses a flat 16x16 sprite.
+- **Thermite Charge** - a framed breaching charge that mounts flush to the clicked block or door face in any direction. Right-clicking with any item or an empty hand lights a five-second fuse with a beep countdown, smoke and flame particles (flint and steel still takes durability when used); the attached door locks its controls while burning, and breaking the charge defuses it. Detonation removes the door's moving panel and collision while leaving the static frame, permanently disabling that door; on a normal block it destroys the attached block. Charging is restricted to closed doors: office doors and blast shutters are supported when closed, while open or moving doors refuse placement. Charges can be attached from both broad faces of a door panel; the invisible clearance dummy cells in front of office doors no longer block the front side. Silo hatches, the transition seal, the roller blast door and the Vault-Tec door refuse placement. The placed block uses a 3D model, while the item form uses a flat 16x16 sprite.
 
 ## Redstone
 
 - Normal and locked doors respond to redstone. Security doors require a keycard scanner or the Creative Keycard by default; their owner can enable redstone and gate links with the Redstone Monocle. Lockdown still blocks redstone edges.
-- **Redstone Gate** - a full-cube redstone component with separate off and on textures. It starts off, turns on while it receives redstone power or a wireless pulse, and emits a full-strength signal while on. A wireless event powers it for the gate's configured duration, and another event extends the pulse. Both Operator Keycards and the Creative Keycard open its settings screen: `Stay active after signal`, `Invert operation`, and +1/+5/+10/+20 second activation duration controls with matching subtract buttons. A gate can also be the start of a relay-key session: link other gates, doors, grills and speakers to its output, and they follow it on and off. Links are directional, work in the same dimension, and a gate-to-gate link that would close a feedback loop is refused.
+- **Redstone Gate** - a full-cube redstone component with separate off and on textures. It starts off, turns on while it receives redstone power or a wireless pulse, and emits a full-strength signal while on. A wireless event powers it for the gate's configured duration, and another event extends the pulse. Both Operator Keycards and the Creative Keycard open its settings screen: `Stay active after signal`, `Invert operation`, and +1/+5/+10/+20 second activation duration controls with matching subtract buttons. A gate can also be the start of a relay-key session: link other gates, doors, grills, speakers and compact dampeners to its output, and they follow it on and off. Links are directional, work in the same dimension, and a gate-to-gate link that would close a feedback loop is refused. The gate drops its output before re-reading input, waits two ticks for attached redstone or red alloy wire to settle, and explicitly refreshes every adjacent block, so a wire powered by the gate cannot latch it back on. A gate turned off by a linked gate turns off its own downstream devices, and the gate ignores neighbor updates raised by its own linked devices while applying an output edge, so `Invert operation` keeps working. Turning `Invert operation` off while `Stay active after signal` is on drops the output and only re-latches on a real input.
 - **Redstone Relay Key** - a red-named creative key. Sneak + right-click a safe, keycard scanner or motion sensor to start a wireless binding session, then sneak + right-click a Redstone Gate to link or unlink it. A successful link ends the session silently, so the next click starts fresh. On a keypad or speaker, a normal right-click starts/finishes the session; sneak + right-click opens the keypad screen, while the speaker uses shift-right-click for its own screen. A Motion Sensor session can link a gate, door, grill or speaker directly. Sneak + right-click a gate to start/finish a gate session, then sneak + right-click another gate, door, grill or speaker. Each successful link ends the session; start at the source again to add another target. Devices and gates can be linked many-to-many in the same dimension; breached doors refuse the link, and security doors accept it only after their owner enables Redstone access with the Monocle.
-- **Redstone Monocle** - a red-named diagnostic item. While held in either hand it draws the loaded wireless links through walls: red for gate-to-gate, amber for door targets, cyan for grill targets, green for speaker targets, and blue for device-to-gate. Only links whose two endpoints are within four chunks are drawn; this is a visual limit and does not change link behaviour or range. Sneak + right-click a security door as its owner to toggle whether that door accepts redstone and gate links; other players are refused.
+- **Redstone Monocle** - a red-named diagnostic item. While held in either hand it draws the loaded wireless links through walls: red for gate-to-gate, amber for door targets, cyan for grill targets, green for speaker targets, and blue for device-to-gate. Only links whose two endpoints are within four chunks are drawn; this is a visual limit and does not change link behaviour or range. Sneak + right-click a security door as its owner to toggle whether that door accepts redstone and gate links, or an armor cage as its owner to enable its Redstone Gate link; other players are refused.
 - **Weapons Relay Key** - a red creative key. Sneak + right-click opens a mode screen: **Regular Bounding** links any explosive block to Redstone Gates (a powered gate triggers it immediately), and **Dead Man's Hand** hard-locks the explosive so anyone without the matching key sets it off by right-clicking, left-clicking, breaking it, or placing/breaking a block next to it. The key holder can mine it safely. Works with any explosive block.
 - Both safes and the keycard scanner have a third **Redstone** page with a red panel tint and scrolling. Event toggles start off and pulse every linked gate for that gate's configured activation duration when enabled:
   - Code Safe: Code fail, Code success, Binding activities, Lockout.
@@ -265,8 +342,9 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 
 - Minecraft **1.12.2**, Forge **14.23.5.2847+** (tested on 14.23.5.2860), Chisel **1.12.2-1.0.2.45**, CTM **1.12.2-1.0.2.31**
 - OBJ/TESR rendering with per-group translation/rotation, clipping, and 3D inventory/hand/ground items
-- 17 door sound events
-- `config/ntmdoors.cfg` controls the Security Shroud and shared armor item lists; no NTM dependency
+- 44 sound events
+- `config/ntmdoors.cfg` controls the Security Shroud and shared armor item lists; `config/ntmdoors-recipes.cfg` toggles recipe categories; `config/ntmdoors-void.cfg` controls Stasis overlays; no NTM dependency
+- Existing 1.0.83 worlds load normally; clients and servers must both update to the same version
 
 ## Credits
 
@@ -291,9 +369,9 @@ Project credits:
 - HL Blocks, Builder's Choice Concrete Deco Block Port & HL1 Blacks: Neorussia
 - Initial port of the NTM Doors: Yordi111
 
-The Test Door, Blast Shutter, Office Doors, Bank Vault Door, keycards, scanners, keypads and keypad model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM Doors work. The office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included. See `CREDITS.md` in the repository for the full ported/original split.
+The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate, Barred Fence set, Chain Link Fence set, Black Mesa Approved Armor Cage set, Wraith armor set, keycards, scanners, keypads and keypad model, safes, monitors, motion sensors, Emancipation Grill, Security Shroud, Project Stasis and the native security logic are original NTM Doors work. The office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included. The shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of `sound/ambient/levels/outland/ol12chainlinkopen.wav` from the Portal 2 public sound library (`sourcesounds/portal2`, Valve Corporation; third-party asset, not GPL-3.0). See `CREDITS.md` in the repository for the full ported/original split.
 
-AI tools were used for the new, non-ported doors and the native security logic, plus documentation and housekeeping. The HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets were not made with AI. Every feature was tested in singleplayer and on dedicated servers, quality assured, and reviewed by the maintainer. See `AI_DISCLOSURE.md` in the repository for the scope and the human review process.
+AI tools were used for the new, non-ported doors, fence and armor-cage content, Project Stasis and the native security logic, plus documentation and housekeeping. The HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets were not made with AI. Every feature was tested in singleplayer and on dedicated servers, quality assured, and reviewed by the maintainer. See `AI_DISCLOSURE.md` in the repository for the scope and the human review process.
 
 Copyright (C) 2026 Kyron04 and the NTM Doors contributors.
 

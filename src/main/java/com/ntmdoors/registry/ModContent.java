@@ -2,11 +2,21 @@
 package com.ntmdoors.registry;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.block.BlockArmorCage;
+import com.ntmdoors.block.BlockArmorCageRamp;
+import com.ntmdoors.block.BlockArmorCageWall;
+import com.ntmdoors.block.BlockBarredFence;
 import com.ntmdoors.block.BlockBiometricSafe;
+import com.ntmdoors.block.BlockChainLinkFence;
+import com.ntmdoors.block.BlockChainLinkFence2x2;
+import com.ntmdoors.block.BlockChainLinkFence3x3;
+import com.ntmdoors.block.BlockChainLinkFenceWide;
+import com.ntmdoors.block.BlockChainLinkFenceWideCorner;
 import com.ntmdoors.block.BlockCognitiveDampener;
 import com.ntmdoors.block.BlockCompactCognitiveDampener;
 import com.ntmdoors.block.BlockDesk;
 import com.ntmdoors.block.BlockDoorGeneric;
+import com.ntmdoors.block.BlockEnergyGate;
 import com.ntmdoors.block.BlockDoorKeypad;
 import com.ntmdoors.block.BlockEmancipationGrill;
 import com.ntmdoors.block.BlockKeycardProgrammer;
@@ -32,12 +42,21 @@ import com.ntmdoors.hlblocks.HLBlocksContent;
 import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.item.ItemAmnesticPills;
+import com.ntmdoors.item.ItemArmorCage;
+import com.ntmdoors.item.ItemArmorCageRamp;
+import com.ntmdoors.item.ItemBarredFence;
 import com.ntmdoors.item.ItemBiometricKeycard;
+import com.ntmdoors.item.ItemChainLinkFence;
+import com.ntmdoors.item.ItemChainLinkFence2x2;
+import com.ntmdoors.item.ItemChainLinkFence3x3;
+import com.ntmdoors.item.ItemChainLinkFenceWide;
+import com.ntmdoors.item.ItemChainLinkFenceWideCorner;
 import com.ntmdoors.item.ItemBiometricOperatorKeycard;
 import com.ntmdoors.item.ItemBiometricRelayKey;
 import com.ntmdoors.item.ItemBreakerRelayKey;
 import com.ntmdoors.item.ItemBlockCognitiveDampener;
 import com.ntmdoors.item.ItemBlockCompactCognitiveDampener;
+import com.ntmdoors.item.ItemBlockEnergyGate;
 import com.ntmdoors.item.ItemCognitiveRelayKey;
 import com.ntmdoors.item.ItemBlockKeycardProgrammer;
 import com.ntmdoors.item.ItemBlockKeycardReverseEngineeringStation;
@@ -47,12 +66,15 @@ import com.ntmdoors.item.ItemBlockRedstoneGate;
 import com.ntmdoors.item.ItemBlockSafe;
 import com.ntmdoors.item.ItemBlockSpatialDisrupter;
 import com.ntmdoors.item.ItemCreativeKeycard;
+import com.ntmdoors.item.ItemCreativeRelayKey;
 import com.ntmdoors.item.ItemCraftingPart;
 import com.ntmdoors.item.ItemDesk;
 import com.ntmdoors.item.ItemDeveloperKeycard;
 import com.ntmdoors.item.ItemDocumentsFolder;
 import com.ntmdoors.item.ItemDoorBlock;
 import com.ntmdoors.item.ItemEmancipationGrill;
+import com.ntmdoors.item.ItemEnergyMonocle;
+import com.ntmdoors.item.ItemEnergyRelayKey;
 import com.ntmdoors.item.ItemEmancipationRelayKey;
 import com.ntmdoors.item.ItemExtractionRelayKey;
 import com.ntmdoors.item.ItemKeycardHolder;
@@ -78,6 +100,10 @@ import com.ntmdoors.item.ItemTerminalRelayKey;
 import com.ntmdoors.item.ItemUndefinedRelayKey;
 import com.ntmdoors.item.ItemVoidDoor;
 import com.ntmdoors.item.ItemWeaponsRelayKey;
+import com.ntmdoors.item.ItemWraithBoots;
+import com.ntmdoors.item.ItemWraithChestplate;
+import com.ntmdoors.item.ItemWraithHelmet;
+import com.ntmdoors.item.ItemWraithLeggings;
 import com.ntmdoors.potion.PotionAmnestisised;
 import com.ntmdoors.potion.PotionChaos;
 import com.ntmdoors.util.ModSounds;
@@ -122,6 +148,152 @@ public class ModContent {
      * existing block and item, so the door's existing security form keeps its numeric ID.
      */
     public static final List<BlockDoorGeneric> APPENDED_DOORS = new ArrayList<>();
+    /**
+     * Newest door forms. They register after every existing block and item so every previously
+     * saved numeric ID keeps its position. Forms are grouped per declaration in DoorDecls.NEWEST
+     * order, each as normal, locked, security, so a newer door appends after earlier newest doors.
+     */
+    public static final List<BlockDoorGeneric> NEWEST_DOORS = new ArrayList<>();
+    /**
+     * Latest door forms. They register after every existing block and item, including the barred
+     * fence blocks, so every previously saved numeric ID keeps its position. Forms are grouped per
+     * declaration in DoorDecls.LATEST order, each as normal, locked, security.
+     */
+    public static final List<BlockDoorGeneric> LATEST_DOORS = new ArrayList<>();
+    /** Newest fence gate doors; registered after every chain-link fence block and item. */
+    public static final List<BlockDoorGeneric> AFTER_FENCE_DOORS = new ArrayList<>();
+    /** Static 1x2 barred fence pieces; registered after every existing block and item. */
+    public static final BlockBarredFence BARRED_FENCE =
+            new BlockBarredFence("barred_fence", BlockBarredFence.Kind.STRAIGHT);
+    public static final BlockBarredFence BARRED_FENCE_INNER_CORNER =
+            new BlockBarredFence("barred_fence_inner_corner", BlockBarredFence.Kind.INNER_CORNER);
+    public static final BlockBarredFence BARRED_FENCE_OUTER_CORNER =
+            new BlockBarredFence("barred_fence_outer_corner", BlockBarredFence.Kind.OUTER_CORNER);
+    public static final List<BlockBarredFence> BARRED_FENCE_BLOCKS = Collections.unmodifiableList(Arrays.asList(
+            BARRED_FENCE, BARRED_FENCE_INNER_CORNER, BARRED_FENCE_OUTER_CORNER));
+    /** Static 1x2 chain-link fence pieces; registered after every existing block and item. */
+    public static final BlockChainLinkFence CHAIN_LINK_FENCE =
+            new BlockChainLinkFence("chain_link_fence", BlockChainLinkFence.Kind.STRAIGHT);
+    public static final BlockChainLinkFence CHAIN_LINK_FENCE_INNER_CORNER =
+            new BlockChainLinkFence("chain_link_fence_inner_corner", BlockChainLinkFence.Kind.INNER_CORNER);
+    public static final BlockChainLinkFence CHAIN_LINK_FENCE_OUTER_CORNER =
+            new BlockChainLinkFence("chain_link_fence_outer_corner", BlockChainLinkFence.Kind.OUTER_CORNER);
+    public static final BlockChainLinkFence CHAIN_LINK_FENCE_LEFT_BEAM =
+            new BlockChainLinkFence("chain_link_fence_1_by_2_left_beam", BlockChainLinkFence.Kind.LEFT_BEAM);
+    public static final BlockChainLinkFence CHAIN_LINK_FENCE_RIGHT_BEAM =
+            new BlockChainLinkFence("chain_link_fence_1_by_2_right_beam", BlockChainLinkFence.Kind.RIGHT_BEAM);
+    public static final List<BlockChainLinkFence> CHAIN_LINK_FENCE_BLOCKS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE, CHAIN_LINK_FENCE_INNER_CORNER, CHAIN_LINK_FENCE_OUTER_CORNER,
+                    CHAIN_LINK_FENCE_LEFT_BEAM, CHAIN_LINK_FENCE_RIGHT_BEAM));
+    /** Static wide (2 across x 1 tall) chain-link fence pieces; registered after every existing block. */
+    public static final BlockChainLinkFenceWide CHAIN_LINK_FENCE_WIDE =
+            new BlockChainLinkFenceWide("chain_link_fence_wide", BlockChainLinkFenceWide.Kind.STRAIGHT);
+    public static final BlockChainLinkFenceWide CHAIN_LINK_FENCE_WIDE_LEFT_BEAM =
+            new BlockChainLinkFenceWide("chain_link_fence_wide_left_beam",
+                    BlockChainLinkFenceWide.Kind.LEFT_BEAM);
+    public static final BlockChainLinkFenceWide CHAIN_LINK_FENCE_WIDE_RIGHT_BEAM =
+            new BlockChainLinkFenceWide("chain_link_fence_wide_right_beam",
+                    BlockChainLinkFenceWide.Kind.RIGHT_BEAM);
+    public static final List<BlockChainLinkFenceWide> WIDE_CHAIN_LINK_FENCE_BLOCKS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE_WIDE, CHAIN_LINK_FENCE_WIDE_LEFT_BEAM,
+                    CHAIN_LINK_FENCE_WIDE_RIGHT_BEAM));
+    /** Static 2x2 chain-link fence panels; registered after every existing block. */
+    public static final BlockChainLinkFence2x2 CHAIN_LINK_FENCE_2X2 =
+            new BlockChainLinkFence2x2("chain_link_fence_2x2", BlockChainLinkFence2x2.Kind.STRAIGHT);
+    public static final BlockChainLinkFence2x2 CHAIN_LINK_FENCE_2X2_LEFT_BEAM =
+            new BlockChainLinkFence2x2("chain_link_fence_2x2_left_beam",
+                    BlockChainLinkFence2x2.Kind.LEFT_BEAM);
+    public static final BlockChainLinkFence2x2 CHAIN_LINK_FENCE_2X2_RIGHT_BEAM =
+            new BlockChainLinkFence2x2("chain_link_fence_2x2_right_beam",
+                    BlockChainLinkFence2x2.Kind.RIGHT_BEAM);
+    public static final List<BlockChainLinkFence2x2> TWO_BY_TWO_CHAIN_LINK_FENCE_BLOCKS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE_2X2, CHAIN_LINK_FENCE_2X2_LEFT_BEAM,
+                    CHAIN_LINK_FENCE_2X2_RIGHT_BEAM));
+    /** Static 1 by 2 wide chain-link fence corners; registered after every existing block. */
+    public static final BlockChainLinkFenceWideCorner CHAIN_LINK_FENCE_WIDE_INNER_CORNER =
+            new BlockChainLinkFenceWideCorner("chain_link_fence_wide_inner_corner",
+                    BlockChainLinkFenceWideCorner.Kind.INNER_CORNER);
+    public static final BlockChainLinkFenceWideCorner CHAIN_LINK_FENCE_WIDE_OUTER_CORNER =
+            new BlockChainLinkFenceWideCorner("chain_link_fence_wide_outer_corner",
+                    BlockChainLinkFenceWideCorner.Kind.OUTER_CORNER);
+    public static final List<BlockChainLinkFenceWideCorner> WIDE_CORNER_CHAIN_LINK_FENCE_BLOCKS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE_WIDE_INNER_CORNER, CHAIN_LINK_FENCE_WIDE_OUTER_CORNER));
+    /** Static 3 by 3 chain-link fence panels and corners; registered after every existing block. */
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X3 =
+            new BlockChainLinkFence3x3("chain_link_fence_3x3", BlockChainLinkFence3x3.Kind.STRAIGHT);
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X3_LEFT_BEAM =
+            new BlockChainLinkFence3x3("chain_link_fence_3x3_left_beam",
+                    BlockChainLinkFence3x3.Kind.LEFT_BEAM);
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X3_RIGHT_BEAM =
+            new BlockChainLinkFence3x3("chain_link_fence_3x3_right_beam",
+                    BlockChainLinkFence3x3.Kind.RIGHT_BEAM);
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X3_INNER_CORNER =
+            new BlockChainLinkFence3x3("chain_link_fence_3x3_inner_corner",
+                    BlockChainLinkFence3x3.Kind.INNER_CORNER);
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X3_OUTER_CORNER =
+            new BlockChainLinkFence3x3("chain_link_fence_3x3_outer_corner",
+                    BlockChainLinkFence3x3.Kind.OUTER_CORNER);
+    public static final List<BlockChainLinkFence3x3> THREE_BY_THREE_CHAIN_LINK_FENCE_BLOCKS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE_3X3, CHAIN_LINK_FENCE_3X3_LEFT_BEAM,
+                    CHAIN_LINK_FENCE_3X3_RIGHT_BEAM, CHAIN_LINK_FENCE_3X3_INNER_CORNER,
+                    CHAIN_LINK_FENCE_3X3_OUTER_CORNER));
+    /** Static 3-tall 1-wide chain-link fence panels; registered after every existing block. */
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X1 =
+            new BlockChainLinkFence3x3("chain_link_fence_3x1",
+                    BlockChainLinkFence3x3.Kind.THREE_BY_ONE_STRAIGHT);
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X1_LEFT_BEAM =
+            new BlockChainLinkFence3x3("chain_link_fence_3x1_left_beam",
+                    BlockChainLinkFence3x3.Kind.THREE_BY_ONE_LEFT_BEAM);
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X1_RIGHT_BEAM =
+            new BlockChainLinkFence3x3("chain_link_fence_3x1_right_beam",
+                    BlockChainLinkFence3x3.Kind.THREE_BY_ONE_RIGHT_BEAM);
+    public static final List<BlockChainLinkFence3x3> THREE_BY_ONE_CHAIN_LINK_FENCE_BLOCKS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE_3X1, CHAIN_LINK_FENCE_3X1_LEFT_BEAM,
+                    CHAIN_LINK_FENCE_3X1_RIGHT_BEAM));
+    /**
+     * Static chain-link fence T junctions and four-way junctions at all three heights (1-tall
+     * 1 by 2 cells, 2-tall columns and 3-tall 3 by 3 cells). Registered after every existing
+     * block and item so all previously saved numeric IDs keep their positions.
+     */
+    public static final BlockChainLinkFenceWideCorner CHAIN_LINK_FENCE_WIDE_T_JUNCTION =
+            new BlockChainLinkFenceWideCorner("chain_link_fence_wide_t_junction",
+                    BlockChainLinkFenceWideCorner.Kind.T_JUNCTION);
+    public static final BlockChainLinkFenceWideCorner CHAIN_LINK_FENCE_WIDE_FOUR_WAY_JUNCTION =
+            new BlockChainLinkFenceWideCorner("chain_link_fence_wide_four_way_junction",
+                    BlockChainLinkFenceWideCorner.Kind.FOUR_WAY_JUNCTION);
+    public static final List<BlockChainLinkFenceWideCorner> WIDE_CORNER_CHAIN_LINK_FENCE_JUNCTIONS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE_WIDE_T_JUNCTION, CHAIN_LINK_FENCE_WIDE_FOUR_WAY_JUNCTION));
+    public static final BlockChainLinkFence CHAIN_LINK_FENCE_T_JUNCTION =
+            new BlockChainLinkFence("chain_link_fence_t_junction",
+                    BlockChainLinkFence.Kind.T_JUNCTION);
+    public static final BlockChainLinkFence CHAIN_LINK_FENCE_FOUR_WAY_JUNCTION =
+            new BlockChainLinkFence("chain_link_fence_four_way_junction",
+                    BlockChainLinkFence.Kind.FOUR_WAY_JUNCTION);
+    public static final List<BlockChainLinkFence> CHAIN_LINK_FENCE_JUNCTIONS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE_T_JUNCTION, CHAIN_LINK_FENCE_FOUR_WAY_JUNCTION));
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X3_T_JUNCTION =
+            new BlockChainLinkFence3x3("chain_link_fence_3x3_t_junction",
+                    BlockChainLinkFence3x3.Kind.T_JUNCTION);
+    public static final BlockChainLinkFence3x3 CHAIN_LINK_FENCE_3X3_FOUR_WAY_JUNCTION =
+            new BlockChainLinkFence3x3("chain_link_fence_3x3_four_way_junction",
+                    BlockChainLinkFence3x3.Kind.FOUR_WAY_JUNCTION);
+    public static final List<BlockChainLinkFence3x3> THREE_BY_THREE_CHAIN_LINK_FENCE_JUNCTIONS =
+            Collections.unmodifiableList(Arrays.asList(
+                    CHAIN_LINK_FENCE_3X3_T_JUNCTION, CHAIN_LINK_FENCE_3X3_FOUR_WAY_JUNCTION));
+    /** Decorative 1x2x2 armor cage ramp; appended after every existing block. */
+    public static final BlockArmorCageRamp ARMOR_CAGE_RAMP = new BlockArmorCageRamp();
+    /** Decorative 3x3x5 Black Mesa Approved Armor Cage; appended after the ramp. */
+    public static final BlockArmorCage ARMOR_CAGE = new BlockArmorCage();
+    /** Wall-mounted 3x5x2 semicircle Black Mesa Approved Armor Cage (Wall Mount); appended last. */
+    public static final BlockArmorCageWall ARMOR_CAGE_WALL = new BlockArmorCageWall();
     public static final BlockDoorKeypad KEYPAD = new BlockDoorKeypad();
     public static final BlockKeycardScanner KEYCARD_SCANNER = new BlockKeycardScanner();
     public static final BlockKeycardProgrammer KEYCARD_PROGRAMMER = new BlockKeycardProgrammer();
@@ -131,6 +303,8 @@ public class ModContent {
     public static final BlockSafe SAFE = new BlockSafe();
     public static final BlockBiometricSafe BIOMETRIC_SAFE = new BlockBiometricSafe();
     public static final BlockRedstoneGate REDSTONE_GATE = new BlockRedstoneGate();
+    /** Blue placeholder twin of the Redstone Gate; no logic yet. */
+    public static final BlockEnergyGate ENERGY_GATE = new BlockEnergyGate();
     public static final BlockSpeaker SPEAKER = new BlockSpeaker();
     /** Light-grey speaker cabinet; its tile entity applies the cognito-hazard effects in its chunk. */
     public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
@@ -337,6 +511,12 @@ public class ModContent {
     public static final ItemRedstoneRelayKey REDSTONE_RELAY_KEY = new ItemRedstoneRelayKey();
     /** Red diagnostic monocle that reveals wireless Redstone links while held. */
     public static final ItemRedstoneMonocle REDSTONE_MONOCLE = new ItemRedstoneMonocle();
+    /** Blue diagnostic monocle that reveals wireless Energy links while held. */
+    public static final ItemEnergyMonocle ENERGY_MONOCLE = new ItemEnergyMonocle();
+    /** Blue key that links Energy Gates to powered devices. */
+    public static final ItemEnergyRelayKey ENERGY_RELAY_KEY = new ItemEnergyRelayKey();
+    /** Creative debug key that copies assigned keys and biometric IDs from security devices. */
+    public static final ItemCreativeRelayKey CREATIVE_RELAY_KEY = new ItemCreativeRelayKey();
     /** Breaks owned security doors and safes after a server-validated confirmation. */
     public static final ItemBreakerRelayKey BREAKER_RELAY_KEY = new ItemBreakerRelayKey();
     /** Blue creative key that opens the Motion Sensor console and defines its 5x5x5 area. */
@@ -433,6 +613,14 @@ public class ModContent {
             new ItemSecurityShroudLeggings();
     public static final ItemSecurityShroudBoots SECURITY_SHROUD_BOOTS =
             new ItemSecurityShroudBoots();
+    /** Standalone helmet sharing the Security Shroud material without Shroud effects. */
+    public static final ItemWraithHelmet WRAITH_HELMET = new ItemWraithHelmet();
+    /** Standalone chestplate sharing the Security Shroud material without Shroud effects. */
+    public static final ItemWraithChestplate WRAITH_CHESTPLATE = new ItemWraithChestplate();
+    /** Standalone leggings sharing the Security Shroud material without Shroud effects. */
+    public static final ItemWraithLeggings WRAITH_LEGGINGS = new ItemWraithLeggings();
+    /** Standalone boots sharing the Security Shroud material without Shroud effects. */
+    public static final ItemWraithBoots WRAITH_BOOTS = new ItemWraithBoots();
     /** Consumable that grants two minutes of dampener immunity and clears active effects. */
     public static final ItemAmnesticPills AMNESTIC_PILLS = new ItemAmnesticPills();
 
@@ -448,6 +636,11 @@ public class ModContent {
         DOORS.addAll(LOCKED_DOORS);
         DOORS.addAll(SECURITY_DOORS);
         for (BlockDoorGeneric door : DOORS) {
+            if (DoorDecls.NEWEST.contains(door.decl) || DoorDecls.LATEST.contains(door.decl)
+                    || DoorDecls.AFTER_FENCES.contains(door.decl)) {
+                // Expanded below per declaration, in normal/locked/security order.
+                continue;
+            }
             if (!DoorDecls.LATE.contains(door.decl)) {
                 EARLY_DOORS.add(door);
             } else if (door.decl == DoorDecls.CIRCULAR_VAULT_DOOR
@@ -457,6 +650,25 @@ public class ModContent {
                 APPENDED_DOORS.add(door);
             } else {
                 LATE_DOORS.add(door);
+            }
+        }
+        // Newest doors register normal, locked and security together per declaration, so adding a
+        // later door appends after earlier newest doors without shifting their saved numeric IDs.
+        for (DoorDecl d : DoorDecls.NEWEST) {
+            for (BlockDoorGeneric door : DOORS) {
+                if (door.decl == d) NEWEST_DOORS.add(door);
+            }
+        }
+        // Latest doors register after both earlier newest doors and the barred fence blocks.
+        for (DoorDecl d : DoorDecls.LATEST) {
+            for (BlockDoorGeneric door : DOORS) {
+                if (door.decl == d) LATEST_DOORS.add(door);
+            }
+        }
+        // Fence gates added after the chain-link fence sets register at the end of the registry.
+        for (DoorDecl d : DoorDecls.AFTER_FENCES) {
+            for (BlockDoorGeneric door : DOORS) {
+                if (door.decl == d) AFTER_FENCE_DOORS.add(door);
             }
         }
     }
@@ -520,6 +732,37 @@ public class ModContent {
         e.getRegistry().register(VOID_EXIT_DOOR);
         // The Keycard Reverse Engineering Station follows every existing block.
         e.getRegistry().register(KEYCARD_REVERSE_ENGINEERING_STATION);
+        // Newest doors follow every existing block so previously saved numeric block IDs stay put.
+        for (BlockDoorGeneric b : NEWEST_DOORS) e.getRegistry().register(b);
+        // Barred fence blocks follow every existing block so saved numeric block IDs stay put.
+        for (BlockBarredFence b : BARRED_FENCE_BLOCKS) e.getRegistry().register(b);
+        // Latest doors follow the barred fences so every previously saved numeric block ID stays put.
+        for (BlockDoorGeneric b : LATEST_DOORS) e.getRegistry().register(b);
+        // Chain-link fence blocks follow every existing block so saved numeric block IDs stay put.
+        for (BlockChainLinkFence b : CHAIN_LINK_FENCE_BLOCKS) e.getRegistry().register(b);
+        // Wide chain-link fence blocks follow every existing block so saved numeric block IDs stay put.
+        for (BlockChainLinkFenceWide b : WIDE_CHAIN_LINK_FENCE_BLOCKS) e.getRegistry().register(b);
+        // 2x2 chain-link fence blocks follow every existing block so saved numeric block IDs stay put.
+        for (BlockChainLinkFence2x2 b : TWO_BY_TWO_CHAIN_LINK_FENCE_BLOCKS) e.getRegistry().register(b);
+        // 1 by 2 wide corner blocks follow every existing block so saved numeric block IDs stay put.
+        for (BlockChainLinkFenceWideCorner b : WIDE_CORNER_CHAIN_LINK_FENCE_BLOCKS) e.getRegistry().register(b);
+        // 3 by 3 chain-link fence blocks follow every existing block so saved numeric block IDs stay put.
+        for (BlockChainLinkFence3x3 b : THREE_BY_THREE_CHAIN_LINK_FENCE_BLOCKS) e.getRegistry().register(b);
+        // 3 by 1 fence gate doors follow every existing block so saved numeric block IDs stay put.
+        for (BlockDoorGeneric b : AFTER_FENCE_DOORS) e.getRegistry().register(b);
+        // 3 by 1 chain-link fence blocks follow every existing block so saved numeric block IDs stay put.
+        for (BlockChainLinkFence3x3 b : THREE_BY_ONE_CHAIN_LINK_FENCE_BLOCKS) e.getRegistry().register(b);
+        // Chain-link fence junction blocks follow every existing block so saved numeric block IDs stay put.
+        for (BlockChainLinkFenceWideCorner b : WIDE_CORNER_CHAIN_LINK_FENCE_JUNCTIONS) e.getRegistry().register(b);
+        for (BlockChainLinkFence b : CHAIN_LINK_FENCE_JUNCTIONS) e.getRegistry().register(b);
+        for (BlockChainLinkFence3x3 b : THREE_BY_THREE_CHAIN_LINK_FENCE_JUNCTIONS) e.getRegistry().register(b);
+        // Decorative armor cage ramp and armor cage follow every existing block so every saved
+        // numeric block ID keeps its position.
+        e.getRegistry().register(ARMOR_CAGE_RAMP);
+        e.getRegistry().register(ARMOR_CAGE);
+        e.getRegistry().register(ARMOR_CAGE_WALL);
+        // Newest block goes last so every previously saved numeric block ID stays put.
+        e.getRegistry().register(ENERGY_GATE);
     }
 
     @SubscribeEvent
@@ -680,6 +923,79 @@ public class ModContent {
                         .setCreativeTab(NTMDoors.TAB));
         // The Extraction Relay Key is newest, so it takes the next free numeric item ID.
         e.getRegistry().register(EXTRACTION_RELAY_KEY);
+        // The Wraith Helmet follows every existing item so saved numeric item IDs stay put.
+        e.getRegistry().register(WRAITH_HELMET);
+        // The Wraith Chestplate follows it so every previously saved numeric item ID stays put.
+        e.getRegistry().register(WRAITH_CHESTPLATE);
+        // The Wraith Leggings follow it so every previously saved numeric item ID stays put.
+        e.getRegistry().register(WRAITH_LEGGINGS);
+        // The Wraith Boots follow them so every previously saved numeric item ID stays put.
+        e.getRegistry().register(WRAITH_BOOTS);
+        // Newest door items follow every existing item so previously saved numeric item IDs stay put.
+        for (BlockDoorGeneric b : NEWEST_DOORS) {
+            e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
+        }
+        // Barred fence items follow every existing item so saved numeric item IDs stay put.
+        for (BlockBarredFence b : BARRED_FENCE_BLOCKS) {
+            e.getRegistry().register(new ItemBarredFence(b).setRegistryName(b.getRegistryName()));
+        }
+        // Latest door items follow the barred fences so every previously saved numeric item ID stays put.
+        for (BlockDoorGeneric b : LATEST_DOORS) {
+            e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
+        }
+        // Chain-link fence items follow every existing item so saved numeric item IDs stay put.
+        for (BlockChainLinkFence b : CHAIN_LINK_FENCE_BLOCKS) {
+            e.getRegistry().register(new ItemChainLinkFence(b).setRegistryName(b.getRegistryName()));
+        }
+        // Wide chain-link fence items follow every existing item so saved numeric item IDs stay put.
+        for (BlockChainLinkFenceWide b : WIDE_CHAIN_LINK_FENCE_BLOCKS) {
+            e.getRegistry().register(new ItemChainLinkFenceWide(b).setRegistryName(b.getRegistryName()));
+        }
+        // 2x2 chain-link fence items follow every existing item so saved numeric item IDs stay put.
+        for (BlockChainLinkFence2x2 b : TWO_BY_TWO_CHAIN_LINK_FENCE_BLOCKS) {
+            e.getRegistry().register(new ItemChainLinkFence2x2(b).setRegistryName(b.getRegistryName()));
+        }
+        // 1 by 2 wide corner items follow every existing item so saved numeric item IDs stay put.
+        for (BlockChainLinkFenceWideCorner b : WIDE_CORNER_CHAIN_LINK_FENCE_BLOCKS) {
+            e.getRegistry().register(new ItemChainLinkFenceWideCorner(b).setRegistryName(b.getRegistryName()));
+        }
+        // 3 by 3 chain-link fence items follow every existing item so saved numeric item IDs stay put.
+        for (BlockChainLinkFence3x3 b : THREE_BY_THREE_CHAIN_LINK_FENCE_BLOCKS) {
+            e.getRegistry().register(new ItemChainLinkFence3x3(b).setRegistryName(b.getRegistryName()));
+        }
+        // 3 by 1 fence gate items follow every existing item so saved numeric item IDs stay put.
+        for (BlockDoorGeneric b : AFTER_FENCE_DOORS) {
+            e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
+        }
+        // 3 by 1 chain-link fence items follow every existing item so saved numeric item IDs stay put.
+        for (BlockChainLinkFence3x3 b : THREE_BY_ONE_CHAIN_LINK_FENCE_BLOCKS) {
+            e.getRegistry().register(new ItemChainLinkFence3x3(b).setRegistryName(b.getRegistryName()));
+        }
+        // Chain-link fence junction items follow every existing item so saved numeric item IDs stay put.
+        for (BlockChainLinkFenceWideCorner b : WIDE_CORNER_CHAIN_LINK_FENCE_JUNCTIONS) {
+            e.getRegistry().register(new ItemChainLinkFenceWideCorner(b).setRegistryName(b.getRegistryName()));
+        }
+        for (BlockChainLinkFence b : CHAIN_LINK_FENCE_JUNCTIONS) {
+            e.getRegistry().register(new ItemChainLinkFence(b).setRegistryName(b.getRegistryName()));
+        }
+        for (BlockChainLinkFence3x3 b : THREE_BY_THREE_CHAIN_LINK_FENCE_JUNCTIONS) {
+            e.getRegistry().register(new ItemChainLinkFence3x3(b).setRegistryName(b.getRegistryName()));
+        }
+        // Decorative armor cage ramp and armor cage items follow every existing item so every
+        // saved numeric item ID keeps its position.
+        e.getRegistry().register(new ItemArmorCageRamp(ARMOR_CAGE_RAMP)
+                .setRegistryName(ARMOR_CAGE_RAMP.getRegistryName()));
+        e.getRegistry().register(new ItemArmorCage(ARMOR_CAGE)
+                .setRegistryName(ARMOR_CAGE.getRegistryName()));
+        e.getRegistry().register(new ItemArmorCage(ARMOR_CAGE_WALL)
+                .setRegistryName(ARMOR_CAGE_WALL.getRegistryName()));
+        // Newest debug/creative items go last so every previously saved numeric item ID stays put.
+        e.getRegistry().register(CREATIVE_RELAY_KEY);
+        e.getRegistry().register(ENERGY_MONOCLE);
+        e.getRegistry().register(new ItemBlockEnergyGate(ENERGY_GATE)
+                .setRegistryName(ENERGY_GATE.getRegistryName()));
+        // Newest item goes after every existing entry so all previously saved item IDs stay put.
+        e.getRegistry().register(ENERGY_RELAY_KEY);
     }
 
     /** Keeps existing worlds working after registry names moved. */

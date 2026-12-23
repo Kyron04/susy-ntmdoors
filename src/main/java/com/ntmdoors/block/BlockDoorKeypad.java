@@ -24,6 +24,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -112,7 +113,10 @@ public class BlockDoorKeypad extends Block {
         super.onBlockPlacedBy(world, pos, state, placer, stack);
         if (!world.isRemote) {
             TileEntity te = world.getTileEntity(pos);
-            if (te instanceof TileEntityDoorKeypad) ((TileEntityDoorKeypad) te).syncWithDoor();
+            if (te instanceof TileEntityDoorKeypad) {
+                ((TileEntityDoorKeypad) te).syncWithDoor(
+                        placer instanceof EntityPlayer ? (EntityPlayer) placer : null);
+            }
         }
     }
 
@@ -192,6 +196,11 @@ public class BlockDoorKeypad extends Block {
         // and opens the keypad screen.
         ItemStack held = player.getHeldItem(hand);
         if (held.getItem() instanceof ItemRedstoneRelayKey) {
+            if (keypad.hasOwner() && !keypad.isOwnedBy(player)) {
+                player.sendStatusMessage(new TextComponentTranslation(
+                        "ntmdoors.msg.keypad_owner_only"), true);
+                return true;
+            }
             keypad.getRedstoneBinding().toggle(player);
             return true;
         }

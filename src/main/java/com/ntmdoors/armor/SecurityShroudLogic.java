@@ -10,6 +10,7 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 
 import javax.annotation.Nullable;
@@ -68,50 +69,42 @@ public final class SecurityShroudLogic {
     /**
      * True when the entity has a configured item in every armor slot. When
      * {@code unity.RequireWorn} is false, a player may instead carry the four pieces anywhere in
-     * their inventory; non-player entities must always wear them.
+     * their inventory; non-player entities must always wear them. With energy enabled each piece
+     * must also have charge remaining.
      */
     public static boolean hasFullSet(@Nullable EntityLivingBase entity) {
         if (entity == null || !isEnabled() || !SecurityShroudConfig.unityEnabled()) return false;
-
-        // Only players have a general inventory. Other living entities must wear the set.
-        if (SecurityShroudConfig.unityRequiresWorn() || !(entity instanceof EntityPlayer)) {
-            return wearsHelmet(entity)
-                    && wearsChestplate(entity)
-                    && wearsLeggings(entity)
-                    && wearsBoots(entity);
-        }
-
-        EntityPlayer player = (EntityPlayer) entity;
-        return containsInInventory(player, SecurityShroudConfig.helmetItems(),
-                EntityEquipmentSlot.HEAD)
-                && containsInInventory(player, SecurityShroudConfig.chestplateItems(),
-                EntityEquipmentSlot.CHEST)
-                && containsInInventory(player, SecurityShroudConfig.leggingsItems(),
-                EntityEquipmentSlot.LEGS)
-                && containsInInventory(player, SecurityShroudConfig.bootsItems(),
-                EntityEquipmentSlot.FEET);
+        return findConfiguredStack(entity, EntityEquipmentSlot.HEAD, true) != null
+                && findConfiguredStack(entity, EntityEquipmentSlot.CHEST, true) != null
+                && findConfiguredStack(entity, EntityEquipmentSlot.LEGS, true) != null
+                && findConfiguredStack(entity, EntityEquipmentSlot.FEET, true) != null;
     }
 
     public static boolean hidesNameTag(@Nullable EntityLivingBase entity) {
         return isEnabled()
                 && SecurityShroudConfig.hideNameTags()
-                && wearsHelmet(entity);
+                && wearsHelmet(entity)
+                && ShroudArmorEnergy.hasEnergy(entity.getItemStackFromSlot(EntityEquipmentSlot.HEAD));
     }
 
     public static boolean bypassesWeaponsBindings(@Nullable EntityPlayer player) {
         return isEnabled()
                 && SecurityShroudConfig.bypassWeaponsBindings()
-                && wearsChestplate(player);
+                && wearsChestplate(player)
+                && ShroudArmorEnergy.hasEnergy(player.getItemStackFromSlot(EntityEquipmentSlot.CHEST));
     }
 
     public static boolean preventsLethalFallDamage(@Nullable EntityLivingBase entity) {
         return isEnabled()
                 && SecurityShroudConfig.preventLethalFallDamage()
-                && wearsBoots(entity);
+                && wearsBoots(entity)
+                && ShroudArmorEnergy.hasEnergy(entity.getItemStackFromSlot(EntityEquipmentSlot.FEET));
     }
 
     public static boolean grantsMovementSpeed(@Nullable EntityLivingBase entity) {
-        return isEnabled() && wearsLeggings(entity);
+        return isEnabled()
+                && wearsLeggings(entity)
+                && ShroudArmorEnergy.hasEnergy(entity.getItemStackFromSlot(EntityEquipmentSlot.LEGS));
     }
 
     public static boolean ignoresMotionSensors(@Nullable EntityLivingBase entity) {
@@ -126,17 +119,45 @@ public final class SecurityShroudLogic {
                 && hasFullSet(entity);
     }
 
-    private static boolean containsInInventory(EntityPlayer player, Set<String> items,
-                                               EntityEquipmentSlot slot) {
-        for (ItemStack stack : player.inventory.mainInventory) {
-            if (isArmorForSlot(stack, slot, items)) return true;
+    /**
+     * Finds the stack that supplies one Unity slot: worn pieces when RequireWorn is true (or for
+     * non-players), otherwise a player's carried pieces. With energy enabled only a piece with
+     * charge remaining satisfies the slot.
+     */
+    @Nullable
+    static ItemStack findConfiguredStack(@Nullable EntityLivingBase entity,
+                                         EntityEquipmentSlot slot, boolean requirePowered) {
+        if (entity == null) return null;
+        if (SecurityShroudConfig.unityRequiresWorn() || !(entity instanceof EntityPlayer)) {
+            ItemStack worn = entity.getItemStackFromSlot(slot);
+            return configuredForSlot(worn, slot) && (!requirePowered || ShroudArmorEnergy.hasEnergy(worn))
+                    ? worn : null;
         }
-        for (ItemStack stack : player.inventory.armorInventory) {
-            if (isArmorForSlot(stack, slot, items)) return true;
+        EntityPlayer player = (EntityPlayer) entity;
+        ItemStack stack = findInStacks(player.inventory.mainInventory, slot, requirePowered);
+        if (stack != null) return stack;
+        stack = findInStacks(player.inventory.armorInventory, slot, requirePowered);
+        if (stack != null) return stack;
+        return findInStacks(player.inventory.offHandInventory, slot, requirePowered);
+    }
+
+    @Nullable
+    private static ItemStack findInStacks(NonNullList<ItemStack> stacks, EntityEquipmentSlot slot,
+                                          boolean requirePowered) {
+        for (ItemStack stack : stacks) {
+            if (configuredForSlot(stack, slot)
+                    && (!requirePowered || ShroudArmorEnergy.hasEnergy(stack))) {
+                return stack;
+            }
         }
-        for (ItemStack stack : player.inventory.offHandInventory) {
-            if (isArmorForSlot(stack, slot, items)) return true;
-        }
+        return null;
+    }
+
+    private static boolean configuredForSlot(@Nullable ItemStack stack, EntityEquipmentSlot slot) {
+        if (slot == EntityEquipmentSlot.HEAD) return isConfiguredHelmet(stack);
+        if (slot == EntityEquipmentSlot.CHEST) return isConfiguredChestplate(stack);
+        if (slot == EntityEquipmentSlot.LEGS) return isConfiguredLeggings(stack);
+        if (slot == EntityEquipmentSlot.FEET) return isConfiguredBoots(stack);
         return false;
     }
 

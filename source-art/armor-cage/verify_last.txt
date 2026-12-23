@@ -1,0 +1,22 @@
+﻿PASS armor: registry appended ramp, cage then wall mount block=740,741,742 item=4647,4648,4649
+PASS armor: creative tab cage then wall mount after horizontal grill at 184,185, ramp last at 376
+PASS armor: lang names and cage tooltip present and exact
+PASS armor: placed 4 rotated cage+ramp pairs in one click each (item consumed)
+PASS armor: all 4x45 cage cells and 4x4 ramp cells have correct CORE/DUMMY states, facing, TEs and core links
+PASS armor: dummy core link saves to NBT, syncs via update tag/packet, and round-trips
+PASS armor: ray trace/mouse-over over every cage and ramp cell never dereferences a null bounding box
+PASS armor: cage collision follows round bands to 5.0 high at 4 facings (1.25/1.28 base, 1.10 chamber, 1.30 top); corners open
+PASS armor: cage starts locked and owned by its placer; plain right-clicks neither open nor toggle it; creative cards override the lock
+PASS armor: keypad: screwdriver binds closed cage; code toggles all 45 cells, preserves TEs, refuses close while occupied, updates collision; scanner waits for pad reset
+PASS armor: scanner: screwdriver binds, card scan opens and stays open past 10 s, scanning again closes; keypad cannot bind scanner-bound cage
+PASS armor: redstone: Monocle toggle and gate link are owner-only; powered gate opens, unpowered closes; disabling closes and unlinks
+PASS armor: single interior lamp emits light 9 (softly lights the cage); open cage stand mounts/swaps/removes armor like an armor stand and syncs NBT
+PASS armor: ramp collision is a walkable staircase 0.07->1.141 on all 4 facings; upper cells open; footprint exact
+PASS armor: wall mount: places in open air without a backing wall, fits 30 cells in a 3x5x2 footprint, clips collision flat at the back, lights level 9, toggles via creative card and breaks cleanly
+PASS armor: occupied-footprint placement rejected without consuming the item
+PASS armor: neighbor updates keep all 4 cage+ramp pairs intact
+PASS armor: breaker relay key breaks the whole cage for its owner, refuses other players, drops one cage item plus mounted armor and leaves the ramp
+PASS armor: breaking any cell dismantles the whole structure (dummy or core) and drops exactly one item
+verify: done
+== result ==
+ALL CHECKS PASSED

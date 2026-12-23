@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.tile;
 
+import com.ntmdoors.block.BlockArmorCage;
 import com.ntmdoors.util.BlockPositions;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -19,10 +20,10 @@ import java.util.UUID;
 
 /**
  * A wireless link owned by a device or a Redstone Gate. Device hosts broadcast events to one or
- * more gates; a gate host mirrors its output to linked gates, doors, grills, speakers and compact
- * dampeners. The link is stored on the device and the target where applicable, so either side can
- * be broken without leaving a live link behind. A host can drive several receivers and a gate can
- * receive from several hosts.
+ * more gates; a gate host mirrors its output to linked gates, doors, armor cages, grills,
+ * speakers and compact dampeners. The link is stored on the device and the target where
+ * applicable, so either side can be broken without leaving a live link behind. A host can drive
+ * several receivers and a gate can receive from several hosts.
  */
 public final class RedstoneBinding {
 
@@ -36,6 +37,8 @@ public final class RedstoneBinding {
     private final List<BlockPos> gates = new ArrayList<>();
     /** Doors linked from a gate host. Device hosts never fill this list. */
     private final List<BlockPos> doors = new ArrayList<>();
+    /** Armor cages linked from a gate host. */
+    private final List<BlockPos> cages = new ArrayList<>();
     /** Emancipation Grills linked from a gate or sensor host. */
     private final List<BlockPos> grills = new ArrayList<>();
     /** Speakers linked from a gate or sensor host. */
@@ -81,8 +84,8 @@ public final class RedstoneBinding {
     }
 
     public boolean hasLinks() {
-        return !gates.isEmpty() || !doors.isEmpty() || !grills.isEmpty() || !speakers.isEmpty()
-                || !dampeners.isEmpty();
+        return !gates.isEmpty() || !doors.isEmpty() || !cages.isEmpty() || !grills.isEmpty()
+                || !speakers.isEmpty() || !dampeners.isEmpty();
     }
 
     /** Read-only view of the gates this host drives, used by the Redstone Monocle client overlay. */
@@ -93,6 +96,11 @@ public final class RedstoneBinding {
     /** Read-only view of the doors this gate host drives, used by the Redstone Monocle overlay. */
     public List<BlockPos> getDoors() {
         return Collections.unmodifiableList(doors);
+    }
+
+    /** Read-only view of the armor cages this gate host drives. */
+    public List<BlockPos> getCages() {
+        return Collections.unmodifiableList(cages);
     }
 
     /** Read-only view of the grills this host drives. */
@@ -253,6 +261,52 @@ public final class RedstoneBinding {
         callbacks.onRedstoneBindingChanged();
         callbacks.syncRedstoneState();
         callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_door_linked");
+        completeLinkSession();
+        return true;
+    }
+
+    /** Links or unlinks one armor cage for an active Redstone Gate session. */
+    public boolean linkCage(EntityPlayer player, TileEntityArmorCage cage) {
+        World world = host.getWorld();
+        if (world == null || world.isRemote || player == null || cage == null) return false;
+        if (!isGateHost()) {
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_cage_gate_only");
+            return false;
+        }
+        if (!isBindingFor(player)) {
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_binding_required");
+            return false;
+        }
+        if (cage.getWorld() != world || !cage.isCageCore()) return false;
+        if (cage.getOwnerId() == null) {
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.armor_cage_redstone_no_owner");
+            return false;
+        }
+        if (!cage.isOwnedBy(player)) {
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_cage_owner_only");
+            return false;
+        }
+        if (!cage.acceptsRedstone()) {
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_cage_disabled");
+            return false;
+        }
+
+        BlockPos cagePos = cage.getPos().toImmutable();
+        if (cages.remove(cagePos)) {
+            cage.setLinkedPower(host.getPos(), false);
+            cage.onGateUnlinked(host.getPos());
+            callbacks.onRedstoneBindingChanged();
+            callbacks.syncRedstoneState();
+            callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_cage_unlinked");
+            return true;
+        }
+
+        if (!cages.contains(cagePos)) cages.add(cagePos);
+        cage.onGateLinked(host.getPos());
+        cage.setLinkedPower(host.getPos(), currentOutput());
+        callbacks.onRedstoneBindingChanged();
+        callbacks.syncRedstoneState();
+        callbacks.sendRedstoneMessage(player, "ntmdoors.msg.redstone_cage_linked");
         completeLinkSession();
         return true;
     }
@@ -470,6 +524,27 @@ public final class RedstoneBinding {
             }
         }
 
+        Iterator<BlockPos> cageIterator = cages.iterator();
+        while (cageIterator.hasNext()) {
+            BlockPos cagePos = cageIterator.next();
+            if (!world.isBlockLoaded(cagePos)) continue;
+            TileEntity te = world.getTileEntity(cagePos);
+            if (te instanceof TileEntityArmorCage && ((TileEntityArmorCage) te).isCageCore()) {
+                TileEntityArmorCage cage = (TileEntityArmorCage) te;
+                if (cage.acceptsRedstone()) {
+                    cage.setLinkedPower(source, powered);
+                } else {
+                    cage.setLinkedPower(source, false);
+                    cage.onGateUnlinked(source);
+                    cageIterator.remove();
+                    changed = true;
+                }
+            } else if (!(world.getBlockState(cagePos).getBlock() instanceof BlockArmorCage)) {
+                cageIterator.remove();
+                changed = true;
+            }
+        }
+
         Iterator<BlockPos> grillIterator = grills.iterator();
         while (grillIterator.hasNext()) {
             BlockPos grillPos = grillIterator.next();
@@ -634,12 +709,13 @@ public final class RedstoneBinding {
         if (changed) callbacks.syncRedstoneState();
     }
 
-    /** Server side: removes every reciprocal gate, door, grill, speaker and dampener link. */
+    /** Server side: removes every reciprocal gate, door, armor cage, grill, speaker and dampener link. */
     public void clearGates() {
         World world = host.getWorld();
         if (world == null || world.isRemote) {
             gates.clear();
             doors.clear();
+            cages.clear();
             grills.clear();
             speakers.clear();
             dampeners.clear();
@@ -663,6 +739,15 @@ public final class RedstoneBinding {
                 TileEntityDoorGeneric door = (TileEntityDoorGeneric) te;
                 door.setLinkedPower(source, false);
                 door.onGateUnlinked(source);
+            }
+        }
+        for (BlockPos cagePos : new ArrayList<>(cages)) {
+            if (!world.isBlockLoaded(cagePos)) continue;
+            TileEntity te = world.getTileEntity(cagePos);
+            if (te instanceof TileEntityArmorCage && ((TileEntityArmorCage) te).isCageCore()) {
+                TileEntityArmorCage cage = (TileEntityArmorCage) te;
+                cage.setLinkedPower(source, false);
+                cage.onGateUnlinked(source);
             }
         }
         for (BlockPos grillPos : new ArrayList<>(grills)) {
@@ -691,6 +776,7 @@ public final class RedstoneBinding {
         }
         gates.clear();
         doors.clear();
+        cages.clear();
         grills.clear();
         speakers.clear();
         dampeners.clear();
@@ -708,6 +794,11 @@ public final class RedstoneBinding {
     /** Called by a broken door: drop its link from this gate binding. */
     public void onDoorRemoved(BlockPos doorPos) {
         if (doorPos != null && doors.remove(doorPos)) callbacks.syncRedstoneState();
+    }
+
+    /** Called by a broken or disabled armor cage: drop its link from this gate binding. */
+    public void onCageRemoved(BlockPos cagePos) {
+        if (cagePos != null && cages.remove(cagePos)) callbacks.syncRedstoneState();
     }
 
     /** Called by a broken grill: drop its link from this binding. */
@@ -787,6 +878,7 @@ public final class RedstoneBinding {
     public void writeToNBT(NBTTagCompound tag) {
         tag.setString("redstoneGates", BlockPositions.encodeList(gates));
         tag.setString("redstoneDoors", BlockPositions.encodeList(doors));
+        tag.setString("redstoneCages", BlockPositions.encodeList(cages));
         tag.setString("redstoneGrills", BlockPositions.encodeList(grills));
         tag.setString("redstoneSpeakers", BlockPositions.encodeList(speakers));
         tag.setString("redstoneDampeners", BlockPositions.encodeList(dampeners));
@@ -795,6 +887,7 @@ public final class RedstoneBinding {
     public void writeSyncTag(NBTTagCompound tag) {
         tag.setString("redstoneGates", BlockPositions.encodeList(gates));
         tag.setString("redstoneDoors", BlockPositions.encodeList(doors));
+        tag.setString("redstoneCages", BlockPositions.encodeList(cages));
         tag.setString("redstoneGrills", BlockPositions.encodeList(grills));
         tag.setString("redstoneSpeakers", BlockPositions.encodeList(speakers));
         tag.setString("redstoneDampeners", BlockPositions.encodeList(dampeners));
@@ -803,6 +896,7 @@ public final class RedstoneBinding {
     public void readFromNBT(NBTTagCompound tag) {
         gates.clear();
         doors.clear();
+        cages.clear();
         grills.clear();
         speakers.clear();
         dampeners.clear();
@@ -814,6 +908,9 @@ public final class RedstoneBinding {
         }
         if (tag.hasKey("redstoneDoors")) {
             doors.addAll(BlockPositions.decodeList(tag.getString("redstoneDoors")));
+        }
+        if (tag.hasKey("redstoneCages")) {
+            cages.addAll(BlockPositions.decodeList(tag.getString("redstoneCages")));
         }
         if (tag.hasKey("redstoneGrills")) {
             grills.addAll(BlockPositions.decodeList(tag.getString("redstoneGrills")));

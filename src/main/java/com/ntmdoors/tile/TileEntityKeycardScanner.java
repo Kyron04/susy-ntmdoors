@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.tile;
 
+import com.ntmdoors.block.BlockArmorCage;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.client.ScannerLoopSound;
 import com.ntmdoors.door.DoorDecl;
@@ -8,6 +9,7 @@ import com.ntmdoors.door.DoorState;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.item.ItemRfidCard;
 import com.ntmdoors.monitor.SecurityEvents;
+import com.ntmdoors.util.BiometricIds;
 import com.ntmdoors.util.Biometrics;
 import com.ntmdoors.util.BlockPositions;
 import com.ntmdoors.util.Codes;
@@ -37,12 +39,13 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Keycard reader tile entity. It owns the list of doors bound to it and the screen state.
+ * Keycard reader tile entity. It owns the list of doors and armor cages bound to it and the
+ * screen state.
  *
  * <p>Binding is a short session: a screwdriver sneak-click opens it, sneak-clicking closed doors
- * selects them, and a screwdriver click on the scanner commits the selection. The binding is also
- * recorded on each door, so destroying the scanner leaves the doors bound; a replacement scanner
- * placed in the same spot adopts them again on its first tick.</p>
+ * or armor cages selects them, and a screwdriver click on the scanner commits the selection. The
+ * binding is also recorded on each target, so destroying the scanner leaves them bound; a
+ * replacement scanner placed in the same spot adopts them again on its first tick.</p>
  */
 public class TileEntityKeycardScanner extends TileEntitySynced
         implements ITickable, RedstoneBindingHost, AssignedKeyDevice {
@@ -105,6 +108,10 @@ public class TileEntityKeycardScanner extends TileEntitySynced
     private final List<BlockPos> boundDoors = new ArrayList<>();
     /** Doors selected in the current session but not committed yet. */
     private final List<BlockPos> pendingDoors = new ArrayList<>();
+    /** Armor cages controlled by this scanner. Server-only. */
+    private final List<BlockPos> boundCages = new ArrayList<>();
+    /** Armor cages selected in the current session but not committed yet. */
+    private final List<BlockPos> pendingCages = new ArrayList<>();
 
     private State state = State.IDLE;
     private int ticks;
@@ -163,6 +170,13 @@ public class TileEntityKeycardScanner extends TileEntitySynced
     @Nullable
     private UUID bindingPlayer;
     private int bindingTicks;
+
+    /** Player who owns this scanner; null on legacy scanners placed before ownership existed. */
+    @Nullable
+    private UUID ownerId;
+    private String ownerName = "";
+    /** Server only: set on placement so the first restore passes ownership to the setup's owner. */
+    private boolean pendingOwnerTransfer;
     /** Server only. The player whose card started the current scan. */
     @Nullable
     private UUID scanningPlayer;
@@ -196,7 +210,42 @@ public class TileEntityKeycardScanner extends TileEntitySynced
         return player != null && bindingPlayer != null && bindingPlayer.equals(player.getUniqueID());
     }
 
-    /** True once at least one door is committed; the Operator Keycard screen only applies then. */
+    // ------------------------------------------------------------ ownership
+
+    /** True when this scanner has a recorded owner. Legacy scanners stay ownerless. */
+    public boolean hasOwner() {
+        return ownerId != null;
+    }
+
+    @Nullable
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public boolean isOwnedBy(@Nullable EntityPlayer player) {
+        return player != null && ownerId != null && ownerId.equals(player.getUniqueID());
+    }
+
+    /** Server side: records the placing player as owner when the scanner has none yet. */
+    public void setOwner(@Nullable EntityPlayer player) {
+        if (world == null || world.isRemote || player == null || ownerId != null) return;
+        ownerId = player.getUniqueID();
+        ownerName = player.getName();
+        pendingOwnerTransfer = true;
+        markDirty();
+    }
+
+    private void transferOwner(@Nullable UUID id, String name) {
+        ownerId = id;
+        ownerName = id == null ? "" : (name == null ? "" : name);
+        markDirty();
+    }
+
+    /** True once at least one door or armor cage is committed; the Operator Keycard screen only applies then. */
     public boolean hasBoundDoors() {
         return boundDoorCount > 0;
     }
@@ -217,10 +266,14 @@ public class TileEntityKeycardScanner extends TileEntitySynced
         securityCode = code;
         codeSet = true;
         codeCleared = false;
-        // The door keeps a copy so breaking the scanner cannot reset the code.
+        // The door or armor cage keeps a copy so breaking the scanner cannot reset the code.
         for (BlockPos doorPos : boundDoors) {
             TileEntity te = world.getTileEntity(doorPos);
             if (te instanceof TileEntityDoorGeneric) ((TileEntityDoorGeneric) te).setScannerCode(code);
+        }
+        for (BlockPos cagePos : boundCages) {
+            TileEntity te = world.getTileEntity(cagePos);
+            if (te instanceof TileEntityArmorCage) ((TileEntityArmorCage) te).setScannerCode(code);
         }
         sync();
         return true;
@@ -235,11 +288,17 @@ public class TileEntityKeycardScanner extends TileEntitySynced
         if (world == null) return false;
         boolean adopted = false;
         if (!hasSecurityCode() && codeCleared) {
-            // A reset must not be undone by an unloaded door still carrying the old digits.
+            // A reset must not be undone by an unloaded target still carrying the old digits.
             for (BlockPos doorPos : boundDoors) {
                 TileEntity te = world.getTileEntity(doorPos);
                 if (te instanceof TileEntityDoorGeneric) {
                     ((TileEntityDoorGeneric) te).clearScannerCode();
+                }
+            }
+            for (BlockPos cagePos : boundCages) {
+                TileEntity te = world.getTileEntity(cagePos);
+                if (te instanceof TileEntityArmorCage) {
+                    ((TileEntityArmorCage) te).clearScannerCode();
                 }
             }
         } else if (!hasSecurityCode()) {
@@ -253,12 +312,30 @@ public class TileEntityKeycardScanner extends TileEntitySynced
                 adopted = true;
                 break;
             }
+            if (!adopted) {
+                for (BlockPos cagePos : boundCages) {
+                    TileEntity te = world.getTileEntity(cagePos);
+                    if (!(te instanceof TileEntityArmorCage)) continue;
+                    String code = ((TileEntityArmorCage) te).getScannerCode();
+                    if (code == null || code.isEmpty()) continue;
+                    securityCode = code;
+                    codeSet = true;
+                    adopted = true;
+                    break;
+                }
+            }
         }
         if (hasSecurityCode()) {
             for (BlockPos doorPos : boundDoors) {
                 TileEntity te = world.getTileEntity(doorPos);
                 if (te instanceof TileEntityDoorGeneric) {
                     ((TileEntityDoorGeneric) te).setScannerCode(securityCode);
+                }
+            }
+            for (BlockPos cagePos : boundCages) {
+                TileEntity te = world.getTileEntity(cagePos);
+                if (te instanceof TileEntityArmorCage) {
+                    ((TileEntityArmorCage) te).setScannerCode(securityCode);
                 }
             }
         }
@@ -285,6 +362,12 @@ public class TileEntityKeycardScanner extends TileEntitySynced
             TileEntity te = world.getTileEntity(doorPos);
             if (te instanceof TileEntityDoorGeneric) {
                 ((TileEntityDoorGeneric) te).clearScannerCode();
+            }
+        }
+        for (BlockPos cagePos : boundCages) {
+            TileEntity te = world.getTileEntity(cagePos);
+            if (te instanceof TileEntityArmorCage) {
+                ((TileEntityArmorCage) te).clearScannerCode();
             }
         }
         sync();
@@ -337,6 +420,13 @@ public class TileEntityKeycardScanner extends TileEntitySynced
     /** The identities currently allowed to open this scanner's doors. */
     public List<BiometricId> getAssignedIds() {
         return Collections.unmodifiableList(assignedIds);
+    }
+
+    @Override
+    public List<BiometricIds.Entry> getAssignedBiometricIds() {
+        List<BiometricIds.Entry> ids = new ArrayList<>(assignedIds.size());
+        for (BiometricId id : assignedIds) ids.add(new BiometricIds.Entry(id.uuid, id.name));
+        return Collections.unmodifiableList(ids);
     }
 
     public boolean hasAssignedId(String uuid) {
@@ -490,12 +580,16 @@ public class TileEntityKeycardScanner extends TileEntitySynced
         failedAttempts = 0;
     }
 
-    /** Server side: closes the doors without touching their state through the lockdown gate. */
+    /** Server side: closes the doors and armor cages without touching their state through lockdown. */
     private void closeBoundDoors() {
         if (world == null) return;
         for (BlockPos doorPos : boundDoors) {
             TileEntity te = world.getTileEntity(doorPos);
             if (te instanceof TileEntityDoorGeneric) ((TileEntityDoorGeneric) te).request(false);
+        }
+        for (BlockPos cagePos : boundCages) {
+            TileEntity te = world.getTileEntity(cagePos);
+            if (te instanceof TileEntityArmorCage) ((TileEntityArmorCage) te).requestClose();
         }
     }
 
@@ -515,6 +609,10 @@ public class TileEntityKeycardScanner extends TileEntitySynced
             door.request(true, true);
             door.closeAfter(0);
         }
+        for (BlockPos cagePos : boundCages) {
+            TileEntity te = world.getTileEntity(cagePos);
+            if (te instanceof TileEntityArmorCage) ((TileEntityArmorCage) te).requestOpen(true);
+        }
     }
 
     /** Server side: manual close. Closing never needs an override. */
@@ -529,6 +627,14 @@ public class TileEntityKeycardScanner extends TileEntitySynced
     public void unbindDoor(BlockPos doorPos) {
         if (world == null || world.isRemote || doorPos == null) return;
         if (!boundDoors.remove(doorPos) && !pendingDoors.remove(doorPos)) return;
+        refreshCount();
+        sync();
+    }
+
+    /** Server side: forgets an armor cage that was destroyed or rebound. */
+    public void unbindCage(BlockPos cagePos) {
+        if (world == null || world.isRemote || cagePos == null) return;
+        if (!boundCages.remove(cagePos) && !pendingCages.remove(cagePos)) return;
         refreshCount();
         sync();
     }
@@ -734,6 +840,10 @@ public class TileEntityKeycardScanner extends TileEntitySynced
 
     /** Server side: opens or closes the binding session for this player. */
     public void toggleBinding(EntityPlayer player) {
+        if (hasOwner() && !isOwnedBy(player)) {
+            msg(player, "ntmdoors.msg.scanner_owner_only");
+            return;
+        }
         if (isBindingFor(player)) {
             stopBinding(player);
             return;
@@ -743,6 +853,7 @@ public class TileEntityKeycardScanner extends TileEntitySynced
             return;
         }
         pendingDoors.clear();
+        pendingCages.clear();
         bindingPlayer = player.getUniqueID();
         bindingTicks = BINDING_TICKS;
         state = State.BINDING;
@@ -755,6 +866,7 @@ public class TileEntityKeycardScanner extends TileEntitySynced
     /** Ends the session, dropping anything that was selected but not committed. */
     public void stopBinding(@Nullable EntityPlayer player) {
         pendingDoors.clear();
+        pendingCages.clear();
         bindingPlayer = null;
         bindingTicks = 0;
         state = State.IDLE;
@@ -780,10 +892,15 @@ public class TileEntityKeycardScanner extends TileEntitySynced
             msg(player, "ntmdoors.msg.scanner_keypad");
             return;
         }
+        if (door.getOwnerId() != null && !door.isOwnedBy(player)) {
+            msg(player, "ntmdoors.msg.bind_not_owner");
+            return;
+        }
         if (pendingDoors.contains(door.getPos()) || boundDoors.contains(door.getPos())) {
             return;
         }
-        if (boundDoors.size() + pendingDoors.size() >= MAX_DOORS) {
+        if (boundDoors.size() + pendingDoors.size() + boundCages.size() + pendingCages.size()
+                >= MAX_DOORS) {
             msg(player, "ntmdoors.msg.scanner_full");
             return;
         }
@@ -794,19 +911,79 @@ public class TileEntityKeycardScanner extends TileEntitySynced
         sync();
     }
 
+    /** Server side: adds a closed armor cage to the pending selection. */
+    public void selectCage(TileEntityArmorCage cage, EntityPlayer player) {
+        if (!isBindingFor(player) || cage == null) return;
+
+        if (cage.isOpen()) {
+            msg(player, "ntmdoors.msg.bind_cage_open");
+            return;
+        }
+        if (pos.distanceSq(cage.getPos()) > MAX_BIND_DISTANCE * MAX_BIND_DISTANCE) {
+            msg(player, "ntmdoors.msg.bind_far");
+            return;
+        }
+        if (cage.isKeypadBound()) {
+            msg(player, "ntmdoors.msg.scanner_cage_keypad");
+            return;
+        }
+        if (cage.getOwnerId() != null && !cage.isOwnedBy(player)) {
+            msg(player, "ntmdoors.msg.bind_not_owner");
+            return;
+        }
+        if (pendingCages.contains(cage.getPos()) || boundCages.contains(cage.getPos())) {
+            return;
+        }
+        if (boundDoors.size() + pendingDoors.size() + boundCages.size() + pendingCages.size()
+                >= MAX_DOORS) {
+            msg(player, "ntmdoors.msg.scanner_full");
+            return;
+        }
+
+        pendingCages.add(cage.getPos().toImmutable());
+        refreshCount();
+        msg(player, "ntmdoors.msg.scanner_bound");
+        sync();
+    }
+
     /** Server side: commits the pending selection. Called by a screwdriver click. */
     public boolean confirm(EntityPlayer player) {
         if (!isBindingFor(player)) return false;
+        if (hasOwner() && !isOwnedBy(player)) {
+            msg(player, "ntmdoors.msg.scanner_owner_only");
+            stopBinding(null);
+            return false;
+        }
 
+        boolean denied = false;
         for (BlockPos doorPos : pendingDoors) {
             if (boundDoors.contains(doorPos)) continue;
             TileEntity te = world.getTileEntity(doorPos);
             if (!(te instanceof TileEntityDoorGeneric)) continue;
             TileEntityDoorGeneric door = (TileEntityDoorGeneric) te;
+            if (door.getOwnerId() != null && !door.isOwnedBy(player)) {
+                denied = true;
+                continue;
+            }
             door.bindToScanner(pos);
             boundDoors.add(doorPos);
         }
+        for (BlockPos cagePos : pendingCages) {
+            if (boundCages.contains(cagePos)) continue;
+            TileEntity te = world.getTileEntity(cagePos);
+            if (!(te instanceof TileEntityArmorCage)) continue;
+            TileEntityArmorCage cage = (TileEntityArmorCage) te;
+            if (!cage.isCageCore() || cage.isKeypadBound()) continue;
+            if (cage.getOwnerId() != null && !cage.isOwnedBy(player)) {
+                denied = true;
+                continue;
+            }
+            cage.bindToScanner(pos);
+            boundCages.add(cagePos);
+        }
+        if (denied) msg(player, "ntmdoors.msg.bind_not_owner");
         pendingDoors.clear();
+        pendingCages.clear();
 
         syncSecurityCode();
         bindingPlayer = null;
@@ -937,6 +1114,18 @@ public class TileEntityKeycardScanner extends TileEntitySynced
                 boundDoors.remove(i);
             }
         }
+        // Armor cages toggle on each granted scan and never auto-close; a second scan closes
+        // an open cage through the same occupancy check as every other close path.
+        for (int i = boundCages.size() - 1; i >= 0; i--) {
+            BlockPos cagePos = boundCages.get(i);
+            TileEntity te = world.getTileEntity(cagePos);
+            if (te instanceof TileEntityArmorCage && ((TileEntityArmorCage) te).isCageCore()) {
+                TileEntityArmorCage cage = (TileEntityArmorCage) te;
+                cage.toggle(override);
+            } else {
+                boundCages.remove(i);
+            }
+        }
         refreshCount();
     }
 
@@ -949,8 +1138,9 @@ public class TileEntityKeycardScanner extends TileEntitySynced
      */
     private void restoreBindings() {
         if (world == null) return;
-        int before = boundDoors.size();
+        int before = boundDoors.size() + boundCages.size();
         pruneStaleDoors();
+        pruneStaleCages();
 
         for (TileEntity te : world.loadedTileEntityList) {
             if (!(te instanceof TileEntityDoorGeneric)) continue;
@@ -960,21 +1150,137 @@ public class TileEntityKeycardScanner extends TileEntitySynced
                 boundDoors.add(door.getPos().toImmutable());
             }
         }
+        for (TileEntity te : world.loadedTileEntityList) {
+            if (!(te instanceof TileEntityArmorCage)) continue;
+            TileEntityArmorCage cage = (TileEntityArmorCage) te;
+            if (!cage.isCageCore()) continue;
+            if (te.getPos().distanceSq(pos) > MAX_BIND_DISTANCE * MAX_BIND_DISTANCE) continue;
+            if (cage.isBoundToScanner(pos) && !boundCages.contains(cage.getPos())) {
+                boundCages.add(cage.getPos().toImmutable());
+            }
+        }
 
-        // Mounted against a door that already belongs to another scanner: join it.
+        // Mounted against a door or armor cage that already belongs to another scanner: join it.
+        // Ownership of the new scanner transfers to the original setup's owner so the placer
+        // cannot take over someone else's protection by placing a scanner next to it. Legacy
+        // ownerless scanners stay ownerless.
+        boolean adoptedAdjacent = false;
         for (TileEntityDoorGeneric door : adjacentDoors()) {
             if (!door.isBoundToScanner() || boundDoors.contains(door.getPos())) continue;
             door.bindToScanner(pos);
             boundDoors.add(door.getPos().toImmutable());
+            if (!adoptedAdjacent && hasOwner() && adoptOwnerFrom(door, null)) {
+                adoptedAdjacent = true;
+            }
+        }
+        for (TileEntityArmorCage cage : adjacentCages()) {
+            if (!cage.isBoundToScanner() || boundCages.contains(cage.getPos())) continue;
+            cage.bindToScanner(pos);
+            boundCages.add(cage.getPos().toImmutable());
+            if (!adoptedAdjacent && hasOwner() && adoptOwnerFrom(null, cage)) {
+                adoptedAdjacent = true;
+            }
+        }
+
+        // A replacement scanner placed where the old one stood is already remembered by the
+        // door/cage, so it joins in the loop above rather than through adoption. Give it the
+        // established setup's owner too when it was just placed.
+        if (pendingOwnerTransfer) {
+            pendingOwnerTransfer = false;
+            boolean transferred = false;
+            if (hasOwner()) {
+                for (BlockPos doorPos : boundDoors) {
+                    if (!world.isBlockLoaded(doorPos)) continue;
+                    TileEntity te = world.getTileEntity(doorPos);
+                    if (te instanceof TileEntityDoorGeneric
+                            && adoptOwnerFrom((TileEntityDoorGeneric) te, null)) {
+                        transferred = true;
+                        break;
+                    }
+                }
+                if (!transferred) {
+                    for (BlockPos cagePos : boundCages) {
+                        if (!world.isBlockLoaded(cagePos)) continue;
+                        TileEntity te = world.getTileEntity(cagePos);
+                        if (te instanceof TileEntityArmorCage
+                                && adoptOwnerFrom(null, (TileEntityArmorCage) te)) {
+                            break;
+                        }
+                    }
+                }
+            }
         }
 
         boolean adopted = syncSecurityCode();
         refreshCount();
-        if (boundDoors.size() != before || adopted) {
+        if (boundDoors.size() + boundCages.size() != before || adopted) {
             state = State.SYNCED;
             ticks = RESULT_TICKS;
             sync();
         }
+    }
+
+    /**
+     * Original owner of an established scanner setup on this door: the door's own owner for a
+     * security door, otherwise the owner of another scanner already bound to the door.
+     */
+    @Nullable
+    private UUID originalOwnerOf(TileEntityDoorGeneric door) {
+        if (door.getOwnerId() != null) return door.getOwnerId();
+        return otherScannerOwner(door.getBoundScanners());
+    }
+
+    private String originalOwnerNameOf(TileEntityDoorGeneric door) {
+        if (door.getOwnerId() != null) return door.getOwnerName();
+        return otherScannerOwnerName(door.getBoundScanners());
+    }
+
+    @Nullable
+    private UUID originalOwnerOf(TileEntityArmorCage cage) {
+        if (cage.getOwnerId() != null) return cage.getOwnerId();
+        return otherScannerOwner(cage.getBoundScanners());
+    }
+
+    private String originalOwnerNameOf(TileEntityArmorCage cage) {
+        if (cage.getOwnerId() != null) return cage.getOwnerName();
+        return otherScannerOwnerName(cage.getBoundScanners());
+    }
+
+    @Nullable
+    private UUID otherScannerOwner(List<BlockPos> boundScanners) {
+        for (BlockPos scannerPos : boundScanners) {
+            if (scannerPos.equals(pos) || !world.isBlockLoaded(scannerPos)) continue;
+            TileEntity te = world.getTileEntity(scannerPos);
+            if (te instanceof TileEntityKeycardScanner
+                    && ((TileEntityKeycardScanner) te).hasOwner()) {
+                return ((TileEntityKeycardScanner) te).getOwnerId();
+            }
+        }
+        return null;
+    }
+
+    private String otherScannerOwnerName(List<BlockPos> boundScanners) {
+        for (BlockPos scannerPos : boundScanners) {
+            if (scannerPos.equals(pos) || !world.isBlockLoaded(scannerPos)) continue;
+            TileEntity te = world.getTileEntity(scannerPos);
+            if (te instanceof TileEntityKeycardScanner
+                    && ((TileEntityKeycardScanner) te).hasOwner()) {
+                return ((TileEntityKeycardScanner) te).getOwnerName();
+            }
+        }
+        return "";
+    }
+
+    /** Server side: takes the established setup's owner if this scanner belongs to one. */
+    private boolean adoptOwnerFrom(@Nullable TileEntityDoorGeneric door,
+                                   @Nullable TileEntityArmorCage cage) {
+        UUID original = door != null ? originalOwnerOf(door) : originalOwnerOf(cage);
+        if (original == null) return false;
+        String name = door != null ? originalOwnerNameOf(door) : originalOwnerNameOf(cage);
+        if (!original.equals(ownerId) || !name.equals(ownerName)) {
+            transferOwner(original, name);
+        }
+        return true;
     }
 
     /**
@@ -995,6 +1301,53 @@ public class TileEntityKeycardScanner extends TileEntitySynced
             }
             boundDoors.remove(i);
         }
+    }
+
+    /** Drops stale armor cage links using the same rules as {@link #pruneStaleDoors()}. */
+    private void pruneStaleCages() {
+        for (int i = boundCages.size() - 1; i >= 0; i--) {
+            BlockPos cagePos = boundCages.get(i);
+            if (!world.isBlockLoaded(cagePos)) continue;
+            TileEntity te = world.getTileEntity(cagePos);
+            if (te instanceof TileEntityArmorCage) {
+                TileEntityArmorCage cage = (TileEntityArmorCage) te;
+                if (cage.isCageCore() && cage.isBoundToScanner(pos)) continue;
+            } else if (world.getBlockState(cagePos).getBlock() instanceof BlockArmorCage) {
+                // The cage cell exists but its tile has not been built yet; check on the next load.
+                continue;
+            }
+            boundCages.remove(i);
+        }
+    }
+
+    /** Armor cage cores touching this scanner (any of the 45 cells), the same rule as keypads. */
+    private List<TileEntityArmorCage> adjacentCages() {
+        List<TileEntityArmorCage> out = new ArrayList<>();
+        if (world == null) return out;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+                    BlockPos neighbour = pos.add(dx, dy, dz);
+                    if (!world.isBlockLoaded(neighbour)) continue;
+                    if (!(world.getBlockState(neighbour).getBlock() instanceof BlockArmorCage)) continue;
+                    TileEntity te = world.getTileEntity(neighbour);
+                    BlockPos corePos = null;
+                    if (te instanceof TileEntityArmorCage) {
+                        corePos = neighbour;
+                    } else if (te instanceof TileEntityArmorCagePart) {
+                        corePos = ((TileEntityArmorCagePart) te).getCorePos();
+                    }
+                    if (corePos == null) continue;
+                    TileEntity coreTe = world.getTileEntity(corePos);
+                    if (!(coreTe instanceof TileEntityArmorCage)) continue;
+                    TileEntityArmorCage core = (TileEntityArmorCage) coreTe;
+                    if (!core.isCageCore() || out.contains(core)) continue;
+                    out.add(core);
+                }
+            }
+        }
+        return out;
     }
 
     /** Door cores in the 26 cells around this scanner, the same rule the keypad uses. */
@@ -1024,8 +1377,8 @@ public class TileEntityKeycardScanner extends TileEntitySynced
     }
 
     private void refreshCount() {
-        boundDoorCount = boundDoors.size();
-        visibleCount = boundDoorCount + pendingDoors.size();
+        boundDoorCount = boundDoors.size() + boundCages.size();
+        visibleCount = boundDoorCount + pendingDoors.size() + pendingCages.size();
     }
 
     private static void msg(EntityPlayer player, String key) {
@@ -1108,6 +1461,7 @@ public class TileEntityKeycardScanner extends TileEntitySynced
     public NBTTagCompound writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
         tag.setString("boundDoors", BlockPositions.encodeList(boundDoors));
+        tag.setString("boundCages", BlockPositions.encodeList(boundCages));
         tag.setByte("scanState", (byte) state.ordinal());
         tag.setInteger("scanTicks", ticks);
         tag.setInteger("visibleCount", visibleCount);
@@ -1122,6 +1476,8 @@ public class TileEntityKeycardScanner extends TileEntitySynced
         writeOptions(tag);
         tag.setInteger("failedAttempts", failedAttempts);
         tag.setInteger("lockoutTicks", lockoutTicks);
+        tag.setString("owner", ownerId == null ? "" : ownerId.toString());
+        tag.setString("ownerName", ownerName);
         if (bindingPlayer != null) tag.setString("bindingPlayer", bindingPlayer.toString());
         if (scanningPlayer != null) tag.setString("scanningPlayer", scanningPlayer.toString());
         return tag;
@@ -1148,12 +1504,16 @@ public class TileEntityKeycardScanner extends TileEntitySynced
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
 
+        boundCages.clear();
         if (tag.hasKey("boundDoors")) {
             boundDoors.clear();
             boundDoors.addAll(BlockPositions.decodeList(tag.getString("boundDoors")));
-            boundDoorCount = boundDoors.size();
+            if (tag.hasKey("boundCages")) {
+                boundCages.addAll(BlockPositions.decodeList(tag.getString("boundCages")));
+            }
+            boundDoorCount = boundDoors.size() + boundCages.size();
         } else if (tag.hasKey("boundDoorCount")) {
-            // Client sync tag: only the number of committed doors is sent.
+            // Client sync tag: only the number of committed doors and cages is sent.
             boundDoorCount = tag.getInteger("boundDoorCount");
         }
         if (tag.hasKey("securityCode")) {
@@ -1182,6 +1542,8 @@ public class TileEntityKeycardScanner extends TileEntitySynced
         bindingTicks = tag.getInteger("bindingTicks");
         bindingPlayer = readUuid(tag, "bindingPlayer");
         scanningPlayer = readUuid(tag, "scanningPlayer");
+        ownerId = readUuid(tag, "owner");
+        ownerName = ownerId == null ? "" : tag.getString("ownerName");
     }
 
     @Nullable
