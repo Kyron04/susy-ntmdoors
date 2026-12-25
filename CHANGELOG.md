@@ -76,8 +76,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,157,886 bytes), SHA-256
-`586AF96364F52ECF9003A610A7C4F73EFAD3DE8FEBF80F3EA3754FC049FCF50E`.
+Official jar: `ntmdoors-1.0.101.jar` (25,157,890 bytes), SHA-256
+`EB79F04DB1507FD09E55E1C65CF5F5C1F9BD4DF180A7CD6C27856C1886E9643E`.
 FIXES
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,

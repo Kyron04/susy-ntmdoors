@@ -264,8 +264,11 @@ public class GuiSafetySign extends GuiScreen {
     private void drawSignPreview(String[] lines) {
         mc.getTextureManager().bindTexture(RenderSafetySign.faceTexture(template));
         GlStateManager.color(1F, 1F, 1F, 1F);
-        drawModalRectWithCustomSizedTexture(PREVIEW_X, PREVIEW_Y, 0F, 0F, PREVIEW_WIDTH,
-                PREVIEW_HEIGHT, SafetySignLayout.TEXTURE_WIDTH, SafetySignLayout.TEXTURE_HEIGHT);
+        // Source UV span is the whole 260x200 face; destination is the smaller preview rectangle.
+        drawScaledCustomSizeModalRect(PREVIEW_X, PREVIEW_Y, 0F, 0F,
+                SafetySignLayout.TEXTURE_WIDTH, SafetySignLayout.TEXTURE_HEIGHT,
+                PREVIEW_WIDTH, PREVIEW_HEIGHT,
+                SafetySignLayout.TEXTURE_WIDTH, SafetySignLayout.TEXTURE_HEIGHT);
 
         float previewScale = SafetySignLayout.previewFontScale(PREVIEW_WIDTH);
         int colour = 0xFF000000 | template.getTextColor();
