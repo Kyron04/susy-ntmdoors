@@ -8,9 +8,8 @@ param(
 )
 
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
-#   * seven 260x200 printed face textures (fixed header word + blank body panel, no icons),
-#   * the thin wall-plate runtime OBJ (Frame + Face groups, NORTH-authored, wall at +Z),
-#   * one 16x16 brushed steel frame tile,
+#   * seven 260x200 flat face textures (fixed header strip and word on a plain body, no frames or icons),
+#   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.5 model pixel off the wall),
 #   * seven 64x64 flat inventory item icons and their item model JSON stubs,
 #   * preview_signage.png, a source-art contact sheet with sample player text.
 #
@@ -166,18 +165,9 @@ foreach ($t in $Templates) {
   $canvas = New-Canvas $FaceWidth $FaceHeight
   try {
     $g = $canvas.Graphics
-    # Body field and header strip.
+    # Flat body and header strip only: no outer frame, no trim and no inner body border.
     Fill-Rect $g 0 0 $FaceWidth $FaceHeight $bodyColor
     Fill-Rect $g 0 0 $FaceWidth $HeaderHeight $headerColor
-    Fill-Rect $g 0 $HeaderHeight $FaceWidth 4 (Adjust-Color $headerColor -0.35)
-
-    # Recessed body panel border: dark top/left, light bottom/right.
-    $borderDark = Adjust-Color $bodyColor -0.24
-    $borderLight = Adjust-Color $bodyColor 0.20
-    Fill-Rect $g 12 72 236 2 $borderDark
-    Fill-Rect $g 12 72 2 116 $borderDark
-    Fill-Rect $g 12 186 236 2 $borderLight
-    Fill-Rect $g 246 72 2 116 $borderLight
 
     # Fixed header word, centred and auto-fitted to the strip; no icons are drawn.
     $label = $t.label
@@ -197,34 +187,10 @@ foreach ($t in $Templates) {
   Write-Output ("face {0,-10} {1}x{2} header={3} label={4} body={5} text={6}" -f $t.id, $FaceWidth, $FaceHeight, $t.header, $t.labelColor, $t.body, $t.text)
 }
 
-# ---------------------------------------------------------------- brushed steel frame tile (16x16)
-function Pixel-Noise([int]$x, [int]$y, [int]$seed) {
-  [int64]$n = ([int64]$x * 374761393 + [int64]$y * 668265263 + [int64]$seed * 1442695041) % 2147483647
-  if ($n -lt 0) { $n = -$n }
-  $n = (($n -bxor ($n -shr 13)) * 1103515245 + 12345) % 2147483648
-  if ($n -lt 0) { $n = -$n }
-  return (($n % 1000) / 1000.0)
-}
-
-$framePath = Join-Path $TextureDir 'frame.png'
-$frameBmp = New-Object System.Drawing.Bitmap 16, 16, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-try {
-  for ($y = 0; $y -lt 16; $y++) {
-    for ($x = 0; $x -lt 16; $x++) {
-      $drift = [int][Math]::Round(((Pixel-Noise $x $y 511) - 0.5) * 20.0)
-      $streak = 0
-      if (($y % 4) -eq 0) { $streak = 3 } elseif (($y % 5) -eq 2) { $streak = -3 }
-      $r = [Math]::Max(0, [Math]::Min(255, 74 + $drift + $streak))
-      $g = [Math]::Max(0, [Math]::Min(255, 80 + $drift + $streak))
-      $b = [Math]::Max(0, [Math]::Min(255, 86 + $drift + $streak))
-      $frameBmp.SetPixel($x, $y, [System.Drawing.Color]::FromArgb(255, $r, $g, $b))
-    }
-  }
-  Save-Bitmap $frameBmp $framePath
-} finally {
-  $frameBmp.Dispose()
-}
-Write-Output 'frame 16x16 brushed steel tile'
+# The flat signs have no frame mesh or frame texture. Remove the old runtime tile if present so
+# the shipped asset tree never keeps an orphaned frame.
+$legacyFrame = Join-Path $TextureDir 'frame.png'
+if (Test-Path -LiteralPath $legacyFrame) { Remove-Item -LiteralPath $legacyFrame -Force }
 
 # ---------------------------------------------------------------- flat 64x64 item icons + item model JSON
 foreach ($t in $Templates) {
@@ -233,30 +199,13 @@ foreach ($t in $Templates) {
   $iconPath = Join-Path $ItemTextureDir ('safety_sign_' + $t.id + '.png')
   $icon = New-Object System.Drawing.Bitmap 64, 64, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   try {
-    # Soft offset shadow, then the steel plate frame.
+    # Plain transparent icon: just the flat printed face, with no frame, outline or shadow.
     for ($sy = 0; $sy -lt 64; $sy++) {
       for ($sx = 0; $sx -lt 64; $sx++) { $icon.SetPixel($sx, $sy, [System.Drawing.Color]::FromArgb(0, 0, 0, 0)) }
     }
-    $g = [System.Drawing.Graphics]::FromImage($icon)
-    try {
-      $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::None
-      Fill-Rect $g 4 11 60 46 ([System.Drawing.Color]::FromArgb(72, 0, 0, 0))
-      Fill-Rect $g 2 8 60 46 (New-Color '30363B')
-      Fill-Rect $g 2 8 60 1 (New-Color '8F969D')
-      Fill-Rect $g 2 8 1 46 (New-Color '7C848B')
-      Fill-Rect $g 2 53 60 1 (New-Color '1A1D20')
-      Fill-Rect $g 61 8 1 46 (New-Color '22262A')
-      Fill-Rect $g 3 9 58 44 (New-Color '4A5056')
-      Fill-Rect $g 3 9 58 1 (New-Color '6E767D')
-      Fill-Rect $g 3 9 1 44 (New-Color '60686F')
-      Fill-Rect $g 3 52 58 1 (New-Color '2B3035')
-      Fill-Rect $g 60 9 1 44 (New-Color '343A3F')
-    } finally {
-      $g.Dispose()
-    }
 
-    # Nearest-neighbour downsample of the 260x200 printed face into 56x42 pixels.
-    $faceX = 4; $faceY = 10; $faceW = 56; $faceH = 42
+    # Nearest-neighbour downsample of the 260x200 flat face into a 60x45 (4:3) icon.
+    $faceX = 2; $faceY = 10; $faceW = 60; $faceH = 45
     for ($py = 0; $py -lt $faceH; $py++) {
       $sy = [int][Math]::Floor(($py + 0.5) * $faceImage.Height / $faceH)
       for ($px = 0; $px -lt $faceW; $px++) {
@@ -282,24 +231,17 @@ foreach ($t in $Templates) {
 }
 Write-Output 'items  64x64 icons and model stubs for 7 templates'
 
-# ---------------------------------------------------------------- runtime OBJ (Frame + Face)
+# ---------------------------------------------------------------- runtime OBJ (flat Face only)
 # Dimensions mirror com.ntmdoors.sign.SafetySignLayout.
 $BP = 1.0 / 16.0
 $PanelW = 13.0 * $BP
 $PanelH = 9.75 * $BP
-$FrameBorder = 0.5 * $BP
-$PlateW = $PanelW + 2.0 * $FrameBorder
-$PlateH = $PanelH + 2.0 * $FrameBorder
-$HalfW = $PlateW * 0.5
-$PlateY0 = 0.5 - $PlateH * 0.5
-$PlateY1 = 0.5 + $PlateH * 0.5
-$PanelX = $PanelW * 0.5
-$PanelY0 = $PlateY0 + $FrameBorder
-$PanelY1 = $PlateY1 - $FrameBorder
+$HalfW = $PanelW * 0.5
+$PanelY0 = 0.5 - $PanelH * 0.5
+$PanelY1 = 0.5 + $PanelH * 0.5
 $WallZ = 0.5
-$LipZ = $WallZ - 1.25 * $BP
-$BaseZ = $WallZ - 0.9 * $BP
-$FaceZ = $WallZ - 1.05 * $BP
+$SurfaceOffset = 0.5 * $BP
+$FaceZ = $WallZ - $SurfaceOffset
 
 $ObjLines = New-Object System.Collections.Generic.List[string]
 $ObjIndex = 0
@@ -331,44 +273,18 @@ function Add-ObjTri([double[]]$a, [double[]]$b, [double[]]$c, [double[]]$normal,
   $script:ObjLines.Add(('f ' + $faceIds[0] + '/' + $faceIds[0] + '/' + $faceIds[0] + ' ' + $faceIds[1] + '/' + $faceIds[1] + '/' + $faceIds[1] + ' ' + $faceIds[2] + '/' + $faceIds[2] + '/' + $faceIds[2]))
 }
 
-function Add-ObjQuad([double[]]$a, [double[]]$b, [double[]]$c, [double[]]$d, [double[]]$normal) {
-  Add-ObjTri $a $b $c $normal ([double[]]@(0, 0)) ([double[]]@(0, 1)) ([double[]]@(1, 1))
-  Add-ObjTri $a $c $d $normal ([double[]]@(0, 0)) ([double[]]@(1, 1)) ([double[]]@(1, 0))
-}
-
-function Add-ObjBox([double]$x0, [double]$x1, [double]$y0, [double]$y1, [double]$z0, [double]$z1) {
-  $p = @(
-    [double[]]@($x0, $y0, $z0), [double[]]@($x1, $y0, $z0), [double[]]@($x1, $y1, $z0), [double[]]@($x0, $y1, $z0),
-    [double[]]@($x0, $y0, $z1), [double[]]@($x1, $y0, $z1), [double[]]@($x1, $y1, $z1), [double[]]@($x0, $y1, $z1)
-  )
-  Add-ObjQuad $p[0] $p[3] $p[2] $p[1] ([double[]]@(0, 0, -1))
-  Add-ObjQuad $p[4] $p[5] $p[6] $p[7] ([double[]]@(0, 0, 1))
-  Add-ObjQuad $p[0] $p[4] $p[7] $p[3] ([double[]]@(-1, 0, 0))
-  Add-ObjQuad $p[1] $p[2] $p[6] $p[5] ([double[]]@(1, 0, 0))
-  Add-ObjQuad $p[0] $p[1] $p[5] $p[4] ([double[]]@(0, -1, 0))
-  Add-ObjQuad $p[3] $p[7] $p[6] $p[2] ([double[]]@(0, 1, 0))
-}
-
-$script:ObjLines.Add('# NTM Doors wall-mounted safety sign (ntmdoors:safety_sign)')
+$script:ObjLines.Add('# NTM Doors flat wall-mounted safety sign (ntmdoors:safety_sign)')
 $script:ObjLines.Add('# Generated by source-art/signage/build_signage.ps1.')
 $script:ObjLines.Add('# 1 unit = 1 block; NORTH-authored (front = -Z); cell centre at (0, 0.5, 0); wall at z = +0.5.')
-$script:ObjLines.Add('g Frame')
-# Backing slab (sides, back and hidden front).
-Add-ObjBox (-$HalfW) $HalfW $PlateY0 $PlateY1 $BaseZ $WallZ
-# Raised lip ring around the recessed printed panel.
-Add-ObjBox (-$HalfW) $HalfW $PanelY1 $PlateY1 $LipZ $BaseZ                 # top lip
-Add-ObjBox (-$HalfW) $HalfW $PlateY0 $PanelY0 $LipZ $BaseZ                 # bottom lip
-Add-ObjBox $PanelX $HalfW $PanelY0 $PanelY1 $LipZ $BaseZ                   # +X lip
-Add-ObjBox (-$HalfW) (-$PanelX) $PanelY0 $PanelY1 $LipZ $BaseZ             # -X lip
-
+$script:ObjLines.Add('# Ultra-thin: one flat printed Face quad 0.5 model pixel off the wall; no outer or inner frame.')
 $script:ObjLines.Add('g Face')
-# Printed face, viewed from -Z: local +X is the viewer's left. OBJ V is bottom-up; ObjModel flips it.
-Add-ObjTri ([double[]]@($PanelX, $PanelY1, $FaceZ)) ([double[]]@($PanelX, $PanelY0, $FaceZ)) ([double[]]@(-$PanelX, $PanelY0, $FaceZ)) ([double[]]@(0, 0, -1)) ([double[]]@(0, 1)) ([double[]]@(0, 0)) ([double[]]@(1, 0))
-Add-ObjTri ([double[]]@($PanelX, $PanelY1, $FaceZ)) ([double[]]@(-$PanelX, $PanelY0, $FaceZ)) ([double[]]@(-$PanelX, $PanelY1, $FaceZ)) ([double[]]@(0, 0, -1)) ([double[]]@(0, 1)) ([double[]]@(1, 0)) ([double[]]@(1, 1))
+# Flat printed face, viewed from -Z: local +X is the viewer's left. OBJ V is bottom-up; ObjModel flips it.
+Add-ObjTri ([double[]]@($HalfW, $PanelY1, $FaceZ)) ([double[]]@($HalfW, $PanelY0, $FaceZ)) ([double[]]@(-$HalfW, $PanelY0, $FaceZ)) ([double[]]@(0, 0, -1)) ([double[]]@(0, 1)) ([double[]]@(0, 0)) ([double[]]@(1, 0))
+Add-ObjTri ([double[]]@($HalfW, $PanelY1, $FaceZ)) ([double[]]@(-$HalfW, $PanelY0, $FaceZ)) ([double[]]@(-$HalfW, $PanelY1, $FaceZ)) ([double[]]@(0, 0, -1)) ([double[]]@(0, 1)) ([double[]]@(1, 0)) ([double[]]@(1, 1))
 
 [System.IO.File]::WriteAllText($ObjOut, (($script:ObjLines -join "`n") + "`n"), $Utf8NoBom)
 $triCount = @($script:ObjLines | Where-Object { $_.StartsWith('f ') }).Count
-Write-Output ("obj    {0} triangles, bounds x +/-{1} y {2}..{3} z {4}..{5}" -f $triCount, (Get-Inv $HalfW), (Get-Inv $PlateY0), (Get-Inv $PlateY1), (Get-Inv $LipZ), (Get-Inv $WallZ))
+Write-Output ("obj    {0} triangles, flat face x +/-{1} y {2}..{3} z {4} (offset {5} from wall)" -f $triCount, (Get-Inv $HalfW), (Get-Inv $PanelY0), (Get-Inv $PanelY1), (Get-Inv $FaceZ), (Get-Inv $SurfaceOffset))
 
 # ---------------------------------------------------------------- preview contact sheet (source-art only)
 $TileW = 600
@@ -391,7 +307,7 @@ try {
     $cellY = $row * $TileH
     Fill-Rect $g ($cellX + 6) ($cellY + 6) ($TileW - 12) ($TileH - 12) (New-Color '1E2125')
 
-    # Compose a 1x face with sample player text, then upscale it 2x into the framed preview.
+    # Compose a 1x face with sample player text, then upscale it 2x directly as a flat sign.
     $faceImage = [System.Drawing.Bitmap]::FromFile((Join-Path $TextureDir ($t.id + '.png')))
     $sample = New-Object System.Drawing.Bitmap $FaceWidth, $FaceHeight, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     try {
@@ -415,31 +331,22 @@ try {
         $sg.Dispose()
       }
 
-      $plateX = $cellX + 20
-      $plateY = $cellY + 16
-      # Shadow, outer edge, brushed steel frame with bevel, inner groove, printed face.
-      Fill-Rect $g ($plateX + 5) ($plateY + 6) 560 440 ([System.Drawing.Color]::FromArgb(105, 0, 0, 0))
-      Fill-Rect $g ($plateX - 2) ($plateY - 2) 564 444 (New-Color '090A0B')
-      Fill-Rect $g $plateX $plateY 560 440 (New-Color '4A5056')
-      Fill-Rect $g $plateX $plateY 560 4 (New-Color '9AA1A8')
-      Fill-Rect $g $plateX $plateY 4 440 (New-Color '7C838A')
-      Fill-Rect $g $plateX ($plateY + 436) 560 4 (New-Color '2A2E32')
-      Fill-Rect $g ($plateX + 556) $plateY 4 440 (New-Color '34393E')
-      Fill-Rect $g ($plateX + 16) ($plateY + 16) 528 408 (New-Color '111315')
+      $plateX = $cellX + 40
+      $plateY = $cellY + 20
+      # Flat printed face only: no shadow, no outer frame, no inner border.
       $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
       $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
-      $g.DrawImage($sample, (New-Object System.Drawing.Rectangle(($plateX + 20), ($plateY + 20), 520, 400)))
-      $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+      $g.DrawImage($sample, (New-Object System.Drawing.Rectangle($plateX, $plateY, 520, 400)))
     } finally {
       $sample.Dispose()
       $faceImage.Dispose()
     }
 
-    $caption = '{0}  -  sample body text' -f $t.label
+    $caption = '{0}  -  flat face, sample body text' -f $t.label
     $textColor = New-Color $t.labelColor
     if ($t.id -eq 'mandatory') { $textColor = New-Color '9CC7EA' }
     $captionBrush = New-Object System.Drawing.SolidBrush $textColor
-    $g.DrawString($caption, $captionFont, $captionBrush, [single]($cellX + 34), [single]($cellY + 466))
+    $g.DrawString($caption, $captionFont, $captionBrush, [single]($cellX + 40), [single]($cellY + 438))
     $captionBrush.Dispose()
   }
 
@@ -452,11 +359,11 @@ try {
   $g.DrawString('NTM DOORS SAFETY SIGNAGE', $legendTitleFont, $legendBrush, [single]$legendX, [single]($legendY + 14))
   $notes = @(
     '7 fixed templates, no header icons',
+    'Flat face: no outer frame, no inner border',
     'Header strip: fixed signal word only',
-    'Body: 4 player lines, 16 characters each',
-    'Blank body allowed; right-click to edit',
-    'Anyone can edit; no ownership or locks',
-    'Wall-mounted only, four horizontal facings',
+    'Body: 4 plain player lines, 16 characters each',
+    'Blank body allowed; right-click for a simple editor',
+    'Anyone can edit; wall-mounted, four facings',
     'Breaking drops a blank sign of the same template'
   )
   for ($li = 0; $li -lt $notes.Count; $li++) {

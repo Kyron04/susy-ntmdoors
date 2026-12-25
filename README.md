@@ -214,20 +214,23 @@ file on first launch and removed; their values are preserved. The derived
   sits at the bottom of the creative tab after the Deco Vent, and has no crafting recipe. Its model
   and two 16x16 textures are original procedural NTM Doors assets; Industrial Renewal was visual
   reference only and no Industrial Renewal files, geometry or textures are included.
-* Safety Signs (`ntmdoors:safety_sign`): a wall-mounted steel-framed safety plate with a live
+* Safety Signs (`ntmdoors:safety_sign`): a flat, ultra-thin wall-mounted safety face with a live
   player-written body, using ISO 3864-2/3864-4 and ANSI Z535 danger-level colour conventions. One
   block id carries seven templates, listed as separate named item subtypes in the creative tab:
   WARNING (orange body, black text), CAUTION (yellow body, black text), DANGER (red body, white
   text), NOTICE (blue body, white text), MANDATORY (white header and blue body, white text),
   EMERGENCY (green body, white text) and PROHIBITED (white body with a red header, black text).
-  There are no header icons: each header strip carries only the fixed signal word, and the body
-  holds up to four lines of 16 characters. Right-clicking opens a live-preview editor for any
-  player, with no ownership or locking. Signs mount on horizontal wall faces only, rotate four
-  ways horizontally, and break into one blank sign of the same template with their text destroyed;
-  losing the supporting wall pops the sign off with the same blank drop. Appended after Razor Wire
-  (block 752 after 751, item 4662 after 4661, tile entity and network messages 56/57 appended) so
-  every saved ID stays put; no crafting recipe. The OBJ plate, 260x200 face textures, frame tile
-  and 64x64 item icons are original procedural assets built by `source-art/signage/`.
+  There are no header icons and no outer or inner frames: each face is just a flat header strip
+  with the fixed signal word over a plain body colour, with no trim, border or bevel. A single
+  printed face quad sits 0.5 model pixel (1/32 block) off the wall. The body holds up to four lines
+  of 16 characters. Right-clicking opens a simple vanilla-style editor for any player: flat sign
+  preview on the left, four plain text fields on the right, Clear and Shift buttons, and Cancel and
+  Done at the bottom. There is no ownership or locking. Signs mount on horizontal wall faces only,
+  rotate four ways horizontally, and break into one blank sign of the same template with their
+  text destroyed; losing the supporting wall pops the sign off with the same blank drop. Appended
+  after Razor Wire (block 752 after 751, item 4662 after 4661, tile entity and network messages
+  56/57 appended) so every saved ID stays put; no crafting recipe. The flat face OBJ, 260x200 face
+  textures and 64x64 item icons are original procedural assets built by `source-art/signage/`.
 * 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
   gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
   flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge
@@ -1740,7 +1743,7 @@ The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artific
 Door, Barred Gate, Chain Link Fence Gate, Barred Fence set, Chain Link Fence set, Razor Wire,
 Safety Signs, keycards, scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
-Doors work. Razor Wire's model and textures and the Safety Sign generator, OBJ, face/frame
+Doors work. Razor Wire's model and textures and the Safety Sign generator, flat face OBJ, face
 textures and icons are original procedural assets; Industrial Renewal and the ISO/ANSI safety
 colour standards were visual and palette references only, and no third-party files are included. The
 shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of

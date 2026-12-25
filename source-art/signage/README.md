@@ -1,9 +1,9 @@
 # Safety Signs
 
-Original procedural source and runtime assets for the wall-mounted personalized safety sign family
-(`ntmdoors:safety_sign`). The signs use the ISO 3864-2/3864-4 and ANSI Z535 signal-word colour
-conventions: fixed signal word in the header strip, blank body box for player text, no header
-icons.
+Original procedural source and runtime assets for the flat wall-mounted personalized safety sign
+family (`ntmdoors:safety_sign`). The signs use ISO 3864-2/3864-4 and ANSI Z535 signal-word colour
+conventions: a fixed signal word in the header strip, no header icons, a plain player-written body
+and no outer or inner frame.
 
 ## Templates and palette
 
@@ -29,12 +29,11 @@ distinct. The palette is mirrored in `SafetySignTemplate.java`.
 
 | File | Purpose |
 |---|---|
-| `build_signage.ps1` | Generates every runtime asset below, the 64x64 item icons, item model JSON stubs and the contact-sheet preview. |
-| `preview_signage.png` | Source-art contact sheet: all seven templates with sample player text, palette swatches and the behaviour summary. |
-| `assets/ntmdoors/models/doors/safety_sign.obj` | Runtime plate mesh, groups `Frame` and `Face`, 62 triangles, NORTH-authored with the wall plane at `z = +0.5`. |
-| `assets/ntmdoors/textures/models/doors/safety_sign/frame.png` | 16x16 brushed dark steel frame tile. |
-| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Seven 260x200 opaque printed faces: fixed header word, thin header trim, blank recessed body panel. |
-| `assets/ntmdoors/textures/items/safety_sign_<template>.png` | Seven 64x64 flat inventory icons with a steel frame and the blank face. |
+| `build_signage.ps1` | Generates every runtime asset below, the 64x64 item icons, item model JSON stubs and the contact-sheet preview. It also removes any stale runtime `frame.png`. |
+| `preview_signage.png` | Source-art contact sheet: all seven flat templates with sample player text, palette swatches and the behaviour summary. |
+| `assets/ntmdoors/models/doors/safety_sign.obj` | Runtime flat face: group `Face`, 2 triangles, one quad 0.5 model pixel off the wall, NORTH-authored with the wall plane at `z = +0.5`. |
+| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Seven 260x200 flat printed faces: solid header strip with the fixed word and a plain body colour, with no frame, trim, inner border or icons. |
+| `assets/ntmdoors/textures/items/safety_sign_<template>.png` | Seven 64x64 flat inventory icons: the plain printed face only, transparent outside, with no frame or shadow. |
 | `assets/ntmdoors/models/item/safety_sign_<template>.json` | Standard `item/generated` model stubs pointing at the icons. |
 
 All runtime paths are relative to `src/main/resources/` in the repository.
@@ -43,13 +42,14 @@ All runtime paths are relative to `src/main/resources/` in the repository.
 
 `SafetySignLayout.java` is the single source of truth for the code side:
 
-- Printed face: 260x200 face texture mapped to a 13 x 9.75 model-pixel panel inside a 0.5-pixel
-  steel frame, giving a 14 x 10.75 model-pixel plate (0.875 x 0.671875 blocks).
-- Plate depth: 1.25 model pixels from the wall to the frame lip (`z = 0.421875` to `0.5` for a
-  NORTH-facing sign). The printed face sits at `z = 0.434375`, recessed 0.2 model pixel behind the
-  lip; the backing slab runs from `z = 0.44375` to the wall.
-- Face texture: header strip `y = 0..58`, 4-pixel inset shadow at `y = 58..62`, body panel border
-  `x = 12..248`, `y = 72..188` with a dark top/left and light bottom/right edge.
+- Flat face: 260x200 face texture mapped directly to a 13 x 9.75 model-pixel face (0.8125 x
+  0.609375 blocks), with no frame. In NORTH-authored model space the face spans `x = -0.40625..0.40625`
+  and `y = 0.1953125..0.8046875`.
+- Thinness: the single face quad sits at `z = 0.46875`, only 0.5 model pixel (1/32 block) off the
+  wall plane at `z = +0.5`. There is no backing slab, lip, edge or side mesh; the collision and
+  selection box spans the same 0.5-pixel thickness.
+- Face texture: flat header strip `y = 0..58` in the header colour; flat body `y = 58..200` in the
+  body colour. No header trim, outer border, inner border, bevel or background panel.
 - Header word: centred 5x7 pixel font, 5x vertical scale and horizontal scale auto-fitted to
   236 texels (6 for DANGER/NOTICE, 5 for WARNING/CAUTION, 4 for MANDATORY/EMERGENCY/PROHIBITED).
   No icons are drawn in the header.
@@ -58,10 +58,9 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   font pixel, line pitch is 12 font pixels, and the first line starts at `-22` font pixels from the
   centre. Lines wider than 104 font pixels are condensed to fit.
 
-The shape of the printed face, header placement and frame proportions were chosen from public ISO
-3864 and ANSI Z535 reference descriptions. No third-party images, fonts, vectors or textures are
-included: the header font is the 5x7 bitmap table in `build_signage.ps1` and every pixel is written
-by the generator.
+The ISO 3864-2/3864-4 and ANSI Z535 publications were colour and layout references only. No
+third-party images, fonts, vectors or textures are included: the header font is the 5x7 bitmap
+table in `build_signage.ps1` and every pixel is written by the generator.
 
 ## Regenerate
 
@@ -69,32 +68,38 @@ by the generator.
 powershell -NoProfile -ExecutionPolicy Bypass -File source-art/signage/build_signage.ps1
 ```
 
-The generator is deterministic and rewrites the runtime OBJ, face/frame/item textures, seven item
-model stubs and `preview_signage.png`. It validates every generated triangle winding against its
-intended normal while writing the OBJ.
+The generator is deterministic and rewrites the runtime OBJ, seven face textures, seven item icons,
+seven item model stubs and `preview_signage.png`. It validates every generated triangle winding
+against its intended normal while writing the OBJ.
 
 ## Behaviour (code)
 
-- `BlockSafetySign`: wall-only placement, four horizontal facings, thin plate collision/selection,
-  template stored in `TileEntitySafetySign` and applied through `getActualState`; metadata stores
-  only the facing. Right-click opens the editor for any player. Breaking or losing wall support
-  drops one blank sign of the stored template.
+- `BlockSafetySign`: wall-only placement, four horizontal facings, ultra-thin flat face collision
+  and selection, template stored in `TileEntitySafetySign` and applied through `getActualState`;
+  metadata stores only the facing. There is no harvest-tool requirement, so any break destroys the
+  text and drops one blank sign of the stored template. Losing the supporting wall pops the sign
+  off with the same blank drop. Right-click opens the editor for any player.
 - `ItemSafetySign`: item metadata 0-6, named subtypes (`Warning Sign` ... `Prohibited Sign`), flat
   icons registered in `ClientModels`.
-- `GuiSafetySign`: live preview using the real face texture and world text layout, four
-  `GuiTextField` lines, DONE/Enter to save, ESC to cancel, TAB/Shift-TAB between lines.
+- `GuiSafetySign`: simple vanilla-style screen with the dimmed world behind it, the title
+  `Edit sign message`, a live flat sign preview on the left, four plain `GuiTextField` lines on the
+  right, small `Clear` and `Shift` buttons, and `Cancel` / `Done` at the bottom. `Clear` empties all
+  four lines; `Shift` cycles the active line. Enter saves, Escape cancels and Tab/Shift-Tab cycles
+  fields. There is no custom dark panel, chip, helper copy or frame chrome.
 - `MessageSafetySignOpen` / `MessageSafetySignText`: packets 56/57. The server validates reach and
-  that the block is still a sign, re-sanitizes every line (strips `§` formatting codes and control
-  characters, 16-character cap) and syncs the tile entity. There is no ownership or lock check.
-- `RenderSafetySign`: draws the `Frame` and `Face` OBJ groups, then the player's live lines in the
+  that the block is still a sign, re-sanitizes every line (strips section-sign formatting codes and
+  control characters, 16-character cap) and syncs the tile entity. There is no ownership or lock
+  check.
+- `RenderSafetySign`: draws only the `Face` OBJ group, then the player's live lines in the
   template's text colour.
 
 ## Verification
 
-- Disposable dev-server probe (36 checks, 0 failures): registry IDs (block 752 after Razor Wire 751;
-  item 4662 after Razor Wire 4661), template metadata/names/palette, wall-only placement, all four
-  facings and collision boxes, all seven variants, TE template restoration from metadata-only
-  reload state, text sanitization, NBT round-trip/defaults, packet codecs, in-reach/out-of-reach/
-  spectator/non-sign packet handling, pick-block, blank drops with text destroyed, support-loss
-  pop-off and area cleanup.
-- `preview_signage.png` visually checked for all seven palettes, header spelling and item icons.
+- Disposable dev-server probe (12 checks, 0 failures): registry IDs (block 752 after Razor Wire 751;
+  item 4662 after Razor Wire 4661), no harvest-tool requirement, wall-only placement, all four
+  facings with flat 0.03125-block collision boxes (0.96875..1.0 / 0.0..0.03125 etc.), all seven
+  variants, TE template restoration from metadata-only reload state, sanitization, NBT round-trip,
+  direct blank drops and pick-block, breaking with text destroyed and one blank drop, support-loss
+  blank drop, and full test-area cleanup.
+- `preview_signage.png` visually checked: all seven faces are flat with no outer or inner border,
+  correct header spelling and flat item icons.

@@ -84,9 +84,9 @@ the audit note.
   The Razor Wire model, Blockbench project, two 16x16 textures, preview image and conversion
   script in `source-art/razor-wire/` are original procedural NTM Doors work; Industrial Renewal
   was visual reference only and no Industrial Renewal files, geometry or textures are included.
-  The Safety Sign procedural generator, preview sheet, runtime plate OBJ, seven 260x200 face
-  textures, steel frame tile and seven 64x64 item icons in `source-art/signage/` are original NTM
-  Doors work; ISO 3864-2/3864-4 and ANSI Z535 were colour and layout references only, and no
+  The Safety Sign procedural generator, preview sheet, runtime single-quad flat face OBJ, seven
+  260x200 flat face textures and seven 64x64 flat item icons in `source-art/signage/` are original
+  NTM Doors work; ISO 3864-2/3864-4 and ANSI Z535 were colour and layout references only, and no
   third-party files are included.
 - The Shroud Gateway's generated portal hum and bass-drop clips.
 - The supplied Void Keycard, IDEA Keycard, Cognitive Relay Key, Extraction

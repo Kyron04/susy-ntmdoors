@@ -19,18 +19,15 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
- * Draws the wall-mounted safety sign OBJ (steel frame and printed face) and the player's live body
- * text in the template's contrast colour. The texture supplies the fixed header word and body
- * layout; only the four player lines are drawn at runtime.
+ * Draws the flat safety sign face and the player's live body text in the template's contrast
+ * colour. The plate has no separate frame mesh: a single textured face sits 0.5 model pixel off
+ * the wall, and only the four player lines are drawn at runtime.
  */
 @SideOnly(Side.CLIENT)
 public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
 
     public static final ResourceLocation MODEL =
             new ResourceLocation(NTMDoors.MODID, "models/doors/safety_sign.obj");
-    public static final ResourceLocation TEX_FRAME =
-            new ResourceLocation(NTMDoors.MODID, "textures/models/doors/safety_sign/frame.png");
-    public static final String GROUP_FRAME = "Frame";
     public static final String GROUP_FACE = "Face";
 
     private static final ResourceLocation[] FACE_TEXTURES = buildFaceTextures();
@@ -45,7 +42,7 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         return textures;
     }
 
-    /** Printed face texture for one template. */
+    /** Flat printed face texture for one template. */
     public static ResourceLocation faceTexture(SafetySignTemplate template) {
         return FACE_TEXTURES[template.ordinal()];
     }
@@ -65,8 +62,6 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         GlStateManager.translate(x + 0.5D, y, z + 0.5D);
         GlStateManager.rotate(Facings.yaw(facing), 0F, 1F, 0F);
 
-        bindTexture(TEX_FRAME);
-        model.draw(GROUP_FRAME);
         bindTexture(faceTexture(template));
         model.draw(GROUP_FACE);
 

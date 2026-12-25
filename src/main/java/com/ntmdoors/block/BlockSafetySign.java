@@ -44,8 +44,9 @@ import java.util.Random;
  * template is stored on {@link TileEntitySafetySign} and applied by {@link #getActualState}, so
  * every template survives chunk save/load without consuming extra metadata bits.
  *
- * <p>Anyone can right-click to edit the body text. Breaking the sign, or losing its supporting
- * wall, destroys the text and drops one blank sign of the same template.</p>
+ * <p>The sign is a single flat printed face with no outer or inner frame, mounted 0.5 model pixel
+ * off the wall. Anyone can right-click to edit the body text. Breaking the sign, or losing its
+ * supporting wall, destroys the text and drops one blank sign of the same template.</p>
  */
 public class BlockSafetySign extends Block {
 
@@ -53,11 +54,11 @@ public class BlockSafetySign extends Block {
     public static final PropertyEnum<SafetySignTemplate> TEMPLATE =
             PropertyEnum.create("template", SafetySignTemplate.class);
 
-    /** Thin wall plate in cell-centred model space, NORTH-authored. */
+    /** Ultra-thin flat face in cell-centred model space, NORTH-authored, flush against the wall. */
     private static final AxisAlignedBB LOCAL_BOX = new AxisAlignedBB(
-            -SafetySignLayout.PLATE_WIDTH * 0.5F, SafetySignLayout.PLATE_BOTTOM,
-            SafetySignLayout.LIP_Z,
-            SafetySignLayout.PLATE_WIDTH * 0.5F, SafetySignLayout.PLATE_TOP,
+            -SafetySignLayout.PANEL_WIDTH * 0.5F, SafetySignLayout.PLATE_BOTTOM,
+            SafetySignLayout.FACE_Z,
+            SafetySignLayout.PANEL_WIDTH * 0.5F, SafetySignLayout.PLATE_TOP,
             SafetySignLayout.WALL_Z);
 
     /** World-space collision and selection box indexed by horizontal facing index. */

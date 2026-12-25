@@ -234,12 +234,14 @@ HL Blocks assets.
   3864-2/3864-4 and ANSI Z535 colour schemes and a live player-written body of four lines of up to
   16 characters. It includes `SafetySignTemplate`, `SafetySignText`, `SafetySignLayout`,
   `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `RenderSafetySign`, `GuiSafetySign`,
-  `MessageSafetySignOpen` and `MessageSafetySignText`, plus the generator, runtime OBJ, face
-  textures, frame tile, 64x64 item icons, model stubs and preview sheet in `source-art/signage/`.
-  Signs are wall-mounted, editable by anyone, destroy their text when broken and drop a blank sign
-  of the same template; registration, tile entity and network IDs are appended after Razor Wire
-  and no crafting recipe is added. ISO and ANSI publications were colour/layout references only;
-  no third-party images, fonts, geometry or textures are included.
+  `MessageSafetySignOpen` and `MessageSafetySignText`, plus the generator, single-quad flat face
+  OBJ, flat face textures, 64x64 flat item icons, model stubs and preview sheet in
+  `source-art/signage/`. The signs have no outer or inner frames and sit 0.5 model pixel off the
+  wall; the editor is a simple vanilla-style screen with a flat preview, four plain fields,
+  Clear/Shift and Cancel/Done. Signs are wall-mounted, editable by anyone, destroy their text when
+  broken and drop a blank sign of the same template; registration, tile entity and network IDs are
+  appended after Razor Wire and no crafting recipe is added. ISO and ANSI publications were
+  colour/layout references only; no third-party images, fonts, geometry or textures are included.
 - Energy system: the Energy Gate tile entity and capability bridges (optional GTCEu EU plus Forge
   Energy FE/RF, higher-voltage GT packet acceptance with average-rate throttling), Energy Relay Key
   linking/session flow, Energy Monocle blue overlay, live-reload `EnergyConfig` with malformed-edit
