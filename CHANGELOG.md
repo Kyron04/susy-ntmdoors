@@ -60,13 +60,16 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,278,886 bytes), SHA-256
-`E1C10421ADBE4C09A387FA67903CEE7CDF22A1741B1A8FF0BF9C391D1CFB23C6`.
+Official jar: `ntmdoors-1.0.101.jar` (25,115,155 bytes), SHA-256
+`C6775657A10EB5C238056EE6753343770456D2683B061EC67033547CF2ACE258`.
 FIXES
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,
   monitor desks, the Keycard Reverse Engineering Station and the mod's other custom-rendered
   devices).
+- Optimized the Armor Cage, Armor Cage (Wall Mount) and Armor Cage Ramp runtime models: 5,231
+  hidden or coplanar triangles were removed (30,260 -> 25,029, 17.3% fewer) with no change to the
+  rendered surface, bounds or glass panels.
 - Ordinary concrete no longer has elevated blast resistance: plain, dyed, Builder's Choice, brick,
   pillar, rebar, asbestos, Aober Concrete, Moldy Debris, stairs and slabs now use vanilla concrete's
   explosion resistance, so TNT and normal explosions break them. Only the hard UHPC set is

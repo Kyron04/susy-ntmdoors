@@ -17,27 +17,31 @@ The wall-mounted variant is generated from the same source as the full cage.
 | `armor_cage.bbmodel` | Blockbench 5 project copy of the 208-element armour cage (44 native cubes + 164 smooth meshes, 14 groups, 13 embedded 16x16 textures) from `ntmdoors-preview/armor-cage-blockbench/` |
 | `armor_cage.obj` | Raw workshop OBJ export (208 objects, 16,026 triangles, `usemtl` per object; four side/extra ceiling lamps removed, the single centre lamp moved directly above the stand, the centre front stay removed and the two inner front glass panels merged into one wide 90-degree centre panel) |
 | `hierarchy.json` | Scene-graph group hierarchy with the `ArmorCage_Ramp` subtree used to split cage and ramp |
-| `build_armor_cage_objs.ps1` | Generates the runtime OBJ models and the 13 runtime textures into `src/main/resources`, keeping the three front glass panels in separate groups for the open/close animation |
-| `build_armor_cage_wall_obj.ps1` | Generates the wall-mounted cage runtime OBJ `armor_cage_wall_mount.obj` from the raw workshop export and the full runtime cage OBJ: clips geometry behind `z = +0.48`, clips the rear glass arc into fixed left/right side glass panels, drops the rear liner/back shell/rims, shifts `Rear_*` fittings forward and adds a flat green back plate with an inner dark-green liner face at `z = +0.46`/`+0.50` following the full cage silhouette |
+| `build_armor_cage_objs.ps1` | Generates the runtime OBJ models and the 13 runtime textures into `src/main/resources`, keeping the three front glass panels in separate groups for the open/close animation, then runs the optimizer on the cage and ramp unless `-NoOptimize` is passed |
+| `build_armor_cage_wall_obj.ps1` | Generates the wall-mounted cage runtime OBJ `armor_cage_wall_mount.obj` from the raw workshop export and the full runtime cage OBJ: clips geometry behind `z = +0.48`, clips the rear glass arc into fixed left/right side glass panels, drops the rear liner/back shell/rims, shifts `Rear_*` fittings forward and adds a flat green back plate with an inner dark-green liner face at `z = +0.46`/`+0.50` following the full cage silhouette, then runs the optimizer on the wall model unless `-NoOptimize` is passed |
+| `ArmorCageOptimizer.java` | Software visibility-culling and coplanar-retriangulation tool for the three runtime OBJs: removes opaque triangles that are never the frontmost surface from 4,600+ exterior, close-up and chamber-interior camera views, then retriangulates flat coplanar regions with the same boundary vertices, UVs and normals. Glass groups are never removed or occluded. |
+| `optimize_armor_cage_objs.ps1` | Compiles and runs `ArmorCageOptimizer.java` on the runtime cage, ramp and wall OBJs (`-Only cage,ramp,wall` selects targets); both build scripts call it automatically unless `-NoOptimize` is passed |
 | `verify_armor_cage.ps1` | Optional disposable-server verification script (uses the test-only stress mod) |
 | `verify_last.txt` | Last verification transcript (`ALL CHECKS PASSED`) |
 | `audio/build_armor_cage_audio.ps1` | Builds the two 3.0 s armor cage sound cues from the existing Sliding Blast Door clips (`door_sliding_opening` slowed with ffmpeg `atempo` plus the matching `door_sliding_opened` / `door_sliding_shut` end cue), written to `assets/ntmdoors/sounds/doors/door_armor_cage_open.ogg` and `door_armor_cage_close.ogg` |
 
 Runtime outputs (generated, shipped in the jar):
 
-- `assets/ntmdoors/models/doors/armor_cage.obj` — cage only, 29,622 vertices / 14,238 triangles,
-  grouped by material (`CageSteelDark`, `CagePlate`, `CageSteel`, `Hazard`, `CageStandBlack`,
+- `assets/ntmdoors/models/doors/armor_cage.obj` — cage only, 16,190 vertices / 12,402 triangles
+  after optimization (raw conversion: 29,622 vertices / 14,238 triangles), grouped by material (`CageSteelDark`, `CagePlate`, `CageSteel`, `Hazard`, `CageStandBlack`,
   `CageDarkWood`, `CagePortOrange`, `CageGlass`, `CageLiner`, `CageGreen`, `CageLamp`,
   `CageBlack`, `CageLampAmber`) plus three separate front-panel groups
   (`Chamber_GlassPanel_LeftOuter`, `_Center` wide centre panel, `_RightOuter`) that share the
   glass tile
 - `assets/ntmdoors/models/doors/armor_cage_wall_mount.obj` — wall-mounted semicircle cage only,
-  18,306 vertices / 14,234 triangles, bounds `x -1.4760..1.4760`, `y 0.0000..5.0000`,
+  15,240 vertices / 11,187 triangles after optimization (raw conversion: 18,306 vertices /
+  14,234 triangles), bounds `x -1.4760..1.4760`, `y 0.0000..5.0000`,
   `z -1.2997..0.5000` (flat back flush with `z = +0.50`), with the same material groups plus a
   static `CageGlass` group (the clipped rear glass arc forming fixed left and right side glass
   panels), the same three separate front-panel groups (`Chamber_GlassPanel_LeftOuter`, `_Center`,
   `_RightOuter`) and the single `CageLamp` group, with the rear liner/back shell/rims removed
-- `assets/ntmdoors/models/doors/armor_cage_ramp.obj` — ramp only, 2,856 vertices / 1,788 triangles,
+- `assets/ntmdoors/models/doors/armor_cage_ramp.obj` — ramp only, 1,632 vertices / 1,440 triangles after optimization (raw conversion: 2,856
+  vertices / 1,788 triangles),
   3 material groups (`CageSteelDark`, `Hazard`, `CageSteel`)
 - `assets/ntmdoors/textures/models/doors/armor_cage/armor_cage_*.png` — 13 generated 16x16 tiles
   (the same filenames, RGB bases, noise variance and seeds as `ntmdoors-preview/armor-cage-blockbench/obj_to_bbmodel.ps1`)
@@ -51,6 +55,30 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build_armor_cage_wall_obj.ps
 
 Run the second script after the first: it reads the full runtime cage OBJ to compute the flat back
 silhouette. The raw `armor_cage.obj` remains the unchanged workshop export used by both converters.
+Both scripts run `optimize_armor_cage_objs.ps1` automatically at the end, which needs a JDK
+(`JAVA_HOME` or `javac`/`java` on `PATH`); pass `-NoOptimize` to either build script to skip that
+step. To optimize the three runtime OBJs without regenerating them, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File optimize_armor_cage_objs.ps1
+```
+
+## Optimization
+
+`ArmorCageOptimizer.java` removes opaque triangles that are never the frontmost surface from any
+sampled exterior orbit, close-up or chamber-interior camera (4,679 views per model at 512 and 768
+pixel resolution), then retriangulates flat coplanar regions as simple polygons using the same
+boundary vertices, UVs and normals. Glass groups are never removed and never hide opaque geometry.
+The models stay at 100% of their original visual surface: a separate 720-view 512px paint check
+(depth, group/material, interpolated UV and normal per pixel) found zero mismatched opaque pixels
+for all three models, and the glass triangle sets are unchanged.
+
+| Runtime OBJ | Before | After | Removed | Reduction |
+|---|---:|---:|---:|---:|
+| `armor_cage.obj` | 14,238 | 12,402 | 1,836 (1,699 hidden + 137 coplanar) | 12.9% |
+| `armor_cage_wall_mount.obj` | 14,234 | 11,187 | 3,047 (1,631 hidden + 1,416 coplanar) | 21.4% |
+| `armor_cage_ramp.obj` | 1,788 | 1,440 | 348 (300 hidden + 48 coplanar) | 19.5% |
+| **Total** | **30,260** | **25,029** | **5,231** | **17.3%** |
 
 ## Conversion details
 

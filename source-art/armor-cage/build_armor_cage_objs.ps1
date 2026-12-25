@@ -5,7 +5,8 @@ param(
   [string]$OutCageObj = (Join-Path $PSScriptRoot '..\..\src\main\resources\assets\ntmdoors\models\doors\armor_cage.obj'),
   [string]$OutRampObj = (Join-Path $PSScriptRoot '..\..\src\main\resources\assets\ntmdoors\models\doors\armor_cage_ramp.obj'),
   [string]$OutTextureDir = (Join-Path $PSScriptRoot '..\..\src\main\resources\assets\ntmdoors\textures\models\doors\armor_cage'),
-  [int]$TextureSize = 16
+  [int]$TextureSize = 16,
+  [switch]$NoOptimize
 )
 
 # Builds the runtime mod assets for the armor cage and its ramp from the raw
@@ -365,3 +366,8 @@ function Write-RuntimeObj($objects, [bool]$isRamp, [string]$outPath, [string]$he
 
 Write-RuntimeObj $cageObjects $false $OutCageObj 'NTM Doors armor cage (Black Mesa Approved Armor Cage), cage only'
 Write-RuntimeObj $rampObjects $true $OutRampObj 'NTM Doors armor cage ramp (Armor Cage Ramp)'
+
+if (-not $NoOptimize) {
+  & (Join-Path $PSScriptRoot 'optimize_armor_cage_objs.ps1') -CageObj $OutCageObj -RampObj $OutRampObj -Only 'cage,ramp'
+  if ($LASTEXITCODE -ne 0) { throw 'Armor cage optimizer failed for the cage or ramp' }
+}

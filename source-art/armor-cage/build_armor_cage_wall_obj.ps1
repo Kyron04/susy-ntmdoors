@@ -2,7 +2,8 @@
 param(
   [string]$ObjPath = (Join-Path $PSScriptRoot 'armor_cage.obj'),
   [string]$CageRuntimeObj = (Join-Path $PSScriptRoot '..\..\src\main\resources\assets\ntmdoors\models\doors\armor_cage.obj'),
-  [string]$OutWallObj = (Join-Path $PSScriptRoot '..\..\src\main\resources\assets\ntmdoors\models\doors\armor_cage_wall_mount.obj')
+  [string]$OutWallObj = (Join-Path $PSScriptRoot '..\..\src\main\resources\assets\ntmdoors\models\doors\armor_cage_wall_mount.obj'),
+  [switch]$NoOptimize
 )
 
 # Builds the wall-mounted (semicircle) armor cage runtime OBJ from the full-cage raw workshop
@@ -376,4 +377,9 @@ Write-Output ("{0}: {1} vertices, {2} triangles, bounds x {3:F4}..{4:F4} y {5:F4
 Write-Output ("wall: clipped={0} fullyDropped={1} rearShift={2:F4}" -f $clippedTris, $dropped, $rearDz)
 foreach ($st in $groupStats) {
   Write-Output ("  {0,-32} material={1,-14} verts={2,5} triangles={3,5}" -f $st.Group, $st.Material, $st.Verts, $st.Tris)
+}
+
+if (-not $NoOptimize) {
+  & (Join-Path $PSScriptRoot 'optimize_armor_cage_objs.ps1') -WallObj $OutWallObj -Only 'wall'
+  if ($LASTEXITCODE -ne 0) { throw 'Armor cage optimizer failed for the wall mount' }
 }

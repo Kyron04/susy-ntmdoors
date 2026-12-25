@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `E1C10421ADBE4C09A387FA67903CEE7CDF22A1741B1A8FF0BF9C391D1CFB23C6`
+**SHA-256:** `C6775657A10EB5C238056EE6753343770456D2683B061EC67033547CF2ACE258`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -362,6 +362,9 @@ losing the previous values.
 
 ## Fixes
 
+- Optimized the Armor Cage, Armor Cage (Wall Mount) and Armor Cage Ramp models: 5,231 hidden or
+  coplanar triangles were removed (30,260 -> 25,029, 17.3% fewer) while keeping the rendered
+  surface, bounds and glass panels unchanged.
 - Ordinary concrete no longer has elevated blast resistance: plain, dyed, Builder's Choice, brick,
   pillar, rebar, asbestos, Aober Concrete, Moldy Debris, stairs and slabs now use vanilla concrete's
   explosion resistance, so TNT and normal explosions break them. Only the hard UHPC set is
