@@ -235,13 +235,16 @@ HL Blocks assets.
   16 characters. It includes `SafetySignTemplate`, `SafetySignText`, `SafetySignLayout`,
   `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `RenderSafetySign`, `GuiSafetySign`,
   `MessageSafetySignOpen` and `MessageSafetySignText`, plus the generator, single-quad flat face
-  OBJ, flat face textures, 64x64 flat item icons, model stubs and preview sheet in
-  `source-art/signage/`. The signs have no outer or inner frames and sit 0.5 model pixel off the
-  wall; the editor is a simple vanilla-style screen with a flat preview, four plain fields,
-  Clear/Shift and Cancel/Done. Signs are wall-mounted, editable by anyone, destroy their text when
-  broken and drop a blank sign of the same template; registration, tile entity and network IDs are
-  appended after Razor Wire and no crafting recipe is added. ISO and ANSI publications were
-  colour/layout references only; no third-party images, fonts, geometry or textures are included.
+  OBJ, rounded-keyline/header face textures, original thick-stroke vector header alphabet, 64x64
+  flat item icons, model stubs and preview sheet in `source-art/signage/`. The signs have no
+  separate 3D frame and sit 0.5 model pixel off the wall; each printed face has rounded corners, a
+  colored outer rim, a dark keyline/header strip and a bold smooth header word, following the
+  owner-supplied CAUTION reference image for layout and proportions. The editor is a simple
+  vanilla-style screen with a flat preview, four plain fields, Clear/Shift and Cancel/Done. Signs
+  are wall-mounted, editable by anyone, destroy their text when broken and drop a blank sign of the
+  same template; registration, tile entity and network IDs are appended after Razor Wire and no
+  crafting recipe is added. ISO and ANSI publications and the CAUTION reference were colour, layout
+  and proportion references only; no third-party images, fonts, geometry or textures are included.
 - Energy system: the Energy Gate tile entity and capability bridges (optional GTCEu EU plus Forge
   Energy FE/RF, higher-voltage GT packet acceptance with average-rate throttling), Energy Relay Key
   linking/session flow, Energy Monocle blue overlay, live-reload `EnergyConfig` with malformed-edit

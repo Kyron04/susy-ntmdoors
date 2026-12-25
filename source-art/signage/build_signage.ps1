@@ -8,17 +8,63 @@ param(
 )
 
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
-#   * seven 260x200 flat face textures (fixed header strip and word on a plain body, no frames or icons),
+#   * seven 260x200 reference-style printed faces: rounded-corner colored rim, dark keyline/header
+#     strip, bold smooth sans-serif signal word and a plain flat body, with no 3D frame,
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.5 model pixel off the wall),
-#   * seven 64x64 flat inventory item icons and their item model JSON stubs,
+#   * seven 64x64 flat inventory icons and item model JSON stubs,
 #   * preview_signage.png, a source-art contact sheet with sample player text.
 #
-# Palette source: ISO 3864-2/3864-4 and ANSI Z535 hazard-level colours. Header words are drawn with
-# the built-in 5x7 pixel font below, so the shipped textures have no system-font dependency.
+# The sign face is rendered at 4x supersampling with an original procedural rounded shape and an
+# original thick-stroke vector sans-serif alphabet defined below, then downsampled. No system or
+# third-party font, image, vector or texture is used. Palette source: ISO 3864-2/3864-4 and
+# ANSI Z535 hazard-level colours.
 
 $ErrorActionPreference = 'Stop'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 Add-Type -AssemblyName System.Drawing
+
+# Exact premultiplied-alpha box downsampler for the 4x supersampled sign renders. It avoids the
+# dark/bright halos that bicubic downsampling creates around high-contrast text and rounded edges.
+if (-not ('SignagePixels' -as [type])) {
+  Add-Type -TypeDefinition @'
+using System;
+public static class SignagePixels {
+    public static byte[] Downsample(byte[] src, int srcW, int srcH, int factor, int outW, int outH) {
+        byte[] dst = new byte[outW * outH * 4];
+        for (int y = 0; y < outH; y++) {
+            for (int x = 0; x < outW; x++) {
+                long sa = 0, sr = 0, sg = 0, sb = 0, count = 0;
+                for (int dy = 0; dy < factor; dy++) {
+                    int sy = y * factor + dy;
+                    if (sy >= srcH) continue;
+                    for (int dx = 0; dx < factor; dx++) {
+                        int sx = x * factor + dx;
+                        if (sx >= srcW) continue;
+                        int i = (sy * srcW + sx) * 4;
+                        long a = src[i + 3];
+                        sa += a;
+                        sb += (long)src[i] * a;
+                        sg += (long)src[i + 1] * a;
+                        sr += (long)src[i + 2] * a;
+                        count++;
+                    }
+                }
+                int o = (y * outW + x) * 4;
+                if (sa == 0) {
+                    dst[o] = 0; dst[o + 1] = 0; dst[o + 2] = 0; dst[o + 3] = 0;
+                } else {
+                    dst[o] = (byte)Math.Round((double)sb / sa);
+                    dst[o + 1] = (byte)Math.Round((double)sg / sa);
+                    dst[o + 2] = (byte)Math.Round((double)sr / sa);
+                    dst[o + 3] = (byte)Math.Round((double)sa / count);
+                }
+            }
+        }
+        return dst;
+    }
+}
+'@
+}
 
 New-Item -ItemType Directory -Force -Path $TextureDir | Out-Null
 New-Item -ItemType Directory -Force -Path $ItemTextureDir | Out-Null
@@ -35,23 +81,6 @@ function New-Color([string]$hex) {
   $g = [Convert]::ToInt32($hex.Substring(2, 2), 16)
   $b = [Convert]::ToInt32($hex.Substring(4, 2), 16)
   return [System.Drawing.Color]::FromArgb(255, $r, $g, $b)
-}
-
-function New-RgbColor([int]$rgb) {
-  return [System.Drawing.Color]::FromArgb(255, (($rgb -shr 16) -band 255), (($rgb -shr 8) -band 255), ($rgb -band 255))
-}
-
-function Adjust-Color([System.Drawing.Color]$color, [double]$factor) {
-  if ($factor -lt 0) {
-    $k = 1.0 + $factor
-    return [System.Drawing.Color]::FromArgb($color.A, [int][Math]::Max(0, [Math]::Min(255, [Math]::Round($color.R * $k))),
-      [int][Math]::Max(0, [Math]::Min(255, [Math]::Round($color.G * $k))),
-      [int][Math]::Max(0, [Math]::Min(255, [Math]::Round($color.B * $k))))
-  }
-  return [System.Drawing.Color]::FromArgb($color.A,
-    [int][Math]::Max(0, [Math]::Min(255, [Math]::Round($color.R + (255 - $color.R) * $factor))),
-    [int][Math]::Max(0, [Math]::Min(255, [Math]::Round($color.G + (255 - $color.G) * $factor))),
-    [int][Math]::Max(0, [Math]::Min(255, [Math]::Round($color.B + (255 - $color.B) * $factor))))
 }
 
 function New-Canvas([int]$width, [int]$height) {
@@ -73,7 +102,48 @@ function Save-Bitmap([System.Drawing.Bitmap]$bmp, [string]$path) {
   $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
 }
 
-# ---------------------------------------------------------------- 5x7 pixel font (header words + preview samples)
+function New-RoundedPath([single]$x, [single]$y, [single]$w, [single]$h, [single]$r) {
+  $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $d = [single](2.0 * $r)
+  $path.AddArc($x, $y, $d, $d, 180.0, 90.0)
+  $path.AddArc([single]($x + $w - $d), $y, $d, $d, 270.0, 90.0)
+  $path.AddArc([single]($x + $w - $d), [single]($y + $h - $d), $d, $d, 0.0, 90.0)
+  $path.AddArc($x, [single]($y + $h - $d), $d, $d, 90.0, 90.0)
+  $path.CloseFigure()
+  return $path
+}
+
+function Fill-RoundedRect([System.Drawing.Graphics]$g, [single]$x, [single]$y, [single]$w, [single]$h, [single]$r, [System.Drawing.Color]$color) {
+  $path = New-RoundedPath $x $y $w $h $r
+  $brush = New-Object System.Drawing.SolidBrush $color
+  try { $g.FillPath($brush, $path) } finally { $brush.Dispose(); $path.Dispose() }
+}
+
+function Convert-Downsampled([System.Drawing.Bitmap]$src, [int]$outW, [int]$outH) {
+  $factor = [int]($src.Width / $outW)
+  $srcRect = New-Object System.Drawing.Rectangle 0, 0, $src.Width, $src.Height
+  $srcData = $src.LockBits($srcRect, [System.Drawing.Imaging.ImageLockMode]::ReadOnly,
+    [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  try {
+    $srcBytes = New-Object byte[] ($srcData.Stride * $src.Height)
+    [System.Runtime.InteropServices.Marshal]::Copy($srcData.Scan0, $srcBytes, 0, $srcBytes.Length)
+  } finally {
+    $src.UnlockBits($srcData)
+  }
+  $dstBytes = [SignagePixels]::Downsample($srcBytes, $src.Width, $src.Height, $factor, $outW, $outH)
+  $dst = New-Object System.Drawing.Bitmap $outW, $outH, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $dstRect = New-Object System.Drawing.Rectangle 0, 0, $outW, $outH
+  $dstData = $dst.LockBits($dstRect, [System.Drawing.Imaging.ImageLockMode]::WriteOnly,
+    [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  try {
+    [System.Runtime.InteropServices.Marshal]::Copy($dstBytes, 0, $dstData.Scan0, $dstBytes.Length)
+  } finally {
+    $dst.UnlockBits($dstData)
+  }
+  return $dst
+}
+
+# ---------------------------------------------------------------- 5x7 pixel font for preview body samples only
 $script:PixelFont = @{
   'A' = @('.###.','#...#','#...#','#####','#...#','#...#','#...#')
   'B' = @('####.','#...#','#...#','####.','#...#','#...#','####.')
@@ -140,6 +210,143 @@ function Draw-PixelText([System.Drawing.Graphics]$g, [string]$text, [int]$scaleX
   }
 }
 
+# ---------------------------------------------------------------- original thick-stroke vector sans-serif alphabet
+# Glyphs live on a centerline grid y = 0..6 with a 1.35-unit pen, giving a bold 7.35-unit cap height.
+# The paths are original geometry (not a system font) and are rendered antialiased at 4x.
+$script:FontPen = 1.35
+$script:FontGap = 0.85
+$script:FontHeightUnits = 6.0
+$script:GlyphWidths = @{
+  'A' = 4.4; 'B' = 3.8; 'C' = 4.1; 'D' = 4.0; 'E' = 3.5; 'F' = 3.3; 'G' = 4.3;
+  'H' = 4.0; 'I' = 0.0; 'J' = 3.2; 'K' = 4.0; 'L' = 3.2; 'M' = 5.2; 'N' = 4.1;
+  'O' = 4.4; 'P' = 3.9; 'Q' = 4.4; 'R' = 4.0; 'S' = 3.9; 'T' = 4.0; 'U' = 4.0;
+  'V' = 4.4; 'W' = 5.8; 'X' = 4.0; 'Y' = 4.2; 'Z' = 4.0; ' ' = 2.2
+}
+
+function Get-GlyphWidth([string]$ch) {
+  if ($script:GlyphWidths.ContainsKey($ch)) { return [double]$script:GlyphWidths[$ch] }
+  return 2.2
+}
+
+function Measure-VectorText([string]$text) {
+  $upper = $text.ToUpperInvariant()
+  $cursor = 0.0
+  $have = $false
+  for ($i = 0; $i -lt $upper.Length; $i++) {
+    $ch = [string]$upper[$i]
+    if ($ch -eq ' ') { $cursor += 2.2; continue }
+    if ($have) { $cursor += $script:FontGap }
+    $cursor += (Get-GlyphWidth $ch) + $script:FontPen
+    $have = $true
+  }
+  return $cursor
+}
+
+function Draw-VectorGlyph([System.Drawing.Graphics]$g, [string]$ch, [double]$baseX, [double]$baseY, [double]$unit, [double]$penPx, [System.Drawing.Color]$color) {
+  $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+  function X([double]$v) { return [single]($baseX + $v * $unit) }
+  function Y([double]$v) { return [single]($baseY + $v * $unit) }
+  function NF() { $path.StartFigure() }
+  function CF() { $path.CloseFigure() }
+  function L([double]$x1, [double]$y1, [double]$x2, [double]$y2) {
+    $path.AddLine((X $x1), (Y $y1), (X $x2), (Y $y2))
+  }
+  function A([double]$cx, [double]$cy, [double]$rx, [double]$ry, [double]$start, [double]$sweep) {
+    $path.AddArc((X ($cx - $rx)), (Y ($cy - $ry)), [single](2.0 * $rx * $unit), [single](2.0 * $ry * $unit), [single]$start, [single]$sweep)
+  }
+  function BZ([double]$c1x, [double]$c1y, [double]$c2x, [double]$c2y, [double]$ex, [double]$ey) {
+    $path.AddBezier((X $c1x), (Y $c1y), (X $c2x), (Y $c2y), (X $ex), (Y $ey))
+  }
+  function E([double]$cx, [double]$cy, [double]$rx, [double]$ry) {
+    $path.AddEllipse((X ($cx - $rx)), (Y ($cy - $ry)), [single](2.0 * $rx * $unit), [single](2.0 * $ry * $unit))
+  }
+
+  switch ($ch) {
+    'A' { L 0 6 2.2 0; L 2.2 0 4.4 6; NF; L 0.65 4.2 3.75 4.2 }
+    'B' {
+      L 0 6 0 0; L 0 0 1.8 0; A 1.8 1.5 1.85 1.5 -90 180; L 1.8 3.0 0 3.0
+      NF; A 1.8 4.5 2.05 1.5 -90 180; L 1.8 6.0 0 6.0
+    }
+    'C' { A 2.05 3.0 2.05 3.0 45 270 }
+    'D' { L 0 6 0 0; L 0 0 1.9 0; A 1.9 3.0 2.1 3.0 -90 180; L 1.9 6.0 0 6.0; CF }
+    'E' { L 3.5 0 0 0; L 0 0 0 6; L 0 6 3.5 6; NF; L 0 3.0 2.9 3.0 }
+    'F' { L 3.3 0 0 0; L 0 0 0 6; NF; L 0 3.0 2.7 3.0 }
+    'G' {
+      A 2.15 3.0 2.15 3.0 25 270
+      NF; L 2.35 3.2 4.3 3.2; L 4.3 3.2 4.3 4.15
+    }
+    'H' { L 0 0 0 6; NF; L 4.0 0 4.0 6; NF; L 0 3.0 4.0 3.0 }
+    'I' { L 0 0 0 6 }
+    'J' { L 3.2 0 3.2 4.1; A 1.6 4.1 1.6 1.9 0 180; L 0 4.1 0 4.55 }
+    'K' { L 0 0 0 6; NF; L 4.0 0 0.15 3.25; NF; L 0.85 2.65 4.0 6.0 }
+    'L' { L 0 0 0 6; L 0 6 3.2 6 }
+    'M' { L 0 6 0 0; L 0 0 2.6 4.2; L 2.6 4.2 5.2 0; L 5.2 0 5.2 6 }
+    'N' { L 0 6 0 0; L 0 0 4.1 6; L 4.1 6 4.1 0 }
+    'O' { E 2.2 3.0 2.2 3.0 }
+    'P' { L 0 6 0 0; L 0 0 1.9 0; A 1.9 1.8 2.0 1.8 -90 180; L 1.9 3.6 0 3.6 }
+    'Q' { E 2.2 3.0 2.2 3.0; NF; L 2.7 4.55 4.35 6.25 }
+    'R' {
+      L 0 6 0 0; L 0 0 1.9 0; A 1.9 1.8 2.0 1.8 -90 180; L 1.9 3.6 0 3.6
+      NF; L 2.0 3.6 4.0 6.0
+    }
+    'S' {
+      L 3.5 1.15 3.55 1.15
+      BZ 3.35 0.35 2.7 0.0 1.95 0.0
+      BZ 1.05 0.0 0.2 0.5 0.2 1.55
+      BZ 0.2 2.65 1.0 2.95 1.95 3.0
+      BZ 2.9 3.05 3.7 3.3 3.7 4.35
+      BZ 3.7 5.3 2.95 6.0 1.9 6.0
+      BZ 1.0 6.0 0.3 5.55 0.05 4.65
+    }
+    'T' { L 0 0 4.0 0; NF; L 2.0 0 2.0 6 }
+    'U' { L 0 0 0 3.1; A 2.0 3.1 2.0 2.9 180 -180; L 4.0 3.1 4.0 0 }
+    'V' { L 0 0 2.2 6; L 2.2 6 4.4 0 }
+    'W' { L 0 0 1.45 6; L 1.45 6 2.9 1.8; L 2.9 1.8 4.35 6; L 4.35 6 5.8 0 }
+    'X' { L 0 0 4.0 6; NF; L 4.0 0 0 6 }
+    'Y' { L 0 0 2.1 3.1; L 2.1 3.1 4.2 0; NF; L 2.1 3.1 2.1 6 }
+    'Z' { L 0 0 4.0 0; L 4.0 0 0 6; L 0 6 4.0 6 }
+    default { }
+  }
+
+  $pen = New-Object System.Drawing.Pen $color, ([single]$penPx)
+  try {
+    $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Miter
+    $pen.MiterLimit = 2.0
+    $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Flat
+    $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Flat
+    $g.DrawPath($pen, $path)
+  } finally {
+    $pen.Dispose()
+    $path.Dispose()
+  }
+}
+
+function Draw-VectorText([System.Drawing.Graphics]$g, [string]$text, [double]$centerX, [double]$centerY, [double]$maxW, [double]$maxH, [System.Drawing.Color]$color) {
+  $upper = $text.ToUpperInvariant()
+  $widthUnits = Measure-VectorText $upper
+  if ($widthUnits -le 0.0) { return }
+  $unitH = $maxH / ($script:FontHeightUnits + $script:FontPen)
+  $unitW = $maxW / $widthUnits
+  $unit = [Math]::Min($unitH, $unitW)
+  $penPx = $script:FontPen * $unit
+  $startX = $centerX - $widthUnits * $unit * 0.5
+  $topY = $centerY - ($script:FontHeightUnits + $script:FontPen) * $unit * 0.5
+  $baseY = $topY + $penPx * 0.5
+
+  $cursor = 0.0
+  $have = $false
+  for ($i = 0; $i -lt $upper.Length; $i++) {
+    $ch = [string]$upper[$i]
+    if ($ch -eq ' ') { $cursor += 2.2; continue }
+    if ($have) { $cursor += $script:FontGap }
+    $w = Get-GlyphWidth $ch
+    $baseX = $startX + $cursor * $unit + $penPx * 0.5
+    Draw-VectorGlyph $g $ch $baseX $baseY $unit $penPx $color
+    $cursor += $w + $script:FontPen
+    $have = $true
+  }
+}
+
 # ---------------------------------------------------------------- templates (item metadata order)
 $Templates = @(
   [ordered]@{ id = 'warning'; label = 'WARNING'; header = '2B2B2B'; labelColor = 'F2A36F'; body = 'D05D29'; text = '161616'; samples = @('HIGH VOLTAGE', 'AUTHORIZED', 'STAFF ONLY') },
@@ -153,70 +360,94 @@ $Templates = @(
 
 $FaceWidth = 260
 $FaceHeight = 200
-$HeaderHeight = 58
+$HeaderBottom = 68
 
-# ---------------------------------------------------------------- printed face textures
-foreach ($t in $Templates) {
-  $headerColor = New-Color $t.header
-  $labelColor = New-Color $t.labelColor
-  $bodyColor = New-Color $t.body
-  $facePath = Join-Path $TextureDir ($t.id + '.png')
+# Renders the reference-style flat face at any resolution using 4x supersampling:
+#   outer rounded rim (body colour, 4px) -> rounded keyline (header colour, 4px) ->
+#   rounded inner surface -> clipped header strip (y 0..68 in 260x200 space) with the bold
+#   signal word -> flat body. The corners outside the rounded outer rim stay transparent.
+function New-FlatSignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
+  $ss = 4
+  $srcW = $outW * $ss
+  $srcH = $outH * $ss
+  $k = [double]$srcW / 260.0
+  $bodyColor = New-Color $template.body
+  $headerColor = New-Color $template.header
+  $labelColor = New-Color $template.labelColor
 
-  $canvas = New-Canvas $FaceWidth $FaceHeight
+  $canvas = New-Canvas $srcW $srcH
   try {
     $g = $canvas.Graphics
-    # Flat body and header strip only: no outer frame, no trim and no inner body border.
-    Fill-Rect $g 0 0 $FaceWidth $FaceHeight $bodyColor
-    Fill-Rect $g 0 0 $FaceWidth $HeaderHeight $headerColor
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
 
-    # Fixed header word, centred and auto-fitted to the strip; no icons are drawn.
-    $label = $t.label
-    $totalUnits = $label.Length * 6 - 1
-    $scaleX = [Math]::Max(1, [Math]::Min(6, [int][Math]::Floor(236.0 / $totalUnits)))
-    $scaleY = 5
-    $textWidth = $totalUnits * $scaleX
-    $textX = [int][Math]::Floor(($FaceWidth - $textWidth) / 2.0)
-    $textY = [int][Math]::Floor(($HeaderHeight - 7 * $scaleY) / 2.0)
-    Draw-PixelText $g $label $scaleX $scaleY $textX $textY $labelColor
+    # Rounded colored rim and inner keyline.
+    Fill-RoundedRect $g 0 0 $srcW $srcH (14.0 * $k) $bodyColor
+    Fill-RoundedRect $g (4.0 * $k) (4.0 * $k) (252.0 * $k) (192.0 * $k) (10.0 * $k) $headerColor
 
-    Save-Bitmap $canvas.Bitmap $facePath
+    # Inner rounded surface: flat body colour, then the header strip clipped to the rounded top.
+    $inner = New-RoundedPath (8.0 * $k) (8.0 * $k) (244.0 * $k) (184.0 * $k) (6.0 * $k)
+    $bodyBrush = New-Object System.Drawing.SolidBrush $bodyColor
+    $headerBrush = New-Object System.Drawing.SolidBrush $headerColor
+    try {
+      $g.FillPath($bodyBrush, $inner)
+      $g.SetClip($inner)
+      $g.FillRectangle($headerBrush, 0, 0, $srcW, [single]($HeaderBottom * $k))
+      $g.ResetClip()
+    } finally {
+      $inner.Dispose()
+      $bodyBrush.Dispose()
+      $headerBrush.Dispose()
+    }
+
+    # Bold smooth header word, centred in the header strip (logical y 8..68).
+    Draw-VectorText $g $template.label (130.0 * $k) (38.0 * $k) (228.0 * $k) (40.0 * $k) $labelColor
+
+    return (Convert-Downsampled $canvas.Bitmap $outW $outH)
   } finally {
     $canvas.Graphics.Dispose()
     $canvas.Bitmap.Dispose()
   }
-  Write-Output ("face {0,-10} {1}x{2} header={3} label={4} body={5} text={6}" -f $t.id, $FaceWidth, $FaceHeight, $t.header, $t.labelColor, $t.body, $t.text)
 }
 
-# The flat signs have no frame mesh or frame texture. Remove the old runtime tile if present so
-# the shipped asset tree never keeps an orphaned frame.
+# ---------------------------------------------------------------- printed face textures (260x200)
+foreach ($t in $Templates) {
+  $facePath = Join-Path $TextureDir ($t.id + '.png')
+  $face = New-FlatSignBitmap $t $FaceWidth $FaceHeight
+  try {
+    Save-Bitmap $face $facePath
+  } finally {
+    $face.Dispose()
+  }
+  Write-Output ("face {0,-10} {1}x{2} rounded keyline header={3} label={4} body={5} text={6}" -f $t.id, $FaceWidth, $FaceHeight, $t.header, $t.labelColor, $t.body, $t.text)
+}
+
+# Remove the old separate frame tile if present so the runtime asset tree never keeps an orphan.
 $legacyFrame = Join-Path $TextureDir 'frame.png'
 if (Test-Path -LiteralPath $legacyFrame) { Remove-Item -LiteralPath $legacyFrame -Force }
 
 # ---------------------------------------------------------------- flat 64x64 item icons + item model JSON
 foreach ($t in $Templates) {
-  $facePath = Join-Path $TextureDir ($t.id + '.png')
-  $faceImage = [System.Drawing.Bitmap]::FromFile($facePath)
-  $iconPath = Join-Path $ItemTextureDir ('safety_sign_' + $t.id + '.png')
   $icon = New-Object System.Drawing.Bitmap 64, 64, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $face = New-FlatSignBitmap $t 64 48
   try {
-    # Plain transparent icon: just the flat printed face, with no frame, outline or shadow.
-    for ($sy = 0; $sy -lt 64; $sy++) {
-      for ($sx = 0; $sx -lt 64; $sx++) { $icon.SetPixel($sx, $sy, [System.Drawing.Color]::FromArgb(0, 0, 0, 0)) }
+    $ig = [System.Drawing.Graphics]::FromImage($icon)
+    try {
+      $ig.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::None
+      $ig.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+      $ig.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
+      $ig.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+      $ig.Clear([System.Drawing.Color]::Transparent)
+      $ig.DrawImageUnscaled($face, 0, 8)
+    } finally {
+      $ig.Dispose()
     }
-
-    # Nearest-neighbour downsample of the 260x200 flat face into a 60x45 (4:3) icon.
-    $faceX = 2; $faceY = 10; $faceW = 60; $faceH = 45
-    for ($py = 0; $py -lt $faceH; $py++) {
-      $sy = [int][Math]::Floor(($py + 0.5) * $faceImage.Height / $faceH)
-      for ($px = 0; $px -lt $faceW; $px++) {
-        $sx = [int][Math]::Floor(($px + 0.5) * $faceImage.Width / $faceW)
-        $icon.SetPixel($faceX + $px, $faceY + $py, $faceImage.GetPixel($sx, $sy))
-      }
-    }
-    Save-Bitmap $icon $iconPath
+    Save-Bitmap $icon (Join-Path $ItemTextureDir ('safety_sign_' + $t.id + '.png'))
   } finally {
+    $face.Dispose()
     $icon.Dispose()
-    $faceImage.Dispose()
   }
 
   $json = @"
@@ -229,7 +460,7 @@ foreach ($t in $Templates) {
 "@
   [System.IO.File]::WriteAllText((Join-Path $ItemModelDir ('safety_sign_' + $t.id + '.json')), $json, $Utf8NoBom)
 }
-Write-Output 'items  64x64 icons and model stubs for 7 templates'
+Write-Output 'items  64x64 flat icons and model stubs for 7 templates'
 
 # ---------------------------------------------------------------- runtime OBJ (flat Face only)
 # Dimensions mirror com.ntmdoors.sign.SafetySignLayout.
@@ -276,7 +507,7 @@ function Add-ObjTri([double[]]$a, [double[]]$b, [double[]]$c, [double[]]$normal,
 $script:ObjLines.Add('# NTM Doors flat wall-mounted safety sign (ntmdoors:safety_sign)')
 $script:ObjLines.Add('# Generated by source-art/signage/build_signage.ps1.')
 $script:ObjLines.Add('# 1 unit = 1 block; NORTH-authored (front = -Z); cell centre at (0, 0.5, 0); wall at z = +0.5.')
-$script:ObjLines.Add('# Ultra-thin: one flat printed Face quad 0.5 model pixel off the wall; no outer or inner frame.')
+$script:ObjLines.Add('# Ultra-thin: one flat printed Face quad 0.5 model pixel off the wall; no separate frame mesh.')
 $script:ObjLines.Add('g Face')
 # Flat printed face, viewed from -Z: local +X is the viewer's left. OBJ V is bottom-up; ObjModel flips it.
 Add-ObjTri ([double[]]@($HalfW, $PanelY1, $FaceZ)) ([double[]]@($HalfW, $PanelY0, $FaceZ)) ([double[]]@(-$HalfW, $PanelY0, $FaceZ)) ([double[]]@(0, 0, -1)) ([double[]]@(0, 1)) ([double[]]@(0, 0)) ([double[]]@(1, 0))
@@ -307,39 +538,31 @@ try {
     $cellY = $row * $TileH
     Fill-Rect $g ($cellX + 6) ($cellY + 6) ($TileW - 12) ($TileH - 12) (New-Color '1E2125')
 
-    # Compose a 1x face with sample player text, then upscale it 2x directly as a flat sign.
-    $faceImage = [System.Drawing.Bitmap]::FromFile((Join-Path $TextureDir ($t.id + '.png')))
-    $sample = New-Object System.Drawing.Bitmap $FaceWidth, $FaceHeight, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $sign = New-FlatSignBitmap $t 520 400
     try {
-      $sg = [System.Drawing.Graphics]::FromImage($sample)
+      $sg = [System.Drawing.Graphics]::FromImage($sign)
       try {
         $sg.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::None
         $sg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
-        $sg.DrawImageUnscaled($faceImage, 0, 0)
+        $sg.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
         $bodyLines = @($t.samples)
-        $linePitch = 24
-        $blockHeight = 7 * 2 + ($bodyLines.Count - 1) * $linePitch
-        $top = [int][Math]::Floor(130.0 - $blockHeight / 2.0)
+        $sampleScale = 4
+        $linePitch = 48
+        $blockHeight = 7 * $sampleScale + ($bodyLines.Count - 1) * $linePitch
+        $top = [int][Math]::Floor(400.0 * 0.65 - $blockHeight / 2.0)
         $textColor = New-Color $t.text
         for ($li = 0; $li -lt $bodyLines.Count; $li++) {
           $lineText = [string]$bodyLines[$li]
-          $lineW = Measure-PixelText $lineText 2
-          $lineX = [int][Math]::Floor(($FaceWidth - $lineW) / 2.0)
-          Draw-PixelText $sg $lineText 2 2 $lineX ($top + $li * $linePitch) $textColor
+          $lineW = Measure-PixelText $lineText $sampleScale
+          $lineX = [int][Math]::Floor((520.0 - $lineW) / 2.0)
+          Draw-PixelText $sg $lineText $sampleScale $sampleScale $lineX ($top + $li * $linePitch) $textColor
         }
       } finally {
         $sg.Dispose()
       }
-
-      $plateX = $cellX + 40
-      $plateY = $cellY + 20
-      # Flat printed face only: no shadow, no outer frame, no inner border.
-      $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
-      $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
-      $g.DrawImage($sample, (New-Object System.Drawing.Rectangle($plateX, $plateY, 520, 400)))
+      $g.DrawImageUnscaled($sign, ($cellX + 40), ($cellY + 20))
     } finally {
-      $sample.Dispose()
-      $faceImage.Dispose()
+      $sign.Dispose()
     }
 
     $caption = '{0}  -  flat face, sample body text' -f $t.label
@@ -359,12 +582,12 @@ try {
   $g.DrawString('NTM DOORS SAFETY SIGNAGE', $legendTitleFont, $legendBrush, [single]$legendX, [single]($legendY + 14))
   $notes = @(
     '7 fixed templates, no header icons',
-    'Flat face: no outer frame, no inner border',
-    'Header strip: fixed signal word only',
+    'Rounded corner rim + dark keyline, like printed safety labels',
+    'Bold smooth sans-serif signal word on a dark header strip',
+    'Flat single face sits 0.5 model pixel off the wall',
     'Body: 4 plain player lines, 16 characters each',
-    'Blank body allowed; right-click for a simple editor',
-    'Anyone can edit; wall-mounted, four facings',
-    'Breaking drops a blank sign of the same template'
+    'Blank body allowed; simple editor: preview, 4 fields, Clear/Shift, Cancel/Done',
+    'Anyone can edit; breaking drops a blank sign of the same template'
   )
   for ($li = 0; $li -lt $notes.Count; $li++) {
     $g.DrawString(($notes[$li]), $legendFont, $mutedBrush, [single]$legendX, [single]($legendY + 46 + $li * 21))
@@ -374,7 +597,7 @@ try {
     $swatchCol = $si % 4
     $swatchRow = [int][Math]::Floor($si / 4)
     $swatchX = $legendX + $swatchCol * 128
-    $swatchY = $legendY + 210 + $swatchRow * 70
+    $swatchY = $legendY + 220 + $swatchRow * 70
     Fill-Rect $g $swatchX $swatchY 118 9 (New-Color $t.header)
     Fill-Rect $g $swatchX ($swatchY + 9) 118 9 (New-Color $t.labelColor)
     Fill-Rect $g $swatchX ($swatchY + 18) 118 9 (New-Color $t.body)

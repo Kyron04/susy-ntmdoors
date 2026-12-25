@@ -18,10 +18,12 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import org.lwjgl.opengl.GL11;
+
 /**
  * Draws the flat safety sign face and the player's live body text in the template's contrast
- * colour. The plate has no separate frame mesh: a single textured face sits 0.5 model pixel off
- * the wall, and only the four player lines are drawn at runtime.
+ * colour. The face has no separate frame mesh: a single textured quad sits 0.5 model pixel off the
+ * wall, with alpha-tested transparent rounded corners and only the four player lines drawn live.
  */
 @SideOnly(Side.CLIENT)
 public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
@@ -62,8 +64,12 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         GlStateManager.translate(x + 0.5D, y, z + 0.5D);
         GlStateManager.rotate(Facings.yaw(facing), 0F, 1F, 0F);
 
+        // The printed face has rounded transparent corners; cut them out instead of blending depth.
+        GlStateManager.enableAlpha();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
         bindTexture(faceTexture(template));
         model.draw(GROUP_FACE);
+        GlStateManager.disableAlpha();
 
         if (te.hasText()) {
             FontRenderer font = Minecraft.getMinecraft().fontRenderer;

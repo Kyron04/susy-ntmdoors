@@ -111,10 +111,11 @@ Door's pre-move lever sound, without the motor loop), built by `source-art/vent/
 Wire model, Blockbench project, two generated 16x16 textures, preview image and conversion script
 (`source-art/razor-wire/`) are original NTM Doors work; Industrial Renewal was visual reference
 only and no Industrial Renewal files, geometry or textures are included. The Safety Sign procedural
-generator, preview sheet, runtime single-quad flat face OBJ, seven 260x200 flat face textures and
-seven 64x64 flat item icons (`source-art/signage/`) are original NTM Doors work; ISO 3864-2/3864-4
-and ANSI Z535 were colour and layout references only, and no third-party images, fonts, geometry
-or textures are included. The keypad model is original.
+generator, preview sheet, runtime single-quad flat face OBJ, seven 260x200 rounded-keyline face
+textures, original thick-stroke vector header alphabet and seven 64x64 flat item icons
+(`source-art/signage/`) are original NTM Doors work; ISO 3864-2/3864-4, ANSI Z535 and the
+project-supplied CAUTION reference were colour, layout and proportion references only, and no
+third-party images, fonts, geometry or textures are included. The keypad model is original.
 
 ## Third-party assets
 

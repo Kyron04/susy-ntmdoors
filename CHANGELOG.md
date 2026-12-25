@@ -54,11 +54,12 @@ iterations (1.0.84 through 1.0.111):
   assets (Industrial Renewal was visual reference only; no Industrial Renewal files, geometry or
   textures are included).
 - Safety Signs (`ntmdoors:safety_sign`): flat, ultra-thin wall-mounted personalized ISO/ANSI-style
-  safety faces with a fixed header signal word (no icons) and a live player-written body. There
-  are no outer or inner frames: each face is a flat solid header strip over a plain body colour,
-  with no trim, border or bevel, and a single printed face sits only 0.5 model pixel (1/32 block)
-  off the wall. One block id carries seven templates, also listed as named item subtypes: WARNING,
-  CAUTION, DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED, each with its own ISO
+  safety signs with a fixed header signal word (no icons) and a live player-written body. There is
+  no separate 3D frame: each printed-label-style face has rounded corners, a colored outer rim, a
+  dark keyline and header strip, and a bold smooth sans-serif signal word over a plain body colour,
+  like the reference CAUTION label, with a single printed face sitting only 0.5 model pixel (1/32
+  block) off the wall. One block id carries seven templates, also listed as named item subtypes:
+  WARNING, CAUTION, DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED, each with its own ISO
   3864-2/3864-4 and ANSI Z535 colour scheme and readable text colour. Right-click opens a simple
   vanilla-style editor for any player with no ownership or locking: flat live preview on the left,
   four plain text fields on the right, Clear/Shift buttons and Cancel/Done at the bottom. The body
@@ -67,8 +68,9 @@ iterations (1.0.84 through 1.0.111):
   the text destroyed when broken, and pop off blank when their wall support is lost. Appended
   after Razor Wire as block 752 and item 4662 (tile entity and network messages 56/57 appended),
   placed at the bottom of the creative tab, and no crafting recipe. The flat face OBJ, seven
-  260x200 face textures, seven 64x64 flat icons and preview are original procedural assets in
-  `source-art/signage/`.
+  260x200 rounded-keyline face textures, original thick-stroke vector header alphabet, seven 64x64
+  flat icons and preview are original procedural assets in `source-art/signage/`; no third-party
+  images or fonts are included.
 - Hidden Door, Creative Relay Key, Extraction Relay Key, Keycard Reverse Engineering Station,
   Void and IDEA keycards, Wraith armor set and Compact Cognitive Dampener.
 - The Creative Keycard tooltip now reads `Override EVERYTHING`.
@@ -76,8 +78,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,157,890 bytes), SHA-256
-`EB79F04DB1507FD09E55E1C65CF5F5C1F9BD4DF180A7CD6C27856C1886E9643E`.
+Official jar: `ntmdoors-1.0.101.jar` (25,193,458 bytes), SHA-256
+`6D0231733338AD5268D4210B334AE4920DE3292DEF7E74EB28700A3F861FCF50`.
 FIXES
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,
