@@ -57,8 +57,9 @@ iterations (1.0.84 through 1.0.111):
   safety signs with a fixed header signal word (no icons) and a live player-written body. There is
   no separate 3D frame: each printed-label-style face has rounded corners, a colored outer rim, a
   dark keyline and header strip, and a bold smooth sans-serif signal word over a plain body colour,
-  like the reference CAUTION label, with a single printed face sitting only 0.5 model pixel (1/32
-  block) off the wall. One block id carries seven templates, also listed as named item subtypes:
+  like the reference CAUTION label, with a single printed face sitting just 0.0005 block off the
+  wall (effectively flush, with a renderer depth offset). One block id carries seven templates,
+  also listed as named item subtypes:
   WARNING, CAUTION, DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED, each with its own ISO
   3864-2/3864-4 and ANSI Z535 colour scheme and readable text colour. Right-click opens a simple
   vanilla-style editor for any player with no ownership or locking: flat live preview on the left,
@@ -68,9 +69,9 @@ iterations (1.0.84 through 1.0.111):
   the text destroyed when broken, and pop off blank when their wall support is lost. Appended
   after Razor Wire as block 752 and item 4662 (tile entity and network messages 56/57 appended),
   placed at the bottom of the creative tab, and no crafting recipe. The flat face OBJ, seven
-  260x200 rounded-keyline face textures, original thick-stroke vector header alphabet, seven 64x64
-  flat icons and preview are original procedural assets in `source-art/signage/`; no third-party
-  images or fonts are included.
+  260x200 rounded-keyline face textures, seven 64x64 flat icons and preview are original procedural
+  assets in `source-art/signage/`; header words are rasterized from Open Sans Bold (SIL OFL 1.1),
+  with the font and license kept source-art-only in `source-art/signage/fonts/`.
 - Hidden Door, Creative Relay Key, Extraction Relay Key, Keycard Reverse Engineering Station,
   Void and IDEA keycards, Wraith armor set and Compact Cognitive Dampener.
 - The Creative Keycard tooltip now reads `Override EVERYTHING`.
@@ -78,8 +79,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,193,458 bytes), SHA-256
-`6D0231733338AD5268D4210B334AE4920DE3292DEF7E74EB28700A3F861FCF50`.
+Official jar: `ntmdoors-1.0.101.jar` (25,193,039 bytes), SHA-256
+`0F1858389DF4AD238EB0A39EB3B57DE24122EA963D17D39E5BE41BE8F60EF28B`.
 FIXES
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,

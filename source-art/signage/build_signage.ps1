@@ -10,14 +10,15 @@ param(
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
 #   * seven 260x200 reference-style printed faces: rounded-corner colored rim, dark keyline/header
 #     strip, bold smooth sans-serif signal word and a plain flat body, with no 3D frame,
-#   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.5 model pixel off the wall),
+#   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
 #   * seven 64x64 flat inventory icons and item model JSON stubs,
 #   * preview_signage.png, a source-art contact sheet with sample player text.
 #
-# The sign face is rendered at 4x supersampling with an original procedural rounded shape and an
-# original thick-stroke vector sans-serif alphabet defined below, then downsampled. No system or
-# third-party font, image, vector or texture is used. Palette source: ISO 3864-2/3864-4 and
-# ANSI Z535 hazard-level colours.
+# The sign face is rendered at 4x supersampling with procedural rounded shapes and GDI+ outline
+# paths from Open Sans Bold (SIL OFL 1.1; fonts/OpenSans-Bold.ttf and fonts/OFL.txt), then
+# downsampled with an exact premultiplied-alpha box filter. The TTF and license are source-art only
+# and are not packaged in the jar. Palette source: ISO 3864-2/3864-4 and ANSI Z535 hazard-level
+# colours.
 
 $ErrorActionPreference = 'Stop'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
@@ -210,140 +211,47 @@ function Draw-PixelText([System.Drawing.Graphics]$g, [string]$text, [int]$scaleX
   }
 }
 
-# ---------------------------------------------------------------- original thick-stroke vector sans-serif alphabet
-# Glyphs live on a centerline grid y = 0..6 with a 1.35-unit pen, giving a bold 7.35-unit cap height.
-# The paths are original geometry (not a system font) and are rendered antialiased at 4x.
-$script:FontPen = 1.35
-$script:FontGap = 0.85
-$script:FontHeightUnits = 6.0
-$script:GlyphWidths = @{
-  'A' = 4.4; 'B' = 3.8; 'C' = 4.1; 'D' = 4.0; 'E' = 3.5; 'F' = 3.3; 'G' = 4.3;
-  'H' = 4.0; 'I' = 0.0; 'J' = 3.2; 'K' = 4.0; 'L' = 3.2; 'M' = 5.2; 'N' = 4.1;
-  'O' = 4.4; 'P' = 3.9; 'Q' = 4.4; 'R' = 4.0; 'S' = 3.9; 'T' = 4.0; 'U' = 4.0;
-  'V' = 4.4; 'W' = 5.8; 'X' = 4.0; 'Y' = 4.2; 'Z' = 4.0; ' ' = 2.2
-}
+# ---------------------------------------------------------------- Open Sans Bold header lettering
+# Header words are rasterized from Open Sans Bold (SIL OFL 1.1, see fonts/OFL.txt) using GDI+
+# outline paths at 4x supersampling. The TTF and its license live only in source-art and are not
+# packaged in the mod jar; only the resulting rasterized sign textures are shipped.
+$HeaderFontPath = Join-Path $PSScriptRoot 'fonts\OpenSans-Bold.ttf'
+if (-not (Test-Path -LiteralPath $HeaderFontPath)) { throw "Missing header font: $HeaderFontPath" }
+$script:HeaderFontCollection = New-Object System.Drawing.Text.PrivateFontCollection
+$script:HeaderFontCollection.AddFontFile($HeaderFontPath)
+$script:HeaderFontFamily = $script:HeaderFontCollection.Families[0]
 
-function Get-GlyphWidth([string]$ch) {
-  if ($script:GlyphWidths.ContainsKey($ch)) { return [double]$script:GlyphWidths[$ch] }
-  return 2.2
-}
-
-function Measure-VectorText([string]$text) {
-  $upper = $text.ToUpperInvariant()
-  $cursor = 0.0
-  $have = $false
-  for ($i = 0; $i -lt $upper.Length; $i++) {
-    $ch = [string]$upper[$i]
-    if ($ch -eq ' ') { $cursor += 2.2; continue }
-    if ($have) { $cursor += $script:FontGap }
-    $cursor += (Get-GlyphWidth $ch) + $script:FontPen
-    $have = $true
-  }
-  return $cursor
-}
-
-function Draw-VectorGlyph([System.Drawing.Graphics]$g, [string]$ch, [double]$baseX, [double]$baseY, [double]$unit, [double]$penPx, [System.Drawing.Color]$color) {
-  $path = New-Object System.Drawing.Drawing2D.GraphicsPath
-  function X([double]$v) { return [single]($baseX + $v * $unit) }
-  function Y([double]$v) { return [single]($baseY + $v * $unit) }
-  function NF() { $path.StartFigure() }
-  function CF() { $path.CloseFigure() }
-  function L([double]$x1, [double]$y1, [double]$x2, [double]$y2) {
-    $path.AddLine((X $x1), (Y $y1), (X $x2), (Y $y2))
-  }
-  function A([double]$cx, [double]$cy, [double]$rx, [double]$ry, [double]$start, [double]$sweep) {
-    $path.AddArc((X ($cx - $rx)), (Y ($cy - $ry)), [single](2.0 * $rx * $unit), [single](2.0 * $ry * $unit), [single]$start, [single]$sweep)
-  }
-  function BZ([double]$c1x, [double]$c1y, [double]$c2x, [double]$c2y, [double]$ex, [double]$ey) {
-    $path.AddBezier((X $c1x), (Y $c1y), (X $c2x), (Y $c2y), (X $ex), (Y $ey))
-  }
-  function E([double]$cx, [double]$cy, [double]$rx, [double]$ry) {
-    $path.AddEllipse((X ($cx - $rx)), (Y ($cy - $ry)), [single](2.0 * $rx * $unit), [single](2.0 * $ry * $unit))
-  }
-
-  switch ($ch) {
-    'A' { L 0 6 2.2 0; L 2.2 0 4.4 6; NF; L 0.65 4.2 3.75 4.2 }
-    'B' {
-      L 0 6 0 0; L 0 0 1.8 0; A 1.8 1.5 1.85 1.5 -90 180; L 1.8 3.0 0 3.0
-      NF; A 1.8 4.5 2.05 1.5 -90 180; L 1.8 6.0 0 6.0
-    }
-    'C' { A 2.05 3.0 2.05 3.0 45 270 }
-    'D' { L 0 6 0 0; L 0 0 1.9 0; A 1.9 3.0 2.1 3.0 -90 180; L 1.9 6.0 0 6.0; CF }
-    'E' { L 3.5 0 0 0; L 0 0 0 6; L 0 6 3.5 6; NF; L 0 3.0 2.9 3.0 }
-    'F' { L 3.3 0 0 0; L 0 0 0 6; NF; L 0 3.0 2.7 3.0 }
-    'G' {
-      A 2.15 3.0 2.15 3.0 25 270
-      NF; L 2.35 3.2 4.3 3.2; L 4.3 3.2 4.3 4.15
-    }
-    'H' { L 0 0 0 6; NF; L 4.0 0 4.0 6; NF; L 0 3.0 4.0 3.0 }
-    'I' { L 0 0 0 6 }
-    'J' { L 3.2 0 3.2 4.1; A 1.6 4.1 1.6 1.9 0 180; L 0 4.1 0 4.55 }
-    'K' { L 0 0 0 6; NF; L 4.0 0 0.15 3.25; NF; L 0.85 2.65 4.0 6.0 }
-    'L' { L 0 0 0 6; L 0 6 3.2 6 }
-    'M' { L 0 6 0 0; L 0 0 2.6 4.2; L 2.6 4.2 5.2 0; L 5.2 0 5.2 6 }
-    'N' { L 0 6 0 0; L 0 0 4.1 6; L 4.1 6 4.1 0 }
-    'O' { E 2.2 3.0 2.2 3.0 }
-    'P' { L 0 6 0 0; L 0 0 1.9 0; A 1.9 1.8 2.0 1.8 -90 180; L 1.9 3.6 0 3.6 }
-    'Q' { E 2.2 3.0 2.2 3.0; NF; L 2.7 4.55 4.35 6.25 }
-    'R' {
-      L 0 6 0 0; L 0 0 1.9 0; A 1.9 1.8 2.0 1.8 -90 180; L 1.9 3.6 0 3.6
-      NF; L 2.0 3.6 4.0 6.0
-    }
-    'S' {
-      L 3.5 1.15 3.55 1.15
-      BZ 3.35 0.35 2.7 0.0 1.95 0.0
-      BZ 1.05 0.0 0.2 0.5 0.2 1.55
-      BZ 0.2 2.65 1.0 2.95 1.95 3.0
-      BZ 2.9 3.05 3.7 3.3 3.7 4.35
-      BZ 3.7 5.3 2.95 6.0 1.9 6.0
-      BZ 1.0 6.0 0.3 5.55 0.05 4.65
-    }
-    'T' { L 0 0 4.0 0; NF; L 2.0 0 2.0 6 }
-    'U' { L 0 0 0 3.1; A 2.0 3.1 2.0 2.9 180 -180; L 4.0 3.1 4.0 0 }
-    'V' { L 0 0 2.2 6; L 2.2 6 4.4 0 }
-    'W' { L 0 0 1.45 6; L 1.45 6 2.9 1.8; L 2.9 1.8 4.35 6; L 4.35 6 5.8 0 }
-    'X' { L 0 0 4.0 6; NF; L 4.0 0 0 6 }
-    'Y' { L 0 0 2.1 3.1; L 2.1 3.1 4.2 0; NF; L 2.1 3.1 2.1 6 }
-    'Z' { L 0 0 4.0 0; L 4.0 0 0 6; L 0 6 4.0 6 }
-    default { }
-  }
-
-  $pen = New-Object System.Drawing.Pen $color, ([single]$penPx)
+function Draw-HeaderText([System.Drawing.Graphics]$g, [string]$text, [double]$centerX, [double]$centerY, [double]$maxW, [double]$maxH, [System.Drawing.Color]$color) {
+  $format = [System.Drawing.StringFormat]::GenericTypographic
+  $bold = [int][System.Drawing.FontStyle]::Bold
+  $probe = New-Object System.Drawing.Drawing2D.GraphicsPath
   try {
-    $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Miter
-    $pen.MiterLimit = 2.0
-    $pen.StartCap = [System.Drawing.Drawing2D.LineCap]::Flat
-    $pen.EndCap = [System.Drawing.Drawing2D.LineCap]::Flat
-    $g.DrawPath($pen, $path)
+    $probe.AddString($text, $script:HeaderFontFamily, $bold, 100.0, [System.Drawing.PointF]::Empty, $format)
+    $bounds = $probe.GetBounds()
+    if ($bounds.Width -le 0.0 -or $bounds.Height -le 0.0) { return }
+    $emSize = 100.0 * [Math]::Min($maxW / $bounds.Width, $maxH / $bounds.Height)
   } finally {
-    $pen.Dispose()
-    $path.Dispose()
+    $probe.Dispose()
   }
-}
 
-function Draw-VectorText([System.Drawing.Graphics]$g, [string]$text, [double]$centerX, [double]$centerY, [double]$maxW, [double]$maxH, [System.Drawing.Color]$color) {
-  $upper = $text.ToUpperInvariant()
-  $widthUnits = Measure-VectorText $upper
-  if ($widthUnits -le 0.0) { return }
-  $unitH = $maxH / ($script:FontHeightUnits + $script:FontPen)
-  $unitW = $maxW / $widthUnits
-  $unit = [Math]::Min($unitH, $unitW)
-  $penPx = $script:FontPen * $unit
-  $startX = $centerX - $widthUnits * $unit * 0.5
-  $topY = $centerY - ($script:FontHeightUnits + $script:FontPen) * $unit * 0.5
-  $baseY = $topY + $penPx * 0.5
-
-  $cursor = 0.0
-  $have = $false
-  for ($i = 0; $i -lt $upper.Length; $i++) {
-    $ch = [string]$upper[$i]
-    if ($ch -eq ' ') { $cursor += 2.2; continue }
-    if ($have) { $cursor += $script:FontGap }
-    $w = Get-GlyphWidth $ch
-    $baseX = $startX + $cursor * $unit + $penPx * 0.5
-    Draw-VectorGlyph $g $ch $baseX $baseY $unit $penPx $color
-    $cursor += $w + $script:FontPen
-    $have = $true
+  $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $brush = New-Object System.Drawing.SolidBrush $color
+  try {
+    $path.AddString($text, $script:HeaderFontFamily, $bold, [single]$emSize,
+      [System.Drawing.PointF]::Empty, $format)
+    $bounds = $path.GetBounds()
+    $matrix = New-Object System.Drawing.Drawing2D.Matrix
+    try {
+      $matrix.Translate([single]($centerX - ($bounds.X + $bounds.Width / 2.0)),
+        [single]($centerY - ($bounds.Y + $bounds.Height / 2.0)))
+      $path.Transform($matrix)
+    } finally {
+      $matrix.Dispose()
+    }
+    $g.FillPath($brush, $path)
+  } finally {
+    $path.Dispose()
+    $brush.Dispose()
   }
 }
 
@@ -403,7 +311,7 @@ function New-FlatSignBitmap([System.Collections.IDictionary]$template, [int]$out
     }
 
     # Bold smooth header word, centred in the header strip (logical y 8..68).
-    Draw-VectorText $g $template.label (130.0 * $k) (38.0 * $k) (228.0 * $k) (40.0 * $k) $labelColor
+    Draw-HeaderText $g $template.label (130.0 * $k) (38.0 * $k) (228.0 * $k) (40.0 * $k) $labelColor
 
     return (Convert-Downsampled $canvas.Bitmap $outW $outH)
   } finally {
@@ -471,7 +379,7 @@ $HalfW = $PanelW * 0.5
 $PanelY0 = 0.5 - $PanelH * 0.5
 $PanelY1 = 0.5 + $PanelH * 0.5
 $WallZ = 0.5
-$SurfaceOffset = 0.5 * $BP
+$SurfaceOffset = 0.0005
 $FaceZ = $WallZ - $SurfaceOffset
 
 $ObjLines = New-Object System.Collections.Generic.List[string]
@@ -507,7 +415,7 @@ function Add-ObjTri([double[]]$a, [double[]]$b, [double[]]$c, [double[]]$normal,
 $script:ObjLines.Add('# NTM Doors flat wall-mounted safety sign (ntmdoors:safety_sign)')
 $script:ObjLines.Add('# Generated by source-art/signage/build_signage.ps1.')
 $script:ObjLines.Add('# 1 unit = 1 block; NORTH-authored (front = -Z); cell centre at (0, 0.5, 0); wall at z = +0.5.')
-$script:ObjLines.Add('# Ultra-thin: one flat printed Face quad 0.5 model pixel off the wall; no separate frame mesh.')
+$script:ObjLines.Add('# Ultra-thin: one flat printed Face quad 0.0005 block off the wall; no separate frame mesh.')
 $script:ObjLines.Add('g Face')
 # Flat printed face, viewed from -Z: local +X is the viewer's left. OBJ V is bottom-up; ObjModel flips it.
 Add-ObjTri ([double[]]@($HalfW, $PanelY1, $FaceZ)) ([double[]]@($HalfW, $PanelY0, $FaceZ)) ([double[]]@(-$HalfW, $PanelY0, $FaceZ)) ([double[]]@(0, 0, -1)) ([double[]]@(0, 1)) ([double[]]@(0, 0)) ([double[]]@(1, 0))
@@ -523,9 +431,9 @@ $TileH = 492
 $PreviewW = $TileW * 4
 $PreviewH = $TileH * 2
 $sheet = New-Canvas $PreviewW $PreviewH
-$captionFont = New-Object System.Drawing.Font('Segoe UI', 13, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-$legendTitleFont = New-Object System.Drawing.Font('Segoe UI', 16, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-$legendFont = New-Object System.Drawing.Font('Segoe UI', 13, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+$captionFont = New-Object System.Drawing.Font($script:HeaderFontFamily, 12, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+$legendTitleFont = New-Object System.Drawing.Font($script:HeaderFontFamily, 15, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+$legendFont = New-Object System.Drawing.Font($script:HeaderFontFamily, 11, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
 try {
   $g = $sheet.Graphics
   Fill-Rect $g 0 0 $PreviewW $PreviewH (New-Color '15171A')
@@ -584,9 +492,9 @@ try {
     '7 fixed templates, no header icons',
     'Rounded corner rim + dark keyline, like printed safety labels',
     'Bold smooth sans-serif signal word on a dark header strip',
-    'Flat single face sits 0.5 model pixel off the wall',
+    'Flat single face sits almost flush, 0.0005 block off the wall',
     'Body: 4 plain player lines, 16 characters each',
-    'Blank body allowed; simple editor: preview, 4 fields, Clear/Shift, Cancel/Done',
+    'Simple editor: preview, 4 fields, Clear/Shift, Cancel/Done',
     'Anyone can edit; breaking drops a blank sign of the same template'
   )
   for ($li = 0; $li -lt $notes.Count; $li++) {

@@ -122,10 +122,10 @@ Original NTM Doors material:
     Industrial Renewal was visual reference only; no Industrial Renewal files, geometry or
     textures are included.
   * The Safety Sign procedural generator, preview sheet, runtime single-quad flat Face OBJ,
-    seven 260x200 printed face textures with rounded color rims/keylines, original thick-stroke
-    vector header alphabet and seven 64x64 flat item icons (`source-art/signage/`). ISO
-    3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION reference image were colour, layout
-    and proportion references only; no third-party images, fonts, geometry or textures are included.
+    seven 260x200 printed face textures with rounded color rims/keylines and seven 64x64 flat item
+    icons (`source-art/signage/`). ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION
+    reference image were colour, layout and proportion references only; the header font is
+    documented separately below.
   * Keycards, biometric identity cards, keycard scanners, keycard programmers,
     the Keycard Reverse Engineering Station, keypads and the keypad model,
     safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,
@@ -341,6 +341,18 @@ Supplied art and models
     (including source-art/circular-vault-door/ and source-art/motion-sensor/)
     are original project material supplied by the project owner and are
     licensed under GPL-3.0-only to the extent the owner holds the rights.
+
+Safety sign font
+----------------
+
+`source-art/signage/fonts/OpenSans-Bold.ttf` is Open Sans Bold, used only by
+`source-art/signage/build_signage.ps1` to rasterize safety sign header words
+(and preview-sheet captions) into PNG textures. The font file is source-art
+only and is not packaged in the mod jar.
+
+Source: https://github.com/googlefonts/opensans
+Copyright 2020 The Open Sans Project Authors.
+License: SIL Open Font License, Version 1.1 (`source-art/signage/fonts/OFL.txt`).
 
 Office-door assets
 ------------------

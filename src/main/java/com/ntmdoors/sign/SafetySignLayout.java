@@ -7,8 +7,9 @@ package com.ntmdoors.sign;
  *
  * <p>Model space: one block is 1.0, the cell centre is (0, 0.5, 0), and the NORTH-authored sign
  * has its mounting face toward +Z. The printed face texture is 260x200 texels, mapped to a
- * 13 x 9.75 model-pixel flat face with no outer frame. The single face quad sits 0.5 model pixel
- * (1/32 block) off the wall so it reads as a flat wall plate and never z-fights with the wall.</p>
+ * 13 x 9.75 model-pixel flat face with no separate frame. The single face quad sits only 0.0005
+ * block (0.008 model pixel) off the wall so it reads as flush; the renderer adds a polygon depth
+ * offset to keep it from z-fighting without a visible gap.</p>
  */
 public final class SafetySignLayout {
 
@@ -26,8 +27,8 @@ public final class SafetySignLayout {
 
     /** Mounting plane against the wall (cell max Z for a NORTH-facing sign). */
     public static final float WALL_Z = 0.5F;
-    /** How far the flat face sits off the wall (0.5 model pixel = 1/32 block). */
-    public static final float SURFACE_OFFSET = 0.5F * BLOCK_PIXEL;
+    /** How far the flat face sits off the wall (0.0005 block = 0.008 model pixel, effectively flush). */
+    public static final float SURFACE_OFFSET = 0.0005F;
     /** Plane of the printed face; the only geometry in the runtime OBJ. */
     public static final float FACE_Z = WALL_Z - SURFACE_OFFSET;
     /** Slight offset toward the viewer so player text never z-fights with the face texture. */

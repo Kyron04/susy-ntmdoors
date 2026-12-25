@@ -44,9 +44,10 @@ import java.util.Random;
  * template is stored on {@link TileEntitySafetySign} and applied by {@link #getActualState}, so
  * every template survives chunk save/load without consuming extra metadata bits.
  *
- * <p>The sign is a single flat printed face with no outer or inner frame, mounted 0.5 model pixel
- * off the wall. Anyone can right-click to edit the body text. Breaking the sign, or losing its
- * supporting wall, destroys the text and drops one blank sign of the same template.</p>
+ * <p>The sign is a single flat printed face with no separate frame mesh, mounted 0.0005 block off
+ * the wall so it sits effectively flush. Anyone can right-click to edit the body text. Breaking
+ * the sign, or losing its supporting wall, destroys the text and drops one blank sign of the same
+ * template.</p>
  */
 public class BlockSafetySign extends Block {
 
