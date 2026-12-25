@@ -108,10 +108,6 @@ public final class UHPCConfig {
         return harvestLevel;
     }
 
-    public static int breakTimeTicks() {
-        return breakTimeTicks;
-    }
-
     /** Per-tick mining damage for the configured three-hour-style break duration. */
     public static float breakDamagePerTick() {
         return 1F / Math.max(1, breakTimeTicks);

@@ -327,10 +327,6 @@ public class TileEntityArmorCage extends TileEntity implements ITickable, Energy
 
     // ------------------------------------------------------------ redstone access
 
-    public boolean isRedstoneEnabled() {
-        return redstoneEnabled;
-    }
-
     /** Wireless gate links only reach a cage that its owner enabled with the Redstone Monocle. */
     public boolean acceptsRedstone() {
         return ownerId != null && redstoneEnabled;

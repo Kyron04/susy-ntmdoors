@@ -71,10 +71,8 @@ public class BlockArmorCageRamp extends Block {
     public static final PropertyDirection FACING = Facings.horizontalProperty();
     public static final PropertyEnum<Part> PART = PropertyEnum.create("part", Part.class);
 
-    /** Footprint size: one cell wide, two cells high, two cells deep. */
-    public static final int WIDTH = 1;
+    /** Footprint height in cells; the ramp is one cell wide and two cells deep. */
     public static final int HEIGHT = 2;
-    public static final int DEPTH = 2;
 
     private static final ThreadLocal<Boolean> DISMANTLING = ThreadLocal.withInitial(() -> false);
     /** Non-null empty selection box for the open upper cells; Block.rayTrace needs a real AABB. */

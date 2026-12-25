@@ -312,7 +312,7 @@ public class ModContent {
     public static final BlockSafe SAFE = new BlockSafe();
     public static final BlockBiometricSafe BIOMETRIC_SAFE = new BlockBiometricSafe();
     public static final BlockRedstoneGate REDSTONE_GATE = new BlockRedstoneGate();
-    /** Blue placeholder twin of the Redstone Gate; no logic yet. */
+    /** Blue Energy Gate; buffers EU/FE/RF and feeds linked devices while the optional Energy system is enabled. */
     public static final BlockEnergyGate ENERGY_GATE = new BlockEnergyGate();
     /** Static hinge-free decorative Vent; appended after every existing block and item. */
     public static final BlockVentDeco VENT_DECO = new BlockVentDeco();

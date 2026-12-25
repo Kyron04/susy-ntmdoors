@@ -268,10 +268,6 @@ public class TileEntityEnergyGate extends TileEntitySynced implements ITickable 
         return devicePos != null && linkedDevices.contains(devicePos);
     }
 
-    public int getLinkedDeviceCount() {
-        return linkedDevices.size();
-    }
-
     /** Server side: toggles a device in the active binding session. */
     public boolean toggleDevice(EntityPlayer player, TileEntity device) {
         if (world == null || world.isRemote || player == null || device == null) return false;

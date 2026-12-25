@@ -338,14 +338,6 @@ public final class EnergyConfig {
         return linkLimit;
     }
 
-    public static int deviceBuffer() {
-        return deviceBuffer;
-    }
-
-    public static int deviceUsage() {
-        return deviceUsage;
-    }
-
     public static int grillBuffer() {
         return resolve(grillBufferOverride, deviceBuffer);
     }

@@ -47,12 +47,6 @@ public final class EnergyDevices {
         return null;
     }
 
-    /** True when {@code pos} is the core position of an eligible device. */
-    public static boolean isDeviceCore(@Nullable World world, @Nullable BlockPos pos) {
-        TileEntity core = findCore(world, pos);
-        return core != null && core.getPos().equals(pos);
-    }
-
     private EnergyDevices() {
     }
 }

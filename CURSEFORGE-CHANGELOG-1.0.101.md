@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `58A73D5BC3487498CEE994910BA7A1CA7A1F2619DE39602BA39AD8C10CFEF57F`
+**SHA-256:** `D0DD9F730F376A767938CC2AA74C52B6A85DE15CAC7378B3115D2870F34AD218`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
