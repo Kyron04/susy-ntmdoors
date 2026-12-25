@@ -30,6 +30,7 @@ import com.ntmdoors.block.BlockMotionSensor;
 import com.ntmdoors.block.MonitorDesk;
 import com.ntmdoors.block.BlockRazorWire;
 import com.ntmdoors.block.BlockRedstoneGate;
+import com.ntmdoors.block.BlockSafetySign;
 import com.ntmdoors.block.BlockSafe;
 import com.ntmdoors.block.BlockSpeaker;
 import com.ntmdoors.block.BlockSpatialDisrupter;
@@ -69,6 +70,7 @@ import com.ntmdoors.item.ItemBlockRedstoneGate;
 import com.ntmdoors.item.ItemBlockSafe;
 import com.ntmdoors.item.ItemBlockSpatialDisrupter;
 import com.ntmdoors.item.ItemRazorWire;
+import com.ntmdoors.item.ItemSafetySign;
 import com.ntmdoors.item.ItemVentDeco;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.item.ItemCreativeRelayKey;
@@ -318,6 +320,8 @@ public class ModContent {
     public static final BlockVentDeco VENT_DECO = new BlockVentDeco();
     /** Static fence-top razor wire; appended after every existing block and item. */
     public static final BlockRazorWire RAZOR_WIRE = new BlockRazorWire();
+    /** Wall-mounted ISO/ANSI safety sign with seven templates; appended after Razor Wire. */
+    public static final BlockSafetySign SAFETY_SIGN = new BlockSafetySign();
     public static final BlockSpeaker SPEAKER = new BlockSpeaker();
     /** Light-grey speaker cabinet; its tile entity applies the cognito-hazard effects in its chunk. */
     public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
@@ -801,8 +805,10 @@ public class ModContent {
         e.getRegistry().register(VENT_DECO);
         // Doors added after the deco vent go last so every previously saved block ID stays put.
         for (BlockDoorGeneric b : FINAL_DECO_DOORS) e.getRegistry().register(b);
-        // Razor Wire is appended last so every previously saved numeric block ID stays put.
+        // Razor Wire follows every earlier block so every previously saved numeric block ID stays put.
         e.getRegistry().register(RAZOR_WIRE);
+        // Safety signs follow Razor Wire so every previously saved numeric block ID stays put.
+        e.getRegistry().register(SAFETY_SIGN);
     }
 
     @SubscribeEvent
@@ -1047,9 +1053,12 @@ public class ModContent {
         for (BlockDoorGeneric b : FINAL_DECO_DOORS) {
             e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
         }
-        // Razor Wire item is appended last so every previously saved numeric item ID stays put.
+        // Razor Wire item follows every older item so every previously saved numeric item ID stays put.
         e.getRegistry().register(new ItemRazorWire(RAZOR_WIRE)
                 .setRegistryName(RAZOR_WIRE.getRegistryName()));
+        // Safety sign item (seven template subtypes) is appended last so saved item IDs stay put.
+        e.getRegistry().register(new ItemSafetySign(SAFETY_SIGN)
+                .setRegistryName(SAFETY_SIGN.getRegistryName()));
     }
 
     /** Keeps existing worlds working after registry names moved. */

@@ -122,6 +122,10 @@ public final class ModNetwork {
                 MessageTerminalBindPrompt.class, 54, Side.CLIENT);
         INSTANCE.registerMessage(MessageTerminalBindAuthResult.Handler.class,
                 MessageTerminalBindAuthResult.class, 55, Side.CLIENT);
+        INSTANCE.registerMessage(MessageSafetySignOpen.Handler.class,
+                MessageSafetySignOpen.class, 56, Side.CLIENT);
+        INSTANCE.registerMessage(MessageSafetySignText.Handler.class,
+                MessageSafetySignText.class, 57, Side.SERVER);
     }
 
     private ModNetwork() {

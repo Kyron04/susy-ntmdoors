@@ -228,6 +228,18 @@ HL Blocks assets.
   `Razor Wire` display name. Industrial Renewal was visual reference only for the idea of a coiled
   razor-wire fence topper; no Industrial Renewal files, geometry or textures were copied or
   included. No crafting recipe is added.
+- The Safety Signs (`safety_sign`): an original procedural seven-template ISO/ANSI-style wall sign
+  family. One block id and one metadata-subtyped item carry WARNING, CAUTION, DANGER, NOTICE,
+  MANDATORY, EMERGENCY and PROHIBITED templates with fixed header words (no icons), approved ISO
+  3864-2/3864-4 and ANSI Z535 colour schemes and a live player-written body of four lines of up to
+  16 characters. It includes `SafetySignTemplate`, `SafetySignText`, `SafetySignLayout`,
+  `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `RenderSafetySign`, `GuiSafetySign`,
+  `MessageSafetySignOpen` and `MessageSafetySignText`, plus the generator, runtime OBJ, face
+  textures, frame tile, 64x64 item icons, model stubs and preview sheet in `source-art/signage/`.
+  Signs are wall-mounted, editable by anyone, destroy their text when broken and drop a blank sign
+  of the same template; registration, tile entity and network IDs are appended after Razor Wire
+  and no crafting recipe is added. ISO and ANSI publications were colour/layout references only;
+  no third-party images, fonts, geometry or textures are included.
 - Energy system: the Energy Gate tile entity and capability bridges (optional GTCEu EU plus Forge
   Energy FE/RF, higher-voltage GT packet acceptance with average-rate throttling), Energy Relay Key
   linking/session flow, Energy Monocle blue overlay, live-reload `EnergyConfig` with malformed-edit

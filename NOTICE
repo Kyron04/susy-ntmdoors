@@ -121,6 +121,10 @@ Original NTM Doors material:
     runtime two-group OBJ model and two generated 16x16 textures (`source-art/razor-wire/`).
     Industrial Renewal was visual reference only; no Industrial Renewal files, geometry or
     textures are included.
+  * The Safety Sign procedural generator, preview sheet, runtime two-group OBJ plate, seven
+    260x200 printed face textures, 16x16 steel frame tile and seven 64x64 item icons
+    (`source-art/signage/`). ISO 3864-2/3864-4 and ANSI Z535 were colour and layout references
+    only; no third-party images, fonts, geometry or textures are included.
   * Keycards, biometric identity cards, keycard scanners, keycard programmers,
     the Keycard Reverse Engineering Station, keypads and the keypad model,
     safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,

@@ -22,8 +22,10 @@ import com.ntmdoors.item.ItemChainLinkFenceWide;
 import com.ntmdoors.item.ItemChainLinkFenceWideCorner;
 import com.ntmdoors.item.ItemDoorBlock;
 import com.ntmdoors.item.ItemRazorWire;
+import com.ntmdoors.item.ItemSafetySign;
 import com.ntmdoors.item.ItemVentDeco;
 import com.ntmdoors.registry.ModContent;
+import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.util.ResourceLocations;
 
 import net.minecraft.block.Block;
@@ -111,12 +113,15 @@ public class ClientModels {
         invisible(ModContent.RAZOR_WIRE);
         Item.getItemFromBlock(ModContent.RAZOR_WIRE)
                 .setTileEntityItemStackRenderer(RenderRazorWireItem.INSTANCE);
+        invisible(ModContent.SAFETY_SIGN);
 
         // Sweep the item registry rather than listing items by hand.
         for (Item item : Item.REGISTRY) {
             ResourceLocation name = item.getRegistryName();
             if (name == null || !NTMDoors.MODID.equals(ResourceLocations.namespace(name))) continue;
-            if (item instanceof ItemDoorBlock || item instanceof ItemVentDeco
+            if (item instanceof ItemSafetySign) {
+                safetySign((ItemSafetySign) item);
+            } else if (item instanceof ItemDoorBlock || item instanceof ItemVentDeco
                     || item instanceof ItemRazorWire
                     || item instanceof ItemBarredFence
                     || item instanceof ItemChainLinkFence || item instanceof ItemChainLinkFenceWide
@@ -136,6 +141,15 @@ public class ClientModels {
             } else {
                 inventory(item);
             }
+        }
+    }
+
+    /** Each safety sign template metadata uses its own flat 64x64 plate icon. */
+    private static void safetySign(ItemSafetySign item) {
+        for (SafetySignTemplate template : SafetySignTemplate.values()) {
+            ModelLoader.setCustomModelResourceLocation(item, template.ordinal(),
+                    new ModelResourceLocation(new ResourceLocation(NTMDoors.MODID,
+                            "safety_sign_" + template.getId()), "inventory"));
         }
     }
 

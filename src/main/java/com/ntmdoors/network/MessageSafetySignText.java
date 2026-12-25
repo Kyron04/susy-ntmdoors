@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package com.ntmdoors.network;
+
+import com.ntmdoors.block.BlockSafetySign;
+import com.ntmdoors.sign.SafetySignText;
+import com.ntmdoors.tile.TileEntitySafetySign;
+
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
+import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
+import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+
+import io.netty.buffer.ByteBuf;
+
+/**
+ * Client to server: save the four body lines of the safety sign at {@code pos}. The server checks
+ * reach and that the block is still an intact sign, sanitizes the lines again and syncs the tile
+ * entity. There is no ownership, keycard or lock requirement.
+ */
+public class MessageSafetySignText implements IMessage {
+
+    private BlockPos pos;
+    private String[] lines;
+
+    public MessageSafetySignText() {
+        lines = SafetySignText.emptyLines();
+    }
+
+    public MessageSafetySignText(BlockPos pos, String[] lines) {
+        this.pos = pos;
+        this.lines = SafetySignText.sanitizeLines(lines);
+    }
+
+    @Override
+    public void fromBytes(ByteBuf buf) {
+        pos = NetworkUtil.readPos(buf);
+        lines = SafetySignText.emptyLines();
+        for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
+            lines[i] = SafetySignText.sanitizeLine(ByteBufUtils.readUTF8String(buf));
+        }
+    }
+
+    @Override
+    public void toBytes(ByteBuf buf) {
+        NetworkUtil.writePos(buf, pos);
+        String[] clean = SafetySignText.sanitizeLines(lines);
+        for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
+            ByteBufUtils.writeUTF8String(buf, clean[i]);
+        }
+    }
+
+    public static class Handler implements IMessageHandler<MessageSafetySignText, IMessage> {
+
+        @Override
+        public IMessage onMessage(MessageSafetySignText message, MessageContext ctx) {
+            EntityPlayerMP player = ctx.getServerHandler().player;
+            player.getServerWorld().addScheduledTask(() -> apply(player, message));
+            return null;
+        }
+
+        private static void apply(EntityPlayerMP player, MessageSafetySignText message) {
+            if (message.pos == null || player.isSpectator()) return;
+            if (!NetworkUtil.isWithinReach(player, message.pos)) return;
+            if (!(player.world.getBlockState(message.pos).getBlock() instanceof BlockSafetySign)) {
+                return;
+            }
+            TileEntity te = player.world.getTileEntity(message.pos);
+            if (!(te instanceof TileEntitySafetySign)) return;
+            ((TileEntitySafetySign) te).setLines(message.lines);
+        }
+    }
+}

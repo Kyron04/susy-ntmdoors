@@ -12,6 +12,7 @@ import com.ntmdoors.monitor.MonitorDevice;
 import com.ntmdoors.monitor.NotepadDocument;
 import com.ntmdoors.monitor.SecurityNetSummary;
 import com.ntmdoors.network.ModNetwork;
+import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.tile.TileEntityArmorCage;
 import com.ntmdoors.tile.TileEntityArmorCagePart;
 import com.ntmdoors.tile.TileEntityBarredFence;
@@ -22,6 +23,7 @@ import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityDoorPart;
 import com.ntmdoors.tile.TileEntityEnergyGate;
 import com.ntmdoors.tile.TileEntityRazorWire;
+import com.ntmdoors.tile.TileEntitySafetySign;
 import com.ntmdoors.tile.TileEntityVentDeco;
 import com.ntmdoors.tile.TileEntityBiometricSafe;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
@@ -96,6 +98,8 @@ public class CommonProxy {
         registerTileEntity(TileEntityVentDeco.class, "vent_deco");
         // The razor wire render anchor follows the deco vent anchor.
         registerTileEntity(TileEntityRazorWire.class, "razor_wire");
+        // Safety signs are appended last so every saved tile entity ID stays put.
+        registerTileEntity(TileEntitySafetySign.class, "safety_sign");
         // The One Probe is optional; its callback class only loads when TOP processes this IMC.
         if (Loader.isModLoaded("theoneprobe")) {
             FMLInterModComms.sendFunctionMessage("theoneprobe", "getTheOneProbe",
@@ -175,6 +179,10 @@ public class CommonProxy {
 
     /** Client only: open the Motion Sensor console. */
     public void openMotionSensorGui(BlockPos pos) {
+    }
+
+    /** Client only: open the safety sign editor with the server's template and body lines. */
+    public void openSafetySignGui(BlockPos pos, SafetySignTemplate template, String[] lines) {
     }
 
     /** Client only: open the Cognitive Dampener console. */

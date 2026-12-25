@@ -21,6 +21,7 @@ import com.ntmdoors.client.MotionSensorOverlay;
 import com.ntmdoors.client.RenderCompactCognitiveDampenerArea;
 import com.ntmdoors.client.RenderMotionSensorArea;
 import com.ntmdoors.client.GuiRelayKeyName;
+import com.ntmdoors.client.GuiSafetySign;
 import com.ntmdoors.client.GuiSafeBiometric;
 import com.ntmdoors.client.GuiSafeCode;
 import com.ntmdoors.client.GuiScannerCode;
@@ -49,6 +50,7 @@ import com.ntmdoors.client.RenderDoorItem;
 import com.ntmdoors.client.RenderDoorKeypad;
 import com.ntmdoors.client.RenderRazorWire;
 import com.ntmdoors.client.RenderRazorWireItem;
+import com.ntmdoors.client.RenderSafetySign;
 import com.ntmdoors.client.RenderVentDeco;
 import com.ntmdoors.client.RenderVentDecoItem;
 import com.ntmdoors.client.ExtractionLoopSound;
@@ -65,6 +67,7 @@ import com.ntmdoors.item.ItemUndefinedRelayKey;
 import com.ntmdoors.monitor.MonitorDevice;
 import com.ntmdoors.monitor.NotepadDocument;
 import com.ntmdoors.monitor.SecurityNetSummary;
+import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.tile.TileEntityArmorCage;
 import com.ntmdoors.tile.TileEntityBarredFence;
 import com.ntmdoors.tile.TileEntityChainLinkFence;
@@ -78,6 +81,7 @@ import com.ntmdoors.tile.TileEntityMonitorDesk;
 import com.ntmdoors.tile.TileEntityMotionSensor;
 import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
 import com.ntmdoors.tile.TileEntityRazorWire;
+import com.ntmdoors.tile.TileEntitySafetySign;
 import com.ntmdoors.tile.TileEntityVentDeco;
 
 import net.minecraft.client.Minecraft;
@@ -173,6 +177,8 @@ public class ClientProxy extends CommonProxy {
                 new RenderVentDeco());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRazorWire.class,
                 new RenderRazorWire());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntitySafetySign.class,
+                new RenderSafetySign());
     }
 
     @Override
@@ -249,6 +255,20 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void openMotionSensorGui(BlockPos pos) {
         Minecraft.getMinecraft().displayGuiScreen(new GuiMotionSensor(pos));
+    }
+
+    @Override
+    public void openSafetySignGui(BlockPos pos, SafetySignTemplate template, String[] lines) {
+        if (pos == null) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        mc.addScheduledTask(() -> {
+            // Holding right-click can resend the open packet; keep the screen the player is using.
+            if (mc.currentScreen instanceof GuiSafetySign
+                    && ((GuiSafetySign) mc.currentScreen).isFor(pos)) {
+                return;
+            }
+            mc.displayGuiScreen(new GuiSafetySign(pos, template, lines));
+        });
     }
 
     @Override
@@ -494,6 +514,11 @@ public class ClientProxy extends CommonProxy {
         check(resources, RenderRazorWire.MODEL, "model", "the razor wire");
         check(resources, RenderRazorWire.TEX_DARK, "texture", "the razor wire");
         check(resources, RenderRazorWire.TEX_STEEL, "texture", "the razor wire");
+        check(resources, RenderSafetySign.MODEL, "model", "the safety signs");
+        check(resources, RenderSafetySign.TEX_FRAME, "texture", "the safety signs");
+        for (SafetySignTemplate template : SafetySignTemplate.values()) {
+            check(resources, RenderSafetySign.faceTexture(template), "texture", "the safety signs");
+        }
     }
 
     private static void check(IResourceManager resources, @Nullable ResourceLocation location, String kind, String owner) {

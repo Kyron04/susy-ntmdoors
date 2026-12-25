@@ -18,6 +18,7 @@ import com.ntmdoors.hlblocks.HLBlocksContent;
 import com.ntmdoors.item.ItemRfidCard;
 import com.ntmdoors.proxy.CommonProxy;
 import com.ntmdoors.registry.ModContent;
+import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.util.Names;
 
 import net.minecraft.creativetab.CreativeTabs;
@@ -187,8 +188,12 @@ public class NTMDoors {
             items.add(new ItemStack(ModContent.ARMOR_CAGE_RAMP));
             // The static deco vent sits at the very bottom of the tab, as requested.
             items.add(new ItemStack(ModContent.VENT_DECO));
-            // Newest inspection block follows the deco vent at the bottom of the tab.
+            // Razor Wire follows the deco vent at the bottom of the tab.
             items.add(new ItemStack(ModContent.RAZOR_WIRE));
+            // Safety sign templates follow Razor Wire at the bottom of the tab.
+            for (SafetySignTemplate template : SafetySignTemplate.values()) {
+                items.add(new ItemStack(ModContent.SAFETY_SIGN, 1, template.ordinal()));
+            }
         }
 
         @Override

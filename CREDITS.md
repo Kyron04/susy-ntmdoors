@@ -67,7 +67,7 @@ the audit note.
 - The Test Door, Blast Shutter, Office Doors (including the double and 3x3
   variants), Bank Vault Door, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
   Fence Gate, Barred Fence set, Chain Link Fence set (including the T junctions and four-way
-  junctions), Razor Wire and Shroud Tech Artificial Gateway models and
+  junctions), Razor Wire, Safety Signs and Shroud Tech Artificial Gateway models and
   textures. Their shared door movement sounds are HBM-derived; `door_latch.ogg` is project-supplied.
   The Barred Gate Blockbench source, conversion script and two 16x16 textures in
   `source-art/barred-gate/` are original NTM Doors work as well, as are the Barred Fence set's
@@ -84,6 +84,10 @@ the audit note.
   The Razor Wire model, Blockbench project, two 16x16 textures, preview image and conversion
   script in `source-art/razor-wire/` are original procedural NTM Doors work; Industrial Renewal
   was visual reference only and no Industrial Renewal files, geometry or textures are included.
+  The Safety Sign procedural generator, preview sheet, runtime plate OBJ, seven 260x200 face
+  textures, steel frame tile and seven 64x64 item icons in `source-art/signage/` are original NTM
+  Doors work; ISO 3864-2/3864-4 and ANSI Z535 were colour and layout references only, and no
+  third-party files are included.
 - The Shroud Gateway's generated portal hum and bass-drop clips.
 - The supplied Void Keycard, IDEA Keycard, Cognitive Relay Key, Extraction
   Relay Key, Wraith Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots sprites.

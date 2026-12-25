@@ -214,6 +214,20 @@ file on first launch and removed; their values are preserved. The derived
   sits at the bottom of the creative tab after the Deco Vent, and has no crafting recipe. Its model
   and two 16x16 textures are original procedural NTM Doors assets; Industrial Renewal was visual
   reference only and no Industrial Renewal files, geometry or textures are included.
+* Safety Signs (`ntmdoors:safety_sign`): a wall-mounted steel-framed safety plate with a live
+  player-written body, using ISO 3864-2/3864-4 and ANSI Z535 danger-level colour conventions. One
+  block id carries seven templates, listed as separate named item subtypes in the creative tab:
+  WARNING (orange body, black text), CAUTION (yellow body, black text), DANGER (red body, white
+  text), NOTICE (blue body, white text), MANDATORY (white header and blue body, white text),
+  EMERGENCY (green body, white text) and PROHIBITED (white body with a red header, black text).
+  There are no header icons: each header strip carries only the fixed signal word, and the body
+  holds up to four lines of 16 characters. Right-clicking opens a live-preview editor for any
+  player, with no ownership or locking. Signs mount on horizontal wall faces only, rotate four
+  ways horizontally, and break into one blank sign of the same template with their text destroyed;
+  losing the supporting wall pops the sign off with the same blank drop. Appended after Razor Wire
+  (block 752 after 751, item 4662 after 4661, tile entity and network messages 56/57 appended) so
+  every saved ID stays put; no crafting recipe. The OBJ plate, 260x200 face textures, frame tile
+  and 64x64 item icons are original procedural assets built by `source-art/signage/`.
 * 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
   gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
   flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge
@@ -1065,15 +1079,15 @@ also uses iron bars), and the Fire Door uses iron ingots instead of glass.
 Locked and security door variants are upgrades from the normal door using two redstone or two
 ID Chips; office-door variants use full shaped recipes, while industrial and large-door upgrades
 are shapeless. The Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate,
-Vent, Deco Vent, QE Sliding Door (3x3) and Razor Wire have no crafting or upgrade recipes yet, and
-the three Barred Fence blocks and twenty-seven Chain Link Fence blocks (including the junction
-pieces) also have no crafting recipes yet.
+Vent, Deco Vent, QE Sliding Door (3x3), Razor Wire and Safety Signs have no crafting or upgrade
+recipes yet, and the three Barred Fence blocks and twenty-seven Chain Link Fence blocks (including
+the junction pieces) also have no crafting recipes yet.
 The Relay, Biometric Relay, Redstone, Energy, Motion, Terminal, Weapons, Breaker and Emancipation
 Relay Keys, programmer-made RFID card colours, the Creative Keycard, Developer Keycard, Energy
 Monocle and Energy Gate, and Spatial Disrupter are recipe-free. The Emancipation Grill and its
 horizontal variant are also creative-only, as are the four Security Shroud pieces, the Wraith
-Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots, the Deco Vent and Razor Wire, and have
-no crafting recipes.
+Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots, the Deco Vent, Razor Wire and Safety
+Signs, and have no crafting recipes.
 * Energy Gate (`ntmdoors:energy_gate`): a blue-named full-cube block using the Redstone Gate shape
   with blue panels. It accepts EU, FE and RF on every face into its internal buffer and sends energy
   wirelessly to devices linked with an Energy Relay Key. It never outputs energy through cables or
@@ -1724,10 +1738,11 @@ project and are used under LGPL-3.0.
 
 The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden
 Door, Barred Gate, Chain Link Fence Gate, Barred Fence set, Chain Link Fence set, Razor Wire,
-keycards, scanners, keypads and keypad
+Safety Signs, keycards, scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
-Doors work. Razor Wire's model and textures are original procedural assets; Industrial Renewal was
-visual reference only and no Industrial Renewal files, geometry or textures are included. The
+Doors work. Razor Wire's model and textures and the Safety Sign generator, OBJ, face/frame
+textures and icons are original procedural assets; Industrial Renewal and the ISO/ANSI safety
+colour standards were visual and palette references only, and no third-party files are included. The
 shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of
 `sound/ambient/levels/outland/ol12chainlinkopen.wav` from the Portal 2 public sound library
 (`sourcesounds/portal2`, Valve Corporation; third-party asset, not GPL-3.0).
@@ -1739,7 +1754,7 @@ NTM Doors is not affiliated with or endorsed by any of them.
 
 ## AI assistance
 
-AI assistance was used for the new, non-ported doors and the native security logic, plus release
-documentation and housekeeping. The HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets
-were not made with AI. See [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for the tool, the extent of use
-and the human review.
+AI assistance was used for the new, non-ported doors, signage and other original assets and the
+native security logic, plus release documentation and housekeeping. The HBM-ported doors, NTM CE
+concrete set and HL Blocks/HL1 assets were not made with AI. See
+[`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) for the tool, the extent of use and the human review.
