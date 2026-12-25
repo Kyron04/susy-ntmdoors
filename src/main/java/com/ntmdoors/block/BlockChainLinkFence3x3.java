@@ -338,27 +338,46 @@ public class BlockChainLinkFence3x3 extends Block {
         super.breakBlock(world, pos, state);
     }
 
-    /** A cell without its partners breaks so a stray piece can never remain on its own. */
+    /**
+     * Defer cell validation to the next tick. WorldEdit-style pastes place the cells one after
+     * another with neighbour notifications enabled; destroying immediately here would remove a
+     * cell before the rest of the piece is pasted. A genuinely stray cell still breaks one tick
+     * later.
+     */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block,
                                 BlockPos fromPos) {
         if (world.isRemote) return;
-        BlockPos corePos = findOwningCore(world, pos, state);
+        world.scheduleUpdate(pos, this, 1);
+    }
+
+    /**
+     * Validates the whole piece once edits have settled and repairs a dummy cell's saved core link
+     * after a copy/paste moved the structure. A missing or mismatched cell breaks as a stray.
+     */
+    @Override
+    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
+        if (worldIn.isRemote) return;
+        BlockPos corePos = findOwningCore(worldIn, pos, state);
         if (corePos == null) {
-            world.destroyBlock(pos, true);
+            worldIn.destroyBlock(pos, true);
             return;
         }
         EnumFacing facing = state.getValue(FACING);
         for (BlockPos cell : allCells(corePos, facing, kind)) {
-            IBlockState cellState = world.getBlockState(cell);
-            if (cellState.getBlock() != this) {
-                world.destroyBlock(pos, true);
+            IBlockState cellState = worldIn.getBlockState(cell);
+            Part expected = cell.equals(corePos) ? Part.CORE : Part.DUMMY;
+            if (cellState.getBlock() != this || cellState.getValue(FACING) != facing
+                    || cellState.getValue(PART) != expected) {
+                worldIn.destroyBlock(pos, true);
                 return;
             }
-            Part expected = cell.equals(corePos) ? Part.CORE : Part.DUMMY;
-            if (cellState.getValue(PART) != expected) {
-                world.destroyBlock(pos, true);
-                return;
+        }
+        if (state.getValue(PART) == Part.DUMMY) {
+            TileEntity te = worldIn.getTileEntity(pos);
+            if (te instanceof TileEntityChainLinkFencePart) {
+                TileEntityChainLinkFencePart part = (TileEntityChainLinkFencePart) te;
+                if (!corePos.equals(part.getCorePos())) part.setCorePos(corePos);
             }
         }
     }

@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `D0DD9F730F376A767938CC2AA74C52B6A85DE15CAC7378B3115D2870F34AD218`
+**SHA-256:** `711462CB613FB5ECEF8F1E3FE72955A275D7FA45753179695C50387ECDD38885`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -362,6 +362,12 @@ losing the previous values.
 
 ## Fixes
 
+- WorldEdit copy/paste now preserves Barred Fences, Chain Link Fences (all sizes), Armor Cages,
+  Armor Cage Wall Mounts and Armor Cage Ramps. Multi-cell structures defer their missing-part
+  validation by one tick, so pasted cells are no longer destroyed when a neighbour update arrives
+  before the rest of the piece is placed; dummy cells also repair their saved core link after a
+  move. Genuinely stray cells are still removed one tick later, and breaking any cell still
+  dismantles the whole piece.
 - Keypads now record the placing player as owner. Only the owner can open the Redstone Relay Key
   security-code screen, start or finish the pad's wireless gate binding, or use the screwdriver to
   reset or rebind it; anyone can still type door codes on the pad. A keypad placed next to an

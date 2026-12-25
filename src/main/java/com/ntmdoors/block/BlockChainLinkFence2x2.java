@@ -228,14 +228,31 @@ public class BlockChainLinkFence2x2 extends Block {
         super.breakBlock(world, pos, state);
     }
 
-    /** A cell without its three partners breaks so a stray piece can never remain on its own. */
+    /**
+     * Defer cell validation to the next tick. WorldEdit-style pastes place the four cells one
+     * after another with neighbour notifications enabled; destroying immediately here would remove
+     * a cell before the rest of the panel is pasted. A genuinely stray cell still breaks one tick
+     * later.
+     */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block,
                                 BlockPos fromPos) {
         if (world.isRemote) return;
-        for (BlockPos other : allCells(pos, state)) {
-            if (world.getBlockState(other).getBlock() != this) {
-                world.destroyBlock(pos, true);
+        world.scheduleUpdate(pos, this, 1);
+    }
+
+    /** Any cell without the other three matching cells breaks so a stray piece cannot remain. */
+    @Override
+    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
+        if (worldIn.isRemote) return;
+        EnumFacing facing = state.getValue(FACING);
+        BlockPos[] cells = allCells(pos, state);
+        Cell[] expected = Cell.values();
+        for (int i = 0; i < cells.length; i++) {
+            IBlockState cellState = worldIn.getBlockState(cells[i]);
+            if (cellState.getBlock() != this || cellState.getValue(FACING) != facing
+                    || cellState.getValue(CELL) != expected[i]) {
+                worldIn.destroyBlock(pos, true);
                 return;
             }
         }

@@ -323,28 +323,55 @@ public class BlockArmorCageRamp extends Block {
         super.breakBlock(world, pos, state);
     }
 
-    /** A cell without its partners breaks so a stray piece can never remain on its own. */
+    /**
+     * Defer cell validation to the next tick so WorldEdit-style pastes can place all four cells
+     * before a neighbour notification on the first cell tears it down. A genuinely stray cell
+     * still breaks one tick later.
+     */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block,
                                 BlockPos fromPos) {
         if (world.isRemote || DISMANTLING.get()) return;
-        BlockPos corePos = findOwningCore(world, pos, state);
+        world.scheduleUpdate(pos, this, 1);
+    }
+
+    /**
+     * Validates the ramp once edits have settled and repairs a dummy cell's saved core link after
+     * a copy/paste moved the structure. A missing or mismatched cell breaks as a stray.
+     */
+    @Override
+    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
+        if (worldIn.isRemote || DISMANTLING.get()) return;
+        BlockPos corePos = findOwningCore(worldIn, pos, state);
         if (corePos == null) {
-            world.destroyBlock(pos, true);
+            worldIn.destroyBlock(pos, true);
             return;
         }
         EnumFacing facing = state.getValue(FACING);
+        IBlockState coreState = worldIn.getBlockState(corePos);
+        if (coreState.getBlock() != this || coreState.getValue(PART) != Part.CORE
+                || coreState.getValue(FACING) != facing) {
+            worldIn.destroyBlock(pos, true);
+            return;
+        }
         BlockPos[] cells = allCells(corePos, facing);
         for (int i = 0; i < cells.length; i++) {
-            IBlockState cellState = world.getBlockState(cells[i]);
+            IBlockState cellState = worldIn.getBlockState(cells[i]);
             if (cellState.getBlock() != this) {
-                world.destroyBlock(pos, true);
+                worldIn.destroyBlock(pos, true);
                 return;
             }
             Part expected = i == 0 ? Part.CORE : Part.DUMMY;
             if (cellState.getValue(PART) != expected || cellState.getValue(FACING) != facing) {
-                world.destroyBlock(pos, true);
+                worldIn.destroyBlock(pos, true);
                 return;
+            }
+        }
+        if (state.getValue(PART) == Part.DUMMY) {
+            TileEntity te = worldIn.getTileEntity(pos);
+            if (te instanceof TileEntityArmorCagePart) {
+                TileEntityArmorCagePart part = (TileEntityArmorCagePart) te;
+                if (!corePos.equals(part.getCorePos())) part.setCorePos(corePos);
             }
         }
     }

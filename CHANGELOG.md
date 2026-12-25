@@ -60,13 +60,19 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,277,534 bytes), SHA-256
-`D0DD9F730F376A767938CC2AA74C52B6A85DE15CAC7378B3115D2870F34AD218`.
+Official jar: `ntmdoors-1.0.101.jar` (25,278,855 bytes), SHA-256
+`711462CB613FB5ECEF8F1E3FE72955A275D7FA45753179695C50387ECDD38885`.
 FIXES
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,
   monitor desks, the Keycard Reverse Engineering Station and the mod's other custom-rendered
   devices).
+- WorldEdit copy/paste now preserves Barred Fences, Chain Link Fences (all sizes), Armor Cages,
+  Armor Cage Wall Mounts and Armor Cage Ramps. Multi-cell structures defer their missing-part
+  validation by one tick, so pasted cells are no longer destroyed when a neighbour update arrives
+  before the rest of the piece is placed; dummy cells also repair their saved core link after a
+  move. Genuinely stray cells are still removed one tick later, and breaking any cell still
+  dismantles the whole piece.
 
 1.0.111 Pre Release (development iteration - not an official CurseForge release)
 FIXES

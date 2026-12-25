@@ -201,14 +201,27 @@ public class BlockBarredFence extends Block {
         super.breakBlock(world, pos, state);
     }
 
-    /** A half without its partner breaks so a stray cell can never remain on its own. */
+    /**
+     * Defer partner validation to the next tick. WorldEdit-style pastes place the two cells one
+     * after another with neighbour notifications enabled; destroying immediately here would remove
+     * a half before its partner is pasted. A genuinely stray cell still breaks one tick later.
+     */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block, BlockPos fromPos) {
         if (world.isRemote) return;
+        world.scheduleUpdate(pos, this, 1);
+    }
+
+    /** A half without a matching partner breaks so a stray cell cannot remain on its own. */
+    @Override
+    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
+        if (worldIn.isRemote) return;
         BlockPos other = state.getValue(HALF) == Half.LOWER ? pos.up() : pos.down();
-        if (world.getBlockState(other).getBlock() != this) {
-            world.destroyBlock(pos, true);
-        }
+        IBlockState otherState = worldIn.getBlockState(other);
+        boolean valid = otherState.getBlock() == this
+                && otherState.getValue(HALF) != state.getValue(HALF)
+                && otherState.getValue(FACING) == state.getValue(FACING);
+        if (!valid) worldIn.destroyBlock(pos, true);
     }
 
     @Override

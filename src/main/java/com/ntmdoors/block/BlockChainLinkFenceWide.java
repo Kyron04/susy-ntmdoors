@@ -209,15 +209,28 @@ public class BlockChainLinkFenceWide extends Block {
         super.breakBlock(world, pos, state);
     }
 
-    /** A cell without its partner breaks so a stray half can never remain on its own. */
+    /**
+     * Defer partner validation to the next tick so WorldEdit-style pastes can place both cells of
+     * the pair before a neighbour notification on the first cell tears it down. A genuinely stray
+     * cell still breaks one tick later.
+     */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block,
                                 BlockPos fromPos) {
         if (world.isRemote) return;
+        world.scheduleUpdate(pos, this, 1);
+    }
+
+    /** A cell without a matching partner breaks so a stray half cannot remain on its own. */
+    @Override
+    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
+        if (worldIn.isRemote) return;
         BlockPos other = partnerPos(pos, state);
-        if (world.getBlockState(other).getBlock() != this) {
-            world.destroyBlock(pos, true);
-        }
+        IBlockState otherState = worldIn.getBlockState(other);
+        boolean valid = otherState.getBlock() == this
+                && otherState.getValue(FACING) == state.getValue(FACING)
+                && otherState.getValue(SIDE) != state.getValue(SIDE);
+        if (!valid) worldIn.destroyBlock(pos, true);
     }
 
     @Override
