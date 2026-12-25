@@ -284,15 +284,16 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
 
 ## Concrete and HL Blocks
 
-- **Concrete** - the full NTM CE set: plain, smooth, 16 dyed, Builder's Choice, concrete bricks, pillar, rebar, asbestos, Über Concrete and Moldy Debris. Cubes and slabs use metadata families; stairs stay one id per texture.
+- **Concrete** - the full NTM CE set: plain, smooth, 16 dyed, Builder's Choice, concrete bricks, pillar, rebar, asbestos, Über Concrete and Moldy Debris. Cubes and slabs use metadata families; stairs stay one id per texture. Every ordinary concrete block, stair and slab uses vanilla concrete's explosion resistance, so TNT and other normal explosions break it.
 - **HL Blocks** - three simple blocks and seven metadata groups: freezer, fifties, crete, duct, lab, tunnel and generic.
 - **Ultra High Performance Concrete** — six grayscale shades (original plus five darker tones).
   Every variant takes three real hours of continuous mining by default, and only ICBM nuclear,
   antimatter and red matter warheads can damage it; every other explosion is fully resisted. The
   hard set carries the `GBU-57 not included` tooltip. A decorative **UHPC Panel** set shares the
-  same textures with vanilla-concrete hardness and no tooltip. Developers can tune the UHPC mining
-  time, hardness, explosion/breach resistance, harvest level and panel hardness/resistance in the
-  `ntmdoors-uhpc` section of `config/NTM Doors/ntmdoors.cfg`.
+  same textures with vanilla-concrete hardness, normal soft blast behavior and no tooltip.
+  Developers can tune the UHPC mining time, hardness, explosion/breach resistance, harvest level
+  and panel hardness/resistance in the `ntmdoors-uhpc` section of
+  `config/NTM Doors/ntmdoors.cfg`.
 - Concrete has recipes and flat Chisel carving groups. Concrete registers under `concrete` and `blockConcrete`; HL Blocks register under `blockhl`. HL Blocks are creative-only.
 - All concrete and HL Blocks are listed in the NTM Doors creative tab.
 - Shift + scroll cycles a held concrete or HL stack through its texture family. The cycle modifier is rebindable under Controls.

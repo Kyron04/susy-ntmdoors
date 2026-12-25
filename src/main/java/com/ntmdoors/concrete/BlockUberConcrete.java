@@ -40,7 +40,7 @@ public class BlockUberConcrete extends BlockConcreteVariant {
     }
 
     public BlockUberConcrete() {
-        super("concrete_super", NAMES, MODELS, false, 150F, 1000F);
+        super("concrete_super", NAMES, MODELS, false, 150F, ConcreteSet.NORMAL_BLAST_RESISTANCE);
         setTickRandomly(true);
     }
 

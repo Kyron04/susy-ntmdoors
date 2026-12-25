@@ -72,8 +72,9 @@ public final class UHPCConfig {
                     10000000F, "Decorative UHPC Panel block hardness. Default 1.8 matches vanilla "
                             + "concrete.");
             panelResistance = config.getFloat("resistance", PANEL, DEFAULT_PANEL_RESISTANCE, 0F,
-                    10000000F, "Decorative UHPC Panel explosion resistance. Default 9 matches "
-                            + "vanilla concrete.");
+                    10000000F, "Decorative UHPC Panel explosion resistance. Default 9 is still soft "
+                            + "enough for TNT to destroy panels; set to 3 to match vanilla concrete "
+                            + "exactly.");
         } catch (RuntimeException ex) {
             NTMDoors.LOGGER.error("Could not read UHPC config; using defaults", ex);
             resetToDefaults();

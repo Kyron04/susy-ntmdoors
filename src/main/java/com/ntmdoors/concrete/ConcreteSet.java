@@ -40,6 +40,13 @@ public final class ConcreteSet {
             "brick_concrete", "brick_concrete_mossy", "brick_concrete_cracked", "brick_concrete_broken"
     };
 
+    /**
+     * Vanilla-concrete blast resistance used by every ordinary concrete block, stair and slab.
+     * 1.12.2 stores three times the value passed to {@code setResistance}, so 3.0F gives the same
+     * 9.0 stored resistance (1.8 effective Forge resistance) as {@code Blocks.CONCRETE}.
+     */
+    public static final float NORMAL_BLAST_RESISTANCE = 3.0F;
+
     /** A metadata slab family: up to eight variants on one single-slab block. */
     public static final class SlabGroup {
         public final String[] variantNames;
@@ -60,19 +67,20 @@ public final class ConcreteSet {
     // --- grouped cubes -----------------------------------------------------------------------
     public static final BlockConcreteVariant CONCRETE = new BlockConcreteVariant(
             "concrete", new String[]{"concrete", "concrete_smooth"},
-            new String[]{"concrete", "concrete_smooth"}, true, 15F, 140F);
+            new String[]{"concrete", "concrete_smooth"}, true, 15F, NORMAL_BLAST_RESISTANCE);
     public static final BlockConcreteVariant CONCRETE_COLORED = new BlockConcreteVariant(
-            "concrete_colored", DYES, prefixed("concrete_", DYES), true, 15F, 140F);
+            "concrete_colored", DYES, prefixed("concrete_", DYES), true, 15F, NORMAL_BLAST_RESISTANCE);
     public static final BlockConcreteVariant CONCRETE_COLORED_EXT = new BlockConcreteVariant(
             "concrete_colored_ext", EXT_TYPES, prefixed("concrete_colored_ext_", EXT_TYPES),
-            true, 15F, 140F);
+            true, 15F, NORMAL_BLAST_RESISTANCE);
     public static final BlockConcreteVariant CONCRETE_BRICKS = new BlockConcreteVariant(
-            "concrete_bricks", BRICK_TYPES, BRICK_TYPES, true, 15F, 160F);
+            "concrete_bricks", BRICK_TYPES, BRICK_TYPES, true, 15F, NORMAL_BLAST_RESISTANCE);
 
     // --- standalone concrete blocks ----------------------------------------------------------
     public static final BlockConcretePillar CONCRETE_PILLAR = new BlockConcretePillar("concrete_pillar");
-    public static final BlockConcreteVariant CONCRETE_REBAR = cube("concrete_rebar", 50F, 240F);
-    public static final BlockConcreteVariant CONCRETE_ASBESTOS = cube("concrete_asbestos", 15F, 1500F);
+    public static final BlockConcreteVariant CONCRETE_REBAR = cube("concrete_rebar", 50F, NORMAL_BLAST_RESISTANCE);
+    public static final BlockConcreteVariant CONCRETE_ASBESTOS =
+            cube("concrete_asbestos", 15F, NORMAL_BLAST_RESISTANCE);
     public static final BlockConcreteDebris CONCRETE_SUPER_BROKEN =
             new BlockConcreteDebris("concrete_super_broken");
     public static final BlockUberConcrete CONCRETE_SUPER = new BlockUberConcrete();
@@ -106,22 +114,23 @@ public final class ConcreteSet {
                         "UHPC Panel", false));
 
         // Plain stairs.
-        addStairs(CONCRETE, "concrete_stairs", 15F, 94F);
-        addStairs(CONCRETE, "concrete_smooth_stairs", 15F, 94F);
-        addStairs(CONCRETE_ASBESTOS, "concrete_asbestos_stairs", 15F, 94F);
+        addStairs(CONCRETE, "concrete_stairs", 15F, NORMAL_BLAST_RESISTANCE);
+        addStairs(CONCRETE, "concrete_smooth_stairs", 15F, NORMAL_BLAST_RESISTANCE);
+        addStairs(CONCRETE_ASBESTOS, "concrete_asbestos_stairs", 15F, NORMAL_BLAST_RESISTANCE);
         // Brick stairs.
-        addStairs(CONCRETE_BRICKS, "brick_concrete_stairs", 15F, 95F);
-        addStairs(CONCRETE_BRICKS, "brick_concrete_mossy_stairs", 15F, 94F);
-        addStairs(CONCRETE_BRICKS, "brick_concrete_cracked_stairs", 15F, 40F);
-        addStairs(CONCRETE_BRICKS, "brick_concrete_broken_stairs", 15F, 30F);
+        addStairs(CONCRETE_BRICKS, "brick_concrete_stairs", 15F, NORMAL_BLAST_RESISTANCE);
+        addStairs(CONCRETE_BRICKS, "brick_concrete_mossy_stairs", 15F, NORMAL_BLAST_RESISTANCE);
+        addStairs(CONCRETE_BRICKS, "brick_concrete_cracked_stairs", 15F, NORMAL_BLAST_RESISTANCE);
+        addStairs(CONCRETE_BRICKS, "brick_concrete_broken_stairs", 15F, NORMAL_BLAST_RESISTANCE);
         // Coloured stairs.
         for (int meta = 0; meta < DYES.length; meta++) {
-            addStairs(CONCRETE_COLORED, "concrete_colored_stairs_" + DYES[meta], 15F, 94F);
+            addStairs(CONCRETE_COLORED, "concrete_colored_stairs_" + DYES[meta], 15F,
+                    NORMAL_BLAST_RESISTANCE);
         }
         // Builder's Choice stairs.
         for (int meta = 0; meta < EXT_TYPES.length; meta++) {
             addStairs(CONCRETE_COLORED_EXT,
-                    "concrete_colored_ext_stairs_" + EXT_TYPES[meta], 15F, 94F);
+                    "concrete_colored_ext_stairs_" + EXT_TYPES[meta], 15F, NORMAL_BLAST_RESISTANCE);
         }
     }
 
@@ -222,9 +231,9 @@ public final class ConcreteSet {
     }
 
     private static SlabGroup slabGroup(String name, String[] variantNames, String[] itemModels) {
-        BlockConcreteSlab single = new BlockConcreteSlab(name, 15F, 70F);
+        BlockConcreteSlab single = new BlockConcreteSlab(name, 15F, NORMAL_BLAST_RESISTANCE);
         BlockConcreteSlab doubled = new BlockConcreteSlab.Double(name + "_double_slab", single,
-                15F, 70F);
+                15F, NORMAL_BLAST_RESISTANCE);
         ItemConcreteSlab item = new ItemConcreteSlab(single, doubled, variantNames, itemModels);
         item.setRegistryName(single.getRegistryName());
         BLOCKS.add(single);

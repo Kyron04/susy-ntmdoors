@@ -17,8 +17,10 @@ The dotted paths below are relative to the top-level `ntmdoors-uhpc` section.
 | `hard.harvestLevel` | `2` | Pickaxe harvest level required to harvest the block. |
 | `hard.breakTimeTicks` | `216000` | Ticks of continuous mining needed to break the block with any tool. `216000` = 3 real hours at 20 ticks per second. |
 | `panel.hardness` | `1.8` | Decorative UHPC Panel block hardness. Default matches vanilla concrete. |
-| `panel.resistance` | `9.0` | Decorative UHPC Panel explosion resistance. Default matches vanilla concrete. |
+| `panel.resistance` | `9.0` | Decorative UHPC Panel explosion resistance. Default 9.0 is still soft enough for TNT to destroy panels; set to 3.0 to match vanilla concrete exactly. |
 
-The hard block still uses the `GBU-57 not included` tooltip and the iron material report for ICBM
-terrain-beam compatibility. The soft UHPC Panel keeps its normal vanilla-style breaking and
-explosion behavior and still converts from hard UHPC through the Spatial Disrupter.
+Every ordinary concrete block, stair and slab uses vanilla concrete's explosion resistance, so only
+the hard UHPC set is explosion-resistant. The hard block still uses the `GBU-57 not included`
+tooltip and the iron material report for ICBM terrain-beam compatibility. The soft UHPC Panel keeps
+its normal vanilla-style breaking and explosion behavior and still converts from hard UHPC through
+the Spatial Disrupter.

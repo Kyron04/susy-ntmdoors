@@ -16,7 +16,7 @@ public class BlockConcretePillar extends BlockRotatedPillar {
         setTranslationKey(NTMDoors.MODID + "." + name);
         setCreativeTab(NTMDoors.TAB);
         setHardness(15F);
-        setResistance(180F);
+        setResistance(ConcreteSet.NORMAL_BLAST_RESISTANCE);
         setSoundType(SoundType.STONE);
         setHarvestLevel("pickaxe", 0);
     }

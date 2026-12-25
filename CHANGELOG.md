@@ -60,13 +60,17 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,278,855 bytes), SHA-256
-`711462CB613FB5ECEF8F1E3FE72955A275D7FA45753179695C50387ECDD38885`.
+Official jar: `ntmdoors-1.0.101.jar` (25,278,886 bytes), SHA-256
+`E1C10421ADBE4C09A387FA67903CEE7CDF22A1741B1A8FF0BF9C391D1CFB23C6`.
 FIXES
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,
   monitor desks, the Keycard Reverse Engineering Station and the mod's other custom-rendered
   devices).
+- Ordinary concrete no longer has elevated blast resistance: plain, dyed, Builder's Choice, brick,
+  pillar, rebar, asbestos, Aober Concrete, Moldy Debris, stairs and slabs now use vanilla concrete's
+  explosion resistance, so TNT and normal explosions break them. Only the hard UHPC set is
+  explosion-resistant; UHPC Panels remain soft (their default resistance is unchanged).
 - WorldEdit copy/paste now preserves Barred Fences, Chain Link Fences (all sizes), Armor Cages,
   Armor Cage Wall Mounts and Armor Cage Ramps. Multi-cell structures defer their missing-part
   validation by one tick, so pasted cells are no longer destroyed when a neighbour update arrives

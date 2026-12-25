@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `711462CB613FB5ECEF8F1E3FE72955A275D7FA45753179695C50387ECDD38885`
+**SHA-256:** `E1C10421ADBE4C09A387FA67903CEE7CDF22A1741B1A8FF0BF9C391D1CFB23C6`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -362,6 +362,10 @@ losing the previous values.
 
 ## Fixes
 
+- Ordinary concrete no longer has elevated blast resistance: plain, dyed, Builder's Choice, brick,
+  pillar, rebar, asbestos, Aober Concrete, Moldy Debris, stairs and slabs now use vanilla concrete's
+  explosion resistance, so TNT and normal explosions break them. Only the hard UHPC set is
+  explosion-resistant; UHPC Panels remain soft (their default resistance is unchanged).
 - WorldEdit copy/paste now preserves Barred Fences, Chain Link Fences (all sizes), Armor Cages,
   Armor Cage Wall Mounts and Armor Cage Ramps. Multi-cell structures defer their missing-part
   validation by one tick, so pasted cells are no longer destroyed when a neighbour update arrives

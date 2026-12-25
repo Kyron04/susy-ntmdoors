@@ -49,7 +49,9 @@ public class BlockUltraHighPerformanceConcrete extends BlockConcreteVariant {
             "icbm.classic.content.blast.threaded.BlastAntimatter";
 
     public BlockUltraHighPerformanceConcrete() {
-        super("ultra_high_performance_concrete", VARIANT_NAMES, MODEL_NAMES, true, 150F, 1000F);
+        // Base resistance is replaced from UHPCConfig below; getExplosionResistance decides what
+        // actually reaches the block.
+        super("ultra_high_performance_concrete", VARIANT_NAMES, MODEL_NAMES, true, 150F, 0F);
         UHPCConfig.loadIfNeeded();
         // Hardness is a large whole-block value like the safe/security doors; the per-tick override
         // below uses the configured mining duration regardless of the tool used.
@@ -60,16 +62,12 @@ public class BlockUltraHighPerformanceConcrete extends BlockConcreteVariant {
     }
 
     /**
-     * Effective resistance offered to the allowed weapons. ICBM subtracts the configured value
-     * from a 60-120 power ray that also spends ~2.25 per block traveled; the default 12 yields a
-     * ~4-8 block nuclear breach. Antimatter ignores resistance entirely and replaces blocks
-     * directly.
-     */
-
-    /**
-     * Only nuclear and antimatter blasts are allowed through the resistance check. Every other
+     * Only nuclear and antimatter blasts are allowed through the resistance check; every other
      * explosion (thermobaric, TNT, creepers, breaching charges, sonic, etc.) is fully resisted.
-     * Red matter edits blocks directly and never asks for resistance; it is handled by
+     * Allowed blasts receive the configured breach resistance: ICBM subtracts it from a 60-120
+     * power ray that also spends ~2.25 per block travelled, so the default 12 yields a ~4-8 block
+     * nuclear breach. Antimatter ignores resistance entirely and replaces blocks directly. Red
+     * matter edits blocks directly and never asks for resistance; it is handled by
      * onBlockExploded only for completeness.
      */
     @Override

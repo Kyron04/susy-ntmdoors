@@ -1628,6 +1628,10 @@ remain reachable by metadata.
   use half-scale crafting-table recipes: clay stands in for cement powder, string for asbestos and
   iron bars for rebar. Über Concrete and Moldy Debris have no CE recipe and stay creative-only.
   The recipes follow NTM CE's tile, pillar, bricks, dyed and Builder's Choice layouts.
+- **Blast resistance.** Every ordinary concrete block, stair and slab (plain, dyed, Builder's
+  Choice, bricks, pillar, rebar, asbestos, Über Concrete and Moldy Debris) uses vanilla concrete's
+  explosion resistance, so TNT and other normal explosions break it. Only the hard Ultra High
+  Performance Concrete set resists explosions; UHPC Panels stay soft.
 - **Über Concrete.** It decays through sixteen stages on random ticks; the last stage crumbles into
   Moldy Debris that falls like sand or gravel.
 - **Hazard variants.** The hazard cubes, stairs and the six hazard slabs are part of the same

@@ -16,7 +16,7 @@ public class BlockConcreteDebris extends BlockFalling {
         setTranslationKey(NTMDoors.MODID + "." + name);
         setCreativeTab(NTMDoors.TAB);
         setHardness(10F);
-        setResistance(20F);
+        setResistance(ConcreteSet.NORMAL_BLAST_RESISTANCE);
         setSoundType(SoundType.STONE);
         setHarvestLevel("pickaxe", 0);
     }
