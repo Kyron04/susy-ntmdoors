@@ -302,12 +302,12 @@ public class BlockDoorGeneric extends Block {
         float boxOpen = core.isBreached() ? 1F : open;
         boolean mirrored = core.isMirroredLeaf();
         AxisAlignedBB[] boxes = forSelection
-                ? decl.getBoxes(facing, boxOpen, false, !core.isBreached(), mirrored)
-                : core.getCollisionBoxes(facing);
+                ? getDoorSelectionBoxes(state, core, facing, boxOpen, !core.isBreached(), mirrored)
+                : getDoorCollisionBoxes(state, core, facing);
         if (forSelection && boxOpen >= 0.9999F && boxes.length == 0) {
             // Pass-through doors (for example the transition seal) still need a click target when open.
-            boxes = decl.getBoxes(facing, core.isBreached() ? 1F : 0F, false, !core.isBreached(),
-                    mirrored);
+            boxes = getDoorSelectionBoxes(state, core, facing, core.isBreached() ? 1F : 0F,
+                    !core.isBreached(), mirrored);
         }
         double ox = corePos.getX() + 0.5 - pos.getX();
         double oy = corePos.getY() - pos.getY();
@@ -318,6 +318,30 @@ public class BlockDoorGeneric extends Block {
             if (x2 > x1 && y2 > y1 && z2 > z1) out.add(new AxisAlignedBB(x1, y1, z1, x2, y2, z2));
         }
         return out;
+    }
+
+    /**
+     * Boxes for the current block state, relative to the core cell's bottom centre. Doors with a
+     * persisted mount orientation override this so shape queries follow the placed orientation.
+     */
+    public AxisAlignedBB[] getMountedBoxes(IBlockState state, float open, boolean collision,
+                                           boolean includeStatic, boolean includeMoving,
+                                           boolean mirrored) {
+        return decl.getBoxes(state.getValue(FACING), open, collision, includeStatic, includeMoving,
+                mirrored);
+    }
+
+    /** Collision boxes in core-cell local space for the current state. Overridden by surface-mounted doors. */
+    protected AxisAlignedBB[] getDoorCollisionBoxes(IBlockState state, TileEntityDoorGeneric core,
+                                                     EnumFacing facing) {
+        return core.getCollisionBoxes(facing);
+    }
+
+    /** Selection boxes in core-cell local space for the current state. Overridden by surface-mounted doors. */
+    protected AxisAlignedBB[] getDoorSelectionBoxes(IBlockState state, TileEntityDoorGeneric core,
+                                                     EnumFacing facing, float open, boolean includeMoving,
+                                                     boolean mirrored) {
+        return decl.getBoxes(facing, open, false, includeMoving, mirrored);
     }
 
     @Override

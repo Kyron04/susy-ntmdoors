@@ -1,12 +1,14 @@
 # Security Shroud configuration
 
-The Security Shroud and every behavior it shares with other armor sets are tuned in
-`config/ntmdoors.cfg`. Forge creates the file on the first launch. Restart the game after editing it;
-values are read once during startup before item registration.
+The Security Shroud and every behavior it shares with other armor sets are tuned in the `ntmdoors`
+section of `config/NTM Doors/ntmdoors.cfg`. Forge creates the file on the first launch. Restart the
+game after editing it; values are read once during startup before item registration. Older
+root-level `config/ntmdoors.cfg` files are migrated into the combined file on first launch.
 
-Forge writes category names in lowercase, so the generated file contains `securityshroud` with
+Forge writes category names in lowercase, so the `ntmdoors` section contains `securityshroud` with
 nested `items`, `helmet`, `chestplate`, `leggings`, `boots` and `unity` blocks. Property names keep
-their capitalisation. The dotted paths below name the property within those nested blocks.
+their capitalisation. The dotted paths below name the property within those nested blocks relative
+to the top-level `ntmdoors` section.
 
 ## Defaults
 
@@ -126,8 +128,9 @@ Emancipation Grill rules.
 
 ## Energy
 
-When `energy.enabled` is true in `config/ntmdoors-energy.cfg`, each configured piece must also have
-charge in its own item buffer for its effect (and Unity, for the full set) to work. The helmet drains
+When `energy.enabled` is true in the `ntmdoors-energy` section of
+`config/NTM Doors/ntmdoors.cfg`, each configured piece must also have charge in its own item buffer
+for its effect (and Unity, for the full set) to work. The helmet drains
 while hiding name tags, the leggings drain while granting speed, the chestplate does not drain for
 its own effect, the boots drain only when they prevent a lethal fall, and Unity drains all four
 pieces every tick. Buffers are refilled in an Armor Cage or Wall Mount and are shown as an energy
@@ -138,7 +141,8 @@ the original behavior above applies unchanged.
 ## Multiplayer note
 
 The client reads the same config for name-tag concealment, the movement speed modifier and
-client-side Emancipation Grill movement. Keep `config/ntmdoors.cfg` identical on the client and
-server, including the item lists, `RequireWorn` and the Unity toggles, or a player may see different
+client-side Emancipation Grill movement. Keep the `ntmdoors` section of
+`config/NTM Doors/ntmdoors.cfg` identical on the client and server, including the item lists,
+`RequireWorn` and the Unity toggles, or a player may see different
 name tags, speed or field resistance than the server applies. Server-side Unity also covers armored
 mobs, so a mismatched client can predict a different result for those entities.

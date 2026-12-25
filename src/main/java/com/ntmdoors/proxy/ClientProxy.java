@@ -47,6 +47,10 @@ import com.ntmdoors.client.RenderChainLinkFenceItem;
 import com.ntmdoors.client.RenderDoor;
 import com.ntmdoors.client.RenderDoorItem;
 import com.ntmdoors.client.RenderDoorKeypad;
+import com.ntmdoors.client.RenderRazorWire;
+import com.ntmdoors.client.RenderRazorWireItem;
+import com.ntmdoors.client.RenderVentDeco;
+import com.ntmdoors.client.RenderVentDecoItem;
 import com.ntmdoors.client.ExtractionLoopSound;
 import com.ntmdoors.client.RenderEmancipationField;
 import com.ntmdoors.client.RenderKeycardProgrammer;
@@ -73,6 +77,8 @@ import com.ntmdoors.tile.TileEntityKeycardScanner;
 import com.ntmdoors.tile.TileEntityMonitorDesk;
 import com.ntmdoors.tile.TileEntityMotionSensor;
 import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
+import com.ntmdoors.tile.TileEntityRazorWire;
+import com.ntmdoors.tile.TileEntityVentDeco;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.SoundHandler;
@@ -163,6 +169,10 @@ public class ClientProxy extends CommonProxy {
                 new RenderChainLinkFence());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityArmorCage.class,
                 new RenderArmorCage());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityVentDeco.class,
+                new RenderVentDeco());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRazorWire.class,
+                new RenderRazorWire());
     }
 
     @Override
@@ -416,6 +426,8 @@ public class ClientProxy extends CommonProxy {
                     RenderDoorItem.clearCache();
                     RenderBarredFenceItem.clearCache();
                     RenderChainLinkFenceItem.clearCache();
+                    RenderVentDecoItem.clearCache();
+                    RenderRazorWireItem.clearCache();
                     RenderArmorCageItem.clearCache();
                     RenderArmorCage.clearAnimationCache();
                     logMissingAssets(resourceManager);
@@ -476,6 +488,12 @@ public class ClientProxy extends CommonProxy {
         for (ResourceLocation texture : RenderArmorCage.TEXTURES) {
             check(resources, texture, "texture", "the armor cage");
         }
+        check(resources, RenderVentDeco.MODEL, "model", "the deco vent");
+        check(resources, RenderVentDeco.TEX_FRAME, "texture", "the deco vent");
+        check(resources, RenderVentDeco.TEX_GRILLE, "texture", "the deco vent");
+        check(resources, RenderRazorWire.MODEL, "model", "the razor wire");
+        check(resources, RenderRazorWire.TEX_DARK, "texture", "the razor wire");
+        check(resources, RenderRazorWire.TEX_STEEL, "texture", "the razor wire");
     }
 
     private static void check(IResourceManager resources, @Nullable ResourceLocation location, String kind, String owner) {

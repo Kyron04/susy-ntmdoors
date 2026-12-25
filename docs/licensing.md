@@ -105,8 +105,13 @@ Chain Link Fence Gate texture. The Black Mesa Approved Armor Cage and Armor Cage
 source, workshop export, conversion script, runtime models and 13 generated 16x16 textures
 (`source-art/armor-cage/`) are original NTM Doors work as well. Its two 3.0 s cage glass cues
 (`door_armor_cage_open.ogg`, `door_armor_cage_close.ogg`) are edited derivatives of the
-HBM-derived sliding door movement sounds, built by `source-art/armor-cage/audio/`. The keypad
-model is original.
+HBM-derived sliding door movement sounds, built by `source-art/armor-cage/audio/`. The Vent's
+`door_vent.ogg` cue is a 0.9 s edited derivative of the HBM-derived `door_lever.ogg` (the Water
+Door's pre-move lever sound, without the motor loop), built by `source-art/vent/audio/`. The Razor
+Wire model, Blockbench project, two generated 16x16 textures, preview image and conversion script
+(`source-art/razor-wire/`) are original NTM Doors work; Industrial Renewal was visual reference
+only and no Industrial Renewal files, geometry or textures are included. The keypad model is
+original.
 
 ## Third-party assets
 

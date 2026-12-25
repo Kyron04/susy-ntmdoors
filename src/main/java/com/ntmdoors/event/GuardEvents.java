@@ -240,9 +240,12 @@ public final class GuardEvents {
     private static boolean isSolidDoor(World world, BlockPos pos) {
         IBlockState state = world.getBlockState(pos);
         if (!(state.getBlock() instanceof BlockDoorGeneric)) return false;
-        TileEntityDoorGeneric core = ((BlockDoorGeneric) state.getBlock()).getCore(world, pos, state);
+        BlockDoorGeneric door = (BlockDoorGeneric) state.getBlock();
+        TileEntityDoorGeneric core = door.getCore(world, pos, state);
         if (core == null) return true;
-        return core.getCollisionBoxes(state.getValue(BlockDoorGeneric.FACING)).length > 0;
+        float open = core.isBreached() ? 1F : core.getOpenFraction(1F);
+        return door.getMountedBoxes(state, open, true, true, !core.isBreached(),
+                core.isMirroredLeaf()).length > 0;
     }
 
     private GuardEvents() {

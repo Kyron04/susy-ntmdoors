@@ -12,9 +12,18 @@ equipment and concrete building set.
 | JEI/HEI | Optional; enables the Grill filter overlay |
 | Java (build) | JDK 8 |
 
+## Official CurseForge release version
+
+The official CurseForge release for this launch is **1.0.101 Pre Release** (`ntmdoors-1.0.101.jar`).
+Higher version numbers seen in project material — including `1.0.102` through `1.0.111` in
+`CHANGELOG.md`, development jars, build history and source-art notes — are from internal development
+testing and iterations. They are **not** official CurseForge jars, and their changes are all included
+in the official 1.0.101 build. Always identify the official CurseForge download by the jar attached
+to the CurseForge release and the SHA-256 recorded in `CURSEFORGE-CHANGELOG-1.0.101.md`.
+
 ## Overview
 
-NTM Doors adds 33 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
+NTM Doors adds 35 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
 motion sensors, speakers, the Emancipation Grill, the concrete and HL Blocks building sets and the
 configurable Security Shroud armor set. It is a standalone port: no NTM installation is required, and
 every model, texture and sound is bundled.
@@ -29,7 +38,9 @@ exceptions are listed in [NOTICE](NOTICE) and [docs/licensing.md](docs/licensing
 [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md) for the license text, attribution and the
 ported/original breakdown.
 
-The current development version is in `gradle.properties` (`mod_version`). HBM source design
+The build version is in `gradle.properties` (`mod_version`); it is currently set to the official
+CurseForge launch version, `1.0.101`. Higher version numbers in the changelog and development
+history are internal test iterations, not official CurseForge releases. HBM source design
 reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 
 ## Requirements
@@ -54,6 +65,7 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 - [Overview](#overview)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Configuration](#configuration)
 - [Features](#features)
 - [Energy system](#energy-system)
 - [Security Shroud](#security-shroud)
@@ -72,16 +84,34 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 - [License and credits](#license-and-credits)
 - [AI assistance](#ai-assistance)
 
+## Configuration
+
+All settings live in one combined file, `config/NTM Doors/ntmdoors.cfg`, grouped under
+top-level sections:
+
+- `ntmdoors` — Security Shroud armor tuning and accepted armor item lists.
+- `ntmdoors-recipes` — recipe category switches.
+- `ntmdoors-void` — Project Stasis overlay and HUD toggles.
+- `ntmdoors-energy` — optional Energy system settings (disabled by default).
+- `ntmdoors-uhpc` — developer tuning for Ultra High Performance Concrete and its decorative panel.
+
+Existing root-level `config/ntmdoors.cfg`, `config/ntmdoors-recipes.cfg`,
+`config/ntmdoors-void.cfg` and `config/ntmdoors-energy.cfg` files are migrated into the combined
+file on first launch and removed; their values are preserved. The derived
+`config/ntmdoors/void-*.txt` toggles read by InGameInfoXML stay in their existing folder.
+
 ## Features
 * Energy system (disabled by default): the Energy Gate accepts GTCEu EU, Forge Energy FE/RF and
   distributes it wirelessly to linked Emancipation Grills, Compact Cognitive Dampeners and Armor
   Cages/Wall Mounts. The Energy Relay Key manages links and the Energy Monocle displays them in
   blue. Security Shroud armor has per-piece energy buffers and drains while its abilities run. All
-  tuning lives in `config/ntmdoors-energy.cfg`; see [Energy system](#energy-system).
+  tuning lives in the `ntmdoors-energy` section of `config/NTM Doors/ntmdoors.cfg`; see
+  [Energy system](#energy-system).
 * Security Shroud armor set: helmet, chestplate, leggings and boots rendered from custom OBJ models
   with their own layer textures. By default the pieces have 2500 durability and 20 total armor
   points; the full set makes Motion Sensors and Emancipation Grills ignore the wearer. Every effect
-  and the list of accepted armor items are tunable in `config/ntmdoors.cfg`.
+  and the list of accepted armor items are tunable in the `ntmdoors` section of
+  `config/NTM Doors/ntmdoors.cfg`.
 * Wraith Helmet (`ntmdoors:wraith_helmet`): a creative-only helmet rendered from its own blocky
   OBJ model with a supplied orange-and-dark 16x16 item icon and placeholder layer textures using the
   Blockbench model's near-black grey, vibrant orange and charcoal maps. The model has orange side
@@ -115,9 +145,9 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   security door records the player who placed it as its owner; that owner can sneak + right-click
   it with the Redstone Monocle to opt it in to redstone and Redstone Gate links. Security doors
   placed before this owner tracking was added have no recorded owner and cannot be enabled until
-  they are replaced. All 33 doors, including both silo hatches, the office-door family, the
-  Test Door, the Hidden Door, the Barred Gate and the Chain Link Fence Gates, now have normal,
-  locked and security forms.
+  they are replaced. All 35 doors, including both silo hatches, the office-door family, the
+  Test Door, the Hidden Door, the Barred Gate, the Chain Link Fence Gates, the Vent and the 3x3 QE
+  Sliding Door, now have normal, locked and security forms.
   Security doors take three real hours to mine with any tool, and keypads may bind and drive locked
   doors exactly like normal ones; security doors are off limits to keypads.
 * Hidden Door (`ntmdoors:hidden_door`): a 1x2x1 hinged door with a thin, 1-block-deep brown frame,
@@ -149,6 +179,41 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   hinge. It is registered in normal, locked and security forms after the barred fence blocks so
   every existing numeric block and item ID (including the fences) stays unchanged; a crafting
   recipe is not implemented yet.
+* Vent (`ntmdoors:vent`): a 1x1x1 grey metal vent hatch placeable on walls, floors and ceilings,
+  with a flat-grey seven-louver grille and a dark matte coated-metal housing frame.
+  Clicking a vertical wall face mounts it flush against that wall facing outward, clicking a block's
+  top face mounts it on the floor, and clicking a block's underside mounts it on the ceiling; floor
+  and ceiling mounts follow the placing player's horizontal facing. Its hinged seven-louver grille
+  swings outward 90 degrees around its hinge axis in the mounted plane, staying inside its own cell
+  so it does not clip into neighbouring blocks, with collision, selection and the placement guard
+  following the mount. Opening plays the short non-motor lever/unlock startup cue from the Water
+  Door before that door's panel moves, and closing plays the same cue through the appended
+  `door_vent` sound event. It has normal, locked and security forms, a `Pretty sus` tooltip, and no
+  crafting recipe yet. Existing wall-mounted Vents load as wall mounts, and the door is registered
+  after every existing block and item so saved numeric IDs keep their positions.
+* Deco Vent (`ntmdoors:vent_deco`): a separate static, hinge-free version of the Vent hatch with the
+  same flat-grey louvred grille and dark matte housing but no hinge knuckles or hinge barrels. It is
+  a single decorative block with no moving parts, opening state, sounds or crafting recipe, mounts on
+  walls, floors and ceilings using the same click rules as the Vent (with matching oriented
+  collision), is registered after the Vent door forms and sits at the very bottom of the creative
+  tab.
+* QE Sliding Door (3x3) (`ntmdoors:qe_sliding_door_3x3`): the 2x2 QE sliding door scaled 1.5x on
+  width and height to a 3x3 footprint, keeping the same frame, sliding glass panels, 10-tick slide,
+  sounds and default grey-green plus white screwdriver skins. It has normal, locked and security
+  forms, is registered after the Deco Vent so every existing block and item ID keeps its position,
+  and has no crafting recipe yet.
+* Razor Wire (`ntmdoors:razor_wire`): a static, fence-top razor wire coil block built as a
+  continuous four-turn octagonal dark wire helix wound with bright silver two-sided razor clips
+  and held by Y-shaped end supports. Adjacent same-facing blocks join into one continuous coil and
+  hide the earlier block's outgoing end frame at the shared face. It rotates four ways horizontally
+  with the player and has no collision box, so players can walk through it, but living entities
+  inside are caught like cobweb (25% walking speed and damped jumping). Its selection outline
+  matches vanilla cactus, and touching it deals 2.5 hearts (5.0 damage) with the cactus damage
+  source, without the cactus block's growth, placement-support or neighbour-break rules. It is
+  registered after the QE Sliding Door (3x3) so every existing block and item ID keeps its position,
+  sits at the bottom of the creative tab after the Deco Vent, and has no crafting recipe. Its model
+  and two 16x16 textures are original procedural NTM Doors assets; Industrial Renewal was visual
+  reference only and no Industrial Renewal files, geometry or textures are included.
 * 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
   gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
   flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge
@@ -263,10 +328,10 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
   (walk through when open, click-through gaps)
 * OBJ renderer (TESR) with per-group translate/rotate animations, X/Y/Z clipping and sounds
 * 3D door item rendering (inventory, hand, ground) from the same OBJ model, matching HBM's door item renderer
-* 33 multiblock OBJ doors: 16 HBM-ported classic doors, the original `test_door` 3x3 containment
-  door, the original Blast Shutter, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden Door,
-  Barred Gate, Chain Link Fence Gate and 3 by 1 Chain Link Fence Gate, and Office Doors 1-3 in
-  single, 2x2 double and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
+* 35 multiblock OBJ doors: 16 HBM-ported classic doors, the 3x3 scaled QE Sliding Door, the
+  original `test_door` 3x3 containment door, the original Blast Shutter, Bank Vault Door, Shroud
+  Tech Artificial Gateway, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
+  Fence Gate and Vent, and Office Doors 1-3 in single, 2x2 double and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
   [Included door assets](#included-door-assets) for the full door list, the ported/original split
   and animated groups.
 * Screwdriver: sneak + right click on a door with alternate skins cycles through them; right click
@@ -671,9 +736,10 @@ reference: https://github.com/HbmMods/Hbm-s-Nuclear-Tech-GIT
 
 ## Energy system
 
-Energy mechanics are off by default in `config/ntmdoors-energy.cfg`; the Energy Gate, Energy Relay
-Key and Energy Monocle still exist but are inert, and existing device and armor behavior is
-unchanged. Turning `energy.enabled` on enforces the mechanics. The config supports live reload, and
+Energy mechanics are off by default in the `ntmdoors-energy` section of
+`config/NTM Doors/ntmdoors.cfg`; the Energy Gate, Energy Relay Key and Energy Monocle still exist
+but are inert, and existing device and armor behavior is unchanged. Turning `energy.enabled` on
+enforces the mechanics. The config supports live reload, and
 every device buffer and usage has a master value plus a per-device override (`-1` inherits the
 master). Full defaults and the config table are in [Energy system configuration](docs/energy.md).
 
@@ -723,7 +789,8 @@ master). Full defaults and the config table are in [Energy system configuration]
 ## Security Shroud
 
 The Security Shroud is a four-piece utility armor set. Each piece has 2500 durability by default;
-protection, enchantability, toughness and every effect are controlled by `config/ntmdoors.cfg`.
+protection, enchantability, toughness and every effect are controlled by the `ntmdoors` section of
+`config/NTM Doors/ntmdoors.cfg`.
 The default protection values are helmet 3, chestplate 8, leggings 6 and boots 3, for 20 total
 armor points, the vanilla armor cap. Item names use rare (aqua) rarity. The tooltips show current/max
 durability and the damage resistance values. The set is creative-only and has no recipes.
@@ -977,7 +1044,7 @@ one dimension with one private plot per player, not a separate world per player.
   first threshold implementation; containment release and owner/visitor permissions are not part
   of this build yet.
 
-`config/ntmdoors-void.cfg` controls the void's overlays:
+The `ntmdoors-void` section of `config/NTM Doors/ntmdoors.cfg` controls the void's overlays:
 
 * `HideCoordinates` masks the F3 location lines.
 * `HideMinimap`, `HideWaypoints` and `BlockMapScreens` control JourneyMap.
@@ -991,24 +1058,27 @@ All HUD and minimap changes are gated on dimension `1000`, so the overworld disp
 
 Most content has a crafting recipe, registered in `ModRecipes`: the six components, craftable
 keycards, craftable utility keys, Keycard Holder, Documents Folder, security machines, monitor
-desks, decorative desks, monitor-only blocks and 29 of the 33 doors. Office doors use framed vanilla
+desks, decorative desks, monitor-only blocks and 29 of the 35 doors. Office doors use framed vanilla
 doors; the other doors use iron doors, iron bars, ingots, glass, iron blocks and pistons. Both
 Silo Hatches replace the iron-door core with iron blocks and an empty center (the smaller hatch
 also uses iron bars), and the Fire Door uses iron ingots instead of glass.
 Locked and security door variants are upgrades from the normal door using two redstone or two
 ID Chips; office-door variants use full shaped recipes, while industrial and large-door upgrades
-are shapeless. The Hidden Door, Barred Gate, Chain Link Fence Gate and 3 by 1 Chain Link Fence
-Gate have no crafting or upgrade recipes yet, and the three Barred Fence blocks and twenty-seven
-Chain Link Fence blocks (including the junction pieces) also have no crafting recipes yet.
+are shapeless. The Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate,
+Vent, Deco Vent, QE Sliding Door (3x3) and Razor Wire have no crafting or upgrade recipes yet, and
+the three Barred Fence blocks and twenty-seven Chain Link Fence blocks (including the junction
+pieces) also have no crafting recipes yet.
 The Relay, Biometric Relay, Redstone, Energy, Motion, Terminal, Weapons, Breaker and Emancipation
 Relay Keys, programmer-made RFID card colours, the Creative Keycard, Developer Keycard, Energy
 Monocle and Energy Gate, and Spatial Disrupter are recipe-free. The Emancipation Grill and its
-horizontal variant are also creative-only, as are the four Security Shroud pieces and the Wraith
-Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots, and have no crafting recipes.
+horizontal variant are also creative-only, as are the four Security Shroud pieces, the Wraith
+Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots, the Deco Vent and Razor Wire, and have
+no crafting recipes.
 * Energy Gate (`ntmdoors:energy_gate`): a blue-named full-cube block using the Redstone Gate shape
   with blue panels. It accepts EU, FE and RF on every face into its internal buffer and sends energy
   wirelessly to devices linked with an Energy Relay Key. It never outputs energy through cables or
-  pipes, and is inert while `energy.enabled` is false in `config/ntmdoors-energy.cfg`. The block,
+  pipes, and is inert while `energy.enabled` is false in the `ntmdoors-energy` section of
+  `config/NTM Doors/ntmdoors.cfg`. The block,
   item and tile entity are appended after every existing registration.
 * Energy Relay Key (`ntmdoors:energy_relay_key`): a blue key with the standard relay key shape.
   Sneak + right-click an Energy Gate to start or end a link session, then sneak + right-click an
@@ -1233,7 +1303,8 @@ Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots, and have no craftin
   identity also works on a dedicated server.
 * Relay Key and Creative Keycard (`ntmdoors:relay_key`, `ntmdoors:creative_keycard`): the Relay Key
   creates the private keys that scanners check. The Creative Keycard is the debug item for testing:
-  its name is purple, and right clicking any door opens or closes it regardless of locked/security
+  its name is purple, its tooltip reads `Override EVERYTHING`, and right clicking any door opens or
+  closes it regardless of locked/security
   variants, keypad codes or redstone; opening a door shows the purple `Door overridden` status
   message. It also
   bypasses both safes, every scanner, Motion Sensor clearance and Emancipation Grill ownership;
@@ -1276,8 +1347,8 @@ Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots, and have no craftin
 
 ## Recipe configuration
 
-Pack authors can enable or disable the mod's recipes by category in
-`config/ntmdoors-recipes.cfg`. `All` is a master switch; `Doors`, `DoorUpgrades`, `Devices`,
+Pack authors can enable or disable the mod's recipes by category in the `ntmdoors-recipes` section
+of `config/NTM Doors/ntmdoors.cfg`. `All` is a master switch; `Doors`, `DoorUpgrades`, `Devices`,
 `Monitors`, `Components`, `CardsAndKeys`, `Tools` and `Concrete` control the individual families.
 Every key defaults to `true`, and changes require a game restart. Set the same values on the client
 and server so the recipe book and JEI match what the server accepts. See
@@ -1308,6 +1379,7 @@ icon while its placed block is a 3D model.
 | `vault_door` | `Door`, `Label` | rolls sideways along its extended track |
 | `sliding_blast_door` | `LeftDoor`, `RightDoor`, `LeftLock`, `RightLock` | 7x4 two-panel blast door; skins: default, black, grey |
 | `qe_sliding_door` | `Left`, `Right` | 2x2 QE sliding door; skins: default, white |
+| `qe_sliding_door_3x3` | `Left`, `Right` | 3x3 QE sliding door scaled 1.5x from the 2x2 model (same depth, 3x3 footprint and 1.425 slide travel); skins: default, white |
 | `qe_sliding_panel` | `Right` | 1x2 single-column QE sliding door (frame clipped to one cell); skins: default, white |
 | `fire_door` | `Door` | roller/fire door |
 | `secure_access_door` | `Door` | vertical security door; skins: red, yellow, green, blue, grey, black (white writing), HBM yellow, white (black writing), orange (white writing) |
@@ -1338,6 +1410,7 @@ icon while its placed block is a 3D model.
 | `barred_gate` | `Leaf`, `Keyhole` | 1x2x1 swinging barred gate with a thin near-black leaf: 1 px perimeter frame, 4x4 lattice of intersecting bars, solid right-side plate with four bolts and a small recessed keyhole, and two left-side hinge barrels; normal, locked and security forms registered after the Hidden Door so existing numeric IDs stay put; the whole leaf swings 90 degrees inward around the left hinge axis with its dedicated `door_barred_gate` open/close cue; the recessed keyhole uses its own solid near-black texture via `partTexture`; no crafting recipe yet |
 | `chain_link_fence_gate` | `Leaf` | 1x2x1 swinging chain-link gate with a round tubular silver steel frame, round middle crossbar, flat inner tension bars, fine woven diamond chain-link lattice with knuckle loops, and two left-side hinge barrels; normal, locked and security forms registered after the barred fence blocks so existing numeric IDs stay put; the whole leaf spins 90 degrees inward on its panel-plane hinge axis with the same 30-tick animation as the Barred Gate and the dedicated short `door_chain_link_gate` rattle cue on open/close; no crafting recipe yet |
 | `chain_link_fence_gate_3x1` | `Leaf` | 3x1x1 (3 blocks tall, 1 wide, 1 deep) swinging chain-link gate for the big fence sets: the same round tubular silver steel frame, flat inner tension bars, fine woven diamond lattice with knuckle loops and left-side hinge barrels as the 1x2 gate, extended to three blocks tall with upper and lower round middle crossbars and three hinge barrels; normal, locked and security forms appended after every earlier block and item so existing numeric IDs stay put; the whole leaf spins 90 degrees inward on the same panel-plane hinge axis with the same 30-tick animation and the dedicated short `door_chain_link_gate` rattle cue; no crafting recipe yet |
+| `vent` | `Vent_Frame`, `Vent_Grille` | 1x1x1 grey surface vent hatch with a dark matte coated-metal housing frame, static hinge/latch hardware and flat-grey uniform-textured hinged seven-louver grille; placeable on walls, floors and ceilings (click a wall face, a block's top face or its underside; wall facing follows the clicked face, floor/ceiling facing follows the placing player); normal, locked and security forms appended after every existing block and item; grille swings 90 degrees outward around its hinge pivot in the mounted plane without leaving its cell, and collision, selection and the placement guard follow the mount; opening and closing play the appended `door_vent` cue, a 0.9 s non-motor lever/unlock startup clip derived from the Water Door sound before its panel moves; existing wall Vents load as wall mounts; tooltip `Pretty sus`; no crafting recipe yet |
 
 **Ported from HBM:** `vault_door`, `sliding_blast_door`, `qe_sliding_door`, `qe_sliding_panel`,
 `fire_door`, `secure_access_door`, `sliding_seal_door`, `round_airlock_door`, `silo_hatch`,
@@ -1349,8 +1422,8 @@ used by every door, including the original doors; `door_latch.ogg` is project-su
 **Original to NTM Doors:** `test_door`, `blast_shutter`, `office_door_1/2/3` and their double and
 3x3 variants, `shroud_gateway`, `circular_vault_door` (the Bank Vault Door), `hidden_door`
 (the Hidden Door), `barred_gate` (the Barred Gate), `chain_link_fence_gate` (the Chain Link Fence
-Gate) and `chain_link_fence_gate_3x1` (the 3 by 1 Chain Link Fence Gate). Their models and textures
-are original recreations. The keycard, scanner, keypad,
+Gate), `chain_link_fence_gate_3x1` (the 3 by 1 Chain Link Fence Gate) and `vent` (the Vent). Their
+models and textures are original recreations. The keycard, scanner, keypad,
 safe, monitor, motion-sensor, Emancipation Grill and Security Shroud systems are also original NTM
 Doors work.
 
@@ -1495,7 +1568,8 @@ for explicit model-space bounds; `.collisionSplits(n)` tightens rotating parts b
 ## Not included
 
 HBM/NTM configs and other NTM items are not included. NTM Doors generates its own
-`config/ntmdoors.cfg` for the Security Shroud. JEI/HEI is optional: without it the Grill console
+`config/NTM Doors/ntmdoors.cfg` (with the Security Shroud in the `ntmdoors` section).
+JEI/HEI is optional: without it the Grill console
 still opens, but filter patterns can only be cleared, not set, because setting them uses JEI/HEI
 dragging. See [Crafting](#crafting) for which items are recipe-free or creative-only.
 
@@ -1569,13 +1643,16 @@ opacity. Both blocks are creative-only (no recipes) and are not registered in a 
 
 | Block id | Variants | Behaviour |
 |---|---|---|
-| `ntmdoors:ultra_high_performance_concrete` | 6 (original, light gray, gray, dark gray, charcoal, black) | Three-hour mining time; only ICBM nuclear, antimatter and red matter blasts damage it |
-| `ntmdoors:ultra_high_performance_concrete_panel` | 6 (same textures) | Vanilla-concrete hardness (1.8); breaks and blasts apart normally |
+| `ntmdoors:ultra_high_performance_concrete` | 6 (original, light gray, gray, dark gray, charcoal, black) | Three-hour mining time by default; only ICBM nuclear, antimatter and red matter blasts damage it |
+| `ntmdoors:ultra_high_performance_concrete_panel` | 6 (same textures) | Vanilla-concrete hardness (1.8) by default; breaks and blasts apart normally |
 
 Both sets register under the `concrete` and `blockConcrete` ore dictionary entries. The hard set
 carries the `GBU-57 not included` tooltip; the soft panels do not. The hard set reports iron as its
 material so ICBM's exothermic/endothermic terrain beams skip it; add it to ICBM's flying-block ban
-list to stop the beam's flying-block phase as well.
+list to stop the beam's flying-block phase as well. Developers can tune mining time, hardness,
+explosion resistance, breach resistance, harvest level and panel hardness/resistance in the
+`ntmdoors-uhpc` section of `config/NTM Doors/ntmdoors.cfg`; see
+[UHPC configuration](docs/uhpc-config.md).
 
 ### Slab model note
 
@@ -1605,9 +1682,11 @@ export JAVA_HOME=/path/to/jdk8
 
 The jar version lives in `gradle.properties` (`mod_version`). Every successful `build` writes its
 jar with that version and then bumps the patch number, so the next jar is never the same version.
-Pass `-PnoVersionBump` to rebuild the current version without advancing it. The build strips
-insignificant whitespace from packaged model and blockstate JSON; the source files stay formatted
-for editing.
+Pass `-PnoVersionBump` to rebuild the current version without advancing it. Use
+`-PnoVersionBump` when rebuilding the official CurseForge `1.0.101` jar; higher numbers produced by
+development builds are internal iterations and must not be published as official CurseForge jars.
+The build strips insignificant whitespace from packaged model and blockstate JSON; the source files
+stay formatted for editing.
 
 ## Contributing
 
@@ -1640,10 +1719,12 @@ separate mod. The HL Blocks assets and original block definitions come from Neor
 project and are used under LGPL-3.0.
 
 The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden
-Door, Barred Gate, Chain Link Fence Gate, Barred Fence set, Chain Link Fence set, keycards,
-scanners, keypads and keypad
+Door, Barred Gate, Chain Link Fence Gate, Barred Fence set, Chain Link Fence set, Razor Wire,
+keycards, scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
-Doors work. The shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of
+Doors work. Razor Wire's model and textures are original procedural assets; Industrial Renewal was
+visual reference only and no Industrial Renewal files, geometry or textures are included. The
+shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of
 `sound/ambient/levels/outland/ol12chainlinkopen.wav` from the Portal 2 public sound library
 (`sourcesounds/portal2`, Valve Corporation; third-party asset, not GPL-3.0).
 See [CREDITS.md](CREDITS.md) for the exact split.

@@ -86,13 +86,7 @@ public class ItemCreativeKeycard extends ItemRfidCard {
     @SideOnly(Side.CLIENT)
     @Override
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
-        Names.addDescription(tooltip,
-                "Overrides every door, armor cage, scanner and safe",
-                "regardless of type or binding state.",
-                "Sneak + Right Click a scanner for its console,",
-                "a Redstone Gate for its screen, a Cognitive",
-                "Dampener for its console, or an Emancipation",
-                "Grill for its field console.");
+        Names.addDescription(tooltip, "Override EVERYTHING");
     }
 
     /** True when either hand holds a Creative Keycard. */

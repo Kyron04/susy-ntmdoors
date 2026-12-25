@@ -43,7 +43,8 @@ The following doors are HBM-derived:
 Their OBJ models, model textures, door movement sounds, geometry, animation
 dimensions, timings, clipping and behaviour are ported from HBM. The shared door
 movement sounds are used by every door, including the original NTM Doors doors.
-`door_latch.ogg` is project-supplied.
+`door_latch.ogg` is project-supplied. `door_vent.ogg` is a 0.9 s edited derivative
+of the HBM-derived `door_lever.ogg`, built by `source-art/vent/audio/build_vent_audio.ps1`.
 
 The screwdriver tool and its texture-swapping behaviour are HBM-derived. The
 door-binding logic around the screwdriver is original NTM Doors work. The
@@ -66,7 +67,7 @@ the audit note.
 - The Test Door, Blast Shutter, Office Doors (including the double and 3x3
   variants), Bank Vault Door, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
   Fence Gate, Barred Fence set, Chain Link Fence set (including the T junctions and four-way
-  junctions) and Shroud Tech Artificial Gateway models and
+  junctions), Razor Wire and Shroud Tech Artificial Gateway models and
   textures. Their shared door movement sounds are HBM-derived; `door_latch.ogg` is project-supplied.
   The Barred Gate Blockbench source, conversion script and two 16x16 textures in
   `source-art/barred-gate/` are original NTM Doors work as well, as are the Barred Fence set's
@@ -80,6 +81,9 @@ the audit note.
   preview source, conversion script and verification script in `source-art/armor-cage/`.
   `door_armor_cage_open.ogg` and `door_armor_cage_close.ogg` are edited 3.0 s derivatives of the
   HBM-derived sliding door movement sounds, built by `source-art/armor-cage/audio/`.
+  The Razor Wire model, Blockbench project, two 16x16 textures, preview image and conversion
+  script in `source-art/razor-wire/` are original procedural NTM Doors work; Industrial Renewal
+  was visual reference only and no Industrial Renewal files, geometry or textures are included.
 - The Shroud Gateway's generated portal hum and bass-drop clips.
 - The supplied Void Keycard, IDEA Keycard, Cognitive Relay Key, Extraction
   Relay Key, Wraith Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots sprites.

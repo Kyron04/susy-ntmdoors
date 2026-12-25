@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.concrete;
 
+import com.ntmdoors.config.UHPCConfig;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -14,7 +16,9 @@ import javax.annotation.Nullable;
 /**
  * "Ultra High Performance Concrete". A full cube with six grayscale variants: the original
  * texture plus five progressively darker shades. Every variant takes three real hours of
- * continuous mining to break with any tool. Creative-only: no crafting recipe, no Chisel group.
+ * continuous mining to break with any tool by default; the mining time, hardness, resistance and
+ * harvest level live in the {@code ntmdoors-uhpc} config section. Creative-only: no crafting
+ * recipe, no Chisel group.
  *
  * <p>Blast handling is an explicit allow-list. Only ICBM Classic's nuclear, antimatter and red
  * matter weapons may damage the concrete; every other explosion, thermobaric included, is fully
@@ -44,25 +48,23 @@ public class BlockUltraHighPerformanceConcrete extends BlockConcreteVariant {
     private static final String ICBM_ANTIMATTER =
             "icbm.classic.content.blast.threaded.BlastAntimatter";
 
-    /**
-     * Effective resistance offered to the allowed weapons. ICBM subtracts this from a 60-120 power
-     * ray that also spends ~2.25 per block traveled, so this yields a ~4-8 block nuclear breach.
-     * Antimatter ignores resistance entirely and replaces blocks directly.
-     */
-    private static final float BREACH_RESISTANCE = 12F;
-
-    /** Three real hours of continuous mining at 20 ticks per second, regardless of the tool. */
-    private static final float BREAK_DAMAGE_PER_TICK = 1F / (3F * 60F * 60F * 20F);
-
     public BlockUltraHighPerformanceConcrete() {
         super("ultra_high_performance_concrete", VARIANT_NAMES, MODEL_NAMES, true, 150F, 1000F);
+        UHPCConfig.loadIfNeeded();
         // Hardness is a large whole-block value like the safe/security doors; the per-tick override
-        // below is what actually makes mining take three hours regardless of the tool used.
-        setHardness(216000F);
+        // below uses the configured mining duration regardless of the tool used.
+        setHardness(UHPCConfig.hardness());
         // Base value only; getExplosionResistance decides per explosion type.
-        setResistance(20F);
-        setHarvestLevel("pickaxe", 2);
+        setResistance(UHPCConfig.resistance());
+        setHarvestLevel("pickaxe", UHPCConfig.harvestLevel());
     }
+
+    /**
+     * Effective resistance offered to the allowed weapons. ICBM subtracts the configured value
+     * from a 60-120 power ray that also spends ~2.25 per block traveled; the default 12 yields a
+     * ~4-8 block nuclear breach. Antimatter ignores resistance entirely and replaces blocks
+     * directly.
+     */
 
     /**
      * Only nuclear and antimatter blasts are allowed through the resistance check. Every other
@@ -73,7 +75,7 @@ public class BlockUltraHighPerformanceConcrete extends BlockConcreteVariant {
     @Override
     public float getExplosionResistance(World world, BlockPos pos, @Nullable Entity exploder,
                                         Explosion explosion) {
-        return isNuclearOrAntimatter(explosion) ? BREACH_RESISTANCE : Float.MAX_VALUE;
+        return isNuclearOrAntimatter(explosion) ? UHPCConfig.breachResistance() : Float.MAX_VALUE;
     }
 
     /** Safety net for blasts that call the destroy hook directly instead of reading resistance. */
@@ -112,10 +114,10 @@ public class BlockUltraHighPerformanceConcrete extends BlockConcreteVariant {
         return false;
     }
 
-    /** Mining takes three real hours with any tool, matching the safe and security doors. */
+    /** Mining takes the configured duration with any tool (three real hours by default). */
     @Override
     public float getPlayerRelativeBlockHardness(IBlockState state, EntityPlayer player,
                                                 World world, BlockPos pos) {
-        return BREAK_DAMAGE_PER_TICK;
+        return UHPCConfig.breakDamagePerTick();
     }
 }

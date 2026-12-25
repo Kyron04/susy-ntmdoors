@@ -5,7 +5,6 @@ import com.ntmdoors.NTMDoors;
 
 import net.minecraftforge.common.config.Configuration;
 
-import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -15,16 +14,16 @@ import java.util.Collections;
 /**
  * Pack-author switches for what the void shows.
  *
- * <p>The InGameInfoXML text HUD is configured in {@code config/InGameInfo.xml}. Its void
- * conditions read derived toggle files from {@code config/ntmdoors/}; those files are written
- * from this config on startup, so pack authors only edit this file. The mod-side overlays (F3,
- * JourneyMap) are read directly. Changes require a game restart.</p>
+ * <p>The settings live in the {@code ntmdoors-void} category of
+ * {@code config/NTM Doors/ntmdoors.cfg}. The InGameInfoXML text HUD is configured in
+ * {@code config/InGameInfo.xml}. Its void conditions read derived toggle files from
+ * {@code config/ntmdoors/}; those files are written from this config on startup, so pack authors
+ * only edit the combined config. The mod-side overlays (F3, JourneyMap) are read directly.
+ * Changes require a game restart.</p>
  */
 public final class VoidConfig {
 
-    public static final String FILE_NAME = NTMDoors.MODID + "-void.cfg";
-
-    private static final String CATEGORY = "hud";
+    private static final String CATEGORY = ModConfig.VOID_SECTION + ".hud";
 
     private static boolean loaded;
     private static boolean hideCoordinates = true;
@@ -37,18 +36,11 @@ public final class VoidConfig {
     private static boolean hideOreInfo = true;
     private static boolean hideWeather = true;
 
-    /** Loads {@code file}, falling back to every overlay and HUD line hidden when unreadable. */
-    public static synchronized void load(@Nullable File file) {
+    /** Reads the {@code ntmdoors-void} section from the shared combined config. */
+    static synchronized void read(Configuration config, File configDirectory) {
         if (loaded) return;
-        if (file == null) {
-            loaded = true;
-            return;
-        }
 
         try {
-            Configuration config = new Configuration(file);
-            config.load();
-
             config.setCategoryComment(CATEGORY,
                     "Void display switches. HUD text toggles are written to config/ntmdoors/ "
                             + "and read by config/InGameInfo.xml; edit this file rather than "
@@ -74,10 +66,9 @@ public final class VoidConfig {
             hideWeather = config.getBoolean("HideWeather", CATEGORY, true,
                     "Replace the weather line with ??????? in the void.");
 
-            if (config.hasChanged()) config.save();
-            writeHudToggles(file.getParentFile());
+            writeHudToggles(configDirectory);
         } catch (Throwable t) {
-            NTMDoors.LOGGER.warn("Could not read " + FILE_NAME, t);
+            NTMDoors.LOGGER.warn("Could not read Void config", t);
         } finally {
             loaded = true;
         }

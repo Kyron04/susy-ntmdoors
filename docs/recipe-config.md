@@ -1,13 +1,16 @@
 # Recipe configuration
 
-`config/ntmdoors-recipes.cfg` lets pack authors enable or disable the mod's
-crafting recipes by category. Every key defaults to `true`, so an untouched
-config preserves the normal recipes. Values are read once during pre-init;
-changing the file requires a game restart.
+The `ntmdoors-recipes` section of `config/NTM Doors/ntmdoors.cfg` lets pack authors
+enable or disable the mod's crafting recipes by category. Every key defaults to
+`true`, so an untouched config preserves the normal recipes. Values are read once
+during pre-init; changing the file requires a game restart. Older root-level
+`config/ntmdoors-recipes.cfg` files are migrated into the combined file on first
+launch.
 
-Recipes are registered on both the client and the server. Set the same values
-in the config on both sides, or ship the file with the pack, so the recipe book
-and JEI match what the server accepts.
+The dotted paths below are relative to the `ntmdoors-recipes` section (under its
+nested `recipes` block). Recipes are registered on both the client and the server.
+Set the same values on both sides, or ship the file with the pack, so the recipe
+book and JEI match what the server accepts.
 
 | Key | Default | Controls |
 |---|---|---|
@@ -36,25 +39,29 @@ and JEI match what the server accepts.
 Normal doors only, with no locked or security upgrades:
 
 ```ini
-recipes {
-    B:All=true
-    B:Doors=true
-    B:DoorUpgrades=false
-    B:Devices=true
-    B:Monitors=true
-    B:Components=true
-    B:CardsAndKeys=true
-    B:Tools=true
-    B:Concrete=true
+ntmdoors-recipes {
+    recipes {
+        B:All=true
+        B:Doors=true
+        B:DoorUpgrades=false
+        B:Devices=true
+        B:Monitors=true
+        B:Components=true
+        B:CardsAndKeys=true
+        B:Tools=true
+        B:Concrete=true
+    }
 }
 ```
 
 No NTM Doors recipes at all:
 
 ```ini
-recipes {
-    B:All=false
+ntmdoors-recipes {
+    recipes {
+        B:All=false
+    }
 }
 ```
 
-The existing `config/ntmdoors.cfg` remains the Security Shroud tuning file.
+The `ntmdoors` section of the same combined file holds the Security Shroud tuning.

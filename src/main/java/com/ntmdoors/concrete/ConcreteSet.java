@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.concrete;
 
+import com.ntmdoors.config.UHPCConfig;
 import com.ntmdoors.item.ItemBlockConcreteVariant;
 import com.ntmdoors.item.ItemBlockUltraHighPerformanceConcrete;
 
@@ -78,14 +79,15 @@ public final class ConcreteSet {
     public static final BlockConcreteVariant ULTRA_HIGH_PERFORMANCE_CONCRETE =
             new BlockUltraHighPerformanceConcrete();
     /**
-     * Decorative twin of the hard set: same six textures, but plain vanilla-concrete hardness so it
-     * breaks and blasts apart easily. It has no nuke tuning and no three-hour mining override.
+     * Decorative twin of the hard set: same six textures, but vanilla-concrete hardness by default
+     * so it breaks and blasts apart easily. It has no nuke tuning and no three-hour mining
+     * override; its hardness and resistance can be tuned in the {@code ntmdoors-uhpc} config.
      */
     public static final BlockConcreteVariant ULTRA_HIGH_PERFORMANCE_CONCRETE_PANEL =
             new BlockConcreteVariant("ultra_high_performance_concrete_panel",
                     BlockUltraHighPerformanceConcrete.VARIANT_NAMES,
                     BlockUltraHighPerformanceConcrete.MODEL_NAMES,
-                    true, 1.8F, 9F);
+                    true, uhpcPanelHardness(), uhpcPanelResistance());
 
     static {
         addCube(CONCRETE);
@@ -170,6 +172,16 @@ public final class ConcreteSet {
 
     public static List<SlabGroup> slabGroups() {
         return Collections.unmodifiableList(SLAB_GROUPS);
+    }
+
+    private static float uhpcPanelHardness() {
+        UHPCConfig.loadIfNeeded();
+        return UHPCConfig.panelHardness();
+    }
+
+    private static float uhpcPanelResistance() {
+        UHPCConfig.loadIfNeeded();
+        return UHPCConfig.panelResistance();
     }
 
     private static BlockConcreteVariant cube(String name, float hardness, float resistance) {

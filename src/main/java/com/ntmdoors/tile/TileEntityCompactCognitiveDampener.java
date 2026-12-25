@@ -385,6 +385,6 @@ public class TileEntityCompactCognitiveDampener extends TileEntityCognitiveDampe
 
     @Override
     public double getMaxRenderDistanceSquared() {
-        return 16384D;
+        return Double.MAX_VALUE;
     }
 }

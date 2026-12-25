@@ -21,6 +21,8 @@ import com.ntmdoors.item.ItemChainLinkFence3x3;
 import com.ntmdoors.item.ItemChainLinkFenceWide;
 import com.ntmdoors.item.ItemChainLinkFenceWideCorner;
 import com.ntmdoors.item.ItemDoorBlock;
+import com.ntmdoors.item.ItemRazorWire;
+import com.ntmdoors.item.ItemVentDeco;
 import com.ntmdoors.registry.ModContent;
 import com.ntmdoors.util.ResourceLocations;
 
@@ -103,12 +105,20 @@ public class ClientModels {
         invisible(ModContent.KEYPAD);
         invisible(ModContent.KEYCARD_PROGRAMMER);
         invisible(ModContent.KEYCARD_REVERSE_ENGINEERING_STATION);
+        invisible(ModContent.VENT_DECO);
+        Item.getItemFromBlock(ModContent.VENT_DECO)
+                .setTileEntityItemStackRenderer(RenderVentDecoItem.INSTANCE);
+        invisible(ModContent.RAZOR_WIRE);
+        Item.getItemFromBlock(ModContent.RAZOR_WIRE)
+                .setTileEntityItemStackRenderer(RenderRazorWireItem.INSTANCE);
 
         // Sweep the item registry rather than listing items by hand.
         for (Item item : Item.REGISTRY) {
             ResourceLocation name = item.getRegistryName();
             if (name == null || !NTMDoors.MODID.equals(ResourceLocations.namespace(name))) continue;
-            if (item instanceof ItemDoorBlock || item instanceof ItemBarredFence
+            if (item instanceof ItemDoorBlock || item instanceof ItemVentDeco
+                    || item instanceof ItemRazorWire
+                    || item instanceof ItemBarredFence
                     || item instanceof ItemChainLinkFence || item instanceof ItemChainLinkFenceWide
                     || item instanceof ItemChainLinkFence2x2
                     || item instanceof ItemChainLinkFenceWideCorner

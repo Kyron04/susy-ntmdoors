@@ -58,6 +58,14 @@ public final class DoorDecls {
     private static final List<DoorDecl> AFTER_FENCES_LIST = new ArrayList<>();
     public static final List<DoorDecl> AFTER_FENCES = Collections.unmodifiableList(AFTER_FENCES_LIST);
 
+    /** Final newest doors, registered after every previously existing block and item. */
+    private static final List<DoorDecl> FINAL_LIST = new ArrayList<>();
+    public static final List<DoorDecl> FINAL = Collections.unmodifiableList(FINAL_LIST);
+
+    /** Doors appended after the static Deco Vent; registered last so every existing ID stays put. */
+    private static final List<DoorDecl> AFTER_DECO_LIST = new ArrayList<>();
+    public static final List<DoorDecl> AFTER_DECO = Collections.unmodifiableList(AFTER_DECO_LIST);
+
     /*
      * Shroud Gateway activation phases, expressed as the generic door's open fraction. The client
      * renderer and the injector PartAnim steps share these values so the mechanical and energy
@@ -93,6 +101,18 @@ public final class DoorDecls {
         LIST.add(d);
         LATE_LIST.add(d);
         AFTER_FENCES_LIST.add(d);
+        return d;
+    }
+
+    private static DoorDecl regFinal(DoorDecl d) {
+        LIST.add(d);
+        FINAL_LIST.add(d);
+        return d;
+    }
+
+    private static DoorDecl regAfterDeco(DoorDecl d) {
+        LIST.add(d);
+        AFTER_DECO_LIST.add(d);
         return d;
     }
 
@@ -1175,6 +1195,61 @@ public final class DoorDecls {
                             "textures/models/doors/chain_link_fence_gate.png")
                     // Shared short chain-link rattle starts with both opening and closing.
                     .sounds(SND_CHAIN_LINK_GATE, null, null));
+
+    /**
+     * 1x1x1 surface vent hatch. A mounted dusty-grey vent frame with a hinged seven-louver grille
+     * that swings outward 90 degrees around its vertical hinge axis, staying inside its own cell so
+     * it does not clip into neighbouring blocks. Registered after every existing block and item so
+     * saved numeric IDs keep their positions. Tooltip: "Pretty sus".
+     */
+    public static final DoorDecl VENT = regFinal(new DoorDecl("vent")
+            .displayName("Vent")
+            .footprint(0, 0, 0, 0, 0, 0).times(20, 20).strength(8F, 1200F)
+            .collisionSplits(8)
+            .movingGroup("Vent_Grille", 8)
+            .open(box(-0.5, 0.0, 0.371, -0.445, 1.0, 0.5),
+                    box(0.445, 0.0, 0.371, 0.5, 1.0, 0.5),
+                    box(-0.445, 0.945, 0.371, 0.445, 1.0, 0.5),
+                    box(-0.445, 0.0, 0.371, 0.445, 0.055, 0.5))
+            .modelPath("models/doors/vent.obj", "textures/models/doors/vent.png")
+            .partTexture("Vent_Frame", "textures/models/doors/vent_frame.png")
+            .renderRadius(2.0)
+            .soundVolume(1.0F)
+            // Water Door's pre-move lever/unlock cue only (no motor loop): open start, close end.
+            .soundsOpen(ModSounds.DOOR_VENT, null, null)
+            .soundsClose(null, null, ModSounds.DOOR_VENT)
+            .anim("Vent_Grille", PartAnim.rotate(-90, 0, 1, 0, 0.435, 0.5, 0.39, 0F, 1F)));
+
+    /**
+     * 3x3 QE sliding glass door: the 2x2 QE sliding door model, frame, panels, animation and
+     * sounds scaled 1.5x to a 3x3 footprint. It keeps the same default grey-green paint and white
+     * repaint skins so the screwdriver cycles between them. Registered after the static Deco Vent
+     * so every existing block and item ID keeps its position.
+     */
+    public static final DoorDecl QE_SLIDING_DOOR_3X3 = regAfterDeco(new DoorDecl("qe_sliding_door_3x3")
+            .displayName("QE Sliding Door (3x3)")
+            .footprint(0, 2, 0, 2, 0, 0).times(10, 10).strength(25F, 4000F)
+            // Both panels follow their scaled model translations. The thin jambs stay static.
+            .movingGroup("Left")
+            .movingGroup("Right")
+            // Scaled 3x3 jambs: 1.5x the 2x2 opening, leaving the centre clear when open.
+            .open(box(-0.5, 0, -0.5, -0.3125, 3, 0.5),
+                    box(2.3125, 0, -0.5, 2.5, 3, 0.5))
+            .openSelectionOnly(box(-0.5, 0, -0.5, 2.5, 0.09375, -0.25))
+            .modelPath("models/doors/qe_sliding_door_3x3.obj",
+                    "textures/models/doors/qe_sliding_door.png")
+            .modelYaw(90F)
+            // Scaled geometry: width centre moves to 1.0 (3-cell footprint); depth stays flush.
+            .modelOffset(0.53125, 0.001, 1.0)
+            // Same grey-green default and white repaint skins as the 2x2 QE sliding door.
+            .skins("textures/models/doors/qe_sliding_door.png",
+                    "textures/models/doors/qe_sliding_door_white.png")
+            // Same shared QE sliding door sounds as the 2x2 door.
+            .soundsOpen(null, SND_SLIDING_OPENING, SND_SLIDING_OPENED)
+            .soundsClose(null, SND_SLIDING_OPENING, SND_SLIDING_SHUT)
+            // 1.5x slide travel of the 2x2 panels.
+            .anim("Left", PartAnim.translate(0, 0, 1.425, 0F, 1F))
+            .anim("Right", PartAnim.translate(0, 0, -1.425, 0F, 1F)));
 
     private DoorDecls() {
     }

@@ -1,0 +1,14 @@
+# Razor Wire preview materials
+newmtl RazorDark
+Kd 0.24 0.25 0.27
+Ks 0.28 0.29 0.30
+Ns 32
+illum 2
+map_Kd razor_wire_dark.png
+
+newmtl RazorSteel
+Kd 0.63 0.65 0.68
+Ks 0.62 0.64 0.67
+Ns 72
+illum 2
+map_Kd razor_wire_steel.png

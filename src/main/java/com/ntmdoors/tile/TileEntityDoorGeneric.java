@@ -1165,6 +1165,6 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     @SideOnly(Side.CLIENT)
     @Override
     public double getMaxRenderDistanceSquared() {
-        return 16384D;
+        return Double.MAX_VALUE;
     }
 }

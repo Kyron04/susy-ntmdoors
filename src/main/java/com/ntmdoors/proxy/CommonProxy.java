@@ -21,6 +21,8 @@ import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityDoorPart;
 import com.ntmdoors.tile.TileEntityEnergyGate;
+import com.ntmdoors.tile.TileEntityRazorWire;
+import com.ntmdoors.tile.TileEntityVentDeco;
 import com.ntmdoors.tile.TileEntityBiometricSafe;
 import com.ntmdoors.tile.TileEntityCognitiveDampener;
 import com.ntmdoors.tile.TileEntityCompactCognitiveDampener;
@@ -90,6 +92,10 @@ public class CommonProxy {
         registerTileEntity(TileEntityArmorCagePart.class, "armor_cage_part");
         // The Energy Gate tile entity is appended after every earlier entry for compatible IDs.
         registerTileEntity(TileEntityEnergyGate.class, "energy_gate");
+        // The static deco vent render anchor is appended last so existing tile entity IDs stay put.
+        registerTileEntity(TileEntityVentDeco.class, "vent_deco");
+        // The razor wire render anchor follows the deco vent anchor.
+        registerTileEntity(TileEntityRazorWire.class, "razor_wire");
         // The One Probe is optional; its callback class only loads when TOP processes this IMC.
         if (Loader.isModLoaded("theoneprobe")) {
             FMLInterModComms.sendFunctionMessage("theoneprobe", "getTheOneProbe",

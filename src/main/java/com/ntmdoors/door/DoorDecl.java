@@ -660,7 +660,11 @@ public class DoorDecl {
         return getBoxes(f, openFraction, collision, false, true, mirrored);
     }
 
-    private synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
+    /**
+     * Full box query relative to the core cell's bottom centre, optionally keeping static or moving
+     * geometry. Includes moving boxes, which are transformed through their animation for {@code f}.
+     */
+    public synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
                                                   boolean includeStatic, boolean includeMoving,
                                                   boolean mirrored) {
         int i = f.getHorizontalIndex();

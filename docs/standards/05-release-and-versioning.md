@@ -29,6 +29,26 @@ is written.
 - Do not reuse a version number for a different jar.
 - Do not renumber an already published release to make a changelog neater.
 
+### Official CurseForge labels vs development iterations
+
+- The version on the jar attached to the CurseForge release is the official
+  CurseForge release label for that launch (for the current launch:
+  `1.0.101 Pre Release`, file `ntmdoors-1.0.101.jar`).
+- Internal development and testing builds may use higher patch numbers than
+  the official CurseForge label. Those numbers (for example `1.0.102` through
+  `1.0.111`) are development iterations only: they are not official
+  CurseForge releases or official CurseForge jars.
+- Documentation, README, `CHANGELOG.md`, release notes and source-art material
+  must state that higher development numbers are internal iterations and are
+  not relevant to identifying official CurseForge jars.
+- The root `CURSEFORGE-CHANGELOG-<version>.md` must match the official
+  CurseForge release label and record the SHA-256 of the actual official jar.
+  The jar attached to CurseForge and that hash are authoritative.
+- An earlier development snapshot or draft that happens to share the official
+  release label must be archived under `docs/releases/` with a clear
+  "development snapshot — superseded, not the official CurseForge jar" banner;
+  its old hash must not be presented as the official download hash.
+
 ## Release checklist
 
 1. Update `CHANGELOG.md` with one section for the release.

@@ -6,7 +6,6 @@ import com.ntmdoors.tile.TileEntityDoorGeneric;
 
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -57,16 +56,16 @@ public final class DoorPlacementGuard {
             if (!(state.getBlock() instanceof BlockDoorGeneric)) continue;
             if (state.getValue(BlockDoorGeneric.PART) != BlockDoorGeneric.Part.CORE) continue;
 
-            DoorDecl decl = core.getDecl();
-            if (decl == null) continue;
-            EnumFacing facing = state.getValue(BlockDoorGeneric.FACING);
-            if (intersectsMovingPanel(decl, corePos, facing, block, core.isMirroredLeaf())) return true;
+            if (core.getDecl() == null) continue;
+            BlockDoorGeneric door = (BlockDoorGeneric) state.getBlock();
+            if (intersectsMovingPanel(door, state, corePos, block, core.isMirroredLeaf())) return true;
         }
         return false;
     }
 
-    private static boolean intersectsMovingPanel(DoorDecl decl, BlockPos corePos, EnumFacing facing,
-                                                 AxisAlignedBB target, boolean mirrored) {
+    private static boolean intersectsMovingPanel(BlockDoorGeneric door, IBlockState state,
+                                                 BlockPos corePos, AxisAlignedBB target,
+                                                 boolean mirrored) {
         double ox = corePos.getX() + 0.5D;
         double oy = corePos.getY();
         double oz = corePos.getZ() + 0.5D;
@@ -75,7 +74,8 @@ public final class DoorPlacementGuard {
         // doors this covers the parked position and the path the panel currently occupies.
         for (float fraction : OPEN_FRACTIONS) {
             for (boolean collision : new boolean[]{true, false}) {
-                for (AxisAlignedBB box : decl.getMovingBoxes(facing, fraction, collision, mirrored)) {
+                for (AxisAlignedBB box : door.getMountedBoxes(state, fraction, collision, false, true,
+                        mirrored)) {
                     if (target.intersects(box.offset(ox, oy, oz))) return true;
                 }
             }

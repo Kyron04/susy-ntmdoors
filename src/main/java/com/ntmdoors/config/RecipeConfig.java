@@ -5,9 +5,6 @@ import com.ntmdoors.NTMDoors;
 
 import net.minecraftforge.common.config.Configuration;
 
-import javax.annotation.Nullable;
-import java.io.File;
-
 /**
  * Pack-author switches for the mod's crafting recipes.
  *
@@ -15,14 +12,13 @@ import java.io.File;
  * {@code All} is a master switch: when it is false no NTM Doors recipe is registered. The
  * category switches only apply while {@code All} is true.</p>
  *
- * <p>The file is {@code config/ntmdoors-recipes.cfg}. Values are read once during pre-init;
- * changing the file requires a game restart.</p>
+ * <p>The settings live in the {@code ntmdoors-recipes} category of
+ * {@code config/NTM Doors/ntmdoors.cfg}. Values are read once during pre-init; changing the file
+ * requires a game restart.</p>
  */
 public final class RecipeConfig {
 
-    public static final String FILE_NAME = NTMDoors.MODID + "-recipes.cfg";
-
-    private static final String CATEGORY = "recipes";
+    private static final String CATEGORY = ModConfig.RECIPES_SECTION + ".recipes";
 
     private static boolean loaded;
     private static boolean all = true;
@@ -35,18 +31,11 @@ public final class RecipeConfig {
     private static boolean tools = true;
     private static boolean concrete = true;
 
-    /** Loads {@code file}, falling back to every category enabled when it cannot be read. */
-    public static synchronized void load(@Nullable File file) {
+    /** Reads the {@code ntmdoors-recipes} section from the shared combined config. */
+    static synchronized void read(Configuration config) {
         if (loaded) return;
-        if (file == null) {
-            loaded = true;
-            return;
-        }
 
         try {
-            Configuration config = new Configuration(file);
-            config.load();
-
             config.setCategoryComment(CATEGORY,
                     "Pack-author recipe switches. Every key defaults to true. All is a master "
                             + "switch: when it is false no NTM Doors recipe is registered. The "
@@ -86,8 +75,6 @@ public final class RecipeConfig {
                         all, doors, doorUpgrades, devices, monitors, components, cardsAndKeys,
                         tools, concrete);
             }
-
-            config.save();
         } catch (RuntimeException ex) {
             NTMDoors.LOGGER.error("Could not read recipe config; enabling every category", ex);
             resetToDefaults();

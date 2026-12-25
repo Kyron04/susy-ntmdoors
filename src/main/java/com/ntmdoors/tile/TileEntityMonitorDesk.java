@@ -886,6 +886,15 @@ public class TileEntityMonitorDesk extends TileEntitySynced implements ITickable
                 pos.add(-2, 0, -2), pos.add(3, 3, 3));
     }
 
+    /**
+     * The default TESR limit is 64 blocks, which makes the desk vanish long before the terrain
+     * does. Let the normal chunk and frustum checks decide visibility instead.
+     */
+    @Override
+    public double getMaxRenderDistanceSquared() {
+        return Double.MAX_VALUE;
+    }
+
     @Nullable
     public SecurityNet getNet(int id) {
         for (SecurityNet net : nets) {

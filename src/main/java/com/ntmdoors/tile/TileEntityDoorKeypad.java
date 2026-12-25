@@ -1523,6 +1523,6 @@ public class TileEntityDoorKeypad extends TileEntitySynced implements ITickable,
 
     @Override
     public double getMaxRenderDistanceSquared() {
-        return 16384D;
+        return Double.MAX_VALUE;
     }
 }

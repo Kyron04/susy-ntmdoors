@@ -1,24 +1,91 @@
-NTM DOORS: 1.0.111 Pre Release
+NTM DOORS: 1.0.101 Pre Release (Official CurseForge release)
 Minecraft 1.12.2 / Forge 14.23.5.2847
 
-1.0.111 Pre Release
+> **CurseForge versioning note:** The official CurseForge release for this launch is
+> **1.0.101 Pre Release** (`ntmdoors-1.0.101.jar`). Higher version numbers in this file and other
+> project material — including the `1.0.102` through `1.0.111` development entries below,
+> development jars, build history and source-art notes — are from internal development testing and
+> iterations. They are not official CurseForge jars; all of their changes are included in the
+> official 1.0.101 build. See `CURSEFORGE-CHANGELOG-1.0.101.md` for the official release note and
+> jar SHA-256.
+
+1.0.101 Pre Release (Official CurseForge release)
+This is the official CurseForge launch build. It rolls up all work from the earlier development
+iterations (1.0.84 through 1.0.111):
+- All configs consolidated into `config/NTM Doors/ntmdoors.cfg` under four top-level sections
+  named after the old files: `ntmdoors`, `ntmdoors-recipes`, `ntmdoors-void` and
+  `ntmdoors-energy`. Legacy root-level `config/ntmdoors*.cfg` files migrate automatically on first
+  launch with their values preserved.
+- Added the `ntmdoors-uhpc` config section for developer tuning of Ultra High Performance Concrete
+  and UHPC Panels: hardness, explosion/breach resistance, harvest level, mining duration and panel
+  hardness/resistance.
+- Optional Energy system: Energy Gate (GTCEu EU and FE/RF input, 4 FE/RF = 1 EU, higher-voltage
+  packet acceptance, no cable/pipe extraction), Energy Relay Key wireless linking, Energy Monocle
+  blue link overlay, powered Emancipation Grills, powered Compact Cognitive Dampeners, powered
+  Armor Cages and Wall Mounts with Security Shroud and third-party armor charging, per-piece
+  Security Shroud buffers, worn-armor HUD bars, numeric tooltips, optional The One Probe readouts,
+  and live-reloaded `ntmdoors-energy` section (disabled by default).
+- Project Stasis, Void Doors, `/stasis` commands and the `ntmdoors-void` config section.
+- Shroud Tech Artificial Gateway.
+- Black Mesa Approved Armor Cage, Wall Mount and decorative Armor Cage Ramp.
+- Barred Gate, Barred Fence set, Chain Link Fence Gate, 3x1 Chain Link Fence Gate and the
+  27-piece Chain Link Fence set including junctions.
+- Vent door (`ntmdoors:vent`): a 1x1x1 grey metal vent hatch placeable on walls, floors and
+  ceilings, with a flat-grey seven-louver grille that swings 90 degrees outward without leaving its
+  cell, a dark matte housing frame, the appended `door_vent` Water Door pre-move lever cue on open
+  and close (no motor), normal/locked/security forms and the tooltip `Pretty sus`.
+- Deco Vent (`ntmdoors:vent_deco`): a separate static, hinge-free single-block Vent variant without
+  hinge knuckles or barrels, with wall/floor/ceiling placement, matching collision, no moving parts
+  or sounds, appended after every existing block/item and placed at the bottom of the creative tab.
+- QE Sliding Door (3x3) (`ntmdoors:qe_sliding_door_3x3`): the 2x2 QE sliding door scaled 1.5x to a
+  3x3 footprint with matching collision and 1.425-block slide travel, same wall depth and sounds,
+  and default plus white screwdriver skins; normal/locked/security forms appended after the Deco
+  Vent.
+- Razor Wire (`ntmdoors:razor_wire`): a static, fence-top razor wire coil block built as a
+  continuous four-turn octagonal dark wire helix with 96 bright silver two-sided razor clips and
+  Y-shaped end supports. Adjacent same-facing blocks join into one continuous coil and hide the
+  earlier block's outgoing end frame at the shared face. It rotates four ways horizontally with
+  the player and has no collision box, so players can walk through it, while living entities
+  inside are caught like cobweb (25% walking speed and damped jumping). Its selection outline
+  matches vanilla cactus and touching it deals 2.5 hearts (5.0 damage) with the cactus damage
+  source, with none of the cactus block's growth, placement-support or neighbour-break rules.
+  Appended after the QE Sliding Door (3x3), placed at the bottom of the creative tab after the
+  Deco Vent, and no crafting recipe; its model and two 16x16 textures are original procedural
+  assets (Industrial Renewal was visual reference only; no Industrial Renewal files, geometry or
+  textures are included).
+- Hidden Door, Creative Relay Key, Extraction Relay Key, Keycard Reverse Engineering Station,
+  Void and IDEA keycards, Wraith armor set and Compact Cognitive Dampener.
+- The Creative Keycard tooltip now reads `Override EVERYTHING`.
+- Keypad, keycard scanner and monitor desk ownership/security fixes, plus the fixes listed in the
+  development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
+  `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
+See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
+Official jar: `ntmdoors-1.0.101.jar` (25,277,725 bytes), SHA-256
+`58A73D5BC3487498CEE994910BA7A1CA7A1F2619DE39602BA39AD8C10CFEF57F`.
+FIXES
+- Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
+  render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,
+  monitor desks, the Keycard Reverse Engineering Station and the mod's other custom-rendered
+  devices).
+
+1.0.111 Pre Release (development iteration - not an official CurseForge release)
 FIXES
 - Malformed or partial energy config rewrites are now rejected during live reload, preserving the
   previous valid values instead of falling back to defaults. The server/client log records the
   rejected reload and keeps running.
 
-1.0.110 Pre Release
+1.0.110 Pre Release (development iteration - not an official CurseForge release)
 FIXES
 - Armor Cages and Wall Mounts now charge third-party capability armor without requiring it to be a
   vanilla `ItemArmor`. This fixes GregTech CEu `ArmorMetaItem` pieces such as the electric helmet,
   which extend `MetaItem` instead. `energy.AcceptThirdPartyArmors` still controls the feature.
 
-1.0.109 Pre Release
+1.0.109 Pre Release (development iteration - not an official CurseForge release)
 CHANGES
 - Removed the text progress bar from the Security Shroud tooltip. The numeric
   `Energy: stored / capacity EU` line remains; worn armor still shows the HUD energy bars.
 
-1.0.108 Pre Release
+1.0.108 Pre Release (development iteration - not an official CurseForge release)
 FEATURES
 - The Energy Gate now accepts whole higher-voltage and multi-amp GregTech packets (MV/HV/EV and
   above) when its buffer has room. `gate.inputPerTick` remains the average input budget, with the
@@ -29,7 +96,7 @@ FEATURES
   chamber occupants. Set false to restore Shroud-only charging.
 - Moved the Energy Relay Key next to the other relay keys in the creative tab.
 
-1.0.107 Pre Release
+1.0.107 Pre Release (development iteration - not an official CurseForge release)
 FIXES
 - Fixed the Energy Gate Forge Energy `getEnergyStored` readout recursing into itself and throwing
   a `StackOverflowError`. This caused The One Probe's default provider to show
@@ -43,7 +110,7 @@ FIXES
   show a bar for each mounted Security Shroud piece. TOP's generic RF line is suppressed on the
   gate so it does not duplicate the EU bar; GregTech's own EU provider is used when present.
 
-1.0.106 Pre Release
+1.0.106 Pre Release (development iteration - not an official CurseForge release)
 FEATURES
 - Added the Energy Gate, Energy Relay Key, Energy Monocle logic and the optional energy system,
   defaulting to disabled in `config/ntmdoors-energy.cfg` with live config reload. The Energy Gate
@@ -78,13 +145,13 @@ INTERNAL
 - Added `docs/energy.md` with the config table, conversion rules, link behavior and device/armor
   consumption rules.
 
-1.0.105 Pre Release
+1.0.105 Pre Release (development iteration - not an official CurseForge release)
 FEATURES
 - Added the Energy Gate (`ntmdoors:energy_gate`), a blue-named placeholder block using the
   Redstone Gate cube shape with its dark panels recoloured blue. It has no tooltip, tile entity,
   redstone or GUI logic yet. The block and item are appended after every existing registration.
 
-1.0.104 Pre Release
+1.0.104 Pre Release (development iteration - not an official CurseForge release)
 FEATURES
 - Added the Creative Relay Key (`ntmdoors:creative_relay_key`), a light-purple debug key using the
   standard relay key shape with the Creative Keycard's gold border and flat pink fill. Right-click
@@ -96,12 +163,12 @@ FEATURES
 - Added the Energy Monocle (`ntmdoors:energy_monocle`), a blue-named placeholder item using the
   Redstone Monocle shape with its red shades recoloured blue. It has no tooltip or logic yet.
 
-1.0.103 Pre Release
+1.0.103 Pre Release (development iteration - not an official CurseForge release)
 FIXES
 - Trimmed one pixel from the bottom of the Breaker Relay Key and Emancipation Relay Key sprites
   and raised their bottom black border so they match the height of the other relay keys.
 
-1.0.101 Pre Release
+1.0.101 Pre Release (development snapshot - superseded by the official CurseForge release)
 FIXES
 - Keypads now record the placing player as their owner. Only the owner can open the Redstone Relay
   Key security-code screen, start or finish the keypad's wireless gate binding, or use the

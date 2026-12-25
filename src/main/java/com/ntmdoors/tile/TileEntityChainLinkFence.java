@@ -72,4 +72,13 @@ public class TileEntityChainLinkFence extends TileEntity {
         return new AxisAlignedBB(pos.getX(), pos.getY(), pos.getZ(),
                 pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1);
     }
+
+    /**
+     * The default TESR limit is 64 blocks, which makes fences vanish long before the terrain
+     * does. Let the normal chunk and frustum checks decide visibility instead.
+     */
+    @Override
+    public double getMaxRenderDistanceSquared() {
+        return Double.MAX_VALUE;
+    }
 }

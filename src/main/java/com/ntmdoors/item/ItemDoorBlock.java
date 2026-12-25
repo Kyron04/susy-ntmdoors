@@ -2,6 +2,7 @@
 package com.ntmdoors.item;
 
 import com.ntmdoors.block.BlockDoorGeneric;
+import com.ntmdoors.block.BlockVentDoor;
 import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorPart;
@@ -61,6 +62,8 @@ public class ItemDoorBlock extends ItemBlock {
                     "Bye bye paintings! Sneak + Right Click the top/bottom half",
                     "of the door panel with a block of your choice to assign",
                     "a texture to the front panel");
+        } else if (door.decl == DoorDecls.VENT) {
+            Names.addDescription(tooltip, "Pretty sus");
         }
     }
 
@@ -73,6 +76,17 @@ public class ItemDoorBlock extends ItemBlock {
         IBlockState clicked = world.getBlockState(pos);
         BlockPos origin = clicked.getBlock().isReplaceable(world, pos) ? pos : pos.offset(side);
         EnumFacing facing = player.getHorizontalFacing().getOpposite();
+        BlockVentDoor.Mount ventMount = null;
+        if (door instanceof BlockVentDoor) {
+            if (side.getAxis().isHorizontal()) {
+                // A wall vent faces away from the clicked wall face so its back stays flush.
+                ventMount = BlockVentDoor.Mount.WALL;
+                facing = side;
+            } else {
+                ventMount = side == EnumFacing.DOWN ? BlockVentDoor.Mount.CEILING
+                        : BlockVentDoor.Mount.FLOOR;
+            }
+        }
         BlockPos[] cells = door.decl.getCells(facing);
 
         for (BlockPos off : cells) {
@@ -90,6 +104,10 @@ public class ItemDoorBlock extends ItemBlock {
         IBlockState core = door.getDefaultState()
                 .withProperty(BlockDoorGeneric.FACING, facing)
                 .withProperty(BlockDoorGeneric.PART, BlockDoorGeneric.Part.CORE);
+        if (ventMount != null) {
+            dummy = dummy.withProperty(BlockVentDoor.MOUNT, ventMount);
+            core = core.withProperty(BlockVentDoor.MOUNT, ventMount);
+        }
 
         for (BlockPos off : cells) {
             if (BlockPos.ORIGIN.equals(off)) continue;

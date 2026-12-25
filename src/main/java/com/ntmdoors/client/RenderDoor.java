@@ -2,6 +2,7 @@
 package com.ntmdoors.client;
 
 import com.ntmdoors.block.BlockDoorGeneric;
+import com.ntmdoors.block.BlockVentDoor;
 import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.door.PartAnim;
@@ -99,6 +100,8 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
         IBlockState state = te.getWorld().getBlockState(te.getPos());
         if (!(state.getBlock() instanceof BlockDoorGeneric)) return;
         EnumFacing facing = state.getValue(BlockDoorGeneric.FACING);
+        BlockVentDoor.Mount mount = state.getBlock() instanceof BlockVentDoor
+                ? state.getValue(BlockVentDoor.MOUNT) : BlockVentDoor.Mount.WALL;
 
         float open = te.getOpenFraction(partialTicks);
         boolean mirrored = te.isMirroredLeaf();
@@ -123,7 +126,7 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
             // block coordinates, while the remaining OBJ groups keep the standard door transform.
             drawHiddenDoor(d, model, te, x, y, z, facing, open, te.getSkinIndex(), te.isBreached());
         } else {
-            pushDoorMatrix(d, x, y, z, facing);
+            pushDoorMatrix(d, x, y, z, facing, mount);
             if (d == DoorDecls.SHROUD_GATEWAY) {
                 // The energy and field are segmented groups baked into the model at the same
                 // coordinates as the ring and frame. Draw the opaque shell, the active segments,
@@ -149,9 +152,22 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
 
     /** Pushes the model-space transform shared by the OBJ door groups. */
     private static void pushDoorMatrix(DoorDecl d, double x, double y, double z, EnumFacing facing) {
+        pushDoorMatrix(d, x, y, z, facing, BlockVentDoor.Mount.WALL);
+    }
+
+    /** Wall, floor and ceiling mounts for the Vent tip the wall-authored model around the cell centre. */
+    private static void pushDoorMatrix(DoorDecl d, double x, double y, double z, EnumFacing facing,
+                                       BlockVentDoor.Mount mount) {
         GlStateManager.pushMatrix();
-        GlStateManager.translate(x + 0.5, y, z + 0.5);          // bottom centre of the core cell
-        GlStateManager.rotate(Facings.yaw(facing) + d.modelYaw, 0F, 1F, 0F);
+        if (mount == BlockVentDoor.Mount.FLOOR || mount == BlockVentDoor.Mount.CEILING) {
+            GlStateManager.translate(x + 0.5, y + 0.5, z + 0.5);
+            GlStateManager.rotate(Facings.yaw(facing) + d.modelYaw, 0F, 1F, 0F);
+            GlStateManager.rotate(mount == BlockVentDoor.Mount.FLOOR ? 90F : -90F, 1F, 0F, 0F);
+            GlStateManager.translate(0, -0.5, 0);
+        } else {
+            GlStateManager.translate(x + 0.5, y, z + 0.5);      // bottom centre of the core cell
+            GlStateManager.rotate(Facings.yaw(facing) + d.modelYaw, 0F, 1F, 0F);
+        }
         GlStateManager.translate(d.modelX, d.modelY, d.modelZ);
     }
 

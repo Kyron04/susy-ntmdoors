@@ -842,7 +842,7 @@ public class TileEntityMotionSensor extends TileEntitySynced
 
     @Override
     public double getMaxRenderDistanceSquared() {
-        return 16384D;
+        return Double.MAX_VALUE;
     }
 
     private static void msg(EntityPlayer player, String key) {

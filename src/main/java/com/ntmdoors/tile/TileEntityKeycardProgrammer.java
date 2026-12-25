@@ -571,6 +571,6 @@ public class TileEntityKeycardProgrammer extends TileEntitySynced implements IIn
     /** Matches the keypad and the doors: the screen stays legible out to 128 blocks. */
     @Override
     public double getMaxRenderDistanceSquared() {
-        return 16384D;
+        return Double.MAX_VALUE;
     }
 }

@@ -114,6 +114,15 @@ public class TileEntityArmorCage extends TileEntity implements ITickable, Energy
         return new AxisAlignedBB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
+    /**
+     * The default TESR limit is 64 blocks, which makes the cage, wall mount and ramp vanish long
+     * before the terrain does. Let the normal chunk and frustum checks decide visibility instead.
+     */
+    @Override
+    public double getMaxRenderDistanceSquared() {
+        return Double.MAX_VALUE;
+    }
+
     /** True when this tile entity is the core of an armor cage rather than the shared ramp core. */
     public boolean isCageCore() {
         return world != null && world.getBlockState(pos).getBlock() instanceof BlockArmorCage;

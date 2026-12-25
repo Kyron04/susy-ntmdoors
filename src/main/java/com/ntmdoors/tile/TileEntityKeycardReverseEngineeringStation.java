@@ -368,4 +368,13 @@ public class TileEntityKeycardReverseEngineeringStation extends TileEntitySynced
         selectedSerial = tag.getString("SelectedKey");
         if (getSelectedKey() == null) selectedSerial = "";
     }
+
+    /**
+     * The default TESR limit is 64 blocks, which makes the station vanish long before the terrain
+     * does. Let the normal chunk and frustum checks decide visibility instead.
+     */
+    @Override
+    public double getMaxRenderDistanceSquared() {
+        return Double.MAX_VALUE;
+    }
 }

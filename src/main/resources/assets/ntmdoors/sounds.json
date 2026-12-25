@@ -262,5 +262,11 @@
     "sounds": [
       "ntmdoors:doors/door_armor_cage_close"
     ]
+  },
+  "door_vent": {
+    "category": "block",
+    "sounds": [
+      "ntmdoors:doors/door_vent"
+    ]
   }
 }

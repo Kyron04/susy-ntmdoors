@@ -69,7 +69,10 @@ HBM-derived material:
     rights. door_armor_cage_open.ogg and door_armor_cage_close.ogg are edited
     derivatives of the HBM-derived door_sliding_opening, door_sliding_opened
     and door_sliding_shut clips, slowed and joined to 3.0 s by
-    source-art/armor-cage/audio/build_armor_cage_audio.ps1.
+    source-art/armor-cage/audio/build_armor_cage_audio.ps1. door_vent.ogg is a
+    0.9 s edited derivative of the HBM-derived door_lever.ogg (the Water Door's
+    pre-move lever cue, without the motor loop), built by
+    source-art/vent/audio/build_vent_audio.ps1.
   * Door geometry, animation dimensions and behaviour in
     src/main/java/com/ntmdoors/door/DoorDecls.java for the doors listed above.
   * The transition seal model, converted from HBM's Collada source (seal.dae)
@@ -114,6 +117,10 @@ Original NTM Doors material:
   * The Black Mesa Approved Armor Cage and Armor Cage Ramp Blockbench source, workshop OBJ
     export, conversion script, runtime OBJ models and 13 generated 16x16 noise textures
     (`source-art/armor-cage/`), converted from the preview workshop armour cage source.
+  * The Razor Wire procedural source, Blockbench project, preview renderer, conversion script,
+    runtime two-group OBJ model and two generated 16x16 textures (`source-art/razor-wire/`).
+    Industrial Renewal was visual reference only; no Industrial Renewal files, geometry or
+    textures are included.
   * Keycards, biometric identity cards, keycard scanners, keycard programmers,
     the Keycard Reverse Engineering Station, keypads and the keypad model,
     safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,

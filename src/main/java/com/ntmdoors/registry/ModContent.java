@@ -28,11 +28,14 @@ import com.ntmdoors.block.BlockMonitorOnly;
 import com.ntmdoors.block.BlockMonitorSetup;
 import com.ntmdoors.block.BlockMotionSensor;
 import com.ntmdoors.block.MonitorDesk;
+import com.ntmdoors.block.BlockRazorWire;
 import com.ntmdoors.block.BlockRedstoneGate;
 import com.ntmdoors.block.BlockSafe;
 import com.ntmdoors.block.BlockSpeaker;
 import com.ntmdoors.block.BlockSpatialDisrupter;
 import com.ntmdoors.block.BlockThermiteCharge;
+import com.ntmdoors.block.BlockVentDeco;
+import com.ntmdoors.block.BlockVentDoor;
 import com.ntmdoors.block.BlockVoidDoor;
 import com.ntmdoors.block.BlockVoidFabric;
 import com.ntmdoors.concrete.ConcreteRecipes;
@@ -65,6 +68,8 @@ import com.ntmdoors.item.ItemBlockKeypad;
 import com.ntmdoors.item.ItemBlockRedstoneGate;
 import com.ntmdoors.item.ItemBlockSafe;
 import com.ntmdoors.item.ItemBlockSpatialDisrupter;
+import com.ntmdoors.item.ItemRazorWire;
+import com.ntmdoors.item.ItemVentDeco;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.item.ItemCreativeRelayKey;
 import com.ntmdoors.item.ItemCraftingPart;
@@ -162,6 +167,10 @@ public class ModContent {
     public static final List<BlockDoorGeneric> LATEST_DOORS = new ArrayList<>();
     /** Newest fence gate doors; registered after every chain-link fence block and item. */
     public static final List<BlockDoorGeneric> AFTER_FENCE_DOORS = new ArrayList<>();
+    /** Final appended door forms; registered after every other block and item. */
+    public static final List<BlockDoorGeneric> FINAL_DOORS = new ArrayList<>();
+    /** Doors appended after the static Deco Vent; registered last so every existing ID stays put. */
+    public static final List<BlockDoorGeneric> FINAL_DECO_DOORS = new ArrayList<>();
     /** Static 1x2 barred fence pieces; registered after every existing block and item. */
     public static final BlockBarredFence BARRED_FENCE =
             new BlockBarredFence("barred_fence", BlockBarredFence.Kind.STRAIGHT);
@@ -305,6 +314,10 @@ public class ModContent {
     public static final BlockRedstoneGate REDSTONE_GATE = new BlockRedstoneGate();
     /** Blue placeholder twin of the Redstone Gate; no logic yet. */
     public static final BlockEnergyGate ENERGY_GATE = new BlockEnergyGate();
+    /** Static hinge-free decorative Vent; appended after every existing block and item. */
+    public static final BlockVentDeco VENT_DECO = new BlockVentDeco();
+    /** Static fence-top razor wire; appended after every existing block and item. */
+    public static final BlockRazorWire RAZOR_WIRE = new BlockRazorWire();
     public static final BlockSpeaker SPEAKER = new BlockSpeaker();
     /** Light-grey speaker cabinet; its tile entity applies the cognito-hazard effects in its chunk. */
     public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
@@ -626,18 +639,19 @@ public class ModContent {
 
     static {
         for (DoorDecl d : DoorDecls.ALL) {
-            NORMAL_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.NORMAL));
-            LOCKED_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.LOCKED));
+            NORMAL_DOORS.add(newDoorBlock(d, BlockDoorGeneric.Variant.NORMAL));
+            LOCKED_DOORS.add(newDoorBlock(d, BlockDoorGeneric.Variant.LOCKED));
         }
         for (DoorDecl d : DoorDecls.ALL) {
-            SECURITY_DOORS.add(new BlockDoorGeneric(d, BlockDoorGeneric.Variant.SECURITY));
+            SECURITY_DOORS.add(newDoorBlock(d, BlockDoorGeneric.Variant.SECURITY));
         }
         DOORS.addAll(NORMAL_DOORS);
         DOORS.addAll(LOCKED_DOORS);
         DOORS.addAll(SECURITY_DOORS);
         for (BlockDoorGeneric door : DOORS) {
             if (DoorDecls.NEWEST.contains(door.decl) || DoorDecls.LATEST.contains(door.decl)
-                    || DoorDecls.AFTER_FENCES.contains(door.decl)) {
+                    || DoorDecls.AFTER_FENCES.contains(door.decl) || DoorDecls.FINAL.contains(door.decl)
+                    || DoorDecls.AFTER_DECO.contains(door.decl)) {
                 // Expanded below per declaration, in normal/locked/security order.
                 continue;
             }
@@ -671,6 +685,24 @@ public class ModContent {
                 if (door.decl == d) AFTER_FENCE_DOORS.add(door);
             }
         }
+        // Final appended doors follow every other block and item registration.
+        for (DoorDecl d : DoorDecls.FINAL) {
+            for (BlockDoorGeneric door : DOORS) {
+                if (door.decl == d) FINAL_DOORS.add(door);
+            }
+        }
+        // Doors added after the static Deco Vent follow it in the registry.
+        for (DoorDecl d : DoorDecls.AFTER_DECO) {
+            for (BlockDoorGeneric door : DOORS) {
+                if (door.decl == d) FINAL_DECO_DOORS.add(door);
+            }
+        }
+    }
+
+    /** Surface-mount doors use their orientation-aware block subclass. */
+    private static BlockDoorGeneric newDoorBlock(DoorDecl decl, BlockDoorGeneric.Variant variant) {
+        return decl == DoorDecls.VENT ? new BlockVentDoor(decl, variant)
+                : new BlockDoorGeneric(decl, variant);
     }
 
     @SubscribeEvent
@@ -763,6 +795,14 @@ public class ModContent {
         e.getRegistry().register(ARMOR_CAGE_WALL);
         // Newest block goes last so every previously saved numeric block ID stays put.
         e.getRegistry().register(ENERGY_GATE);
+        // Vent door goes after every existing block so previously saved numeric block IDs stay put.
+        for (BlockDoorGeneric b : FINAL_DOORS) e.getRegistry().register(b);
+        // Static deco vent goes after every existing block so saved numeric block IDs stay put.
+        e.getRegistry().register(VENT_DECO);
+        // Doors added after the deco vent go last so every previously saved block ID stays put.
+        for (BlockDoorGeneric b : FINAL_DECO_DOORS) e.getRegistry().register(b);
+        // Razor Wire is appended last so every previously saved numeric block ID stays put.
+        e.getRegistry().register(RAZOR_WIRE);
     }
 
     @SubscribeEvent
@@ -996,6 +1036,20 @@ public class ModContent {
                 .setRegistryName(ENERGY_GATE.getRegistryName()));
         // Newest item goes after every existing entry so all previously saved item IDs stay put.
         e.getRegistry().register(ENERGY_RELAY_KEY);
+        // Vent door items go after every existing item so previously saved numeric item IDs stay put.
+        for (BlockDoorGeneric b : FINAL_DOORS) {
+            e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
+        }
+        // Static deco vent item goes after every existing item so saved numeric item IDs stay put.
+        e.getRegistry().register(new ItemVentDeco(VENT_DECO)
+                .setRegistryName(VENT_DECO.getRegistryName()));
+        // Door items added after the deco vent go last so saved numeric item IDs stay put.
+        for (BlockDoorGeneric b : FINAL_DECO_DOORS) {
+            e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
+        }
+        // Razor Wire item is appended last so every previously saved numeric item ID stays put.
+        e.getRegistry().register(new ItemRazorWire(RAZOR_WIRE)
+                .setRegistryName(RAZOR_WIRE.getRegistryName()));
     }
 
     /** Keeps existing worlds working after registry names moved. */

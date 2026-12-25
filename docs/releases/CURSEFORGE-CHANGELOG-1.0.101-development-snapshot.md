@@ -1,10 +1,17 @@
-# NTM Doors 1.0.101 Pre Release
+# NTM Doors 1.0.101 development snapshot (superseded)
+
+> **Archived development note — not the official CurseForge jar.** This was a pre-launch
+> development snapshot written before the Energy system and the 1.0.102-1.0.111 internal
+> iterations. The snapshot SHA-256 listed below belongs to that old snapshot and does not match
+> the official `ntmdoors-1.0.101.jar`. The current official CurseForge release note is
+> [`CURSEFORGE-CHANGELOG-1.0.101.md`](../../CURSEFORGE-CHANGELOG-1.0.101.md) at the repository root;
+> always verify the jar attached to the CurseForge release against the hash in that note.
 
 Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2860)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
-**File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `1229264E79E5E8EAE927267EF74F525193B7C0E3421B8D0713DA55CD58D287A6`
+**Snapshot file (superseded):** `ntmdoors-1.0.101.jar`
+**Snapshot SHA-256 (superseded):** `1229264E79E5E8EAE927267EF74F525193B7C0E3421B8D0713DA55CD58D287A6`
 
 This pre-release collects every new addition and fix since the 1.0.83 CurseForge build
 (releases 1.0.84 through 1.0.101). It adds Project Stasis and the Void Doors, the Shroud Tech

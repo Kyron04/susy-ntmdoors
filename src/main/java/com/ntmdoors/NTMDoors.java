@@ -12,10 +12,8 @@ import com.ntmdoors.block.BlockDesk;
 import com.ntmdoors.block.BlockMonitorOnly;
 import com.ntmdoors.command.CommandStasis;
 import com.ntmdoors.concrete.ConcreteSet;
-import com.ntmdoors.config.EnergyConfig;
-import com.ntmdoors.config.RecipeConfig;
+import com.ntmdoors.config.ModConfig;
 import com.ntmdoors.config.SecurityShroudConfig;
-import com.ntmdoors.config.VoidConfig;
 import com.ntmdoors.hlblocks.HLBlocksContent;
 import com.ntmdoors.item.ItemRfidCard;
 import com.ntmdoors.proxy.CommonProxy;
@@ -41,7 +39,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.111",
+@Mod(modid = NTMDoors.MODID, name = "NTM Doors", version = "1.0.101",
         acceptedMinecraftVersions = "[1.12.2]", dependencies = "required-after:chisel")
 public class NTMDoors {
 
@@ -186,8 +184,12 @@ public class NTMDoors {
             for (BlockChainLinkFence3x3 fence : ModContent.THREE_BY_THREE_CHAIN_LINK_FENCE_JUNCTIONS) {
                 items.add(new ItemStack(fence));
             }
-            // The armor cage ramp sits at the very bottom after the fences, as requested.
+            // The armor cage ramp sits after the fences.
             items.add(new ItemStack(ModContent.ARMOR_CAGE_RAMP));
+            // The static deco vent sits at the very bottom of the tab, as requested.
+            items.add(new ItemStack(ModContent.VENT_DECO));
+            // Newest inspection block follows the deco vent at the bottom of the tab.
+            items.add(new ItemStack(ModContent.RAZOR_WIRE));
         }
 
         @Override
@@ -226,13 +228,7 @@ public class NTMDoors {
     public void preInit(FMLPreInitializationEvent event) {
         // Read the armor tuning before any item is constructed, so durability/protection values
         // and the configurable armor lists are available from the first registration.
-        SecurityShroudConfig.load(event.getSuggestedConfigurationFile());
-        RecipeConfig.load(new File(event.getSuggestedConfigurationFile().getParentFile(),
-                RecipeConfig.FILE_NAME));
-        VoidConfig.load(new File(event.getSuggestedConfigurationFile().getParentFile(),
-                VoidConfig.FILE_NAME));
-        EnergyConfig.load(new File(event.getSuggestedConfigurationFile().getParentFile(),
-                EnergyConfig.FILE_NAME));
+        ModConfig.loadAll(event.getSuggestedConfigurationFile().getParentFile());
         proxy.preInit(event);
     }
 

@@ -15,27 +15,27 @@ import java.util.Map;
  * Gameplay tuning for the Energy Gate, its wireless links, and the powered devices.
  *
  * <p>Energy is disabled by default so packs without GregTech keep the original redstone-only
- * device and armor behaviour. Values are read during pre-init and can be reloaded while the game
- * is running by editing {@code config/ntmdoors-energy.cfg}; a changed file is picked up within
- * about a second, and {@link #reload()} can also be called directly.</p>
+ * device and armor behaviour. Values live in the {@code ntmdoors-energy} category of
+ * {@code config/NTM Doors/ntmdoors.cfg}; they are read during pre-init and can be reloaded while
+ * the game is running by editing that file. A changed file is picked up within about a second,
+ * and {@link #reload()} can also be called directly.</p>
  *
  * <p>Device buffer and usage values have a master setting under {@code devices} and per-device
  * overrides. An override of {@code -1} inherits the master value.</p>
  */
 public final class EnergyConfig {
 
-    public static final String FILE_NAME = NTMDoors.MODID + "-energy.cfg";
-
-    private static final String ENERGY = "energy";
-    private static final String GATE = "gate";
-    private static final String DEVICES = "devices";
-    private static final String GRILL = "device.grill";
-    private static final String COMPACT_DAMPENER = "device.compact_cognitive_dampener";
-    private static final String ARMOR_CAGE = "device.armor_cage";
-    private static final String SHROUD_HELMET = "device.shroud_helmet";
-    private static final String SHROUD_CHESTPLATE = "device.shroud_chestplate";
-    private static final String SHROUD_LEGGINGS = "device.shroud_leggings";
-    private static final String SHROUD_BOOTS = "device.shroud_boots";
+    private static final String SECTION = ModConfig.ENERGY_SECTION + ".";
+    private static final String ENERGY = SECTION + "energy";
+    private static final String GATE = SECTION + "gate";
+    private static final String DEVICES = SECTION + "devices";
+    private static final String GRILL = SECTION + "device.grill";
+    private static final String COMPACT_DAMPENER = SECTION + "device.compact_cognitive_dampener";
+    private static final String ARMOR_CAGE = SECTION + "device.armor_cage";
+    private static final String SHROUD_HELMET = SECTION + "device.shroud_helmet";
+    private static final String SHROUD_CHESTPLATE = SECTION + "device.shroud_chestplate";
+    private static final String SHROUD_LEGGINGS = SECTION + "device.shroud_leggings";
+    private static final String SHROUD_BOOTS = SECTION + "device.shroud_boots";
 
     private static final String BUFFER = "buffer";
     private static final String USAGE = "usagePerTick";
@@ -92,18 +92,27 @@ public final class EnergyConfig {
     /** Property keys seen in the last successful load, used to reject partial config rewrites. */
     private static final Map<String, Property.Type> knownProperties = new LinkedHashMap<>();
 
-    /** Initial pre-init load. A missing or unreadable file leaves the built-in defaults active. */
-    public static synchronized void load(@Nullable File configFile) {
+    /** Initial load through the shared combined config. Unreadable values leave defaults active. */
+    static synchronized void read(Configuration config, File masterFile) {
         if (loaded) return;
-        file = configFile;
-        reloadInternal(true);
+        file = masterFile;
+        Snapshot snapshot = new Snapshot();
+        try {
+            read(config, snapshot);
+        } catch (RuntimeException ex) {
+            NTMDoors.LOGGER.error("Could not read Energy config; using defaults", ex);
+            snapshot = new Snapshot();
+        }
+        apply(snapshot);
+        observedModified = masterFile.lastModified();
+        observedLength = masterFile.length();
         loaded = true;
     }
 
     /** Re-reads the config file immediately. On failure the previous values stay active. */
     public static synchronized void reload() {
         if (file == null) return;
-        reloadInternal(false);
+        reloadInternal();
     }
 
     /**
@@ -115,33 +124,28 @@ public final class EnergyConfig {
         long modified = file.lastModified();
         long length = file.length();
         if (modified == observedModified && length == observedLength) return;
-        reloadInternal(false);
+        reloadInternal();
     }
 
-    private static void reloadInternal(boolean initial) {
+    private static void reloadInternal() {
+        if (file == null) return;
         Snapshot snapshot = new Snapshot();
-        if (file != null) {
-            try {
-                Configuration config = new Configuration(file);
-                config.load();
-                if (!knownProperties.isEmpty() && !hasAllKnownProperties(config)) {
-                    throw new IllegalArgumentException(
-                            "Energy config is incomplete or contains invalid property values");
-                }
-                read(config, snapshot);
-                if (config.hasChanged()) config.save();
-            } catch (RuntimeException ex) {
-                NTMDoors.LOGGER.error("Could not read Energy config; keeping "
-                        + (initial ? "defaults" : "the previous values"), ex);
-                snapshot = null;
+        try {
+            Configuration config = new Configuration(file);
+            config.load();
+            if (!knownProperties.isEmpty() && !hasAllKnownProperties(config)) {
+                throw new IllegalArgumentException(
+                        "Energy config is incomplete or contains invalid property values");
             }
+            read(config, snapshot);
+        } catch (RuntimeException ex) {
+            NTMDoors.LOGGER.error("Could not read Energy config; keeping the previous values", ex);
             observedModified = file.lastModified();
             observedLength = file.length();
+            return;
         }
-        if (snapshot == null) {
-            if (!initial) return;
-            snapshot = new Snapshot();
-        }
+        observedModified = file.lastModified();
+        observedLength = file.length();
         apply(snapshot);
     }
 

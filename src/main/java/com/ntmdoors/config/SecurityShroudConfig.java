@@ -7,10 +7,7 @@ import com.ntmdoors.util.ResourceLocations;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.config.Configuration;
-import net.minecraftforge.fml.common.Loader;
 
-import javax.annotation.Nullable;
-import java.io.File;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
@@ -25,20 +22,19 @@ import java.util.Set;
  * A full set is one configured item in each of the four armor slots (or one of each carried in a
  * player's inventory when {@code RequireWorn} is disabled; non-player entities must wear them).</p>
  *
- * <p>The Forge config file is {@code config/ntmdoors.cfg}. Values are read once during pre-init;
- * changing the file requires a game restart.</p>
+ * <p>The settings live in the {@code ntmdoors} category of
+ * {@code config/NTM Doors/ntmdoors.cfg}. Values are read once during pre-init; changing the file
+ * requires a game restart.</p>
  */
 public final class SecurityShroudConfig {
 
-    private static final String FILE_NAME = NTMDoors.MODID + ".cfg";
-
-    private static final String GENERAL = "securityshroud";
-    private static final String ITEMS = "securityshroud.items";
-    private static final String HELMET = "securityshroud.helmet";
-    private static final String CHESTPLATE = "securityshroud.chestplate";
-    private static final String LEGGINGS = "securityshroud.leggings";
-    private static final String BOOTS = "securityshroud.boots";
-    private static final String UNITY = "securityshroud.unity";
+    private static final String GENERAL = ModConfig.SHROUD_SECTION + ".securityshroud";
+    private static final String ITEMS = GENERAL + ".items";
+    private static final String HELMET = GENERAL + ".helmet";
+    private static final String CHESTPLATE = GENERAL + ".chestplate";
+    private static final String LEGGINGS = GENERAL + ".leggings";
+    private static final String BOOTS = GENERAL + ".boots";
+    private static final String UNITY = GENERAL + ".unity";
 
     private static final String[] DEFAULT_HELMETS = {"ntmdoors:security_shroud_helmet"};
     private static final String[] DEFAULT_CHESTPLATES = {"ntmdoors:security_shroud_chestplate"};
@@ -79,26 +75,18 @@ public final class SecurityShroudConfig {
     public static synchronized void loadIfNeeded() {
         if (loaded) return;
         try {
-            File directory = Loader.instance().getConfigDir();
-            if (directory != null) load(new File(directory, FILE_NAME));
+            ModConfig.loadAllFromLoader();
         } catch (RuntimeException ignored) {
             // Loader is not ready yet. Defaults stay in place; pre-init normally loads the file
             // before item registration, so the material is built from the configured values.
         }
     }
 
-    /** Loads {@code file}, falling back to the built-in defaults when it cannot be read. */
-    public static synchronized void load(@Nullable File file) {
+    /** Reads the {@code ntmdoors} section from the shared combined config. */
+    static synchronized void read(Configuration config) {
         if (loaded) return;
-        if (file == null) {
-            loaded = true;
-            return;
-        }
 
         try {
-            Configuration config = new Configuration(file);
-            config.load();
-
             config.setCategoryComment(GENERAL,
                     "Security Shroud gameplay tuning. Item lists use registry names "
                             + "(modid:item). Append other mods' armor pieces to use their effects "
@@ -201,8 +189,6 @@ public final class SecurityShroudConfig {
             ignoreEmancipationGrills = config.getBoolean("IgnoreEmancipationGrills", UNITY, true,
                     "Full-set entities pass through Emancipation Grills without clearance checks, "
                             + "Match User signals, blocking, lethal damage or inventory filtering.");
-
-            config.save();
         } catch (RuntimeException ex) {
             NTMDoors.LOGGER.error("Could not read Security Shroud config; using defaults", ex);
             resetToDefaults();

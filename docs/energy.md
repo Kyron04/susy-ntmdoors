@@ -1,13 +1,16 @@
 # Energy system
 
-The Energy Gate, Energy Relay Key, Energy Monocle and powered devices are controlled by
-`config/ntmdoors-energy.cfg`. The master switch defaults to `false`, so the items and blocks exist
-but are inert and all existing device and Security Shroud behavior is unchanged until energy is
-enabled. The config is re-read while the game is running when the file changes.
+The Energy Gate, Energy Relay Key, Energy Monocle and powered devices are controlled by the
+`ntmdoors-energy` section of `config/NTM Doors/ntmdoors.cfg`. The master switch defaults to `false`,
+so the items and blocks exist but are inert and all existing device and Security Shroud behavior is
+unchanged until energy is enabled. The file is re-read while the game is running when it changes.
+Older root-level `config/ntmdoors-energy.cfg` files are migrated into the combined file on first
+launch.
 
 ## Defaults
 
-Forge writes category names in lowercase. The dotted paths below name the category and property.
+Forge writes category names in lowercase. The dotted paths below are relative to the top-level
+`ntmdoors-energy` section of the combined config file.
 
 | Category / key | Default | Meaning |
 |---|---:|---|
@@ -127,5 +130,5 @@ configured Shroud piece is worn, and `energy.ShowArmorHud` is true.
 * No new network messages were added. Existing redstone, registry and tile entity IDs did not move;
   the new Energy Gate tile entity and Energy Relay Key item were appended at the end.
 * Packages without GregTech still load normally; the GregTech capability is created reflectively
-  only when the GregTech classes are present. Keep `ntmdoors-energy.cfg` identical on client and
-  server so tooltip bars and client-side ability checks match the server.
+  only when the GregTech classes are present. Keep the `ntmdoors-energy` section identical on
+  client and server so tooltip bars and client-side ability checks match the server.
