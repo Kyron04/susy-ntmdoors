@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `039E972A9F3A05450751B439E8D710216596A34CC0C24A9BAF12A1675B69F857`
+**SHA-256:** `030E2503D6454ED28661D1A100354CEC150F2E3A6C7AA3C24AB0EAD6DC84B98F`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -350,9 +350,9 @@ losing the previous values.
   formatting codes, control characters and non-ASCII characters are stripped, and lines wider than
   the body panel are condensed. Body text is drawn in a smooth, bold Open Sans Bold glyph atlas
   instead of Minecraft's pixel font, with the same atlas and layout in the world renderer and the
-  editor preview. World text is drawn as immediate-mode quads with raw lighting, colour-material
-  and fog disables so light text keeps its exact colour (pure `#FFFFFF` on the white-bordered signs)
-  instead of being shaded grey. A stronger polygon offset keeps body text in front of the sign face
+  editor preview. World text uses explicit per-vertex colours while raw lighting, colour-material,
+  fog, blend and texture-environment state are reset/disabled, so light text keeps its exact colour
+  (pure `#FFFFFF` on the white-bordered signs) instead of being shaded or dimmed grey. A stronger polygon offset keeps body text in front of the sign face
   at long range so it no longer disappears beyond a few metres. Body text is sized slightly larger
   to use the body panel better: Open Sans Bold at em 23 logical pixels, 26 px line pitch, a 102 px
   four-line block (154 px for six lines), still capped at 226 px maximum line width with horizontal

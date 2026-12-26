@@ -16,6 +16,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 
 /**
  * Draws the flat safety sign face and the player's live body text in the template's contrast
@@ -98,6 +99,10 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
             GlStateManager.doPolygonOffset(-2F, -2F);
             GlStateManager.enableAlpha();
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.02F);
+            GlStateManager.enableBlend();
+            GL14.glBlendEquation(GL14.GL_FUNC_ADD);
+            GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
+                    GL11.GL_ONE, GL11.GL_ZERO);
             SignBodyFont.drawLines(te.getLines(), template.getTextColor(), template,
                     te.getTextScale());
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);

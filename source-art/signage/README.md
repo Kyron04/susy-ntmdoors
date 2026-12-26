@@ -246,15 +246,16 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   `SignBodyFont` under a `-2, -2` polygon offset and alpha-tested blending so the text stays
   visible beyond a few metres. It passes the tile entity's `getTextScale()` and template to
   `SignBodyFont`. While drawing text it disables lighting, colour material and fog through both
-  `GlStateManager` and raw GL calls, restoring them afterwards, so light text renders at its exact
-  colour (pure `#FFFFFF` on white-bordered signs) regardless of outside render state or fog.
+  `GlStateManager` and raw GL calls, resets the raw blend equation/function, and restores them
+  afterwards, so light text renders at its exact colour (pure `#FFFFFF` on white-bordered signs)
+  regardless of outside render state, stale vertex arrays, blend modes or fog.
 - `SignBodyFont`: client-only loader/renderer for `body_font.png` and `body_font.txt`. It validates
   the metrics header and all 95 advances, caches them until a resource reload (`clear()`), measures
   up to six lines and condenses them to 226 logical px, centres the used lines, scales and
   auto-fits them (keeping 2 px clearance top and bottom in the template body), and draws textured
-  immediate-mode glyph quads from the atlas in logical face pixels for both world and GUI
-  rendering (setting raw GL colour per quad and restoring white afterwards). If the metrics are
-  missing or invalid it logs one warning and skips body text instead of crashing.
+  per-vertex-coloured glyph quads from the atlas in logical face pixels for both world and GUI
+  rendering (forcing textured modulation only while glyphs draw). If the metrics are missing or
+  invalid it logs one warning and skips body text instead of crashing.
 
 ## Verification
 

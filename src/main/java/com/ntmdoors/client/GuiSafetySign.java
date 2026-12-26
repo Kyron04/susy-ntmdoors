@@ -16,6 +16,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 
 import java.io.IOException;
 
@@ -310,6 +311,9 @@ public class GuiSafetySign extends GuiScreen {
         GL11.glDisable(GL11.GL_FOG);
         GlStateManager.enableAlpha();
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.02F);
+        GL14.glBlendEquation(GL14.GL_FUNC_ADD);
+        GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
+                GL11.GL_ONE, GL11.GL_ZERO);
         GlStateManager.pushMatrix();
         GlStateManager.translate(PREVIEW_X + PREVIEW_WIDTH * 0.5F,
                 PREVIEW_Y + PREVIEW_HEIGHT * template.getBodyCenterV(), 0.05F);
