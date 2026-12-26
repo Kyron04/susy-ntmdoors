@@ -114,7 +114,7 @@ Wire model, Blockbench project, two generated 16x16 textures, preview image and 
 only and no Industrial Renewal files, geometry or textures are included. The Safety Sign procedural
 generator, preview sheet, runtime single-quad flat face OBJ, seven 260x200 face textures (rounded
 keyline faces plus the WARNING yellow/black face, DANGER white-card/black-header red-oval face and
-NOTICE white-card/blue-header face) and seven 64x64 flat item icons (`source-art/signage/`) are
+NOTICE framed-white-card/blue-header face) and seven 64x64 flat item icons (`source-art/signage/`) are
 original NTM Doors work; ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION, WARNING,
 DANGER and NOTICE references were colour, layout and proportion references only. Header words and
 preview captions are rasterized from Open Sans Bold and ExtraBold (WARNING, DANGER, NOTICE), SIL

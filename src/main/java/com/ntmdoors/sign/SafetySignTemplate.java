@@ -19,8 +19,8 @@ public enum SafetySignTemplate implements IStringSerializable {
     CAUTION("caution", "Caution Sign", 0x2B2B2B, 0xF3AD1E, 0xF3AD1E, 0x1B1B1B, 130F),
     /** White card, black frame/header, white-outlined red oval, bold white word, dark body text. */
     DANGER("danger", "Danger Sign", 0x0A0A0A, 0xFFFFFF, 0xF2F2F2, 0x1B1B1B, 136F),
-    /** White card with thin black outline, bright blue header band, heavy white word, dark text. */
-    NOTICE("notice", "Notice Sign", 0x00A3FF, 0xFFFFFF, 0xFAFAFA, 0x161616, 135F),
+    /** White framed card with black inner border, bright blue header band, heavy white word. */
+    NOTICE("notice", "Notice Sign", 0x00A3FF, 0xFFFFFF, 0xFAFAFA, 0x161616, 133F),
     MANDATORY("mandatory", "Mandatory Sign", 0xEBEEEC, 0x215E8F, 0x215E8F, 0xEBEEEC, 130F),
     EMERGENCY("emergency", "Emergency Sign", 0x1F5A3D, 0xEBEEEC, 0x31865C, 0xEBEEEC, 130F),
     PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B, 130F);

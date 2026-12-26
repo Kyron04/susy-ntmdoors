@@ -123,8 +123,8 @@ Original NTM Doors material:
     textures are included.
   * The Safety Sign procedural generator, preview sheet, runtime single-quad flat Face OBJ,
     seven 260x200 printed face textures (rounded color rim/keyline faces plus the WARNING
-    yellow/black face, DANGER white-card/black-header red-oval face and NOTICE white-card/blue-
-    header face) and seven 64x64 flat item icons (`source-art/signage/`). ISO 3864-2/3864-4,
+    yellow/black face, DANGER white-card/black-header red-oval face and NOTICE framed-white-card/
+    blue-header face) and seven 64x64 flat item icons (`source-art/signage/`). ISO 3864-2/3864-4,
     ANSI Z535 and the project-supplied CAUTION, WARNING, DANGER and NOTICE reference images were
     colour, layout and proportion references only; the header fonts are documented separately
     below.

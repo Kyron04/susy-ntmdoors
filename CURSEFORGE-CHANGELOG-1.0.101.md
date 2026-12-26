@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `A9E4EC223894051CCFD010C6FADD39B2F5173A6E4F2677D5C14D6A37D6BCB902`
+**SHA-256:** `47A6AF4A41231FFA93F6A3A95FC4E7B6E574D8C591D1507BDB7201E9FDE5E7E4`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -316,13 +316,15 @@ losing the previous values.
   keyline/header band, heavy yellow WARNING word and yellow body. DANGER uses its reference design:
   a white rounded card with a thin black outer outline, white rim, black inner frame/header and a
   white-outlined red oval carrying a heavy white DANGER word, with a light body and dark player
-  text. NOTICE uses its reference design: a white rounded card with a thin black outer outline, a
-  bright blue rectangular header band with a heavy white NOTICE word, and a near-white body with
-  dark player text. One block id carries seven templates, listed as separate named items in the
-  creative tab: WARNING (bright yellow plate/rim/word, black keyline/header, dark text), CAUTION
-  (yellow body/rim, dark header and keyline, yellow word), DANGER (white card, black frame/header,
-  red oval with white word, dark text), NOTICE (white card, thin black outline, bright blue header
-  with white word, dark text), MANDATORY (white header/keyline, blue body), EMERGENCY (green body)
+  text. NOTICE uses its reference design with the same framed-card border treatment as the other
+  signs: a white rounded card with a thin black outer outline, white rim and black inner frame, a
+  bright blue rectangular header band inset inside the card with a heavy white NOTICE word, and a
+  near-white body with dark player text. One block id carries seven templates, listed as separate
+  named items in the creative tab: WARNING (bright yellow plate/rim/word, black keyline/header,
+  dark text), CAUTION (yellow body/rim, dark header and keyline, yellow word), DANGER (white card,
+  black frame/header, red oval with white word, dark text), NOTICE (white framed card, black inner
+  border, bright blue inset header with white word, dark text), MANDATORY (white header/keyline,
+  blue body), EMERGENCY (green body)
   and PROHIBITED (white body/rim, red header/keyline). Each template has its own ISO 3864-2/3864-4
   and ANSI Z535 colour scheme with a readable player text colour.
 - Right-clicking a sign opens a simple vanilla-style editor for any player: dimmed world, title

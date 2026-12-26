@@ -20,7 +20,7 @@ this order:
 | 0 | `WARNING` | `#0A0A0A` | `#FFE600` | `#FFE600` (outer rim and body too) | `#161616` |
 | 1 | `CAUTION` | `#2B2B2B` | `#F3AD1E` | `#F3AD1E` (outer rim too) | `#1B1B1B` |
 | 2 | `DANGER` | `#0A0A0A` | `#FFFFFF` | `#F2F2F2` card/body; `#FAFAFA` rim; `#E31B23` red oval | `#1B1B1B` |
-| 3 | `NOTICE` | `#00A3FF` | `#FFFFFF` | `#FAFAFA` card/body; `#0A0A0A` thin outer outline | `#161616` |
+| 3 | `NOTICE` | `#00A3FF` | `#FFFFFF` | `#FAFAFA` card/body; `#FFFFFF` rim; `#0A0A0A` outer outline + inner frame | `#161616` |
 | 4 | `MANDATORY` | `#EBEEEC` | `#215E8F` | `#215E8F` (outer rim too) | `#EBEEEC` |
 | 5 | `EMERGENCY` | `#1F5A3D` | `#EBEEEC` | `#31865C` (outer rim too) | `#EBEEEC` |
 | 6 | `PROHIBITED` | `#9B2423` | `#EBEEEC` | `#EBEEEC` (outer rim too) | `#2B2B2B` |
@@ -29,9 +29,10 @@ WARNING uses the supplied high-visibility reference: black header/keyline, brigh
 rim, body and heavy header word, and dark `#161616` body text. CAUTION, MANDATORY, EMERGENCY and
 PROHIBITED keep their rounded rim/keyline palettes. DANGER uses the supplied white-card,
 black-frame/header, white-outlined red-oval design with dark body text. NOTICE uses the supplied
-white-card/reference layout: thin `#0A0A0A` outer outline, bright `#00A3FF` rectangular header
-band with a white word, near-white `#FAFAFA` body and dark `#161616` body text. Runtime colours
-are mirrored in `SafetySignTemplate.java`; the DANGER red oval accent is defined in
+white-card/reference layout with the same framed-card border treatment as the other signs: thin
+`#0A0A0A` outer outline, `#FFFFFF` rim, `#0A0A0A` inner frame, near-white `#FAFAFA` card/body, inset
+bright `#00A3FF` rectangular header band with a white word and dark `#161616` body text. Runtime
+colours are mirrored in `SafetySignTemplate.java`; the DANGER red oval accent is defined in
 `build_signage.ps1`.
 
 ## Files
@@ -85,13 +86,16 @@ All runtime paths are relative to `src/main/resources/` in the repository.
     `#E31B23` inset 2.5px (201x41);
   - heavy white `DANGER` word (Open Sans ExtraBold) inside 158x27 at the oval centre;
   - light body `y = 80..192` with dark `#1B1B1B` player text; body text centre V `136/200`.
-- NOTICE face (owner-supplied NOTICE reference) in 260x200 logical space:
+- NOTICE face (owner-supplied NOTICE reference with framed-card border) in 260x200 logical space:
   - outer rounded card `0..260 x 0..200`, radius 12, `#0A0A0A` thin outer outline;
-  - near-white inner card `1.5..258.5 x 1.5..198.5`, radius 10.5, `#FAFAFA`;
-  - sharp-cornered bright blue header band `x = 8..252`, `y = 10..72`, `#00A3FF`;
-  - heavy white NOTICE word (Open Sans ExtraBold) inside 224x46, centred at `(130, 41)`;
-  - near-white body `#FAFAFA` below the band with dark `#161616` player text; body text centre
-    V `135/200`. There is no extra inner keyline around the body.
+  - white rim `1.5..258.5 x 1.5..198.5`, radius 10.5, `#FFFFFF`;
+  - black inner frame `5.5..254.5 x 5.5..194.5`, radius 6.5, `#0A0A0A`;
+  - inner rounded card `8..252 x 8..192`, radius 4, `#FAFAFA`;
+  - sharp-cornered bright blue header band `x = 12..248`, `y = 12..74` (236x62), `#00A3FF`,
+    inset 4px inside the inner card like a printed label header;
+  - heavy white NOTICE word (Open Sans ExtraBold) inside 216x46, centred at `(130, 43)`;
+  - near-white body `#FAFAFA` below `y = 74` with dark `#161616` player text; body text centre
+    V `133/200`.
 - Pixels outside the outer rounded rectangle are transparent on every face. `RenderSafetySign`
   draws the face with alpha testing, and the GUI/item icons blend it over their backgrounds.
 - Header words: Open Sans Bold for CAUTION, MANDATORY, EMERGENCY, PROHIBITED and preview captions;
@@ -102,7 +106,7 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   source-art only and are not packaged in the jar.
 - Player text: four lines, up to 16 characters per line, drawn live by `RenderSafetySign` in the
   template's text colour. The body centre is selected per template (`SafetySignTemplate`
-  `getBodyCenterV()`): V `136/200` for WARNING and DANGER, V `135/200` for NOTICE and V `130/200`
+  `getBodyCenterV()`): V `136/200` for WARNING and DANGER, V `133/200` for NOTICE and V `130/200`
   for CAUTION, MANDATORY, EMERGENCY and PROHIBITED. The world scale is `1/144` block per font pixel,
   line pitch is 12 font pixels, and the first line starts at `-22` font pixels from the centre.
   Lines wider than 104 font pixels are condensed to fit.
@@ -157,12 +161,12 @@ triangle winding against its intended normal while writing the OBJ, and removes 
 - Static texture check: all faces are 260x200 with transparent corners. WARNING matches its
   `#FFE600` rim/body through to its black `#0A0A0A` keyline/header band ending at y=80; DANGER
   matches its thin black outer outline, `#FAFAFA` rim, `#0A0A0A` frame/header, `#E31B23` red oval,
-  white word and `#F2F2F2` body; NOTICE matches its thin `#0A0A0A` outer outline, `#FAFAFA` card,
-  `#00A3FF` blue band at x 8..252 / y 10..72 and near-white body. CAUTION, MANDATORY, EMERGENCY
-  and PROHIBITED match their existing rim/keyline/header/body colours. All icons are 64x64 with
-  transparent corners.
+  white word and `#F2F2F2` body; NOTICE matches its thin `#0A0A0A` outer outline, `#FFFFFF` rim,
+  `#0A0A0A` inner frame, `#FAFAFA` card, `#00A3FF` blue band at x 12..248 / y 12..74 and near-white
+  body. CAUTION, MANDATORY, EMERGENCY and PROHIBITED match their existing rim/keyline/header/body
+  colours. All icons are 64x64 with transparent corners.
 - `preview_signage.png` visually checked: WARNING uses the yellow/black high-visibility reference,
-  DANGER the white-card/red-oval reference and NOTICE the white-card/bright-blue-header reference,
-  while CAUTION, MANDATORY, EMERGENCY and PROHIBITED keep the Open Sans Bold rounded rim/keyline
-  layout. Sample body text centres are V 136/200 for WARNING and DANGER, V 135/200 for NOTICE and
-  V 130/200 for the other four.
+  DANGER the white-card/red-oval reference and NOTICE the framed white-card/bright-blue-header
+  reference, while CAUTION, MANDATORY, EMERGENCY and PROHIBITED keep the Open Sans Bold rounded
+  rim/keyline layout. Sample body text centres are V 136/200 for WARNING and DANGER, V 133/200 for
+  NOTICE and V 130/200 for the other four.

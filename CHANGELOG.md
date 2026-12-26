@@ -62,9 +62,11 @@ iterations (1.0.84 through 1.0.111):
   reference: a bright yellow rounded plate with a black keyline/header band, heavy yellow WARNING
   word and yellow body. DANGER uses its reference design: a white rounded card with a thin black
   outer outline, white rim, black inner frame/header and a white-outlined red oval carrying a heavy
-  white DANGER word, with a light body and dark player text. NOTICE uses its reference design: a
-  white rounded card with a thin black outer outline, a bright blue rectangular header band with a
-  heavy white NOTICE word, and a near-white body with dark player text. One block id carries all
+  white DANGER word, with a light body and dark player text. NOTICE uses its reference design with
+  the same framed-card border treatment as the other signs: a white rounded card with a thin black
+  outer outline, white rim and black inner frame, a bright blue rectangular header band inset
+  inside the card with a heavy white NOTICE word, and a near-white body with dark player text. One
+  block id carries all
   seven templates, also listed as named item subtypes: WARNING,
   CAUTION, DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED, each with its own ISO 3864-2/3864-4
   and ANSI Z535 colour scheme and readable text colour. Right-click opens a simple vanilla-style
@@ -86,8 +88,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,194,599 bytes), SHA-256
-`A9E4EC223894051CCFD010C6FADD39B2F5173A6E4F2677D5C14D6A37D6BCB902`.
+Official jar: `ntmdoors-1.0.101.jar` (25,194,924 bytes), SHA-256
+`47A6AF4A41231FFA93F6A3A95FC4E7B6E574D8C591D1507BDB7201E9FDE5E7E4`.
 FIXES
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,

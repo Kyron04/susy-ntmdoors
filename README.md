@@ -220,8 +220,9 @@ file on first launch and removed; their values are preserved. The derived
   WARNING (bright yellow rounded plate, black keyline/header band, heavy yellow WARNING word,
   dark body text), CAUTION (yellow body, black text), DANGER (white rounded card, thin black
   outline, black frame/header, white-outlined red oval with a bold white DANGER word, dark body
-  text), NOTICE (white rounded card, thin black outline, bright blue rectangular header band with
-  a heavy white NOTICE word, dark body text), MANDATORY (white header and blue body, white text),
+  text), NOTICE (white framed card with thin black outer outline, white rim and black inner frame,
+  bright blue inset header band with a heavy white NOTICE word, dark body text), MANDATORY (white
+  header and blue body, white text),
   EMERGENCY (green body, white text) and PROHIBITED (white body with a red header, black text).
   There are no header icons and no separate 3D frame. CAUTION, MANDATORY, EMERGENCY and PROHIBITED
   use rounded corners, a colored outer rim, a dark keyline/header strip and a bold smooth sans-serif

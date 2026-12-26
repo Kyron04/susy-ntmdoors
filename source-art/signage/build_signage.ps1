@@ -280,7 +280,7 @@ $Templates = @(
   [ordered]@{ id = 'warning'; style = 'standard'; label = 'WARNING'; header = '0A0A0A'; labelColor = 'FFE600'; body = 'FFE600'; text = '161616'; headerBottom = 80; headerMaxW = 230; headerMaxH = 46; headerFont = 'extrabold'; textCenter = 0.68; samples = @('HIGH VOLTAGE', 'AUTHORIZED', 'STAFF ONLY') },
   [ordered]@{ id = 'caution'; label = 'CAUTION'; header = '2B2B2B'; labelColor = 'F3AD1E'; body = 'F3AD1E'; text = '1B1B1B'; samples = @('SLIPPERY FLOOR', 'CLEAN UP SPILLS') },
   [ordered]@{ id = 'danger'; style = 'danger'; label = 'DANGER'; header = '0A0A0A'; labelColor = 'FFFFFF'; body = 'F2F2F2'; text = '1B1B1B'; accent = 'E31B23'; textCenter = 0.68; samples = @('TEST CHAMBER', 'DO NOT ENTER') },
-  [ordered]@{ id = 'notice'; style = 'notice'; label = 'NOTICE'; header = '00A3FF'; labelColor = 'FFFFFF'; body = 'FAFAFA'; text = '161616'; textCenter = 0.675; samples = @('SECTOR 07', 'CHECK IN HERE') },
+  [ordered]@{ id = 'notice'; style = 'notice'; label = 'NOTICE'; header = '00A3FF'; labelColor = 'FFFFFF'; body = 'FAFAFA'; text = '161616'; textCenter = 0.665; samples = @('SECTOR 07', 'CHECK IN HERE') },
   [ordered]@{ id = 'mandatory'; label = 'MANDATORY'; header = 'EBEEEC'; labelColor = '215E8F'; body = '215E8F'; text = 'EBEEEC'; samples = @('EYE PROTECTION', 'REQUIRED') },
   [ordered]@{ id = 'emergency'; label = 'EMERGENCY'; header = '1F5A3D'; labelColor = 'EBEEEC'; body = '31865C'; text = 'EBEEEC'; samples = @('FIRST AID KIT', 'ASSEMBLY POINT') },
   [ordered]@{ id = 'prohibited'; label = 'PROHIBITED'; header = '9B2423'; labelColor = 'EBEEEC'; body = 'EBEEEC'; text = '2B2B2B'; samples = @('NO SMOKING', 'AT ANY TIME') }
@@ -419,15 +419,17 @@ function New-DangerSignBitmap([System.Collections.IDictionary]$template, [int]$o
   }
 }
 
-# NOTICE uses the owner-supplied reference: white rounded card with a thin black outer outline,
-# bright blue rectangular header band inset from the card edges, heavy white NOTICE word and a
-# plain near-white body with dark player text. Coordinates are 260x200 logical space at 4x SS.
+# NOTICE uses the owner-supplied reference with the same framed-card border treatment as the other
+# refined signs: thin black outer outline, white rim, black inner frame, near-white card, bright
+# blue rectangular header band inset inside the card, heavy white NOTICE word and dark player text.
+# Coordinates are 260x200 logical space at 4x SS.
 function New-NoticeSignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
   $ss = 4
   $srcW = $outW * $ss
   $srcH = $outH * $ss
   $k = [double]$srcW / 260.0
   $outlineColor = New-Color '0A0A0A'
+  $rimColor = New-Color 'FFFFFF'
   $cardColor = New-Color $template.body
   $headerColor = New-Color $template.header
   $labelColor = New-Color $template.labelColor
@@ -440,21 +442,31 @@ function New-NoticeSignBitmap([System.Collections.IDictionary]$template, [int]$o
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
     $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
 
-    # White rounded card with a thin black outer outline.
+    # Thin outer outline, white rim, black inner frame, inner rounded card (concentric radii).
     Fill-RoundedRect $g 0 0 $srcW $srcH (12.0 * $k) $outlineColor
-    Fill-RoundedRect $g (1.5 * $k) (1.5 * $k) (257.0 * $k) (197.0 * $k) (10.5 * $k) $cardColor
+    Fill-RoundedRect $g (1.5 * $k) (1.5 * $k) (257.0 * $k) (197.0 * $k) (10.5 * $k) $rimColor
+    Fill-RoundedRect $g (5.5 * $k) (5.5 * $k) (249.0 * $k) (189.0 * $k) (6.5 * $k) $outlineColor
 
-    # Sharp-cornered bright blue header band, inset like a printed label header.
+    $inner = New-RoundedPath (8.0 * $k) (8.0 * $k) (244.0 * $k) (184.0 * $k) (4.0 * $k)
+    $cardBrush = New-Object System.Drawing.SolidBrush $cardColor
+    try {
+      $g.FillPath($cardBrush, $inner)
+    } finally {
+      $inner.Dispose()
+      $cardBrush.Dispose()
+    }
+
+    # Sharp-cornered bright blue header band, inset from the inner black frame by a white margin.
     $headerBrush = New-Object System.Drawing.SolidBrush $headerColor
     try {
-      $g.FillRectangle($headerBrush, [single](8.0 * $k), [single](10.0 * $k),
-        [single](244.0 * $k), [single](62.0 * $k))
+      $g.FillRectangle($headerBrush, [single](12.0 * $k), [single](12.0 * $k),
+        [single](236.0 * $k), [single](62.0 * $k))
     } finally {
       $headerBrush.Dispose()
     }
 
-    # Heavy white NOTICE word centred in the blue band (logical y 10..72).
-    Draw-HeaderText $g $template.label (130.0 * $k) (41.0 * $k) (224.0 * $k) (46.0 * $k) $labelColor $script:DangerFontFamily
+    # Heavy white NOTICE word centred in the blue band (logical y 12..74).
+    Draw-HeaderText $g $template.label (130.0 * $k) (43.0 * $k) (216.0 * $k) (46.0 * $k) $labelColor $script:DangerFontFamily
 
     return (Convert-Downsampled $canvas.Bitmap $outW $outH)
   } finally {

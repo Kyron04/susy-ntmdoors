@@ -244,8 +244,10 @@ HL Blocks assets.
   uses the owner-supplied DANGER reference: a white rounded card with a thin black outer outline,
   white rim, black inner frame/header and a white-outlined red oval carrying heavy white DANGER
   lettering, with a light body and dark player text. NOTICE uses the owner-supplied NOTICE
-  reference: a white rounded card with a thin black outer outline, a bright blue rectangular
-  header band carrying heavy white NOTICE lettering, a near-white body and dark player text.
+  reference with the same framed-card border treatment as the other signs: a white rounded card
+  with a thin black outer outline, white rim and black inner frame, a bright blue rectangular
+  header band inset inside the card carrying heavy white NOTICE lettering, a near-white body and
+  dark player text.
   Header words (and preview captions) are rasterized at generation time from Open Sans Bold (and
   Open Sans ExtraBold for WARNING, DANGER and NOTICE), Copyright 2020 The Open Sans Project
   Authors, licensed under SIL OFL 1.1; the TTFs and `OFL.txt` are kept source-art-only in
