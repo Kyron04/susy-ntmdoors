@@ -51,6 +51,7 @@ import com.ntmdoors.client.RenderDoorKeypad;
 import com.ntmdoors.client.RenderRazorWire;
 import com.ntmdoors.client.RenderRazorWireItem;
 import com.ntmdoors.client.RenderSafetySign;
+import com.ntmdoors.client.SignBodyFont;
 import com.ntmdoors.client.RenderVentDeco;
 import com.ntmdoors.client.RenderVentDecoItem;
 import com.ntmdoors.client.ExtractionLoopSound;
@@ -450,6 +451,7 @@ public class ClientProxy extends CommonProxy {
                     RenderRazorWireItem.clearCache();
                     RenderArmorCageItem.clearCache();
                     RenderArmorCage.clearAnimationCache();
+                    SignBodyFont.clear();
                     logMissingAssets(resourceManager);
                 });
         logMissingAssets(Minecraft.getMinecraft().getResourceManager());
@@ -518,6 +520,8 @@ public class ClientProxy extends CommonProxy {
         for (SafetySignTemplate template : SafetySignTemplate.values()) {
             check(resources, RenderSafetySign.faceTexture(template), "texture", "the safety signs");
         }
+        check(resources, SignBodyFont.TEXTURE, "texture", "the safety sign body font");
+        check(resources, SignBodyFont.METRICS, "metrics", "the safety sign body font");
     }
 
     private static void check(IResourceManager resources, @Nullable ResourceLocation location, String kind, String owner) {

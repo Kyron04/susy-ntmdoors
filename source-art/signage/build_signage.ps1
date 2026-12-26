@@ -19,14 +19,19 @@ param(
 #       - NOTICE uses its owner-supplied reference: white rounded card with a thin outer outline,
 #         bright blue rectangular header band with a heavy white NOTICE word and a light body,
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
+#   * body_font.png + body_font.txt, the runtime Open Sans Bold white alpha glyph atlas (printable
+#     ASCII 32..126, 16x8 cells of 32x32 logical px; the 95 glyphs fill six rows) and its
+#     advance/vertical metrics,
 #   * seven 64x64 flat inventory icons and item model JSON stubs,
-#   * preview_signage.png, a source-art contact sheet with sample player text.
+#   * preview_signage.png, a source-art contact sheet with sample player text drawn from that atlas.
 #
-# Every face is rendered at 4x supersampling with procedural shapes and GDI+ outline paths from
-# Open Sans Bold / ExtraBold (SIL OFL 1.1; fonts/OpenSans-Bold.ttf, fonts/OpenSans-ExtraBold.ttf
-# and fonts/OFL.txt), then downsampled with an exact premultiplied-alpha box filter. The TTFs and
-# license are source-art only and are not packaged in the jar. Palette source: ISO 3864-2/3864-4
-# and ANSI Z535 hazard-level colours; WARNING, DANGER and NOTICE also follow supplied references.
+# Every face, glyph and the body atlas are rendered at 4x supersampling with procedural shapes and
+# GDI+ outline paths from Open Sans Bold / ExtraBold (SIL OFL 1.1; fonts/OpenSans-Bold.ttf,
+# fonts/OpenSans-ExtraBold.ttf and fonts/OFL.txt), then downsampled with an exact
+# premultiplied-alpha box filter. The TTFs and license are source-art only and are not packaged in
+# the jar; only the rasterized textures, atlas and metrics are shipped. Palette source: ISO
+# 3864-2/3864-4 and ANSI Z535 hazard-level colours; WARNING, DANGER and NOTICE also follow
+# supplied references.
 
 $ErrorActionPreference = 'Stop'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
@@ -70,6 +75,20 @@ public static class SignagePixels {
             }
         }
         return dst;
+    }
+
+    /** Forces RGB to white in every pixel while preserving alpha, avoiding dark fringes when a tinted
+     *  glyph atlas is magnified or filtered against its transparent background. */
+    public static void ForceWhiteRgb(byte[] data, int width, int height, int stride) {
+        for (int y = 0; y < height; y++) {
+            int row = y * stride;
+            for (int x = 0; x < width; x++) {
+                int i = row + x * 4;
+                data[i] = 255;
+                data[i + 1] = 255;
+                data[i + 2] = 255;
+            }
+        }
     }
 }
 '@
@@ -152,91 +171,244 @@ function Convert-Downsampled([System.Drawing.Bitmap]$src, [int]$outW, [int]$outH
   return $dst
 }
 
-# ---------------------------------------------------------------- 5x7 pixel font for preview body samples only
-$script:PixelFont = @{
-  'A' = @('.###.','#...#','#...#','#####','#...#','#...#','#...#')
-  'B' = @('####.','#...#','#...#','####.','#...#','#...#','####.')
-  'C' = @('.####','#....','#....','#....','#....','#....','.####')
-  'D' = @('####.','#...#','#...#','#...#','#...#','#...#','####.')
-  'E' = @('#####','#....','#....','####.','#....','#....','#####')
-  'F' = @('#####','#....','#....','####.','#....','#....','#....')
-  'G' = @('.###.','#...#','#....','#.###','#...#','#...#','.###.')
-  'H' = @('#...#','#...#','#...#','#####','#...#','#...#','#...#')
-  'I' = @('#####','..#..','..#..','..#..','..#..','..#..','#####')
-  'J' = @('..###','...#.','...#.','...#.','...#.','#..#.','.##..')
-  'K' = @('#...#','#..#.','#.#..','##...','#.#..','#..#.','#...#')
-  'L' = @('#....','#....','#....','#....','#....','#....','#####')
-  'M' = @('#...#','##.##','#.#.#','#.#.#','#...#','#...#','#...#')
-  'N' = @('#...#','##..#','#.#.#','#.#.#','#..##','#...#','#...#')
-  'O' = @('.###.','#...#','#...#','#...#','#...#','#...#','.###.')
-  'P' = @('####.','#...#','#...#','####.','#....','#....','#....')
-  'Q' = @('.###.','#...#','#...#','#...#','#.#.#','#..#.','.##.#')
-  'R' = @('####.','#...#','#...#','####.','#.#..','#..#.','#...#')
-  'S' = @('.####','#....','#....','.###.','....#','....#','####.')
-  'T' = @('#####','..#..','..#..','..#..','..#..','..#..','..#..')
-  'U' = @('#...#','#...#','#...#','#...#','#...#','#...#','.###.')
-  'V' = @('#...#','#...#','#...#','#...#','#...#','.#.#.','..#..')
-  'W' = @('#...#','#...#','#...#','#.#.#','#.#.#','##.##','#...#')
-  'X' = @('#...#','#...#','.#.#.','..#..','.#.#.','#...#','#...#')
-  'Y' = @('#...#','#...#','.#.#.','..#..','..#..','..#..','..#..')
-  'Z' = @('#####','....#','...#.','..#..','.#...','#....','#####')
-  '0' = @('.###.','#...#','#..##','#.#.#','##..#','#...#','.###.')
-  '1' = @('..#..','.##..','..#..','..#..','..#..','..#..','.###.')
-  '2' = @('.###.','#...#','....#','...#.','..#..','.#...','#####')
-  '3' = @('####.','....#','....#','.###.','....#','....#','####.')
-  '4' = @('...#.','..##.','.#.#.','#..#.','#####','...#.','...#.')
-  '5' = @('#####','#....','####.','....#','....#','#...#','.###.')
-  '6' = @('.###.','#....','#....','####.','#...#','#...#','.###.')
-  '7' = @('#####','....#','...#.','..#..','.#...','.#...','.#...')
-  '8' = @('.###.','#...#','#...#','.###.','#...#','#...#','.###.')
-  '9' = @('.###.','#...#','#...#','.####','....#','....#','.###.')
-  ' ' = @('.....','.....','.....','.....','.....','.....','.....')
-  '-' = @('.....','.....','.....','#####','.....','.....','.....')
-}
-
-function Measure-PixelText([string]$text, [int]$scaleX) {
-  if ([string]::IsNullOrEmpty($text)) { return 0 }
-  return ($text.Length * 6 - 1) * $scaleX
-}
-
-function Draw-PixelText([System.Drawing.Graphics]$g, [string]$text, [int]$scaleX, [int]$scaleY, [int]$x, [int]$y, [System.Drawing.Color]$color) {
-  $upper = $text.ToUpperInvariant()
-  $cursor = $x
-  for ($i = 0; $i -lt $upper.Length; $i++) {
-    $ch = [string]$upper[$i]
-    if ($script:PixelFont.ContainsKey($ch)) {
-      $rows = $script:PixelFont[$ch]
-      for ($row = 0; $row -lt 7; $row++) {
-        $line = $rows[$row]
-        for ($col = 0; $col -lt 5; $col++) {
-          if ($line[$col] -eq '#') {
-            Fill-Rect $g ($cursor + $col * $scaleX) ($y + $row * $scaleY) $scaleX $scaleY $color
-          }
-        }
-      }
-    }
-    $cursor += 6 * $scaleX
+function Set-WhiteRgb([System.Drawing.Bitmap]$bmp) {
+  $rect = New-Object System.Drawing.Rectangle 0, 0, $bmp.Width, $bmp.Height
+  $data = $bmp.LockBits($rect, [System.Drawing.Imaging.ImageLockMode]::ReadWrite,
+    [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  try {
+    $bytes = New-Object byte[] ($data.Stride * $bmp.Height)
+    [System.Runtime.InteropServices.Marshal]::Copy($data.Scan0, $bytes, 0, $bytes.Length)
+    [SignagePixels]::ForceWhiteRgb($bytes, $bmp.Width, $bmp.Height, $data.Stride)
+    [System.Runtime.InteropServices.Marshal]::Copy($bytes, 0, $data.Scan0, $bytes.Length)
+  } finally {
+    $bmp.UnlockBits($data)
   }
 }
 
-# ---------------------------------------------------------------- Open Sans Bold header lettering
-# Header words are rasterized from Open Sans Bold (CAUTION, MANDATORY, EMERGENCY, PROHIBITED and
-# preview captions) and Open Sans ExtraBold (WARNING, DANGER, NOTICE), both SIL OFL 1.1 (see
-# fonts/OFL.txt), using GDI+ outline paths at 4x supersampling. The TTFs and license live only in
-# source-art and are not packaged in the mod jar; only the resulting rasterized sign textures are
-# shipped.
+# ---------------------------------------------------------------- Open Sans font files (source-art only)
 $HeaderFontPath = Join-Path $PSScriptRoot 'fonts\OpenSans-Bold.ttf'
-if (-not (Test-Path -LiteralPath $HeaderFontPath)) { throw "Missing header font: $HeaderFontPath" }
+if (-not (Test-Path -LiteralPath $HeaderFontPath)) { throw "Missing Open Sans Bold font: $HeaderFontPath" }
 $script:HeaderFontCollection = New-Object System.Drawing.Text.PrivateFontCollection
 $script:HeaderFontCollection.AddFontFile($HeaderFontPath)
 $script:HeaderFontFamily = $script:HeaderFontCollection.Families[0]
 
 $DangerFontPath = Join-Path $PSScriptRoot 'fonts\OpenSans-ExtraBold.ttf'
-if (-not (Test-Path -LiteralPath $DangerFontPath)) { throw "Missing DANGER font: $DangerFontPath" }
+if (-not (Test-Path -LiteralPath $DangerFontPath)) { throw "Missing Open Sans ExtraBold font: $DangerFontPath" }
 $script:DangerFontCollection = New-Object System.Drawing.Text.PrivateFontCollection
 $script:DangerFontCollection.AddFontFile($DangerFontPath)
 $script:DangerFontFamily = $script:DangerFontCollection.Families[0]
 
+# ---------------------------------------------------------------- Open Sans Bold body font atlas
+# Runtime body text uses a 512x256 white alpha glyph atlas (16x8 cells of 32x32 logical face
+# pixels; printable ASCII 32..126 fills six rows) plus a small metrics file. Both are generated
+# from Open Sans Bold at 4x supersampling, then downsampled with the same premultiplied-alpha box
+# filter as the faces. The TTF stays source-art only; only the rasterized atlas and metrics ship.
+$BodyFontColumns = 16
+$BodyFontRows = 8
+$BodyFontCell = 32
+$BodyFontFirst = 32
+$BodyFontCount = 95
+$BodyFontEm = 20
+$BodyFontBaseline = 23
+$BodyFontPadX = 3
+$BodyFontAscent = 15
+$BodyFontDescent = 5
+$BodyFontLinePitch = 24
+$BodyFontMaxLineWidth = 226
+$BodyFontSs = 4
+$BodyFontAtlasW = $BodyFontColumns * $BodyFontCell
+$BodyFontAtlasH = $BodyFontRows * $BodyFontCell
+$BodyFontStyle = [int][System.Drawing.FontStyle]::Bold
+$BodyFontPoint = New-Object System.Drawing.PointF 0, 0
+$BodyFontFormat = [System.Drawing.StringFormat]::GenericTypographic
+$BodyFontAdvancesMilli = New-Object 'int[]' $BodyFontCount
+
+$bodyMeasureFont = New-Object System.Drawing.Font($script:HeaderFontFamily,
+  [single]($BodyFontEm * $BodyFontSs), [System.Drawing.FontStyle]::Bold,
+  [System.Drawing.GraphicsUnit]::Pixel)
+$bodyProbeBmp = New-Object System.Drawing.Bitmap 8, 8
+$bodyProbeG = [System.Drawing.Graphics]::FromImage($bodyProbeBmp)
+try {
+  $hPath = New-Object System.Drawing.Drawing2D.GraphicsPath
+  try {
+    $hPath.AddString('H', $script:HeaderFontFamily, $BodyFontStyle,
+      [single]($BodyFontEm * $BodyFontSs), $BodyFontPoint, $BodyFontFormat)
+    $bodyBaselineFromOrigin = [double]$hPath.GetBounds().Bottom
+  } finally {
+    $hPath.Dispose()
+  }
+
+  for ($c = $BodyFontFirst; $c -lt $BodyFontFirst + $BodyFontCount; $c++) {
+    $ch = [string][char]$c
+    if ($c -eq 32) {
+      # GenericTypographic trims a lone space, so derive its advance from two reference letters.
+      $withSpace = $bodyProbeG.MeasureString(('H' + $ch + 'H'), $bodyMeasureFont,
+        $BodyFontPoint, $BodyFontFormat).Width
+      $withoutSpace = $bodyProbeG.MeasureString('HH', $bodyMeasureFont,
+        $BodyFontPoint, $BodyFontFormat).Width
+      $widthPx = $withSpace - $withoutSpace
+    } else {
+      $widthPx = $bodyProbeG.MeasureString($ch, $bodyMeasureFont, $BodyFontPoint,
+        $BodyFontFormat).Width
+    }
+    $logicalAdvance = $widthPx / $BodyFontSs
+    $BodyFontAdvancesMilli[$c - $BodyFontFirst] = [int][Math]::Round($logicalAdvance * 1000.0,
+      [MidpointRounding]::AwayFromZero)
+  }
+} finally {
+  $bodyProbeG.Dispose()
+  $bodyProbeBmp.Dispose()
+  $bodyMeasureFont.Dispose()
+}
+
+$bodyAtlasCanvas = New-Canvas ($BodyFontAtlasW * $BodyFontSs) ($BodyFontAtlasH * $BodyFontSs)
+$bodyAtlas = $null
+try {
+  $ag = $bodyAtlasCanvas.Graphics
+  $ag.Clear([System.Drawing.Color]::Transparent)
+  $ag.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+  $ag.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+  $ag.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+  $white = [System.Drawing.Color]::White
+  $whiteBrush = New-Object System.Drawing.SolidBrush $white
+  try {
+    for ($c = $BodyFontFirst; $c -lt $BodyFontFirst + $BodyFontCount; $c++) {
+      if ($c -eq 32) { continue }
+      $index = $c - $BodyFontFirst
+      $col = $index % $BodyFontColumns
+      $row = [int][Math]::Floor($index / $BodyFontColumns)
+      $cellX = $col * $BodyFontCell * $BodyFontSs
+      $cellY = $row * $BodyFontCell * $BodyFontSs
+      $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+      $matrix = New-Object System.Drawing.Drawing2D.Matrix
+      try {
+        $path.AddString([string][char]$c, $script:HeaderFontFamily, $BodyFontStyle,
+          [single]($BodyFontEm * $BodyFontSs), $BodyFontPoint, $BodyFontFormat)
+        $matrix.Translate([single]($cellX + $BodyFontPadX * $BodyFontSs),
+          [single]($cellY + $BodyFontBaseline * $BodyFontSs - $bodyBaselineFromOrigin))
+        $path.Transform($matrix)
+        $bounds = $path.GetBounds()
+        $cellRight = $cellX + $BodyFontCell * $BodyFontSs
+        $cellBottom = $cellY + $BodyFontCell * $BodyFontSs
+        if ($bounds.Left -lt $cellX -or $bounds.Top -lt $cellY -or
+            $bounds.Right -gt $cellRight -or $bounds.Bottom -gt $cellBottom) {
+          throw ("Body glyph '{0}' (code {1}) does not fit its {2}px cell" -f [char]$c, $c, $BodyFontCell)
+        }
+        $ag.FillPath($whiteBrush, $path)
+      } finally {
+        $matrix.Dispose()
+        $path.Dispose()
+      }
+    }
+  } finally {
+    $whiteBrush.Dispose()
+  }
+  $bodyAtlas = Convert-Downsampled $bodyAtlasCanvas.Bitmap $BodyFontAtlasW $BodyFontAtlasH
+  # White RGB in transparent pixels too: tinted linear sampling then never darkens glyph edges.
+  Set-WhiteRgb $bodyAtlas
+  Save-Bitmap $bodyAtlas (Join-Path $TextureDir 'body_font.png')
+} finally {
+  if ($null -ne $bodyAtlas) { $bodyAtlas.Dispose() }
+  $bodyAtlasCanvas.Graphics.Dispose()
+  $bodyAtlasCanvas.Bitmap.Dispose()
+}
+
+$bodyMetrics = New-Object System.Collections.Generic.List[string]
+$bodyMetrics.Add('# NTM Doors safety sign body font metrics. Generated by source-art/signage/build_signage.ps1.')
+$bodyMetrics.Add('# Open Sans Bold (SIL OFL 1.1), white alpha glyph atlas, printable ASCII 32..126.')
+$bodyMetrics.Add('# Logical face pixels (260x200 face space); advance is in 1/1000 logical pixel.')
+$bodyMetrics.Add(('atlas {0} {1}' -f $BodyFontAtlasW, $BodyFontAtlasH))
+$bodyMetrics.Add(('cell {0}' -f $BodyFontCell))
+$bodyMetrics.Add(('columns {0}' -f $BodyFontColumns))
+$bodyMetrics.Add(('first {0}' -f $BodyFontFirst))
+$bodyMetrics.Add(('count {0}' -f $BodyFontCount))
+$bodyMetrics.Add(('padding {0}' -f $BodyFontPadX))
+$bodyMetrics.Add(('baseline {0}' -f $BodyFontBaseline))
+$bodyMetrics.Add(('ascent {0}' -f $BodyFontAscent))
+$bodyMetrics.Add(('descent {0}' -f $BodyFontDescent))
+$bodyMetrics.Add(('linePitch {0}' -f $BodyFontLinePitch))
+$bodyMetrics.Add(('maxLineWidth {0}' -f $BodyFontMaxLineWidth))
+for ($c = $BodyFontFirst; $c -lt $BodyFontFirst + $BodyFontCount; $c++) {
+  $bodyMetrics.Add(('advance {0} {1}' -f $c, $BodyFontAdvancesMilli[$c - $BodyFontFirst]))
+}
+[System.IO.File]::WriteAllText((Join-Path $TextureDir 'body_font.txt'),
+  (($bodyMetrics -join "`n") + "`n"), $Utf8NoBom)
+$BodyFontFormat.Dispose()
+Write-Output ("bodyfont {0}x{1} {2}x{3} cells, {4} glyphs, em={5} logical px" -f `
+  $BodyFontAtlasW, $BodyFontAtlasH, $BodyFontColumns, $BodyFontRows, $BodyFontCount, $BodyFontEm)
+
+function Measure-BodyText([string]$text) {
+  if ([string]::IsNullOrEmpty($text)) { return 0.0 }
+  $width = 0.0
+  for ($i = 0; $i -lt $text.Length; $i++) {
+    $index = [int][char]$text[$i] - $BodyFontFirst
+    if ($index -ge 0 -and $index -lt $BodyFontCount) {
+      $width += $BodyFontAdvancesMilli[$index] / 1000.0
+    }
+  }
+  return $width
+}
+
+# Draws one body line into the 2x contact-sheet sign from the same white atlas and metrics the
+# runtime uses, tinted to the template text colour, so the preview matches the in-game face.
+function Draw-BodyTextFromAtlas {
+  param([System.Drawing.Graphics]$g, [System.Drawing.Bitmap]$atlas, [string]$text,
+    [double]$centerX, [double]$centerY, [double]$scale, [int]$lineIndex,
+    [System.Drawing.Color]$color)
+  $width = Measure-BodyText $text
+  if ($width -le 0.0) { return }
+  $fit = 1.0
+  if ($width -gt $BodyFontMaxLineWidth) { $fit = $BodyFontMaxLineWidth / $width }
+  $blockHeight = $BodyFontAscent + 3.0 * $BodyFontLinePitch + $BodyFontDescent
+  $firstBaseline = -$blockHeight * 0.5 + $BodyFontAscent
+  $cellTop = $centerY + ($firstBaseline + $lineIndex * $BodyFontLinePitch - $BodyFontBaseline) * $scale
+  $cellH = $BodyFontCell * $scale
+  $cellW = $BodyFontCell * $fit * $scale
+
+  $attrs = New-Object System.Drawing.Imaging.ImageAttributes
+  $matrix = New-Object System.Drawing.Imaging.ColorMatrix
+  $matrix.Matrix00 = [single]($color.R / 255.0)
+  $matrix.Matrix11 = [single]($color.G / 255.0)
+  $matrix.Matrix22 = [single]($color.B / 255.0)
+  $matrix.Matrix33 = [single]1.0
+  $matrix.Matrix44 = [single]1.0
+  $attrs.SetColorMatrix($matrix)
+  $previousInterpolation = $g.InterpolationMode
+  try {
+    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    $pen = -$width * 0.5
+    for ($i = 0; $i -lt $text.Length; $i++) {
+      $code = [int][char]$text[$i]
+      $index = $code - $BodyFontFirst
+      if ($index -lt 0 -or $index -ge $BodyFontCount) { continue }
+      if ($code -ne 32) {
+        $col = $index % $BodyFontColumns
+        $row = [int][Math]::Floor($index / $BodyFontColumns)
+        $destX = [single]($centerX + ($pen - $BodyFontPadX) * $fit * $scale)
+        $topY = [single]$cellTop
+        $srcRect = New-Object System.Drawing.RectangleF ($col * $BodyFontCell),
+          ($row * $BodyFontCell), $BodyFontCell, $BodyFontCell
+        $destPoints = [System.Drawing.PointF[]]@(
+          (New-Object System.Drawing.PointF $destX, $topY),
+          (New-Object System.Drawing.PointF ([single]($destX + $cellW)), $topY),
+          (New-Object System.Drawing.PointF $destX, ([single]($topY + $cellH))))
+        $g.DrawImage($atlas, $destPoints, $srcRect,
+          [System.Drawing.GraphicsUnit]::Pixel, $attrs)
+      }
+      $pen += $BodyFontAdvancesMilli[$index] / 1000.0
+    }
+  } finally {
+    $g.InterpolationMode = $previousInterpolation
+    $attrs.Dispose()
+  }
+}
+
+# ---------------------------------------------------------------- Open Sans header/display lettering
+# Header words are rasterized from Open Sans Bold (CAUTION, MANDATORY, EMERGENCY, PROHIBITED and
+# preview captions) and Open Sans ExtraBold (WARNING, DANGER, NOTICE), both SIL OFL 1.1 (see
+# fonts/OFL.txt), using GDI+ outline paths at 4x supersampling. The TTFs and license live only in
+# source-art and are not packaged in the mod jar; only the resulting rasterized textures are
+# shipped.
 function Draw-HeaderText {
   param([System.Drawing.Graphics]$g, [string]$text, [double]$centerX, [double]$centerY,
     [double]$maxW, [double]$maxH, [System.Drawing.Color]$color,
@@ -596,6 +768,7 @@ $TileH = 492
 $PreviewW = $TileW * 4
 $PreviewH = $TileH * 2
 $sheet = New-Canvas $PreviewW $PreviewH
+$bodyAtlasImage = [System.Drawing.Bitmap]::FromFile((Join-Path $TextureDir 'body_font.png'))
 $captionFont = New-Object System.Drawing.Font($script:HeaderFontFamily, 12, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
 $legendTitleFont = New-Object System.Drawing.Font($script:HeaderFontFamily, 15, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
 $legendFont = New-Object System.Drawing.Font($script:HeaderFontFamily, 11, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
@@ -619,18 +792,12 @@ try {
         $sg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
         $sg.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
         $bodyLines = @($t.samples)
-        $sampleScale = 4
-        $linePitch = 48
-        $blockHeight = 7 * $sampleScale + ($bodyLines.Count - 1) * $linePitch
         $bodyCenter = 0.65
         if ($null -ne $t['textCenter']) { $bodyCenter = [double]$t['textCenter'] }
-        $top = [int][Math]::Floor(400.0 * $bodyCenter - $blockHeight / 2.0)
         $textColor = New-Color $t.text
         for ($li = 0; $li -lt $bodyLines.Count; $li++) {
-          $lineText = [string]$bodyLines[$li]
-          $lineW = Measure-PixelText $lineText $sampleScale
-          $lineX = [int][Math]::Floor((520.0 - $lineW) / 2.0)
-          Draw-PixelText $sg $lineText $sampleScale $sampleScale $lineX ($top + $li * $linePitch) $textColor
+          Draw-BodyTextFromAtlas $sg $bodyAtlasImage ([string]$bodyLines[$li]) 260.0 `
+            (400.0 * $bodyCenter) 2.0 $li $textColor
         }
       } finally {
         $sg.Dispose()
@@ -657,10 +824,10 @@ try {
   $g.DrawString('NTM DOORS SAFETY SIGNAGE', $legendTitleFont, $legendBrush, [single]$legendX, [single]($legendY + 14))
   $notes = @(
     '7 fixed templates, no header icons',
-    'Rounded corner rim + dark keyline, like printed safety labels',
-    'Bold smooth sans-serif signal word on a dark header strip',
+    'Reference layouts: rounded rim/keyline, yellow/black, white/red oval, framed blue',
+    'Bold Open Sans signal words and body text (no pixel font)',
     'Flat single face sits almost flush, 0.0005 block off the wall',
-    'Body: 4 plain player lines, 16 characters each',
+    'Body: 4 player lines, up to 16 printable ASCII characters',
     'Simple editor: preview, 4 fields, Clear/Shift, Cancel/Done',
     'Anyone can edit; breaking drops a blank sign of the same template'
   )
@@ -694,6 +861,7 @@ try {
   $captionFont.Dispose()
   $legendTitleFont.Dispose()
   $legendFont.Dispose()
+  $bodyAtlasImage.Dispose()
 }
 Write-Output ("preview {0} ({1}x{2})" -f $PreviewOut, $PreviewW, $PreviewH)
 Write-Output 'signage assets generated successfully'

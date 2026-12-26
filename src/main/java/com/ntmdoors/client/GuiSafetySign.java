@@ -15,6 +15,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 
@@ -270,27 +271,24 @@ public class GuiSafetySign extends GuiScreen {
                 PREVIEW_WIDTH, PREVIEW_HEIGHT,
                 SafetySignLayout.TEXTURE_WIDTH, SafetySignLayout.TEXTURE_HEIGHT);
 
-        float previewScale = SafetySignLayout.previewFontScale(PREVIEW_WIDTH);
-        int colour = 0xFF000000 | template.getTextColor();
+        float previewScale = PREVIEW_WIDTH / (float) SafetySignLayout.TEXTURE_WIDTH;
+        GlStateManager.enableTexture2D();
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
+        GlStateManager.disableLighting();
+        GlStateManager.enableAlpha();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.02F);
         GlStateManager.pushMatrix();
         GlStateManager.translate(PREVIEW_X + PREVIEW_WIDTH * 0.5F,
-                PREVIEW_Y + PREVIEW_HEIGHT * template.getBodyCenterV(), 0F);
+                PREVIEW_Y + PREVIEW_HEIGHT * template.getBodyCenterV(), 0.05F);
         GlStateManager.scale(previewScale, previewScale, 1F);
-        for (int i = 0; i < lines.length; i++) {
-            String line = lines[i];
-            if (line == null || line.isEmpty()) continue;
-            int width = fontRenderer.getStringWidth(line);
-            if (width <= 0) continue;
-            float fit = width > SafetySignText.MAX_LINE_WIDTH
-                    ? SafetySignText.MAX_LINE_WIDTH / width : 1F;
-            GlStateManager.pushMatrix();
-            GlStateManager.translate(0F, SafetySignText.lineY(i), 0F);
-            if (fit < 1F) GlStateManager.scale(fit, 1F, 1F);
-            fontRenderer.drawString(line, -width / 2, 0, colour, false);
-            GlStateManager.popMatrix();
-        }
-        GlStateManager.color(1F, 1F, 1F, 1F);
+        SignBodyFont.drawLines(lines, template.getTextColor());
         GlStateManager.popMatrix();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+        GlStateManager.disableAlpha();
+        GlStateManager.color(1F, 1F, 1F, 1F);
     }
 
     private void drawSimpleButton(int mouseX, int mouseY, int x, int y, int width, int height,

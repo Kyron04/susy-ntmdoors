@@ -5,13 +5,10 @@ import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockSafetySign;
 import com.ntmdoors.sign.SafetySignLayout;
 import com.ntmdoors.sign.SafetySignTemplate;
-import com.ntmdoors.sign.SafetySignText;
 import com.ntmdoors.tile.TileEntitySafetySign;
 import com.ntmdoors.util.Facings;
 
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
@@ -23,8 +20,9 @@ import org.lwjgl.opengl.GL11;
 /**
  * Draws the flat safety sign face and the player's live body text in the template's contrast
  * colour. The face has no separate frame mesh: a single textured quad sits almost flush against
- * the wall (0.0005 block), with a polygon depth offset to prevent z-fighting, alpha-tested rounded
- * corners and only the four player lines drawn live.
+ * the wall (0.0005 block), with a -1/-1 polygon depth offset to prevent z-fighting and alpha-tested
+ * rounded corners. The four player lines are drawn live from {@link SignBodyFont} with a stronger
+ * -2/-2 polygon offset so they stay visible in front of the face at long range.
  */
 @SideOnly(Side.CLIENT)
 public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
@@ -77,30 +75,25 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         GlStateManager.disablePolygonOffset();
 
         if (te.hasText()) {
-            FontRenderer font = Minecraft.getMinecraft().fontRenderer;
             GlStateManager.pushMatrix();
             // The text is self-lit so the chosen contrast palette stays readable in dim rooms.
             GlStateManager.disableLighting();
             GlStateManager.translate(0D, template.getTextCenterY(), SafetySignLayout.TEXT_Z);
             // Face the viewer for a NORTH-authored sign: text X runs to the viewer's right and
-            // font Y (downwards) maps to local -Y.
+            // text Y (downwards) maps to local -Y. Logical face pixels match the 260x200 face.
             GlStateManager.rotate(180F, 0F, 1F, 0F);
-            GlStateManager.scale(SafetySignText.RENDER_SCALE, -SafetySignText.RENDER_SCALE,
-                    SafetySignText.RENDER_SCALE);
-            int colour = template.getTextColor();
-            for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
-                String line = te.getLine(i);
-                if (line == null || line.isEmpty()) continue;
-                int width = font.getStringWidth(line);
-                if (width <= 0) continue;
-                float fit = width > SafetySignText.MAX_LINE_WIDTH
-                        ? SafetySignText.MAX_LINE_WIDTH / width : 1F;
-                GlStateManager.pushMatrix();
-                GlStateManager.translate(0F, SafetySignText.lineY(i), 0F);
-                if (fit < 1F) GlStateManager.scale(fit, 1F, 1F);
-                font.drawString(line, -width / 2, 0, colour, false);
-                GlStateManager.popMatrix();
-            }
+            float textScale = SafetySignLayout.FACE_TEXEL_WORLD_SIZE;
+            GlStateManager.scale(textScale, -textScale, textScale);
+            // At long range the face's -1/-1 polygon offset outweighs the tiny TEXT_Z separation.
+            // A stronger -2/-2 offset keeps live glyphs in front of the face at every distance.
+            GlStateManager.enablePolygonOffset();
+            GlStateManager.doPolygonOffset(-2F, -2F);
+            GlStateManager.enableAlpha();
+            GlStateManager.alphaFunc(GL11.GL_GREATER, 0.02F);
+            SignBodyFont.drawLines(te.getLines(), template.getTextColor());
+            GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+            GlStateManager.disableAlpha();
+            GlStateManager.disablePolygonOffset();
             GlStateManager.color(1F, 1F, 1F, 1F);
             GlStateManager.enableLighting();
             GlStateManager.popMatrix();

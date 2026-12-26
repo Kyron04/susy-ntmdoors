@@ -232,12 +232,16 @@ HL Blocks assets.
   family. One block id and one metadata-subtyped item carry WARNING, CAUTION, DANGER, NOTICE,
   MANDATORY, EMERGENCY and PROHIBITED templates with fixed header words (no icons), approved ISO
   3864-2/3864-4 and ANSI Z535 colour schemes and a live player-written body of four lines of up to
-  16 characters. It includes `SafetySignTemplate`, `SafetySignText`, `SafetySignLayout`,
-  `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `RenderSafetySign`, `GuiSafetySign`,
-  `MessageSafetySignOpen` and `MessageSafetySignText`, plus the generator, single-quad flat face
-  OBJ, face textures, 64x64 flat item icons, model stubs and preview sheet in
-  `source-art/signage/`. The signs have no separate 3D frame and sit 0.0005 block off the wall
-  (effectively flush, with a renderer depth offset). CAUTION, MANDATORY, EMERGENCY and PROHIBITED
+  16 printable ASCII characters. It includes `SafetySignTemplate`, `SafetySignText`,
+  `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`,
+  `RenderSafetySign`, `SignBodyFont`, `GuiSafetySign`, `MessageSafetySignOpen` and
+  `MessageSafetySignText`, plus the generator, single-quad flat face OBJ, face textures, Open Sans
+  Bold body glyph atlas and metrics (`body_font.png`/`body_font.txt`), 64x64 flat item icons, model
+  stubs and preview sheet in `source-art/signage/`. The signs have no separate 3D frame and sit
+  0.0005 block off the wall (effectively flush, with a renderer depth offset); live body text uses
+  a stronger polygon offset than the face so it stays visible at long range, is alpha-tested and
+  blended from the body glyph atlas instead of Minecraft's pixel font, and shares its metrics and
+  layout with the editor preview. CAUTION, MANDATORY, EMERGENCY and PROHIBITED
   faces use the rounded colored rim/keyline/header layout following the owner-supplied CAUTION
   reference. WARNING uses the owner-supplied high-visibility reference: a bright yellow rounded
   plate with a black keyline/header band, heavy yellow WARNING lettering and a yellow body. DANGER
@@ -248,10 +252,11 @@ HL Blocks assets.
   with a thin black outer outline, white rim and black inner frame, a bright blue rectangular
   header band inset inside the card carrying heavy white NOTICE lettering, a near-white body and
   dark player text.
-  Header words (and preview captions) are rasterized at generation time from Open Sans Bold (and
-  Open Sans ExtraBold for WARNING, DANGER and NOTICE), Copyright 2020 The Open Sans Project
-  Authors, licensed under SIL OFL 1.1; the TTFs and `OFL.txt` are kept source-art-only in
-  `source-art/signage/fonts/` and are not packaged in the jar. The editor is a simple vanilla-style
+  Header words, body glyphs and preview captions are rasterized at generation time from Open Sans
+  Bold (and Open Sans ExtraBold for WARNING, DANGER and NOTICE), Copyright 2020 The Open Sans
+  Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship in
+  the jar, while the TTFs and `OFL.txt` are kept source-art-only in `source-art/signage/fonts/` and
+  are not packaged in the jar. The editor is a simple vanilla-style
   screen with a flat preview, four plain fields, Clear/Shift and Cancel/Done. Signs are
   wall-mounted, editable by anyone, destroy their text when broken and drop a blank sign of the
   same template; registration, tile entity and network IDs are appended after Razor Wire and no

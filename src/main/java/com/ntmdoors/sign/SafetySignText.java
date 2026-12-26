@@ -4,23 +4,15 @@ package com.ntmdoors.sign;
 import java.util.Arrays;
 
 /**
- * Shared limits and text layout for safety sign bodies. The body has four fixed lines of at most
- * sixteen characters each. Minecraft formatting codes are stripped so player text always keeps the
- * template's approved contrast colour.
+ * Shared limits for safety sign bodies. The body has four fixed lines of at most sixteen
+ * printable ASCII characters each. Minecraft formatting codes, control characters and anything
+ * outside the packaged Open Sans Bold glyph atlas are stripped so player text always keeps the
+ * template's approved contrast colour and renders with a known glyph.
  */
 public final class SafetySignText {
 
     public static final int LINE_COUNT = 4;
     public static final int MAX_LINE_LENGTH = 16;
-
-    /** One Minecraft font pixel in blocks at the sign's native render scale. */
-    public static final float RENDER_SCALE = 1F / 144F;
-    /** Font-pixel line pitch used by both the world renderer and the editor preview. */
-    public static final int LINE_PITCH = 12;
-    /** Top of the first line relative to the body centre, in font pixels. */
-    public static final int FIRST_LINE_Y = -22;
-    /** Lines wider than this many font pixels are condensed to fit the body panel. */
-    public static final float MAX_LINE_WIDTH = 104F;
 
     private SafetySignText() {
     }
@@ -31,13 +23,13 @@ public final class SafetySignText {
         return lines;
     }
 
-    /** Removes formatting codes and control characters and limits the line to the body width. */
+    /** Keeps printable ASCII only and limits the line to the body width. */
     public static String sanitizeLine(String raw) {
         if (raw == null) return "";
         StringBuilder out = new StringBuilder(MAX_LINE_LENGTH);
         for (int i = 0; i < raw.length() && out.length() < MAX_LINE_LENGTH; i++) {
             char c = raw.charAt(i);
-            if (c == '\u00A7' || c < 32 || c == 127) continue;
+            if (c < 32 || c > 126) continue;
             out.append(c);
         }
         return out.toString();
@@ -60,10 +52,5 @@ public final class SafetySignText {
             if (line != null && !line.isEmpty()) return true;
         }
         return false;
-    }
-
-    /** Y offset of one line's glyph top relative to the body centre, in font pixels. */
-    public static int lineY(int line) {
-        return FIRST_LINE_Y + line * LINE_PITCH;
     }
 }

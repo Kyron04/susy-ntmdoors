@@ -72,15 +72,18 @@ iterations (1.0.84 through 1.0.111):
   and ANSI Z535 colour scheme and readable text colour. Right-click opens a simple vanilla-style
   editor for any player with no ownership or locking: flat live preview on the left, four plain
   text fields on the right, Clear/Shift buttons and Cancel/Done at the bottom. The body takes four
-  lines of 16 characters (blank allowed) and formatting codes are stripped. Signs are wall-mounted
-  only, rotate four ways horizontally, drop one blank sign of the same template with the text
-  destroyed when broken, and pop off blank when their wall support is lost. Appended after Razor
-  Wire as block 752 and item 4662 (tile entity and network messages 56/57 appended), placed at the
-  bottom of the creative tab, and no crafting recipe. The flat face OBJ, seven 260x200 face
-  textures, seven 64x64 flat icons and preview are original procedural assets in
-  `source-art/signage/`; header words are rasterized from Open Sans Bold and ExtraBold for WARNING,
-  DANGER and NOTICE (SIL OFL 1.1), with the fonts and license kept source-art-only in
-  `source-art/signage/fonts/`.
+  lines of 16 printable ASCII characters (blank allowed); formatting codes, control characters and
+  non-ASCII glyphs are stripped. Body text uses a packaged Open Sans Bold glyph atlas with the same
+  metrics in the world renderer and editor preview, so it is smooth and bold instead of
+  Minecraft's pixel font, and a stronger text polygon offset keeps it visible in front of the face
+  at long range. Signs are wall-mounted only, rotate four ways horizontally, drop one blank sign of
+  the same template with the text destroyed when broken, and pop off blank when their wall support
+  is lost. Appended after Razor Wire as block 752 and item 4662 (tile entity and network messages
+  56/57 appended), placed at the bottom of the creative tab, and no crafting recipe. The flat face
+  OBJ, seven 260x200 face textures, body glyph atlas/metrics, seven 64x64 flat icons and preview
+  are original procedural assets in `source-art/signage/`; header words, body glyphs and preview
+  captions are rasterized from Open Sans Bold and ExtraBold for WARNING, DANGER and NOTICE (SIL
+  OFL 1.1), with the fonts and license kept source-art-only in `source-art/signage/fonts/`.
 - Hidden Door, Creative Relay Key, Extraction Relay Key, Keycard Reverse Engineering Station,
   Void and IDEA keycards, Wraith armor set and Compact Cognitive Dampener.
 - The Creative Keycard tooltip now reads `Override EVERYTHING`.
@@ -88,9 +91,13 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,194,924 bytes), SHA-256
-`47A6AF4A41231FFA93F6A3A95FC4E7B6E574D8C591D1507BDB7201E9FDE5E7E4`.
+Official jar: `ntmdoors-1.0.101.jar` (25,216,938 bytes), SHA-256
+`89A89D20BB4613FCC1F9C9CA560A236372D678C7E12D4F66CA0C182F1F9E1E9A`.
 FIXES
+- Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
+  polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny
+  text separation at range. Replaced Minecraft's pixel body font with a packaged Open Sans Bold
+  glyph atlas (body lines now accept printable ASCII 32..126 only).
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,
   monitor desks, the Keycard Reverse Engineering Station and the mod's other custom-rendered

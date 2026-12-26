@@ -42,7 +42,7 @@ be identified and the license clarified.
 | NTM CE material | GPL-3.0 | https://github.com/Warfactory-Official/Hbm-s-Nuclear-Tech-CE | NTM CE's `LICENSE` file is GPL-3.0; its README says GPL-3.0 / LGPL-3.0. The stricter GPL-3.0 is applied here. |
 | HL Blocks assets | LGPL-3.0 | Neorussia's HL Blocks project | Compatible with the GPL-3.0 combined work. Text in `LICENSES/LGPL-3.0.txt`. |
 | aquinn, "Sirens and Alarm Noise" | CC0 1.0 | OpenGameArt | `sounds/speaker/facility.ogg`. |
-| Open Sans Bold and ExtraBold (safety sign header fonts) | SIL OFL 1.1 | https://github.com/googlefonts/opensans | Copyright 2020 The Open Sans Project Authors. Source-art only in `source-art/signage/fonts/`; the font files are not packaged in the jar. Bold rasterizes the CAUTION/MANDATORY/EMERGENCY/PROHIBITED headers and preview captions; ExtraBold rasterizes the WARNING, DANGER and NOTICE words. See the font section below. |
+| Open Sans Bold and ExtraBold (safety sign header/body fonts) | SIL OFL 1.1 | https://github.com/googlefonts/opensans | Copyright 2020 The Open Sans Project Authors. Source-art only in `source-art/signage/fonts/`; the font files are not packaged in the jar. Bold rasterizes the runtime body glyph atlas, the CAUTION/MANDATORY/EMERGENCY/PROHIBITED headers and preview captions; ExtraBold rasterizes the WARNING, DANGER and NOTICE words. The rasterized body atlas and metrics (`body_font.png`, `body_font.txt`) are shipped. See the font section below. |
 | Portal 2 chain-link gate sound (`door_chain_link_gate.ogg`) | Third-party; not GPL-3.0 | `sourcesounds/portal2` | Shared short open/close cue for both Chain Link Fence Gates; included as a separate third-party asset, not claimed under the project grant. See the third-party assets section below. |
 | Portal 2 fizzler sounds | Third-party; not GPL-3.0 | `sourcesounds/portal2` | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
 | jeremayjimenez / 8footdino_on_scratch speaker alarms | Third-party; permission not recorded | Supplied to the project | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
@@ -114,12 +114,13 @@ Wire model, Blockbench project, two generated 16x16 textures, preview image and 
 only and no Industrial Renewal files, geometry or textures are included. The Safety Sign procedural
 generator, preview sheet, runtime single-quad flat face OBJ, seven 260x200 face textures (rounded
 keyline faces plus the WARNING yellow/black face, DANGER white-card/black-header red-oval face and
-NOTICE framed-white-card/blue-header face) and seven 64x64 flat item icons (`source-art/signage/`) are
+NOTICE framed-white-card/blue-header face), the runtime Open Sans Bold body glyph atlas and metrics
+(`body_font.png`/`body_font.txt`) and seven 64x64 flat item icons (`source-art/signage/`) are
 original NTM Doors work; ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION, WARNING,
-DANGER and NOTICE references were colour, layout and proportion references only. Header words and
-preview captions are rasterized from Open Sans Bold and ExtraBold (WARNING, DANGER, NOTICE), SIL
-OFL 1.1, source-art only, documented below; no other third-party images, fonts, geometry or
-textures are included. The keypad model is original.
+DANGER and NOTICE references were colour, layout and proportion references only. Header words,
+body glyphs and preview captions are rasterized from Open Sans Bold and ExtraBold (WARNING, DANGER,
+NOTICE), SIL OFL 1.1, source-art only, documented below; no other third-party images, fonts,
+geometry or textures are included. The keypad model is original.
 
 ## Third-party assets
 
@@ -241,7 +242,7 @@ GPL-3.0-only grant, and credited in `NOTICE` and `CREDITS.md`. The sound event
 recording or obtain permission from Valve that permits redistribution under
 GPL-3.0.
 
-### Open Sans Bold and ExtraBold (safety sign header fonts)
+### Open Sans Bold and ExtraBold (safety sign header/body fonts)
 
 Files (source-art only, not packaged in the mod jar):
 
@@ -254,10 +255,11 @@ Copyright 2020 The Open Sans Project Authors.
 License: SIL Open Font License, Version 1.1. OFL 1.1 is compatible with
 GPL-3.0-only for the combined work; the font files themselves remain under OFL
 1.1 and are not distributed in the jar. `source-art/signage/build_signage.ps1`
-uses Open Sans Bold for the CAUTION, MANDATORY, EMERGENCY and PROHIBITED header
-words and preview captions, and Open Sans ExtraBold for the WARNING, DANGER and
-NOTICE words, rasterizing them into
-`assets/ntmdoors/textures/models/doors/safety_sign/*.png` and
+uses Open Sans Bold for the runtime body glyph atlas, the CAUTION, MANDATORY,
+EMERGENCY and PROHIBITED header words and preview captions, and Open Sans
+ExtraBold for the WARNING, DANGER and NOTICE words, rasterizing them into
+`assets/ntmdoors/textures/models/doors/safety_sign/*.png` (including
+`body_font.png` with `body_font.txt` metrics),
 `assets/ntmdoors/textures/items/safety_sign_*.png`, and captions in
 `source-art/signage/preview_signage.png`. Open Sans is a trademark of its
 authors; no endorsement is implied.

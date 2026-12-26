@@ -39,13 +39,15 @@ colours are mirrored in `SafetySignTemplate.java`; the DANGER red oval accent is
 
 | File | Purpose |
 |---|---|
-| `build_signage.ps1` | Generates every runtime asset below, the 64x64 item icons, item model JSON stubs and the contact-sheet preview. It renders the faces at 4x supersampling with procedural shapes and Open Sans Bold/ExtraBold outline paths, then downsamples with an exact premultiplied-alpha box filter. It branches to the dedicated DANGER oval renderer (`danger`), the NOTICE blue-header renderer (`notice`) and the customizable rim/keyline renderer (others; WARNING overrides the taller header, heavier ExtraBold fit and yellow palette), and removes any stale runtime `frame.png`. |
-| `fonts/OpenSans-Bold.ttf` | Open Sans Bold (SIL OFL 1.1), used at generation time for CAUTION, MANDATORY, EMERGENCY and PROHIBITED header words plus preview captions. Source-art only; not packaged in the mod jar. |
+| `build_signage.ps1` | Generates every runtime asset below, the body font atlas/metrics, the 64x64 item icons, item model JSON stubs and the contact-sheet preview. It renders the faces and body glyphs at 4x supersampling with procedural shapes and Open Sans Bold/ExtraBold outline paths, then downsamples with an exact premultiplied-alpha box filter. It branches to the dedicated DANGER oval renderer (`danger`), the NOTICE framed blue-header renderer (`notice`) and the customizable rim/keyline renderer (others; WARNING overrides the taller header, heavier ExtraBold fit and yellow palette), and removes any stale runtime `frame.png`. |
+| `fonts/OpenSans-Bold.ttf` | Open Sans Bold (SIL OFL 1.1), used at generation time for the runtime body glyph atlas, CAUTION, MANDATORY, EMERGENCY and PROHIBITED header words plus preview captions. Source-art only; not packaged in the mod jar. |
 | `fonts/OpenSans-ExtraBold.ttf` | Open Sans ExtraBold (SIL OFL 1.1), used at generation time for the heavy WARNING, DANGER and NOTICE words. Source-art only; not packaged in the mod jar. |
 | `fonts/OFL.txt` | SIL Open Font License 1.1 text for the Open Sans fonts. |
-| `preview_signage.png` | Source-art contact sheet: all seven reference-style flat faces with sample player text, palette swatches and the behaviour summary. |
+| `preview_signage.png` | Source-art contact sheet: all seven reference-style flat faces with sample player text drawn from the runtime body font atlas, palette swatches and the behaviour summary. |
 | `assets/ntmdoors/models/doors/safety_sign.obj` | Runtime flat face: group `Face`, 2 triangles, one quad 0.0005 block off the wall (effectively flush), NORTH-authored with the wall plane at `z = +0.5`. |
-| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Seven 260x200 printed faces: CAUTION, MANDATORY, EMERGENCY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the white-card/bright-blue-header design. |
+| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Seven 260x200 printed faces: CAUTION, MANDATORY, EMERGENCY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the framed white-card/bright-blue-header design. |
+| `assets/ntmdoors/textures/models/doors/safety_sign/body_font.png` | Runtime 512x256 white alpha glyph atlas for live body text: 16x8 cells of 32x32 logical face pixels (printable ASCII 32..126 fills 16x6 cells; two rows are blank padding). Generated from Open Sans Bold at em 20 logical px with 4x supersampling and box-filter downsampling. |
+| `assets/ntmdoors/textures/models/doors/safety_sign/body_font.txt` | Runtime metrics for the body font atlas: atlas size, cell size, columns, first code, glyph count, padding, baseline, ascent, descent, line pitch, maximum line width and one advance per printable ASCII glyph in 1/1000 logical pixel. |
 | `assets/ntmdoors/textures/items/safety_sign_<template>.png` | Seven 64x64 flat inventory icons: the same rounded printed sign at 64x48, transparent outside. |
 | `assets/ntmdoors/models/item/safety_sign_<template>.json` | Standard `item/generated` model stubs pointing at the icons. |
 
@@ -62,7 +64,9 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   the wall plane at `z = +0.5`, so there is no visible gap. There is no backing slab, lip, edge or
   side mesh; the collision and selection box spans the same 0.0005-block thickness.
   `RenderSafetySign` applies a `-1, -1` polygon depth offset while drawing the face so the nearly
-  flush surface stays stable against the wall, then disables the offset before drawing live text.
+  flush surface stays stable against the wall. Live text is drawn 0.0008 block closer with a
+  stronger `-2, -2` polygon offset, so it stays in front of the face at long range where the tiny
+  physical separation is below depth precision; both offsets are disabled afterwards.
 - Standard printed face (CAUTION, MANDATORY, EMERGENCY, PROHIBITED) in 260x200 logical space:
   - outer rounded rectangle `0..260 x 0..200`, radius 14, body/rim colour;
   - rounded keyline `4..256 x 4..196`, radius 10, header/keyline colour (4px keyline);
@@ -98,18 +102,30 @@ All runtime paths are relative to `src/main/resources/` in the repository.
     V `133/200`.
 - Pixels outside the outer rounded rectangle are transparent on every face. `RenderSafetySign`
   draws the face with alpha testing, and the GUI/item icons blend it over their backgrounds.
-- Header words: Open Sans Bold for CAUTION, MANDATORY, EMERGENCY, PROHIBITED and preview captions;
-  Open Sans ExtraBold for WARNING, DANGER and NOTICE. Copyright 2020 The Open Sans Project
-  Authors, licensed under SIL OFL 1.1 (`fonts/OFL.txt`). `build_signage.ps1` loads
-  `fonts/OpenSans-Bold.ttf` and `fonts/OpenSans-ExtraBold.ttf` into private font collections and
-  builds GDI+ outline paths with `GraphicsPath.AddString`. The font files and license are
-  source-art only and are not packaged in the jar.
-- Player text: four lines, up to 16 characters per line, drawn live by `RenderSafetySign` in the
-  template's text colour. The body centre is selected per template (`SafetySignTemplate`
+- Header words and body font: Open Sans Bold for the runtime body glyph atlas, CAUTION,
+  MANDATORY, EMERGENCY, PROHIBITED and preview captions; Open Sans ExtraBold for WARNING, DANGER
+  and NOTICE. Copyright 2020 The Open Sans Project Authors, licensed under SIL OFL 1.1
+  (`fonts/OFL.txt`). `build_signage.ps1` loads `fonts/OpenSans-Bold.ttf` and
+  `fonts/OpenSans-ExtraBold.ttf` into private font collections and builds GDI+ outline paths with
+  `GraphicsPath.AddString`. The font files and license are source-art only and are not packaged in
+  the jar; the rasterized header textures, body glyph atlas and metrics are.
+- Body font atlas and layout: 512x256 white alpha glyph atlas, 16x8 cells of 32x32 logical face
+  pixels, covering printable ASCII 32..126 (95 glyphs; the 16x6 used cells leave two blank rows).
+  Glyphs are rendered with Open Sans Bold at em 20 logical px, 4x supersampled and box-filtered,
+  with the pen origin 3 logical px into each cell and the baseline at y=23. Runtime metrics in
+  `body_font.txt`: padding 3, baseline 23, ascent 15, descent 5, line pitch 24, maximum line width
+  226, plus each glyph advance in 1/1000 logical pixel. Four line slots span a 92-logical-pixel
+  block (`ascent + 3 * linePitch + descent`), horizontally centred on x=130. Lines wider than 226
+  logical px are condensed horizontally to fit; glyphs and vertical positions are not scaled.
+- Player text: four lines, up to 16 printable ASCII characters per line, drawn live from the
+  packaged Open Sans Bold atlas by `SignBodyFont` in the template's text colour. The same atlas,
+  metrics and layout drive both `RenderSafetySign` and the `GuiSafetySign` preview, so the editor
+  preview matches the world face. The body centre is selected per template (`SafetySignTemplate`
   `getBodyCenterV()`): V `136/200` for WARNING and DANGER, V `133/200` for NOTICE and V `130/200`
-  for CAUTION, MANDATORY, EMERGENCY and PROHIBITED. The world scale is `1/144` block per font pixel,
-  line pitch is 12 font pixels, and the first line starts at `-22` font pixels from the centre.
-  Lines wider than 104 font pixels are condensed to fit.
+  for CAUTION, MANDATORY, EMERGENCY and PROHIBITED. One logical face pixel is 1/320 block
+  (`SafetySignLayout.FACE_TEXEL_WORLD_SIZE`), so em 20 px is 0.0625 block and the 92 px line block
+  is 0.2875 block high. Body text is alpha-tested and blended over the face; the text quads use a
+  `-2, -2` polygon offset against the face's `-1, -1` so they remain visible at long range.
 
 The ISO 3864-2/3864-4 and ANSI Z535 publications and the owner-supplied CAUTION, WARNING, DANGER
 and NOTICE reference images were colour, layout and proportion references only. Apart from Open
@@ -122,11 +138,11 @@ included in the shipped textures; every other pixel is written by the generator.
 powershell -NoProfile -ExecutionPolicy Bypass -File source-art/signage/build_signage.ps1
 ```
 
-The generator is deterministic and rewrites the runtime OBJ, seven face textures, seven item icons,
-seven item model stubs and `preview_signage.png`. It needs `fonts/OpenSans-Bold.ttf`,
-`fonts/OpenSans-ExtraBold.ttf` and `fonts/OFL.txt` beside the script, validates every generated
-triangle winding against its intended normal while writing the OBJ, and removes any stale
-`frame.png`.
+The generator is deterministic and rewrites the runtime OBJ, seven face textures, the body font
+atlas and metrics, seven item icons, seven item model stubs and `preview_signage.png`. It needs
+`fonts/OpenSans-Bold.ttf`, `fonts/OpenSans-ExtraBold.ttf` and `fonts/OFL.txt` beside the script,
+validates every body glyph fits its 32x32 cell and every generated triangle winding against its
+intended normal while writing the OBJ, and removes any stale `frame.png`.
 
 ## Behaviour (code)
 
@@ -139,16 +155,24 @@ triangle winding against its intended normal while writing the OBJ, and removes 
   icons registered in `ClientModels`.
 - `GuiSafetySign`: simple vanilla-style screen with the dimmed world behind it, the title
   `Edit sign message`, a live flat sign preview on the left (the full 260x200 face is scaled down
-  into 140x105 with `drawScaledCustomSizeModalRect`), four plain `GuiTextField` lines on the
-  right, small `Clear` and `Shift` buttons, and `Cancel` / `Done` at the bottom. `Clear` empties all
-  four lines; `Shift` cycles the active line. Enter saves, Escape cancels and Tab/Shift-Tab cycles
-  fields. There is no custom dark panel, chip, helper copy or frame chrome.
+  into 140x105 with `drawScaledCustomSizeModalRect`, then the player lines are drawn with
+  `SignBodyFont` using the same layout as the world renderer), four plain `GuiTextField` lines on
+  the right, small `Clear` and `Shift` buttons, and `Cancel` / `Done` at the bottom. `Clear` empties
+  all four lines; `Shift` cycles the active line. Enter saves, Escape cancels and Tab/Shift-Tab
+  cycles fields. There is no custom dark panel, chip, helper copy or frame chrome.
 - `MessageSafetySignOpen` / `MessageSafetySignText`: packets 56/57. The server validates reach and
-  that the block is still a sign, re-sanitizes every line (strips section-sign formatting codes and
-  control characters, 16-character cap) and syncs the tile entity. There is no ownership or lock
-  check.
-- `RenderSafetySign`: draws only the flat `Face` OBJ group with a polygon depth offset and
-  alpha-tested rounded corners, then the player's live lines in the template's text colour.
+  that the block is still a sign, re-sanitizes every line (keeps printable ASCII 32..126 only,
+  stripping formatting codes, control characters and non-ASCII glyphs; 16-character cap) and syncs
+  the tile entity. There is no ownership or lock check.
+- `RenderSafetySign`: draws only the flat `Face` OBJ group with a `-1, -1` polygon depth offset and
+  alpha-tested rounded corners, then the player's live lines in the template's text colour with
+  `SignBodyFont` under a `-2, -2` polygon offset and alpha-tested blending so the text stays
+  visible beyond a few metres.
+- `SignBodyFont`: client-only loader/renderer for `body_font.png` and `body_font.txt`. It validates
+  the metrics header and all 95 advances, caches them until a resource reload (`clear()`), measures
+  and condenses lines to 226 logical px, and draws tessellated glyph quads from the atlas in
+  logical face pixels for both world and GUI rendering. If the metrics are missing or invalid it
+  logs one warning and skips body text instead of crashing.
 
 ## Verification
 
@@ -169,4 +193,13 @@ triangle winding against its intended normal while writing the OBJ, and removes 
   DANGER the white-card/red-oval reference and NOTICE the framed white-card/bright-blue-header
   reference, while CAUTION, MANDATORY, EMERGENCY and PROHIBITED keep the Open Sans Bold rounded
   rim/keyline layout. Sample body text centres are V 136/200 for WARNING and DANGER, V 133/200 for
-  NOTICE and V 130/200 for the other four.
+  NOTICE and V 130/200 for the other four; sample body text is drawn from the runtime body atlas
+  and is bold Open Sans rather than Minecraft's pixel font.
+- Body font atlas check: `body_font.png` is 512x256; the 95 printable ASCII cells (space blank,
+  94 glyphs non-blank) use rows 0..5 only, rows 6..7 are fully transparent, every glyph stays
+  inside its 32x32 cell (ink x 1..22, y 7..27), and RGB is white (255) in every pixel, including
+  transparent background pixels, so tinted sampling has no dark edge fringe. `body_font.txt` parses
+  with 95 advances, padding 3, baseline 23, ascent 15,
+  descent 5, line pitch 24, max line width 226 and a 92 px four-line block. Sample widths:
+  `ABCDEFGHIJKLMNOP` 208.17 logical px (uncondensed), 16 `W`s 309.38 logical px condensed by
+  0.731 to 226, `SLIPPERY FLOOR` 163.45 logical px.

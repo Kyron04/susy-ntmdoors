@@ -31,17 +31,18 @@ public final class SafetySignLayout {
     public static final float SURFACE_OFFSET = 0.0005F;
     /** Plane of the printed face; the only geometry in the runtime OBJ. */
     public static final float FACE_Z = WALL_Z - SURFACE_OFFSET;
-    /** Slight offset toward the viewer so player text never z-fights with the face texture. */
+    /**
+     * Slight offset toward the viewer so player text never z-fights with the face texture. The
+     * world renderer also gives text a stronger polygon offset than the face for distant views.
+     */
     public static final float TEXT_Z = FACE_Z - 0.0008F;
 
     /** Printed face texture dimensions in texels. */
     public static final int TEXTURE_WIDTH = 260;
     public static final int TEXTURE_HEIGHT = 200;
 
-    /** Converts the face font scale into editor-preview pixels for a given preview face width. */
-    public static float previewFontScale(float faceWidthPixels) {
-        return faceWidthPixels * SafetySignText.RENDER_SCALE / PANEL_WIDTH;
-    }
+    /** World size of one logical face pixel (one texel of the 260x200 printed face). */
+    public static final float FACE_TEXEL_WORLD_SIZE = PANEL_WIDTH / TEXTURE_WIDTH;
 
     private SafetySignLayout() {
     }

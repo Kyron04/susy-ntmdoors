@@ -86,13 +86,15 @@ the audit note.
   was visual reference only and no Industrial Renewal files, geometry or textures are included.
   The Safety Sign procedural generator, preview sheet, runtime single-quad flat face OBJ, seven
   260x200 face textures (rounded-keyline faces plus the WARNING yellow/black face, DANGER
-  white-card/black-header red-oval face and NOTICE framed-white-card/blue-header face) and seven 64x64
-  flat item icons in `source-art/signage/` are original NTM Doors work; ISO 3864-2/3864-4, ANSI
-  Z535 and the project-supplied CAUTION, WARNING, DANGER and NOTICE references were colour, layout
-  and proportion references only. Header words and preview captions are rasterized from Open Sans
-  Bold and Open Sans ExtraBold for WARNING, DANGER and NOTICE (Copyright 2020 The Open Sans Project
-  Authors, SIL OFL 1.1, https://github.com/googlefonts/opensans); the font files and `OFL.txt`
-  live only in `source-art/signage/fonts/` and are not packaged in the jar.
+  white-card/black-header red-oval face and NOTICE framed-white-card/blue-header face), the
+  runtime Open Sans Bold body glyph atlas and metrics (`body_font.png`/`body_font.txt`) and seven
+  64x64 flat item icons in `source-art/signage/` are original NTM Doors work; ISO 3864-2/3864-4,
+  ANSI Z535 and the project-supplied CAUTION, WARNING, DANGER and NOTICE references were colour,
+  layout and proportion references only. Header words, body glyphs and preview captions are
+  rasterized from Open Sans Bold and Open Sans ExtraBold for WARNING, DANGER and NOTICE (Copyright
+  2020 The Open Sans Project Authors, SIL OFL 1.1, https://github.com/googlefonts/opensans); the
+  font files and `OFL.txt` live only in `source-art/signage/fonts/` and are not packaged in the
+  jar.
 - The Shroud Gateway's generated portal hum and bass-drop clips.
 - The supplied Void Keycard, IDEA Keycard, Cognitive Relay Key, Extraction
   Relay Key, Wraith Helmet, Wraith Chestplate, Wraith Leggings and Wraith Boots sprites.
@@ -122,11 +124,12 @@ speaker-alarm sources are third-party material and are not claimed under the pro
 GPL-3.0-only grant. See `NOTICE` for the exact files and `docs/licensing.md` for the
 remaining work needed for a fully GPL-3.0-only jar.
 
-Safety sign header words and preview captions are rasterized from **Open Sans Bold**, and **Open
-Sans ExtraBold** for the WARNING, DANGER and NOTICE words (Copyright 2020 The Open Sans Project
-Authors), under the SIL Open Font License 1.1. The font files and license are kept source-art-only in
-`source-art/signage/fonts/`; the fonts themselves are not in the jar. Open Sans is not affiliated
-with NTM Doors; no endorsement is implied.
+Safety sign header words, the runtime body glyph atlas and preview captions are rasterized from
+**Open Sans Bold**, and **Open Sans ExtraBold** for the WARNING, DANGER and NOTICE words (Copyright
+2020 The Open Sans Project Authors), under the SIL Open Font License 1.1. The font files and
+license are kept source-art-only in `source-art/signage/fonts/`; the fonts themselves are not in the
+jar, only the rasterized textures and body glyph atlas/metrics. Open Sans is not affiliated with
+NTM Doors; no endorsement is implied.
 
 ## License
 
