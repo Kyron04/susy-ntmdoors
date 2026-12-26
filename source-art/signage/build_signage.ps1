@@ -8,7 +8,7 @@ param(
 )
 
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
-#   * seven 260x200 printed faces, no 3D frame:
+#   * thirteen 260x200 printed faces, no 3D frame:
 #       - CAUTION, MANDATORY, EMERGENCY and PROHIBITED use the rounded colored rim + dark
 #         keyline/header layout with a bold Open Sans Bold signal word and a plain flat body;
 #       - WARNING uses its owner-supplied reference: bright yellow rounded plate, black
@@ -17,12 +17,15 @@ param(
 #         white rim, black inner frame/header, white-outlined red oval with heavy white DANGER
 #         lettering and a light flat body with dark player text;
 #       - NOTICE uses its owner-supplied reference: white rounded card with a thin outer outline,
-#         bright blue rectangular header band with a heavy white NOTICE word and a light body,
+#         bright blue rectangular header band with a heavy white NOTICE word and a light body;
+#       - BLUE, YELLOW, ORANGE, GREEN, BLACK and RED are headerless colour signs with the same
+#         rounded rim/keyline frame but no header band or word: black borders on YELLOW/ORANGE,
+#         white borders on BLUE/GREEN/BLACK/RED, and the whole inner plate for up to six body lines,
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
 #   * body_font.png + body_font.txt, the runtime Open Sans Bold white alpha glyph atlas (printable
 #     ASCII 32..126, 16x8 cells of 32x32 logical px; the 95 glyphs fill six rows) and its
 #     advance/vertical metrics,
-#   * seven 64x64 flat inventory icons and item model JSON stubs,
+#   * thirteen 64x64 flat inventory icons and item model JSON stubs,
 #   * preview_signage.png, a source-art contact sheet with sample player text drawn from that atlas.
 #
 # Every face, glyph and the body atlas are rendered at 4x supersampling with procedural shapes and
@@ -349,19 +352,16 @@ function Measure-BodyText([string]$text) {
   return $width
 }
 
-# Draws one body line into the 2x contact-sheet sign from the same white atlas and metrics the
-# runtime uses, tinted to the template text colour, so the preview matches the in-game face.
-function Draw-BodyTextFromAtlas {
+# Draws one body line at an explicit cell-top into the 2x contact-sheet sign using the same
+# white atlas and metrics the runtime uses, tinted to the template text colour, so the preview
+# matches the in-game face (including 4-line and 6-line used-line centring at 100% scale).
+function Draw-BodyTextLineFromAtlas {
   param([System.Drawing.Graphics]$g, [System.Drawing.Bitmap]$atlas, [string]$text,
-    [double]$centerX, [double]$centerY, [double]$scale, [int]$lineIndex,
-    [System.Drawing.Color]$color)
+    [double]$centerX, [double]$cellTop, [double]$scale, [System.Drawing.Color]$color)
   $width = Measure-BodyText $text
   if ($width -le 0.0) { return }
   $fit = 1.0
   if ($width -gt $BodyFontMaxLineWidth) { $fit = $BodyFontMaxLineWidth / $width }
-  $blockHeight = $BodyFontAscent + 3.0 * $BodyFontLinePitch + $BodyFontDescent
-  $firstBaseline = -$blockHeight * 0.5 + $BodyFontAscent
-  $cellTop = $centerY + ($firstBaseline + $lineIndex * $BodyFontLinePitch - $BodyFontBaseline) * $scale
   $cellH = $BodyFontCell * $scale
   $cellW = $BodyFontCell * $fit * $scale
 
@@ -455,7 +455,13 @@ $Templates = @(
   [ordered]@{ id = 'notice'; style = 'notice'; label = 'NOTICE'; header = '00A3FF'; labelColor = 'FFFFFF'; body = 'FAFAFA'; text = '161616'; textCenter = 0.665; samples = @('SECTOR 07', 'CHECK IN HERE', 'ALL VISITORS', 'REPORT TO DESK') },
   [ordered]@{ id = 'mandatory'; label = 'MANDATORY'; header = 'EBEEEC'; labelColor = '215E8F'; body = '215E8F'; text = 'EBEEEC'; samples = @('EYE PROTECTION', 'REQUIRED', 'IN THIS AREA', 'AT ALL TIMES') },
   [ordered]@{ id = 'emergency'; label = 'EMERGENCY'; header = '1F5A3D'; labelColor = 'EBEEEC'; body = '31865C'; text = 'EBEEEC'; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR') },
-  [ordered]@{ id = 'prohibited'; label = 'PROHIBITED'; header = '9B2423'; labelColor = 'EBEEEC'; body = 'EBEEEC'; text = '2B2B2B'; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY') }
+  [ordered]@{ id = 'prohibited'; label = 'PROHIBITED'; header = '9B2423'; labelColor = 'EBEEEC'; body = 'EBEEEC'; text = '2B2B2B'; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY') },
+  [ordered]@{ id = 'blue'; style = 'headerless'; border = 'FFFFFF'; body = '215E8F'; text = 'EBEEEC'; textCenter = 0.5; samples = @('AUTHORIZED', 'PERSONNEL', 'ONLY BEYOND', 'THIS POINT', 'SAFETY FIRST', 'KEEP CLEAR') },
+  [ordered]@{ id = 'yellow'; style = 'headerless'; border = '0A0A0A'; body = 'FFE600'; text = '161616'; textCenter = 0.5; samples = @('FORKLIFTS IN', 'USE', 'TEST WRITING', 'KEEP CLEAR', 'WATCH STEP', 'NO ENTRY') },
+  [ordered]@{ id = 'orange'; style = 'headerless'; border = '0A0A0A'; body = 'F3AD1E'; text = '1B1B1B'; textCenter = 0.5; samples = @('SLIPPERY', 'FLOOR', 'CLEAN UP', 'SPILLS', 'IMMEDIATELY', 'KEEP CLEAR') },
+  [ordered]@{ id = 'green'; style = 'headerless'; border = 'FFFFFF'; body = '31865C'; text = 'EBEEEC'; textCenter = 0.5; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR', 'EMERGENCY', 'EXIT ROUTE') },
+  [ordered]@{ id = 'black'; style = 'headerless'; border = 'FFFFFF'; body = '0A0A0A'; text = 'EBEEEC'; textCenter = 0.5; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY', 'VIOLATORS', 'WILL BE FINED') },
+  [ordered]@{ id = 'red'; style = 'headerless'; border = 'FFFFFF'; body = '9B2423'; text = 'EBEEEC'; textCenter = 0.5; samples = @('DANGER', 'HIGH VOLTAGE', 'AUTHORIZED', 'PERSONNEL', 'ONLY', 'KEEP OUT') }
 )
 
 $FaceWidth = 260
@@ -647,12 +653,48 @@ function New-NoticeSignBitmap([System.Collections.IDictionary]$template, [int]$o
   }
 }
 
+# Headerless colour signs use the same rounded rim/keyline frame as the standard header faces but
+# have no header strip or signal word. The template's border colour is the 4px keyline colour;
+# the inner 244x184 plate is available for up to six body lines. Coordinates are 260x200 logical
+# space at 4x supersampling.
+function New-HeaderlessSignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
+  $ss = 4
+  $srcW = $outW * $ss
+  $srcH = $outH * $ss
+  $k = [double]$srcW / 260.0
+  $bodyColor = New-Color $template.body
+  $borderColor = New-Color $template.border
+
+  $canvas = New-Canvas $srcW $srcH
+  try {
+    $g = $canvas.Graphics
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+
+    # Rounded coloured rim, contrasting keyline/border, rounded inner plate (same geometry as the
+    # standard faces), with no header strip or lettering.
+    Fill-RoundedRect $g 0 0 $srcW $srcH (14.0 * $k) $bodyColor
+    Fill-RoundedRect $g (4.0 * $k) (4.0 * $k) (252.0 * $k) (192.0 * $k) (10.0 * $k) $borderColor
+    Fill-RoundedRect $g (8.0 * $k) (8.0 * $k) (244.0 * $k) (184.0 * $k) (6.0 * $k) $bodyColor
+
+    return (Convert-Downsampled $canvas.Bitmap $outW $outH)
+  } finally {
+    $canvas.Graphics.Dispose()
+    $canvas.Bitmap.Dispose()
+  }
+}
+
 function New-SignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
   if ($template['style'] -eq 'danger') {
     return (New-DangerSignBitmap $template $outW $outH)
   }
   if ($template['style'] -eq 'notice') {
     return (New-NoticeSignBitmap $template $outW $outH)
+  }
+  if ($template['style'] -eq 'headerless') {
+    return (New-HeaderlessSignBitmap $template $outW $outH)
   }
   return (New-FlatSignBitmap $template $outW $outH)
 }
@@ -666,7 +708,11 @@ foreach ($t in $Templates) {
   } finally {
     $face.Dispose()
   }
-  Write-Output ("face {0,-10} {1}x{2} rounded keyline header={3} label={4} body={5} text={6}" -f $t.id, $FaceWidth, $FaceHeight, $t.header, $t.labelColor, $t.body, $t.text)
+  if ($t['style'] -eq 'headerless') {
+    Write-Output ("face {0,-10} {1}x{2} headerless border={3} label=none body={4} text={5} lines=6" -f $t.id, $FaceWidth, $FaceHeight, $t.border, $t.body, $t.text)
+  } else {
+    Write-Output ("face {0,-10} {1}x{2} rounded keyline header={3} label={4} body={5} text={6}" -f $t.id, $FaceWidth, $FaceHeight, $t.header, $t.labelColor, $t.body, $t.text)
+  }
 }
 
 # Remove the old separate frame tile if present so the runtime asset tree never keeps an orphan.
@@ -705,7 +751,7 @@ foreach ($t in $Templates) {
 "@
   [System.IO.File]::WriteAllText((Join-Path $ItemModelDir ('safety_sign_' + $t.id + '.json')), $json, $Utf8NoBom)
 }
-Write-Output 'items  64x64 flat icons and model stubs for 7 templates'
+Write-Output ("items  64x64 flat icons and model stubs for {0} templates" -f $Templates.Count)
 
 # ---------------------------------------------------------------- runtime OBJ (flat Face only)
 # Dimensions mirror com.ntmdoors.sign.SafetySignLayout.
@@ -765,8 +811,10 @@ Write-Output ("obj    {0} triangles, flat face x +/-{1} y {2}..{3} z {4} (offset
 # ---------------------------------------------------------------- preview contact sheet (source-art only)
 $TileW = 600
 $TileH = 492
-$PreviewW = $TileW * 4
-$PreviewH = $TileH * 2
+$PreviewCols = 5
+$PreviewRows = 3
+$PreviewW = $TileW * $PreviewCols
+$PreviewH = $TileH * $PreviewRows
 $sheet = New-Canvas $PreviewW $PreviewH
 $bodyAtlasImage = [System.Drawing.Bitmap]::FromFile((Join-Path $TextureDir 'body_font.png'))
 $captionFont = New-Object System.Drawing.Font($script:HeaderFontFamily, 12, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
@@ -776,10 +824,10 @@ try {
   $g = $sheet.Graphics
   Fill-Rect $g 0 0 $PreviewW $PreviewH (New-Color '15171A')
 
-  for ($index = 0; $index -lt 7; $index++) {
+  for ($index = 0; $index -lt $Templates.Count; $index++) {
     $t = $Templates[$index]
-    $col = $index % 4
-    $row = [int][Math]::Floor($index / 4)
+    $col = $index % $PreviewCols
+    $row = [int][Math]::Floor($index / $PreviewCols)
     $cellX = $col * $TileW
     $cellY = $row * $TileH
     Fill-Rect $g ($cellX + 6) ($cellY + 6) ($TileW - 12) ($TileH - 12) (New-Color '1E2125')
@@ -792,12 +840,28 @@ try {
         $sg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
         $sg.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
         $bodyLines = @($t.samples)
-        $bodyCenter = 0.65
-        if ($null -ne $t['textCenter']) { $bodyCenter = [double]$t['textCenter'] }
-        $textColor = New-Color $t.text
+        $firstLine = -1
+        $lastLine = -1
         for ($li = 0; $li -lt $bodyLines.Count; $li++) {
-          Draw-BodyTextFromAtlas $sg $bodyAtlasImage ([string]$bodyLines[$li]) 260.0 `
-            (400.0 * $bodyCenter) 2.0 $li $textColor
+          if (-not [string]::IsNullOrEmpty([string]$bodyLines[$li])) {
+            if ($firstLine -lt 0) { $firstLine = $li }
+            $lastLine = $li
+          }
+        }
+        if ($firstLine -ge 0) {
+          $bodyCenter = 0.65
+          if ($t['style'] -eq 'headerless') { $bodyCenter = 0.5 }
+          if ($null -ne $t['textCenter']) { $bodyCenter = [double]$t['textCenter'] }
+          $textColor = New-Color $t.text
+          $blockHeight = $BodyFontAscent + ($lastLine - $firstLine) * $BodyFontLinePitch + $BodyFontDescent
+          $centerY = 400.0 * $bodyCenter
+          for ($li = $firstLine; $li -le $lastLine; $li++) {
+            $lineText = [string]$bodyLines[$li]
+            if ([string]::IsNullOrEmpty($lineText)) { continue }
+            $baselineRel = -$blockHeight * 0.5 + $BodyFontAscent + ($li - $firstLine) * $BodyFontLinePitch
+            $cellTop = $centerY + ($baselineRel - $BodyFontBaseline) * 2.0
+            Draw-BodyTextLineFromAtlas $sg $bodyAtlasImage $lineText 260.0 $cellTop 2.0 $textColor
+          }
         }
       } finally {
         $sg.Dispose()
@@ -808,47 +872,70 @@ try {
     }
 
     $caption = '{0}  -  flat face, sample body text' -f $t.label
-    $textColor = New-Color $t.labelColor
-    if ($t.id -eq 'mandatory') { $textColor = New-Color '9CC7EA' }
+    if ($t.id -eq 'mandatory') {
+      $textColor = New-Color '9CC7EA'
+    } elseif ($t['style'] -eq 'headerless') {
+      $caption = '{0}  -  headerless colour sign, 6 lines' -f $t.id.ToUpperInvariant()
+      if ($t.id -eq 'yellow' -or $t.id -eq 'orange') {
+        $textColor = New-Color $t.body
+      } elseif ($t.id -eq 'blue') {
+        $textColor = New-Color '9CC7EA'
+      } elseif ($t.id -eq 'green') {
+        $textColor = New-Color '8FD9B4'
+      } elseif ($t.id -eq 'red') {
+        $textColor = New-Color 'F08A84'
+      } else {
+        $textColor = New-Color 'E8E8E8'
+      }
+    } else {
+      $textColor = New-Color $t.labelColor
+    }
     $captionBrush = New-Object System.Drawing.SolidBrush $textColor
     $g.DrawString($caption, $captionFont, $captionBrush, [single]($cellX + 40), [single]($cellY + 438))
     $captionBrush.Dispose()
   }
 
-  # Legend cell (row 2, column 4).
-  $legendX = 3 * $TileW + 34
-  $legendY = $TileH + 24
+  # Legend cell (bottom-right).
+  $legendX = ($PreviewCols - 1) * $TileW + 34
+  $legendY = ($PreviewRows - 1) * $TileH + 24
   Fill-Rect $g $legendX $legendY 532 2 (New-Color '4A4A4E')
   $legendBrush = New-Object System.Drawing.SolidBrush (New-Color 'E8E8E8')
   $mutedBrush = New-Object System.Drawing.SolidBrush (New-Color 'AFAFAF')
   $g.DrawString('NTM DOORS SAFETY SIGNAGE', $legendTitleFont, $legendBrush, [single]$legendX, [single]($legendY + 14))
   $notes = @(
-    '7 fixed templates, no header icons',
-    'Reference layouts: rounded rim/keyline, yellow/black, white/red oval, framed blue',
+    '13 templates: 7 signal-word signs + 6 headerless colour signs',
+    'Headerless: no header, 6 body lines; black border on yellow/orange',
+    'White borders on blue, green, black and red; same rounded frame',
     'Bold Open Sans signal words and body text (no pixel font)',
     'Flat single face sits almost flush, 0.0005 block off the wall',
-    'Body: 4 player lines, up to 16 printable ASCII characters',
-    'Simple editor: preview, 4 fields, Clear/Shift, Cancel/Done',
-    'Anyone can edit; breaking drops a blank sign of the same template'
+    'Body: 16 printable ASCII chars/line; 4 lines header, 6 headerless',
+    'Editor: preview, Clear/Shift/Size, Cancel/Done; anyone can edit'
   )
   for ($li = 0; $li -lt $notes.Count; $li++) {
     $g.DrawString(($notes[$li]), $legendFont, $mutedBrush, [single]$legendX, [single]($legendY + 46 + $li * 21))
   }
+  $swatchCols = 5
+  $swatchStep = 106
+  $swatchWidth = 98
+  $swatchRowH = 62
   for ($si = 0; $si -lt $Templates.Count; $si++) {
     $t = $Templates[$si]
-    $swatchCol = $si % 4
-    $swatchRow = [int][Math]::Floor($si / 4)
-    $swatchX = $legendX + $swatchCol * 128
-    $swatchY = $legendY + 220 + $swatchRow * 70
+    $swatchCol = $si % $swatchCols
+    $swatchRow = [int][Math]::Floor($si / $swatchCols)
+    $swatchX = $legendX + $swatchCol * $swatchStep
+    $swatchY = $legendY + 220 + $swatchRow * $swatchRowH
     if ($t['style'] -eq 'danger') {
-      Fill-Rect $g $swatchX $swatchY 118 7 (New-Color $t.header)
-      Fill-Rect $g $swatchX ($swatchY + 7) 118 7 (New-Color $t.labelColor)
-      Fill-Rect $g $swatchX ($swatchY + 14) 118 7 (New-Color $t.accent)
-      Fill-Rect $g $swatchX ($swatchY + 21) 118 7 (New-Color $t.body)
+      Fill-Rect $g $swatchX $swatchY $swatchWidth 7 (New-Color $t.header)
+      Fill-Rect $g $swatchX ($swatchY + 7) $swatchWidth 7 (New-Color $t.labelColor)
+      Fill-Rect $g $swatchX ($swatchY + 14) $swatchWidth 7 (New-Color $t.accent)
+      Fill-Rect $g $swatchX ($swatchY + 21) $swatchWidth 7 (New-Color $t.body)
+    } elseif ($t['style'] -eq 'headerless') {
+      Fill-Rect $g $swatchX $swatchY $swatchWidth 9 (New-Color $t.border)
+      Fill-Rect $g $swatchX ($swatchY + 9) $swatchWidth 18 (New-Color $t.body)
     } else {
-      Fill-Rect $g $swatchX $swatchY 118 9 (New-Color $t.header)
-      Fill-Rect $g $swatchX ($swatchY + 9) 118 9 (New-Color $t.labelColor)
-      Fill-Rect $g $swatchX ($swatchY + 18) 118 9 (New-Color $t.body)
+      Fill-Rect $g $swatchX $swatchY $swatchWidth 9 (New-Color $t.header)
+      Fill-Rect $g $swatchX ($swatchY + 9) $swatchWidth 9 (New-Color $t.labelColor)
+      Fill-Rect $g $swatchX ($swatchY + 18) $swatchWidth 9 (New-Color $t.body)
     }
     $g.DrawString($t.id.ToUpperInvariant(), $captionFont, $mutedBrush, [single]$swatchX, [single]($swatchY + 31))
   }

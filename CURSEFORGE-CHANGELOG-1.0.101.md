@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `89E3AE87F86EA0A0EE7E6116C9A88A3E14335500DBCC98F707F401A14D7AB416`
+**SHA-256:** `CC112B762A1243A705B0A074BA4A3F8E4E6B9A893A04B27BE7A300E73D3CE409`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -307,9 +307,10 @@ losing the previous values.
 ### Safety Signs
 
 - Added **Safety Signs** (`ntmdoors:safety_sign`): flat, ultra-thin wall-mounted personalized
-  ISO/ANSI-style safety signs with a fixed bold signal word (no header icons) and a blank body box
-  the player fills in. There is no separate 3D frame; a single printed face quad sits just 0.0005
-  block off the wall (effectively flush, with a renderer depth offset). CAUTION, MANDATORY,
+  ISO/ANSI-style safety signs with no header icons and a blank body box the player fills in: seven
+  header signs with a fixed bold signal word and four lines, plus six headerless colour signs with
+  six lines. There is no separate 3D frame; a single printed face quad sits just 0.0005 block off
+  the wall (effectively flush, with a renderer depth offset). CAUTION, MANDATORY,
   EMERGENCY and PROHIBITED use the printed-label layout: rounded corners, a colored outer rim, a
   dark keyline and header strip, and a bold smooth sans-serif word over a plain body. WARNING uses
   its dedicated high-visibility reference: a bright yellow rounded plate with a black
@@ -319,41 +320,51 @@ losing the previous values.
   text. NOTICE uses its reference design with the same framed-card border treatment as the other
   signs: a white rounded card with a thin black outer outline, white rim and black inner frame, a
   bright blue rectangular header band inset inside the card with a heavy white NOTICE word, and a
-  near-white body with dark player text. One block id carries seven templates, listed as separate
-  named items in the creative tab: WARNING (bright yellow plate/rim/word, black keyline/header,
-  dark text), CAUTION (yellow body/rim, dark header and keyline, yellow word), DANGER (white card,
-  black frame/header, red oval with white word, dark text), NOTICE (white framed card, black inner
-  border, bright blue inset header with white word, dark text), MANDATORY (white header/keyline,
-  blue body), EMERGENCY (green body)
-  and PROHIBITED (white body/rim, red header/keyline). Each template has its own ISO 3864-2/3864-4
-  and ANSI Z535 colour scheme with a readable player text colour.
+  near-white body with dark player text. Six headerless colour signs complete the set, appended
+  after PROHIBITED: BLUE (blue plate, white border), YELLOW (yellow plate, black border), ORANGE
+  (caution yellow-orange plate, black border), GREEN (green plate, white border), BLACK (black
+  plate, white border) and RED (red plate, white border). They reuse the same rounded rim/keyline
+  frame with no header band, word or icon, use dark text on YELLOW/ORANGE and light text on the
+  other four, and reserve the whole inner plate for six body lines. One block id carries thirteen
+  templates, listed as separate named items in the creative tab: WARNING (bright yellow
+  plate/rim/word, black keyline/header, dark text), CAUTION (yellow body/rim, dark header and
+  keyline, yellow word), DANGER (white card, black frame/header, red oval with white word, dark
+  text), NOTICE (white framed card, black inner border, bright blue inset header with white word,
+  dark text), MANDATORY (white header/keyline, blue body), EMERGENCY (green body), PROHIBITED
+  (white body/rim, red header/keyline), then headerless BLUE, YELLOW, ORANGE, GREEN, BLACK and RED
+  (item metadata 7-12). Each header template has its own ISO 3864-2/3864-4 and ANSI Z535 colour
+  scheme with a readable player text colour.
 - Right-clicking a sign opens a simple vanilla-style editor for any player: dimmed world, title
-  `Edit sign message`, flat live sign preview on the left, four plain text fields on the right,
-  small Clear and Shift buttons under the preview, a `Size: 100%` button below them, and Cancel /
-  Done at the bottom. Clear empties every line, Shift cycles the active line, and Size cycles the
-  saved text scale (100% -> 115% -> 130% -> 150%) with an immediate preview update; when the body
-  panel clamps the selected size for the current lines, the button shows the fitted percentage
-  (for example `Size: 150% (fit 106%)`). There is no ownership, keycard or lock behaviour. The body holds four lines of up to 16 printable ASCII
-  characters (blank lines and a blank body are allowed); formatting codes, control characters and
-  non-ASCII characters are stripped, and lines wider than the body panel are condensed. Body text
-  is drawn in a smooth, bold Open Sans Bold glyph atlas instead of Minecraft's pixel font, with
-  the same atlas and layout in the world renderer and the editor preview. A stronger polygon
-  offset keeps body text in front of the sign face at long range so it no longer disappears beyond
-  a few metres. Body text is sized slightly larger to use the body panel better: Open Sans Bold at
-  em 23 logical pixels, 26 px line pitch and a 102 px four-line block, still capped at 226 px
-  maximum line width with horizontal condensing. The text scale is stored per sign (`textScale`
-  in NBT, default 100 for older signs), synced by the server, and auto-fits inside the template's
-  body panel with the used lines centred as a group: one-to-three-line signs can grow up to 150%,
-  while four-line bodies are capped near 106% on WARNING/DANGER, 112% on NOTICE and 118% on the
-  other templates so nothing clips. Changes are validated and synced by the server.
+  `Edit sign message`, flat live sign preview on the left, four plain text fields on the right for
+  header signs or six for headerless signs, small Clear and Shift buttons under the preview, a
+  `Size: 100%` button below them, and Cancel / Done at the bottom. Clear empties every line, Shift
+  cycles the active line, and Size cycles the saved text scale (100% -> 115% -> 130% -> 150%) with
+  an immediate preview update; when the body panel clamps the selected size for the current lines,
+  the button shows the fitted percentage (for example `Size: 150% (fit 106%)`). There is no
+  ownership, keycard or lock behaviour. Header signs hold four lines and headerless colour signs
+  hold six, each up to 16 printable ASCII characters (blank lines and a blank body are allowed);
+  formatting codes, control characters and non-ASCII characters are stripped, and lines wider than
+  the body panel are condensed. Body text is drawn in a smooth, bold Open Sans Bold glyph atlas
+  instead of Minecraft's pixel font, with the same atlas and layout in the world renderer and the
+  editor preview. A stronger polygon offset keeps body text in front of the sign face at long
+  range so it no longer disappears beyond a few metres. Body text is sized slightly larger to use
+  the body panel better: Open Sans Bold at em 23 logical pixels, 26 px line pitch, a 102 px
+  four-line block (154 px for six lines), still capped at 226 px maximum line width with
+  horizontal condensing. The text scale is stored per sign (`textScale` in NBT, default 100 for
+  older signs), synced by the server, and auto-fits inside the template's body panel with the used
+  lines centred as a group: one-to-three-line header signs and up-to-four-line headerless signs can
+  grow up to 150%; four-line header bodies cap near 106% on WARNING/DANGER, 112% on NOTICE and
+  118% on the other four; six-line headerless plates cap near 117% and five lines near 141%, so
+  nothing clips. Changes are validated and synced by the server; packets 56/57 carry six line
+  slots and the server keeps the template's four or six lines.
 - Signs mount on horizontal wall faces only and rotate four ways. Breaking a written sign destroys
-  its text and drops one blank sign of the same template; losing the supporting wall pops the sign
-  off with the same blank drop. Pick-block also returns a blank sign of that template.
+  its text and scale and drops one blank sign of the same template; losing the supporting wall pops
+  the sign off with the same blank drop. Pick-block also returns a blank sign of that template.
 - Appended after Razor Wire so every saved block, item and tile-entity ID keeps its position (block
   752 after Razor Wire 751; item 4662 after Razor Wire 4661; network messages 56 and 57 appended).
   It sits at the bottom of the creative tab after Razor Wire and has no crafting recipe. The flat
-  face OBJ, seven 260x200 face textures, body glyph atlas/metrics, seven 64x64 flat item icons and
-  preview sheet are original procedural assets generated by
+  face OBJ, thirteen 260x200 face textures, body glyph atlas/metrics, thirteen 64x64 flat item
+  icons and preview sheet are original procedural assets generated by
   `source-art/signage/build_signage.ps1`; header words, body glyphs and preview captions are
   rasterized from Open Sans Bold and ExtraBold for WARNING, DANGER and NOTICE (SIL OFL 1.1), with
   the fonts and license kept source-art-only in `source-art/signage/fonts/`.

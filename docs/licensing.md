@@ -112,10 +112,11 @@ Door's pre-move lever sound, without the motor loop), built by `source-art/vent/
 Wire model, Blockbench project, two generated 16x16 textures, preview image and conversion script
 (`source-art/razor-wire/`) are original NTM Doors work; Industrial Renewal was visual reference
 only and no Industrial Renewal files, geometry or textures are included. The Safety Sign procedural
-generator, preview sheet, runtime single-quad flat face OBJ, seven 260x200 face textures (rounded
-keyline faces plus the WARNING yellow/black face, DANGER white-card/black-header red-oval face and
-NOTICE framed-white-card/blue-header face), the runtime Open Sans Bold body glyph atlas and metrics
-(`body_font.png`/`body_font.txt`) and seven 64x64 flat item icons (`source-art/signage/`) are
+generator, preview sheet, runtime single-quad flat face OBJ, thirteen 260x200 face textures
+(rounded keyline faces plus the WARNING yellow/black face, DANGER white-card/black-header red-oval
+face, NOTICE framed-white-card/blue-header face and the six headerless BLUE/YELLOW/ORANGE/GREEN/
+BLACK/RED colour plates), the runtime Open Sans Bold body glyph atlas and metrics
+(`body_font.png`/`body_font.txt`) and thirteen 64x64 flat item icons (`source-art/signage/`) are
 original NTM Doors work; ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION, WARNING,
 DANGER and NOTICE references were colour, layout and proportion references only. Header words,
 body glyphs and preview captions are rasterized from Open Sans Bold and ExtraBold (WARNING, DANGER,

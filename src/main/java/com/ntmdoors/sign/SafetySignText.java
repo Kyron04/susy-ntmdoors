@@ -4,15 +4,17 @@ package com.ntmdoors.sign;
 import java.util.Arrays;
 
 /**
- * Shared limits for safety sign bodies. The body has four fixed lines of at most sixteen
- * printable ASCII characters each. Minecraft formatting codes, control characters and anything
- * outside the packaged Open Sans Bold glyph atlas are stripped so player text always keeps the
- * template's approved contrast colour and renders with a known glyph. The optional per-sign text
- * scale is stored as a percentage snapped to the supported presets.
+ * Shared limits for safety sign bodies. Header-bearing signs have four fixed lines and headerless
+ * colour signs have six (up to {@link #MAX_LINE_COUNT}), each at most sixteen printable ASCII
+ * characters. Minecraft formatting codes, control characters and anything outside the packaged
+ * Open Sans Bold glyph atlas are stripped so player text always keeps the template's approved
+ * contrast colour and renders with a known glyph. The optional per-sign text scale is stored as a
+ * percentage snapped to the supported presets.
  */
 public final class SafetySignText {
 
-    public static final int LINE_COUNT = 4;
+    /** Maximum editable lines across all templates (six on the headerless colour signs). */
+    public static final int MAX_LINE_COUNT = 6;
     public static final int MAX_LINE_LENGTH = 16;
 
     public static final int DEFAULT_TEXT_SCALE = 100;
@@ -48,8 +50,15 @@ public final class SafetySignText {
         return MIN_TEXT_SCALE;
     }
 
+    /** Returns a fresh blank array with the maximum line count used by storage and packets. */
     public static String[] emptyLines() {
-        String[] lines = new String[LINE_COUNT];
+        return emptyLines(MAX_LINE_COUNT);
+    }
+
+    /** Returns a fresh blank array with the requested line count, clamped to the supported range. */
+    public static String[] emptyLines(int lineCount) {
+        int count = Math.max(1, Math.min(MAX_LINE_COUNT, lineCount));
+        String[] lines = new String[count];
         Arrays.fill(lines, "");
         return lines;
     }
@@ -66,11 +75,16 @@ public final class SafetySignText {
         return out.toString();
     }
 
-    /** Always returns a fresh four-line array, padded with blanks. */
+    /** Always returns a fresh maximum-line array, padded with blanks. */
     public static String[] sanitizeLines(String[] raw) {
-        String[] clean = emptyLines();
+        return sanitizeLines(raw, MAX_LINE_COUNT);
+    }
+
+    /** Returns a fresh array of {@code lineCount} sanitized lines, padded with blanks. */
+    public static String[] sanitizeLines(String[] raw, int lineCount) {
+        String[] clean = emptyLines(lineCount);
         if (raw != null) {
-            for (int i = 0; i < LINE_COUNT && i < raw.length; i++) {
+            for (int i = 0; i < clean.length && i < raw.length; i++) {
                 clean[i] = sanitizeLine(raw[i]);
             }
         }

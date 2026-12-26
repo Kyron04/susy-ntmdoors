@@ -16,9 +16,10 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
 
 /**
- * Client to server: save the four body lines and text scale of the safety sign at {@code pos}.
- * The server checks reach and that the block is still an intact sign, sanitizes the lines again,
- * clamps the scale and syncs the tile entity. There is no ownership, keycard or lock requirement.
+ * Client to server: save the body lines and text scale of the safety sign at {@code pos}. Six
+ * line slots are sent; the server keeps only the template's four or six lines. It checks reach
+ * and that the block is still an intact sign, sanitizes the lines again, clamps the scale and
+ * syncs the tile entity. There is no ownership, keycard or lock requirement.
  */
 public class MessageSafetySignText implements IMessage {
 
@@ -41,7 +42,7 @@ public class MessageSafetySignText implements IMessage {
     public void fromBytes(ByteBuf buf) {
         pos = NetworkUtil.readPos(buf);
         lines = SafetySignText.emptyLines();
-        for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
+        for (int i = 0; i < SafetySignText.MAX_LINE_COUNT; i++) {
             lines[i] = SafetySignText.sanitizeLine(ByteBufUtils.readUTF8String(buf));
         }
         textScale = SafetySignText.normalizeTextScale(buf.readUnsignedByte());
@@ -51,7 +52,7 @@ public class MessageSafetySignText implements IMessage {
     public void toBytes(ByteBuf buf) {
         NetworkUtil.writePos(buf, pos);
         String[] clean = SafetySignText.sanitizeLines(lines);
-        for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
+        for (int i = 0; i < SafetySignText.MAX_LINE_COUNT; i++) {
             ByteBufUtils.writeUTF8String(buf, clean[i]);
         }
         buf.writeByte(SafetySignText.normalizeTextScale(textScale));

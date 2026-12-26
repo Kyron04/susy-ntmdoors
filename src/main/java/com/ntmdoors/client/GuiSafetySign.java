@@ -21,9 +21,10 @@ import java.io.IOException;
 
 /**
  * Simple vanilla-style editor for a flat wall-mounted safety sign: dimmed world, a live plate
- * preview on the left, four plain text fields on the right, small Clear, Shift and Size buttons,
- * and Cancel/Done at the bottom. Clear empties every line; Shift cycles the active line; Size
- * cycles the saved text scale preset. No custom panel, frames or helper chrome.
+ * preview on the left, four plain text fields on the right for header signs (six for headerless
+ * colour signs), small Clear, Shift and Size buttons, and Cancel/Done at the bottom. Clear empties
+ * every line; Shift cycles the active line; Size cycles the saved text scale preset. No custom
+ * panel, frames or helper chrome.
  */
 @SideOnly(Side.CLIENT)
 public class GuiSafetySign extends GuiScreen {
@@ -80,7 +81,7 @@ public class GuiSafetySign extends GuiScreen {
                          int textScale) {
         this.pos = pos;
         this.template = template == null ? SafetySignTemplate.WARNING : template;
-        this.initialLines = SafetySignText.sanitizeLines(lines);
+        this.initialLines = SafetySignText.sanitizeLines(lines, this.template.getLineCount());
         this.textScale = SafetySignText.normalizeTextScale(textScale);
     }
 
@@ -96,17 +97,18 @@ public class GuiSafetySign extends GuiScreen {
         screenLeft = Math.round((width - BASE_WIDTH * guiScale) * 0.5F);
         screenTop = Math.round((height - BASE_HEIGHT * guiScale) * 0.5F);
 
+        int lineCount = template.getLineCount();
         String[] seed = initialLines;
         int keepFocus = focusedIndex;
         if (fields != null) {
-            seed = new String[SafetySignText.LINE_COUNT];
-            for (int i = 0; i < fields.length; i++) {
+            seed = new String[lineCount];
+            for (int i = 0; i < fields.length && i < lineCount; i++) {
                 seed[i] = SafetySignText.sanitizeLine(fields[i].getText());
                 if (fields[i].isFocused()) keepFocus = i;
             }
         }
 
-        fields = new GuiTextField[SafetySignText.LINE_COUNT];
+        fields = new GuiTextField[lineCount];
         for (int i = 0; i < fields.length; i++) {
             GuiTextField field = new GuiTextField(i, fontRenderer, FIELD_X,
                     FIELD_TOP + i * FIELD_STEP, FIELD_WIDTH, FIELD_HEIGHT);
@@ -143,9 +145,9 @@ public class GuiSafetySign extends GuiScreen {
     }
 
     private String[] currentLines() {
-        String[] lines = SafetySignText.emptyLines();
+        String[] lines = SafetySignText.emptyLines(template.getLineCount());
         if (fields != null) {
-            for (int i = 0; i < fields.length; i++) {
+            for (int i = 0; i < lines.length && i < fields.length; i++) {
                 lines[i] = SafetySignText.sanitizeLine(fields[i].getText());
             }
         }

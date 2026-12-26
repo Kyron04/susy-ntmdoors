@@ -228,11 +228,14 @@ HL Blocks assets.
   `Razor Wire` display name. Industrial Renewal was visual reference only for the idea of a coiled
   razor-wire fence topper; no Industrial Renewal files, geometry or textures were copied or
   included. No crafting recipe is added.
-- The Safety Signs (`safety_sign`): an original procedural seven-template ISO/ANSI-style wall sign
-  family. One block id and one metadata-subtyped item carry WARNING, CAUTION, DANGER, NOTICE,
-  MANDATORY, EMERGENCY and PROHIBITED templates with fixed header words (no icons), approved ISO
-  3864-2/3864-4 and ANSI Z535 colour schemes and a live player-written body of four lines of up to
-  16 printable ASCII characters. It includes `SafetySignTemplate`, `SafetySignText`,
+- The Safety Signs (`safety_sign`): an original procedural thirteen-template ISO/ANSI-style wall
+  sign family. One block id and one metadata-subtyped item carry seven header templates (WARNING,
+  CAUTION, DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED) with fixed header words (no
+  icons), approved ISO 3864-2/3864-4 and ANSI Z535 colour schemes and four body lines, followed by
+  six headerless colour templates (BLUE, YELLOW, ORANGE, GREEN, BLACK and RED, metadata 7-12) with
+  no header band or word, the same rounded rim/keyline frame (black border on YELLOW/ORANGE, white
+  border on BLUE/GREEN/BLACK/RED) and six body lines. Every line holds up to 16 printable ASCII
+  characters. It includes `SafetySignTemplate`, `SafetySignText`,
   `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`,
   `RenderSafetySign`, `SignBodyFont`, `GuiSafetySign`, `MessageSafetySignOpen` and
   `MessageSafetySignText`, plus the generator, single-quad flat face OBJ, face textures, Open Sans
@@ -256,15 +259,20 @@ HL Blocks assets.
   with a thin black outer outline, white rim and black inner frame, a bright blue rectangular
   header band inset inside the card carrying heavy white NOTICE lettering, a near-white body and
   dark player text.
+  The six headerless faces are original procedural colour plates built by the same generator with
+  no header strip, word or icon; their outer rim is the fill color, the 4px keyline is the
+  contrasting border, and the inner 244x184 plate holds only live player text. NBT `lines` stores
+  four entries for header signs and six for headerless signs. Packets 56/57 still use the same IDs
+  and now carry six line slots plus the scale byte; the server truncates to the template's four or
+  six lines. The editor shows four plain fields for header signs and six for headerless signs,
+  with Clear/Shift/Size and Cancel/Done.
   Header words, body glyphs and preview captions are rasterized at generation time from Open Sans
   Bold (and Open Sans ExtraBold for WARNING, DANGER and NOTICE), Copyright 2020 The Open Sans
   Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship in
   the jar, while the TTFs and `OFL.txt` are kept source-art-only in `source-art/signage/fonts/` and
-  are not packaged in the jar. The editor is a simple vanilla-style
-  screen with a flat preview, four plain fields, Clear/Shift/Size and Cancel/Done. Signs are
-  wall-mounted, editable by anyone, destroy their text when broken and drop a blank sign of the
-  same template; registration, tile entity and network IDs are appended after Razor Wire and no
-  crafting recipe is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER and NOTICE
+  are not packaged in the jar. Signs are wall-mounted, editable by anyone, destroy their text and
+  scale when broken and drop a blank sign of the same template; registration, tile entity and
+  network IDs are appended after Razor Wire and no crafting recipe is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER and NOTICE
   references were colour, layout and proportion references only; apart from Open Sans Bold and
   ExtraBold, no third-party images, fonts, geometry or textures are included.
 - Energy system: the Energy Gate tile entity and capability bridges (optional GTCEu EU plus Forge

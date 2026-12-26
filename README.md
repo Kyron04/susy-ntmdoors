@@ -216,36 +216,42 @@ file on first launch and removed; their values are preserved. The derived
   reference only and no Industrial Renewal files, geometry or textures are included.
 * Safety Signs (`ntmdoors:safety_sign`): a flat, ultra-thin wall-mounted safety face with a live
   player-written body, using ISO 3864-2/3864-4 and ANSI Z535 danger-level colour conventions. One
-  block id carries seven templates, listed as separate named item subtypes in the creative tab:
+  block id carries thirteen templates, listed as separate named item subtypes in the creative tab:
   WARNING (bright yellow rounded plate, black keyline/header band, heavy yellow WARNING word,
   dark body text), CAUTION (yellow body, black text), DANGER (white rounded card, thin black
   outline, black frame/header, white-outlined red oval with a bold white DANGER word, dark body
   text), NOTICE (white framed card with thin black outer outline, white rim and black inner frame,
   bright blue inset header band with a heavy white NOTICE word, dark body text), MANDATORY (white
-  header and blue body, white text),
-  EMERGENCY (green body, white text) and PROHIBITED (white body with a red header, black text).
-  There are no header icons and no separate 3D frame. CAUTION, MANDATORY, EMERGENCY and PROHIBITED
-  use rounded corners, a colored outer rim, a dark keyline/header strip and a bold smooth sans-serif
-  word over a plain body; WARNING, DANGER and NOTICE follow their dedicated reference designs.
-  A single printed face quad sits 0.0005 block off the wall, effectively flush, with a renderer
-  depth offset to prevent z-fighting; the live text uses a stronger polygon offset so it remains
-  visible in front of the face at long range instead of disappearing after a few metres. The body
-  holds up to four lines of 16 printable ASCII characters, drawn in a larger bold smooth Open Sans
-  Bold glyph atlas sized to fill the body panel rather than Minecraft's pixel font. Right-clicking
-  opens a simple vanilla-style editor for any player: flat sign preview on the left (using the same
-  body font and layout as the world sign), four plain text fields on the right, Clear, Shift and
-  Size buttons, and Cancel and Done at the bottom. Size cycles each sign's saved text scale
-  (100%, 115%, 130% or 150%) and shows the fitted percentage when the body panel clamps it; used
-  lines are centred as a group and the scale auto-fits inside the template's body panel so text
-  never overflows. There is no ownership or locking. Signs mount on horizontal wall faces only, rotate
-  four ways horizontally, and break into one blank sign of the same template with their text
-  destroyed; losing the supporting wall pops the sign off with the same blank drop. Appended after
-  Razor Wire (block 752 after 751, item 4662 after 4661, tile entity and network messages 56/57
-  appended) so every saved ID stays put; no crafting recipe. The flat face OBJ, 260x200 face
-  textures, body font atlas/metrics and 64x64 item icons are original procedural assets built by
-  `source-art/signage/`; header words, body glyphs and preview captions are rasterized from Open
-  Sans Bold (and ExtraBold for WARNING, DANGER and NOTICE) under SIL OFL 1.1, with the font files
-  and license kept only in `source-art/signage/fonts/`.
+  header and blue body, white text), EMERGENCY (green body, white text) and PROHIBITED (white body
+  with a red header, black text). Six headerless colour signs complete the set, appended after
+  PROHIBITED as item metadata 7-12: BLUE (blue plate, white border), YELLOW (yellow plate, black
+  border), ORANGE (caution yellow-orange plate, black border), GREEN (green plate, white border),
+  BLACK (black plate, white border) and RED (red plate, white border). Headerless signs have no
+  header band, icon or word; they reuse the same rounded rim/keyline frame, and their whole inner
+  plate holds up to six body lines. There are no header icons and no separate 3D frame. CAUTION,
+  MANDATORY, EMERGENCY and PROHIBITED use rounded corners, a colored outer rim, a dark
+  keyline/header strip and a bold smooth sans-serif word over a plain body; WARNING, DANGER and
+  NOTICE follow their dedicated reference designs. A single printed face quad sits 0.0005 block off
+  the wall, effectively flush, with a renderer depth offset to prevent z-fighting; the live text
+  uses a stronger polygon offset so it remains visible in front of the face at long range instead
+  of disappearing after a few metres. Header signs hold four lines and headerless signs hold six,
+  each up to 16 printable ASCII characters, drawn in a larger bold smooth Open Sans Bold glyph
+  atlas sized to fill the body panel rather than Minecraft's pixel font. Right-clicking opens a
+  simple vanilla-style editor for any player: flat sign preview on the left (using the same body
+  font and layout as the world sign), four plain text fields on the right for header signs or six
+  for headerless signs, Clear, Shift and Size buttons, and Cancel and Done at the bottom. Size
+  cycles each sign's saved text scale (100%, 115%, 130% or 150%) and shows the fitted percentage
+  when the body panel clamps it; used lines are centred as a group and the scale auto-fits inside
+  the template's body panel so text never overflows. There is no ownership or locking. Signs mount
+  on horizontal wall faces only, rotate four ways horizontally, and break into one blank sign of
+  the same template with their text and scale destroyed; losing the supporting wall pops the sign
+  off with the same blank drop. Appended after Razor Wire (block 752 after 751, item 4662 after
+  4661, tile entity and network messages 56/57 appended) so every saved ID stays put; no crafting
+  recipe. The flat face OBJ, thirteen 260x200 face textures, body font atlas/metrics and thirteen
+  64x64 item icons are original procedural assets built by `source-art/signage/`; header words,
+  body glyphs and preview captions are rasterized from Open Sans Bold (and ExtraBold for WARNING,
+  DANGER and NOTICE) under SIL OFL 1.1, with the font files and license kept only in
+  `source-art/signage/fonts/`.
 * 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
   gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
   flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge

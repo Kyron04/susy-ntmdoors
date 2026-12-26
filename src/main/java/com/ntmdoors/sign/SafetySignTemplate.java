@@ -6,24 +6,43 @@ import net.minecraft.util.IStringSerializable;
 import java.util.Locale;
 
 /**
- * The seven ISO/ANSI-style safety sign templates. Each template owns its fixed header word and
- * colour scheme; the body is reserved for player text. Palette values follow ISO 3864-2/3864-4 and
- * ANSI Z535 hazard-level colours. WARNING uses the black-header/high-visibility-yellow reference,
- * DANGER the white-card/red-oval reference and NOTICE the white-card/bright-blue-header reference;
- * CAUTION, MANDATORY, EMERGENCY and PROHIBITED use the colored rim/keyline layout until refined.
+ * The thirteen ISO/ANSI-style safety sign templates. The first seven carry a fixed header word,
+ * four body lines and their reference colour schemes. The last six are headerless colour signs
+ * (blue, yellow, orange, green, black and red) with a contrasting border, no header word or band,
+ * and six body lines filling the inner plate; existing templates keep all their IDs and metadata.
+ * Palette values follow ISO 3864-2/3864-4 and ANSI Z535 hazard-level colours.
  */
 public enum SafetySignTemplate implements IStringSerializable {
 
     /** Bright yellow rounded plate, black keyline/header, heavy yellow word, dark body text. */
-    WARNING("warning", "Warning Sign", 0x0A0A0A, 0xFFE600, 0xFFE600, 0x161616, 136F, 112F),
-    CAUTION("caution", "Caution Sign", 0x2B2B2B, 0xF3AD1E, 0xF3AD1E, 0x1B1B1B, 130F, 124F),
+    WARNING("warning", "Warning Sign", 0x0A0A0A, 0xFFE600, 0xFFE600, 0x161616,
+            136F, 112F, 4),
+    CAUTION("caution", "Caution Sign", 0x2B2B2B, 0xF3AD1E, 0xF3AD1E, 0x1B1B1B,
+            130F, 124F, 4),
     /** White card, black frame/header, white-outlined red oval, bold white word, dark body text. */
-    DANGER("danger", "Danger Sign", 0x0A0A0A, 0xFFFFFF, 0xF2F2F2, 0x1B1B1B, 136F, 112F),
+    DANGER("danger", "Danger Sign", 0x0A0A0A, 0xFFFFFF, 0xF2F2F2, 0x1B1B1B,
+            136F, 112F, 4),
     /** White framed card with black inner border, bright blue header band, heavy white word. */
-    NOTICE("notice", "Notice Sign", 0x00A3FF, 0xFFFFFF, 0xFAFAFA, 0x161616, 133F, 118F),
-    MANDATORY("mandatory", "Mandatory Sign", 0xEBEEEC, 0x215E8F, 0x215E8F, 0xEBEEEC, 130F, 124F),
-    EMERGENCY("emergency", "Emergency Sign", 0x1F5A3D, 0xEBEEEC, 0x31865C, 0xEBEEEC, 130F, 124F),
-    PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B, 130F, 124F);
+    NOTICE("notice", "Notice Sign", 0x00A3FF, 0xFFFFFF, 0xFAFAFA, 0x161616,
+            133F, 118F, 4),
+    MANDATORY("mandatory", "Mandatory Sign", 0xEBEEEC, 0x215E8F, 0x215E8F, 0xEBEEEC,
+            130F, 124F, 4),
+    EMERGENCY("emergency", "Emergency Sign", 0x1F5A3D, 0xEBEEEC, 0x31865C, 0xEBEEEC,
+            130F, 124F, 4),
+    PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B,
+            130F, 124F, 4),
+    /** Headerless blue plate with a white border and six body lines. */
+    BLUE("blue", "Blue Sign", 0xFFFFFF, 0xEBEEEC, 0x215E8F, 0xEBEEEC, 100F, 184F, 6),
+    /** Headerless yellow plate with a black border and six body lines. */
+    YELLOW("yellow", "Yellow Sign", 0x0A0A0A, 0x161616, 0xFFE600, 0x161616, 100F, 184F, 6),
+    /** Headerless orange plate with a black border and six body lines. */
+    ORANGE("orange", "Orange Sign", 0x0A0A0A, 0x1B1B1B, 0xF3AD1E, 0x1B1B1B, 100F, 184F, 6),
+    /** Headerless green plate with a white border and six body lines. */
+    GREEN("green", "Green Sign", 0xFFFFFF, 0xEBEEEC, 0x31865C, 0xEBEEEC, 100F, 184F, 6),
+    /** Headerless black plate with a white border and six body lines. */
+    BLACK("black", "Black Sign", 0xFFFFFF, 0xEBEEEC, 0x0A0A0A, 0xEBEEEC, 100F, 184F, 6),
+    /** Headerless red plate with a white border and six body lines. */
+    RED("red", "Red Sign", 0xFFFFFF, 0xEBEEEC, 0x9B2423, 0xEBEEEC, 100F, 184F, 6);
 
     private final String id;
     private final String englishName;
@@ -35,10 +54,12 @@ public enum SafetySignTemplate implements IStringSerializable {
     private final float bodyCenterPixels;
     /** Writable body-panel height in face texture pixels, centred on {@link #bodyCenterPixels}. */
     private final float bodyHeightPixels;
+    /** Number of editable body lines: 4 for header signs, 6 for headerless colour signs. */
+    private final int lineCount;
 
     SafetySignTemplate(String id, String englishName, int headerColor, int labelColor,
                        int bodyColor, int textColor, float bodyCenterPixels,
-                       float bodyHeightPixels) {
+                       float bodyHeightPixels, int lineCount) {
         this.id = id;
         this.englishName = englishName;
         this.headerColor = headerColor;
@@ -47,6 +68,7 @@ public enum SafetySignTemplate implements IStringSerializable {
         this.textColor = textColor;
         this.bodyCenterPixels = bodyCenterPixels;
         this.bodyHeightPixels = bodyHeightPixels;
+        this.lineCount = lineCount;
     }
 
     /** Lower-case id used by blockstate values, NBT, textures and translation keys. */
@@ -54,7 +76,7 @@ public enum SafetySignTemplate implements IStringSerializable {
         return id;
     }
 
-    /** Fixed header word, written in the header strip. */
+    /** Fixed header word for header-bearing templates; headerless templates never draw it. */
     public String getLabel() {
         return name();
     }
@@ -69,12 +91,15 @@ public enum SafetySignTemplate implements IStringSerializable {
         return "tile.ntmdoors.safety_sign." + id;
     }
 
-    /** Header strip background colour as {@code 0xRRGGBB}. */
+    /**
+     * Header strip/keyline colour as {@code 0xRRGGBB}; on headerless templates this is the
+     * contrasting keyline/border colour around the colour plate.
+     */
     public int getHeaderColor() {
         return headerColor;
     }
 
-    /** Header word colour as {@code 0xRRGGBB}. */
+    /** Header word colour as {@code 0xRRGGBB}; unused by headerless templates. */
     public int getLabelColor() {
         return labelColor;
     }
@@ -97,6 +122,11 @@ public enum SafetySignTemplate implements IStringSerializable {
     /** Writable body-panel height in face pixels, centred on {@link #getBodyCenterV()}. */
     public float getBodyHeightPixels() {
         return bodyHeightPixels;
+    }
+
+    /** Number of editable body lines: 4 for header signs, 6 for headerless colour signs. */
+    public int getLineCount() {
+        return lineCount;
     }
 
     /** Model-space Y of the player text centre for this template. */

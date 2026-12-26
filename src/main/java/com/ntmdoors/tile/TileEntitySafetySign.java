@@ -15,14 +15,16 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.Arrays;
 
 /**
- * State for one wall-mounted safety sign: the fixed template, four blank-or-written body lines
- * and an optional body text scale percentage.
+ * State for one wall-mounted safety sign: the fixed template, four (header signs) or six
+ * (headerless colour signs) blank-or-written body lines and an optional body text scale
+ * percentage.
  *
- * <p>NBT stores the template by lower-case id ({@code template}), the four lines as a string list
+ * <p>NBT stores the template by lower-case id ({@code template}), the body lines as a string list
  * ({@code lines}) and the text scale preset as {@code textScale} (100 default when absent, so old
- * worlds load unchanged). Missing or malformed keys fall back to WARNING with an empty body, so
- * old or partially written data still loads. The body text and scale are not item properties:
- * breaking the sign removes this tile entity and drops a blank sign of the same template.</p>
+ * worlds load unchanged). Existing header signs write their four lines; headerless signs write
+ * six. Missing or malformed keys fall back to WARNING with an empty body, so old or partially
+ * written data still loads. The body text and scale are not item properties: breaking the sign
+ * removes this tile entity and drops a blank sign of the same template.</p>
  */
 public class TileEntitySafetySign extends TileEntitySynced {
 
@@ -70,7 +72,9 @@ public class TileEntitySafetySign extends TileEntitySynced {
      */
     public boolean setContent(String[] newLines, int newScale) {
         if (world == null || world.isRemote) return false;
-        String[] clean = SafetySignText.sanitizeLines(newLines);
+        String[] clean = SafetySignText.emptyLines();
+        String[] requested = SafetySignText.sanitizeLines(newLines, template.getLineCount());
+        System.arraycopy(requested, 0, clean, 0, requested.length);
         int cleanScale = SafetySignText.normalizeTextScale(newScale);
         if (Arrays.equals(lines, clean) && textScale == cleanScale) return false;
         System.arraycopy(clean, 0, lines, 0, lines.length);
@@ -86,7 +90,8 @@ public class TileEntitySafetySign extends TileEntitySynced {
         String[] loaded = SafetySignText.emptyLines();
         if (compound.hasKey(KEY_LINES, Constants.NBT.TAG_LIST)) {
             NBTTagList list = compound.getTagList(KEY_LINES, Constants.NBT.TAG_STRING);
-            for (int i = 0; i < loaded.length && i < list.tagCount(); i++) {
+            int limit = Math.min(template.getLineCount(), loaded.length);
+            for (int i = 0; i < limit && i < list.tagCount(); i++) {
                 loaded[i] = SafetySignText.sanitizeLine(list.getStringTagAt(i));
             }
         }
@@ -101,8 +106,9 @@ public class TileEntitySafetySign extends TileEntitySynced {
         super.writeToNBT(compound);
         compound.setString(KEY_TEMPLATE, template.getId());
         NBTTagList list = new NBTTagList();
-        for (String line : lines) {
-            list.appendTag(new NBTTagString(line));
+        int count = Math.min(template.getLineCount(), lines.length);
+        for (int i = 0; i < count; i++) {
+            list.appendTag(new NBTTagString(lines[i]));
         }
         compound.setTag(KEY_LINES, list);
         compound.setInteger(KEY_TEXT_SCALE, textScale);

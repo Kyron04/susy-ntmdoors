@@ -167,7 +167,7 @@ public final class SignBodyFont {
     }
 
     private static int firstUsedLine(String[] lines, Metrics m) {
-        int limit = Math.min(SafetySignText.LINE_COUNT, lines.length);
+        int limit = Math.min(SafetySignText.MAX_LINE_COUNT, lines.length);
         for (int i = 0; i < limit; i++) {
             if (lineHasGlyphs(lines[i], m)) return i;
         }
@@ -175,7 +175,7 @@ public final class SignBodyFont {
     }
 
     private static int lastUsedLine(String[] lines, Metrics m, int firstLine) {
-        int limit = Math.min(SafetySignText.LINE_COUNT, lines.length);
+        int limit = Math.min(SafetySignText.MAX_LINE_COUNT, lines.length);
         for (int i = limit - 1; i > firstLine; i--) {
             if (lineHasGlyphs(lines[i], m)) return i;
         }

@@ -15,7 +15,9 @@ import io.netty.buffer.ByteBuf;
 
 /**
  * Server to client: open the safety sign editor with the authoritative template, body text and
- * text scale. Anyone in reach may edit a sign, so the server sends this after a plain right-click.
+ * text scale. Six line slots are always sent; the editor and tile entity use only the template's
+ * four or six lines. Anyone in reach may edit a sign, so the server sends this after a plain
+ * right-click.
  */
 public class MessageSafetySignOpen implements IMessage {
 
@@ -42,7 +44,7 @@ public class MessageSafetySignOpen implements IMessage {
         pos = NetworkUtil.readPos(buf);
         template = buf.readUnsignedByte();
         lines = SafetySignText.emptyLines();
-        for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
+        for (int i = 0; i < SafetySignText.MAX_LINE_COUNT; i++) {
             lines[i] = SafetySignText.sanitizeLine(ByteBufUtils.readUTF8String(buf));
         }
         textScale = SafetySignText.normalizeTextScale(buf.readUnsignedByte());
@@ -53,7 +55,7 @@ public class MessageSafetySignOpen implements IMessage {
         NetworkUtil.writePos(buf, pos);
         buf.writeByte(template);
         String[] clean = SafetySignText.sanitizeLines(lines);
-        for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
+        for (int i = 0; i < SafetySignText.MAX_LINE_COUNT; i++) {
             ByteBufUtils.writeUTF8String(buf, clean[i]);
         }
         buf.writeByte(SafetySignText.normalizeTextScale(textScale));

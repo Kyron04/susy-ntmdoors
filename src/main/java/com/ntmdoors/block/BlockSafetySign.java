@@ -39,8 +39,9 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Wall-mounted ISO/ANSI-style safety sign. One block id holds all seven templates through the
- * {@link #TEMPLATE} property. The horizontal facing is persisted in metadata (two bits) while the
+ * Wall-mounted ISO/ANSI-style safety sign. One block id holds all thirteen templates (seven
+ * signal-word signs and six headerless colour signs) through the {@link #TEMPLATE} property. The
+ * horizontal facing is persisted in metadata (two bits) while the
  * template is stored on {@link TileEntitySafetySign} and applied by {@link #getActualState}, so
  * every template survives chunk save/load without consuming extra metadata bits.
  *
