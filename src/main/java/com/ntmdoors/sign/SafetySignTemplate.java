@@ -8,17 +8,20 @@ import java.util.Locale;
 /**
  * The seven ISO/ANSI-style safety sign templates. Each template owns its fixed header word and
  * colour scheme; the body is reserved for player text. Palette values follow ISO 3864-2/3864-4 and
- * ANSI Z535 hazard-level colours, with darker header strips for contrast.
+ * ANSI Z535 hazard-level colours, with darker header strips for contrast. DANGER uses the dedicated
+ * white-card, black-header, red-oval design with dark body text; the other templates use the
+ * colored rim/keyline layout until individually refined.
  */
 public enum SafetySignTemplate implements IStringSerializable {
 
-    WARNING("warning", "Warning Sign", 0x2B2B2B, 0xF2A36F, 0xD05D29, 0x161616),
-    CAUTION("caution", "Caution Sign", 0x2B2B2B, 0xF3AD1E, 0xF3AD1E, 0x1B1B1B),
-    DANGER("danger", "Danger Sign", 0x6E1818, 0xF2F2F2, 0x9B2423, 0xF2F2F2),
-    NOTICE("notice", "Notice Sign", 0x163E5E, 0xEBEEEC, 0x215E8F, 0xEBEEEC),
-    MANDATORY("mandatory", "Mandatory Sign", 0xEBEEEC, 0x215E8F, 0x215E8F, 0xEBEEEC),
-    EMERGENCY("emergency", "Emergency Sign", 0x1F5A3D, 0xEBEEEC, 0x31865C, 0xEBEEEC),
-    PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B);
+    WARNING("warning", "Warning Sign", 0x2B2B2B, 0xF2A36F, 0xD05D29, 0x161616, 130F),
+    CAUTION("caution", "Caution Sign", 0x2B2B2B, 0xF3AD1E, 0xF3AD1E, 0x1B1B1B, 130F),
+    /** White card, black frame/header, white-outlined red oval, bold white word, dark body text. */
+    DANGER("danger", "Danger Sign", 0x0A0A0A, 0xFFFFFF, 0xF2F2F2, 0x1B1B1B, 136F),
+    NOTICE("notice", "Notice Sign", 0x163E5E, 0xEBEEEC, 0x215E8F, 0xEBEEEC, 130F),
+    MANDATORY("mandatory", "Mandatory Sign", 0xEBEEEC, 0x215E8F, 0x215E8F, 0xEBEEEC, 130F),
+    EMERGENCY("emergency", "Emergency Sign", 0x1F5A3D, 0xEBEEEC, 0x31865C, 0xEBEEEC, 130F),
+    PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B, 130F);
 
     private final String id;
     private final String englishName;
@@ -26,15 +29,18 @@ public enum SafetySignTemplate implements IStringSerializable {
     private final int labelColor;
     private final int bodyColor;
     private final int textColor;
+    /** Body-text vertical centre in 260x200 face texture pixels (header heights differ per design). */
+    private final float bodyCenterPixels;
 
     SafetySignTemplate(String id, String englishName, int headerColor, int labelColor,
-                       int bodyColor, int textColor) {
+                       int bodyColor, int textColor, float bodyCenterPixels) {
         this.id = id;
         this.englishName = englishName;
         this.headerColor = headerColor;
         this.labelColor = labelColor;
         this.bodyColor = bodyColor;
         this.textColor = textColor;
+        this.bodyCenterPixels = bodyCenterPixels;
     }
 
     /** Lower-case id used by blockstate values, NBT, textures and translation keys. */
@@ -75,6 +81,16 @@ public enum SafetySignTemplate implements IStringSerializable {
     /** Player text colour as {@code 0xRRGGBB}. */
     public int getTextColor() {
         return textColor;
+    }
+
+    /** Face-texture V coordinate (0 top, 1 bottom) of the player text centre for this template. */
+    public float getBodyCenterV() {
+        return bodyCenterPixels / SafetySignLayout.TEXTURE_HEIGHT;
+    }
+
+    /** Model-space Y of the player text centre for this template. */
+    public float getTextCenterY() {
+        return SafetySignLayout.PLATE_TOP - getBodyCenterV() * SafetySignLayout.PLATE_HEIGHT;
     }
 
     @Override

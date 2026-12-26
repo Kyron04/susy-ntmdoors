@@ -85,11 +85,12 @@ the audit note.
   script in `source-art/razor-wire/` are original procedural NTM Doors work; Industrial Renewal
   was visual reference only and no Industrial Renewal files, geometry or textures are included.
   The Safety Sign procedural generator, preview sheet, runtime single-quad flat face OBJ, seven
-  260x200 rounded-keyline face textures and seven 64x64 flat item icons in `source-art/signage/`
-  are original NTM Doors work; ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION
-  reference were colour, layout and proportion references only. Header words and preview captions
-  are rasterized from Open Sans Bold (Copyright 2020 The Open Sans Project Authors, SIL OFL 1.1,
-  https://github.com/googlefonts/opensans); the font file and `OFL.txt` live only in
+  260x200 face textures (rounded-keyline faces plus the DANGER white-card/black-header red-oval
+  face) and seven 64x64 flat item icons in `source-art/signage/` are original NTM Doors work; ISO
+  3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION and DANGER references were colour,
+  layout and proportion references only. Header words and preview captions are rasterized from Open
+  Sans Bold and Open Sans ExtraBold for DANGER (Copyright 2020 The Open Sans Project Authors, SIL
+  OFL 1.1, https://github.com/googlefonts/opensans); the font files and `OFL.txt` live only in
   `source-art/signage/fonts/` and are not packaged in the jar.
 - The Shroud Gateway's generated portal hum and bass-drop clips.
 - The supplied Void Keycard, IDEA Keycard, Cognitive Relay Key, Extraction
@@ -120,10 +121,11 @@ speaker-alarm sources are third-party material and are not claimed under the pro
 GPL-3.0-only grant. See `NOTICE` for the exact files and `docs/licensing.md` for the
 remaining work needed for a fully GPL-3.0-only jar.
 
-Safety sign header words and preview captions are rasterized from **Open Sans Bold**
-(Copyright 2020 The Open Sans Project Authors) under the SIL Open Font License 1.1. The font file
-and license are kept source-art-only in `source-art/signage/fonts/`; the font itself is not in the
-jar. Open Sans is not affiliated with NTM Doors; no endorsement is implied.
+Safety sign header words and preview captions are rasterized from **Open Sans Bold**, and **Open
+Sans ExtraBold** for the DANGER word (Copyright 2020 The Open Sans Project Authors), under the SIL
+Open Font License 1.1. The font files and license are kept source-art-only in
+`source-art/signage/fonts/`; the fonts themselves are not in the jar. Open Sans is not affiliated
+with NTM Doors; no endorsement is implied.
 
 ## License
 

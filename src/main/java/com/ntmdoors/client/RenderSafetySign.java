@@ -81,7 +81,7 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
             GlStateManager.pushMatrix();
             // The text is self-lit so the chosen contrast palette stays readable in dim rooms.
             GlStateManager.disableLighting();
-            GlStateManager.translate(0D, SafetySignLayout.TEXT_CENTER_Y, SafetySignLayout.TEXT_Z);
+            GlStateManager.translate(0D, template.getTextCenterY(), SafetySignLayout.TEXT_Z);
             // Face the viewer for a NORTH-authored sign: text X runs to the viewer's right and
             // font Y (downwards) maps to local -Y.
             GlStateManager.rotate(180F, 0F, 1F, 0F);

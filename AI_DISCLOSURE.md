@@ -235,20 +235,22 @@ HL Blocks assets.
   16 characters. It includes `SafetySignTemplate`, `SafetySignText`, `SafetySignLayout`,
   `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `RenderSafetySign`, `GuiSafetySign`,
   `MessageSafetySignOpen` and `MessageSafetySignText`, plus the generator, single-quad flat face
-  OBJ, rounded-keyline/header face textures, 64x64 flat item icons, model stubs and preview sheet
-  in `source-art/signage/`. The signs have no separate 3D frame and sit 0.0005 block off the wall
-  (effectively flush, with a renderer depth offset); each printed face has rounded corners, a
-  colored outer rim, a dark keyline/header strip and a bold smooth header word, following the
-  owner-supplied CAUTION reference image for layout and proportions. Header words (and preview
-  captions) are rasterized at generation time from Open Sans Bold, Copyright 2020 The Open Sans
-  Project Authors, licensed under SIL OFL 1.1; the TTF and `OFL.txt` are kept source-art-only in
-  `source-art/signage/fonts/` and are not packaged in the jar. The editor is a simple vanilla-style
-  screen with a flat preview, four plain fields, Clear/Shift and Cancel/Done. Signs are
-  wall-mounted, editable by anyone, destroy their text when broken and drop a blank sign of the
-  same template; registration, tile entity and network IDs are appended after Razor Wire and no
-  crafting recipe is added. ISO and ANSI publications and the CAUTION reference were colour, layout
-  and proportion references only; apart from Open Sans Bold, no third-party images, fonts,
-  geometry or textures are included.
+  OBJ, face textures, 64x64 flat item icons, model stubs and preview sheet in
+  `source-art/signage/`. The signs have no separate 3D frame and sit 0.0005 block off the wall
+  (effectively flush, with a renderer depth offset). CAUTION and the other five non-DANGER faces
+  use the rounded colored rim/keyline/header layout following the owner-supplied CAUTION reference;
+  DANGER alone uses the owner-supplied DANGER reference: a white rounded card with a thin black
+  outer outline, white rim, black inner frame/header and a white-outlined red oval carrying heavy
+  white DANGER lettering, with a light body and dark player text. Header words (and preview
+  captions) are rasterized at generation time from Open Sans Bold (and Open Sans ExtraBold for
+  DANGER), Copyright 2020 The Open Sans Project Authors, licensed under SIL OFL 1.1; the TTFs and
+  `OFL.txt` are kept source-art-only in `source-art/signage/fonts/` and are not packaged in the jar.
+  The editor is a simple vanilla-style screen with a flat preview, four plain fields, Clear/Shift
+  and Cancel/Done. Signs are wall-mounted, editable by anyone, destroy their text when broken and
+  drop a blank sign of the same template; registration, tile entity and network IDs are appended
+  after Razor Wire and no crafting recipe is added. ISO and ANSI publications and the CAUTION and
+  DANGER references were colour, layout and proportion references only; apart from Open Sans Bold
+  and ExtraBold, no third-party images, fonts, geometry or textures are included.
 - Energy system: the Energy Gate tile entity and capability bridges (optional GTCEu EU plus Forge
   Energy FE/RF, higher-voltage GT packet acceptance with average-rate throttling), Energy Relay Key
   linking/session flow, Energy Monocle blue overlay, live-reload `EnergyConfig` with malformed-edit

@@ -8,17 +8,21 @@ param(
 )
 
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
-#   * seven 260x200 reference-style printed faces: rounded-corner colored rim, dark keyline/header
-#     strip, bold smooth sans-serif signal word and a plain flat body, with no 3D frame,
+#   * seven 260x200 printed faces, no 3D frame:
+#       - six use the rounded-corner colored rim + dark keyline/header layout with a bold
+#         Open Sans Bold signal word and a plain flat body;
+#       - DANGER alone uses the owner-supplied reference: white rounded card with a thin outer
+#         outline, white rim, black inner frame/header, white-outlined red oval with heavy white
+#         DANGER lettering and a light flat body with dark player text,
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
 #   * seven 64x64 flat inventory icons and item model JSON stubs,
 #   * preview_signage.png, a source-art contact sheet with sample player text.
 #
-# The sign face is rendered at 4x supersampling with procedural rounded shapes and GDI+ outline
-# paths from Open Sans Bold (SIL OFL 1.1; fonts/OpenSans-Bold.ttf and fonts/OFL.txt), then
-# downsampled with an exact premultiplied-alpha box filter. The TTF and license are source-art only
-# and are not packaged in the jar. Palette source: ISO 3864-2/3864-4 and ANSI Z535 hazard-level
-# colours.
+# Every face is rendered at 4x supersampling with procedural rounded shapes and GDI+ outline paths
+# from Open Sans Bold / ExtraBold (SIL OFL 1.1; fonts/OpenSans-Bold.ttf, fonts/OpenSans-ExtraBold.ttf
+# and fonts/OFL.txt), then downsampled with an exact premultiplied-alpha box filter. The TTFs and
+# license are source-art only and are not packaged in the jar. Palette source: ISO 3864-2/3864-4
+# and ANSI Z535 hazard-level colours; DANGER also follows the supplied reference design.
 
 $ErrorActionPreference = 'Stop'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
@@ -212,21 +216,32 @@ function Draw-PixelText([System.Drawing.Graphics]$g, [string]$text, [int]$scaleX
 }
 
 # ---------------------------------------------------------------- Open Sans Bold header lettering
-# Header words are rasterized from Open Sans Bold (SIL OFL 1.1, see fonts/OFL.txt) using GDI+
-# outline paths at 4x supersampling. The TTF and its license live only in source-art and are not
-# packaged in the mod jar; only the resulting rasterized sign textures are shipped.
+# Header words are rasterized from Open Sans Bold (other templates) and Open Sans ExtraBold
+# (DANGER), both SIL OFL 1.1 (see fonts/OFL.txt), using GDI+ outline paths at 4x supersampling.
+# The TTFs and license live only in source-art and are not packaged in the mod jar; only the
+# resulting rasterized sign textures are shipped.
 $HeaderFontPath = Join-Path $PSScriptRoot 'fonts\OpenSans-Bold.ttf'
 if (-not (Test-Path -LiteralPath $HeaderFontPath)) { throw "Missing header font: $HeaderFontPath" }
 $script:HeaderFontCollection = New-Object System.Drawing.Text.PrivateFontCollection
 $script:HeaderFontCollection.AddFontFile($HeaderFontPath)
 $script:HeaderFontFamily = $script:HeaderFontCollection.Families[0]
 
-function Draw-HeaderText([System.Drawing.Graphics]$g, [string]$text, [double]$centerX, [double]$centerY, [double]$maxW, [double]$maxH, [System.Drawing.Color]$color) {
+$DangerFontPath = Join-Path $PSScriptRoot 'fonts\OpenSans-ExtraBold.ttf'
+if (-not (Test-Path -LiteralPath $DangerFontPath)) { throw "Missing DANGER font: $DangerFontPath" }
+$script:DangerFontCollection = New-Object System.Drawing.Text.PrivateFontCollection
+$script:DangerFontCollection.AddFontFile($DangerFontPath)
+$script:DangerFontFamily = $script:DangerFontCollection.Families[0]
+
+function Draw-HeaderText {
+  param([System.Drawing.Graphics]$g, [string]$text, [double]$centerX, [double]$centerY,
+    [double]$maxW, [double]$maxH, [System.Drawing.Color]$color,
+    [System.Drawing.FontFamily]$fontFamily = $null)
+  if ($null -eq $fontFamily) { $fontFamily = $script:HeaderFontFamily }
   $format = [System.Drawing.StringFormat]::GenericTypographic
-  $bold = [int][System.Drawing.FontStyle]::Bold
+  $style = [int][System.Drawing.FontStyle]::Bold
   $probe = New-Object System.Drawing.Drawing2D.GraphicsPath
   try {
-    $probe.AddString($text, $script:HeaderFontFamily, $bold, 100.0, [System.Drawing.PointF]::Empty, $format)
+    $probe.AddString($text, $fontFamily, $style, 100.0, [System.Drawing.PointF]::Empty, $format)
     $bounds = $probe.GetBounds()
     if ($bounds.Width -le 0.0 -or $bounds.Height -le 0.0) { return }
     $emSize = 100.0 * [Math]::Min($maxW / $bounds.Width, $maxH / $bounds.Height)
@@ -237,7 +252,7 @@ function Draw-HeaderText([System.Drawing.Graphics]$g, [string]$text, [double]$ce
   $path = New-Object System.Drawing.Drawing2D.GraphicsPath
   $brush = New-Object System.Drawing.SolidBrush $color
   try {
-    $path.AddString($text, $script:HeaderFontFamily, $bold, [single]$emSize,
+    $path.AddString($text, $fontFamily, $style, [single]$emSize,
       [System.Drawing.PointF]::Empty, $format)
     $bounds = $path.GetBounds()
     $matrix = New-Object System.Drawing.Drawing2D.Matrix
@@ -259,7 +274,7 @@ function Draw-HeaderText([System.Drawing.Graphics]$g, [string]$text, [double]$ce
 $Templates = @(
   [ordered]@{ id = 'warning'; label = 'WARNING'; header = '2B2B2B'; labelColor = 'F2A36F'; body = 'D05D29'; text = '161616'; samples = @('HIGH VOLTAGE', 'AUTHORIZED', 'STAFF ONLY') },
   [ordered]@{ id = 'caution'; label = 'CAUTION'; header = '2B2B2B'; labelColor = 'F3AD1E'; body = 'F3AD1E'; text = '1B1B1B'; samples = @('SLIPPERY FLOOR', 'CLEAN UP SPILLS') },
-  [ordered]@{ id = 'danger'; label = 'DANGER'; header = '6E1818'; labelColor = 'F2F2F2'; body = '9B2423'; text = 'F2F2F2'; samples = @('TEST CHAMBER', 'DO NOT ENTER') },
+  [ordered]@{ id = 'danger'; style = 'danger'; label = 'DANGER'; header = '0A0A0A'; labelColor = 'FFFFFF'; body = 'F2F2F2'; text = '1B1B1B'; accent = 'E31B23'; samples = @('TEST CHAMBER', 'DO NOT ENTER') },
   [ordered]@{ id = 'notice'; label = 'NOTICE'; header = '163E5E'; labelColor = 'EBEEEC'; body = '215E8F'; text = 'EBEEEC'; samples = @('SECTOR 07', 'CHECK IN HERE') },
   [ordered]@{ id = 'mandatory'; label = 'MANDATORY'; header = 'EBEEEC'; labelColor = '215E8F'; body = '215E8F'; text = 'EBEEEC'; samples = @('EYE PROTECTION', 'REQUIRED') },
   [ordered]@{ id = 'emergency'; label = 'EMERGENCY'; header = '1F5A3D'; labelColor = 'EBEEEC'; body = '31865C'; text = 'EBEEEC'; samples = @('FIRST AID KIT', 'ASSEMBLY POINT') },
@@ -320,10 +335,86 @@ function New-FlatSignBitmap([System.Collections.IDictionary]$template, [int]$out
   }
 }
 
+# DANGER uses the reference oval design: white rounded card, thin outer black outline, white rim,
+# black inner frame/header, white-outlined red oval with heavy white DANGER text, light flat body.
+# All coordinates are in 260x200 logical space and rendered with 4x supersampling.
+function New-DangerSignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
+  $ss = 4
+  $srcW = $outW * $ss
+  $srcH = $outH * $ss
+  $k = [double]$srcW / 260.0
+  $frameColor = New-Color $template.header
+  $rimColor = New-Color 'FAFAFA'
+  $bodyColor = New-Color $template.body
+  $white = New-Color 'FFFFFF'
+  $red = New-Color $template.accent
+
+  $canvas = New-Canvas $srcW $srcH
+  try {
+    $g = $canvas.Graphics
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+
+    # Thin outer outline, white rim, thick black inner frame (concentric radii).
+    Fill-RoundedRect $g 0 0 $srcW $srcH (12.0 * $k) $frameColor
+    Fill-RoundedRect $g (1.5 * $k) (1.5 * $k) (257.0 * $k) (197.0 * $k) (10.5 * $k) $rimColor
+    Fill-RoundedRect $g (5.5 * $k) (5.5 * $k) (249.0 * $k) (189.0 * $k) (6.5 * $k) $frameColor
+
+    # Inner rounded surface: light body, then black header band clipped to the rounded top.
+    $inner = New-RoundedPath (8.0 * $k) (8.0 * $k) (244.0 * $k) (184.0 * $k) (4.0 * $k)
+    $bodyBrush = New-Object System.Drawing.SolidBrush $bodyColor
+    $headerBrush = New-Object System.Drawing.SolidBrush $frameColor
+    try {
+      $g.FillPath($bodyBrush, $inner)
+      $g.SetClip($inner)
+      $g.FillRectangle($headerBrush, 0, 0, $srcW, [single](80.0 * $k))
+      $g.ResetClip()
+    } finally {
+      $inner.Dispose()
+      $bodyBrush.Dispose()
+      $headerBrush.Dispose()
+    }
+
+    # White-outlined red oval centred in the black header band.
+    $ovalW = 206.0 * $k
+    $ovalH = 46.0 * $k
+    $ovalX = 130.0 * $k - $ovalW * 0.5
+    $ovalY = 44.0 * $k - $ovalH * 0.5
+    $inset = 2.5 * $k
+    $whiteBrush = New-Object System.Drawing.SolidBrush $white
+    $redBrush = New-Object System.Drawing.SolidBrush $red
+    try {
+      $g.FillEllipse($whiteBrush, [single]$ovalX, [single]$ovalY, [single]$ovalW, [single]$ovalH)
+      $g.FillEllipse($redBrush, [single]($ovalX + $inset), [single]($ovalY + $inset),
+        [single]($ovalW - 2.0 * $inset), [single]($ovalH - 2.0 * $inset))
+    } finally {
+      $whiteBrush.Dispose()
+      $redBrush.Dispose()
+    }
+
+    # Heavy white DANGER word fitted inside the red oval.
+    Draw-HeaderText $g $template.label (130.0 * $k) (44.0 * $k) (158.0 * $k) (27.0 * $k) $white $script:DangerFontFamily
+
+    return (Convert-Downsampled $canvas.Bitmap $outW $outH)
+  } finally {
+    $canvas.Graphics.Dispose()
+    $canvas.Bitmap.Dispose()
+  }
+}
+
+function New-SignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
+  if ($template['style'] -eq 'danger') {
+    return (New-DangerSignBitmap $template $outW $outH)
+  }
+  return (New-FlatSignBitmap $template $outW $outH)
+}
+
 # ---------------------------------------------------------------- printed face textures (260x200)
 foreach ($t in $Templates) {
   $facePath = Join-Path $TextureDir ($t.id + '.png')
-  $face = New-FlatSignBitmap $t $FaceWidth $FaceHeight
+  $face = New-SignBitmap $t $FaceWidth $FaceHeight
   try {
     Save-Bitmap $face $facePath
   } finally {
@@ -339,7 +430,7 @@ if (Test-Path -LiteralPath $legacyFrame) { Remove-Item -LiteralPath $legacyFrame
 # ---------------------------------------------------------------- flat 64x64 item icons + item model JSON
 foreach ($t in $Templates) {
   $icon = New-Object System.Drawing.Bitmap 64, 64, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
-  $face = New-FlatSignBitmap $t 64 48
+  $face = New-SignBitmap $t 64 48
   try {
     $ig = [System.Drawing.Graphics]::FromImage($icon)
     try {
@@ -446,7 +537,7 @@ try {
     $cellY = $row * $TileH
     Fill-Rect $g ($cellX + 6) ($cellY + 6) ($TileW - 12) ($TileH - 12) (New-Color '1E2125')
 
-    $sign = New-FlatSignBitmap $t 520 400
+    $sign = New-SignBitmap $t 520 400
     try {
       $sg = [System.Drawing.Graphics]::FromImage($sign)
       try {
@@ -457,7 +548,9 @@ try {
         $sampleScale = 4
         $linePitch = 48
         $blockHeight = 7 * $sampleScale + ($bodyLines.Count - 1) * $linePitch
-        $top = [int][Math]::Floor(400.0 * 0.65 - $blockHeight / 2.0)
+        $bodyCenter = 0.65
+        if ($t['style'] -eq 'danger') { $bodyCenter = 0.68 }
+        $top = [int][Math]::Floor(400.0 * $bodyCenter - $blockHeight / 2.0)
         $textColor = New-Color $t.text
         for ($li = 0; $li -lt $bodyLines.Count; $li++) {
           $lineText = [string]$bodyLines[$li]
@@ -506,9 +599,16 @@ try {
     $swatchRow = [int][Math]::Floor($si / 4)
     $swatchX = $legendX + $swatchCol * 128
     $swatchY = $legendY + 220 + $swatchRow * 70
-    Fill-Rect $g $swatchX $swatchY 118 9 (New-Color $t.header)
-    Fill-Rect $g $swatchX ($swatchY + 9) 118 9 (New-Color $t.labelColor)
-    Fill-Rect $g $swatchX ($swatchY + 18) 118 9 (New-Color $t.body)
+    if ($t['style'] -eq 'danger') {
+      Fill-Rect $g $swatchX $swatchY 118 7 (New-Color $t.header)
+      Fill-Rect $g $swatchX ($swatchY + 7) 118 7 (New-Color $t.labelColor)
+      Fill-Rect $g $swatchX ($swatchY + 14) 118 7 (New-Color $t.accent)
+      Fill-Rect $g $swatchX ($swatchY + 21) 118 7 (New-Color $t.body)
+    } else {
+      Fill-Rect $g $swatchX $swatchY 118 9 (New-Color $t.header)
+      Fill-Rect $g $swatchX ($swatchY + 9) 118 9 (New-Color $t.labelColor)
+      Fill-Rect $g $swatchX ($swatchY + 18) 118 9 (New-Color $t.body)
+    }
     $g.DrawString($t.id.ToUpperInvariant(), $captionFont, $mutedBrush, [single]$swatchX, [single]($swatchY + 31))
   }
   $legendBrush.Dispose(); $mutedBrush.Dispose()

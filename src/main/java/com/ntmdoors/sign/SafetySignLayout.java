@@ -37,10 +37,6 @@ public final class SafetySignLayout {
     /** Printed face texture dimensions in texels. */
     public static final int TEXTURE_WIDTH = 260;
     public static final int TEXTURE_HEIGHT = 200;
-    /** Face texture V coordinate of the body text centre (130 of 200 texels from the top). */
-    public static final float BODY_CENTER_V = 130F / TEXTURE_HEIGHT;
-    /** Model-space Y of the body text centre. */
-    public static final float TEXT_CENTER_Y = PLATE_TOP - BODY_CENTER_V * PLATE_HEIGHT;
 
     /** Converts the face font scale into editor-preview pixels for a given preview face width. */
     public static float previewFontScale(float faceWidthPixels) {

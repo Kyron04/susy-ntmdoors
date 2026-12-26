@@ -42,7 +42,7 @@ be identified and the license clarified.
 | NTM CE material | GPL-3.0 | https://github.com/Warfactory-Official/Hbm-s-Nuclear-Tech-CE | NTM CE's `LICENSE` file is GPL-3.0; its README says GPL-3.0 / LGPL-3.0. The stricter GPL-3.0 is applied here. |
 | HL Blocks assets | LGPL-3.0 | Neorussia's HL Blocks project | Compatible with the GPL-3.0 combined work. Text in `LICENSES/LGPL-3.0.txt`. |
 | aquinn, "Sirens and Alarm Noise" | CC0 1.0 | OpenGameArt | `sounds/speaker/facility.ogg`. |
-| Open Sans Bold (safety sign header font) | SIL OFL 1.1 | https://github.com/googlefonts/opensans | Copyright 2020 The Open Sans Project Authors. Source-art only in `source-art/signage/fonts/`; the font file is not packaged in the jar. Used to rasterize sign header words and preview captions. See the font section below. |
+| Open Sans Bold and ExtraBold (safety sign header fonts) | SIL OFL 1.1 | https://github.com/googlefonts/opensans | Copyright 2020 The Open Sans Project Authors. Source-art only in `source-art/signage/fonts/`; the font files are not packaged in the jar. Bold rasterizes the standard headers and preview captions; ExtraBold rasterizes the DANGER word. See the font section below. |
 | Portal 2 chain-link gate sound (`door_chain_link_gate.ogg`) | Third-party; not GPL-3.0 | `sourcesounds/portal2` | Shared short open/close cue for both Chain Link Fence Gates; included as a separate third-party asset, not claimed under the project grant. See the third-party assets section below. |
 | Portal 2 fizzler sounds | Third-party; not GPL-3.0 | `sourcesounds/portal2` | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
 | jeremayjimenez / 8footdino_on_scratch speaker alarms | Third-party; permission not recorded | Supplied to the project | Included as separate third-party assets; not claimed under the project grant. See the third-party assets section below. |
@@ -112,18 +112,19 @@ Door's pre-move lever sound, without the motor loop), built by `source-art/vent/
 Wire model, Blockbench project, two generated 16x16 textures, preview image and conversion script
 (`source-art/razor-wire/`) are original NTM Doors work; Industrial Renewal was visual reference
 only and no Industrial Renewal files, geometry or textures are included. The Safety Sign procedural
-generator, preview sheet, runtime single-quad flat face OBJ, seven 260x200 rounded-keyline face
-textures and seven 64x64 flat item icons (`source-art/signage/`) are original NTM Doors work; ISO
-3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION reference were colour, layout and
-proportion references only. Header words and preview captions are rasterized from Open Sans Bold
-(SIL OFL 1.1, source-art only, documented below); no other third-party images, fonts, geometry or
+generator, preview sheet, runtime single-quad flat face OBJ, seven 260x200 face textures (rounded
+keyline faces plus the DANGER white-card/black-header red-oval face) and seven 64x64 flat item
+icons (`source-art/signage/`) are original NTM Doors work; ISO 3864-2/3864-4, ANSI Z535 and the
+project-supplied CAUTION and DANGER references were colour, layout and proportion references only.
+Header words and preview captions are rasterized from Open Sans Bold and ExtraBold (DANGER), SIL
+OFL 1.1, source-art only, documented below; no other third-party images, fonts, geometry or
 textures are included. The keypad model is original.
 
 ## Third-party assets
 
 The GPL-3.0-only grant covers the project's original code and original assets.
-The CC0 alarm and the SIL OFL 1.1 Open Sans Bold font (kept source-art only)
-are compatible with GPL-3.0. The Portal 2 sounds (including the
+The CC0 alarm and the SIL OFL 1.1 Open Sans Bold/ExtraBold fonts (kept source-
+art only) are compatible with GPL-3.0. The Portal 2 sounds (including the
 chain-link gate cue) and the two credited speaker-alarm sources are included in
 the repository and jar for compatibility, but they are **not** claimed under the
 project's GPL-3.0-only grant.
@@ -239,19 +240,21 @@ GPL-3.0-only grant, and credited in `NOTICE` and `CREDITS.md`. The sound event
 recording or obtain permission from Valve that permits redistribution under
 GPL-3.0.
 
-### Open Sans Bold (safety sign header font)
+### Open Sans Bold and ExtraBold (safety sign header fonts)
 
 Files (source-art only, not packaged in the mod jar):
 
 - `source-art/signage/fonts/OpenSans-Bold.ttf`
+- `source-art/signage/fonts/OpenSans-ExtraBold.ttf`
 - `source-art/signage/fonts/OFL.txt`
 
 Source: https://github.com/googlefonts/opensans
 Copyright 2020 The Open Sans Project Authors.
 License: SIL Open Font License, Version 1.1. OFL 1.1 is compatible with
-GPL-3.0-only for the combined work; the font file itself remains under OFL 1.1
-and is not distributed in the jar. `source-art/signage/build_signage.ps1` uses
-it to rasterize the safety sign header words into
+GPL-3.0-only for the combined work; the font files themselves remain under OFL
+1.1 and are not distributed in the jar. `source-art/signage/build_signage.ps1`
+uses Open Sans Bold for the standard safety sign header words and preview
+captions, and Open Sans ExtraBold for the DANGER word, rasterizing them into
 `assets/ntmdoors/textures/models/doors/safety_sign/*.png` and
 `assets/ntmdoors/textures/items/safety_sign_*.png`, and captions in
 `source-art/signage/preview_signage.png`. Open Sans is a trademark of its

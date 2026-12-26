@@ -274,7 +274,7 @@ public class GuiSafetySign extends GuiScreen {
         int colour = 0xFF000000 | template.getTextColor();
         GlStateManager.pushMatrix();
         GlStateManager.translate(PREVIEW_X + PREVIEW_WIDTH * 0.5F,
-                PREVIEW_Y + PREVIEW_HEIGHT * SafetySignLayout.BODY_CENTER_V, 0F);
+                PREVIEW_Y + PREVIEW_HEIGHT * template.getBodyCenterV(), 0F);
         GlStateManager.scale(previewScale, previewScale, 1F);
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
