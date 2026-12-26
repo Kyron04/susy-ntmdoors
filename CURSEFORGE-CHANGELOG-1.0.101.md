@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `586CFF5135EB64D99565E3D2C179A774270FFF721F32E0F1B179F2B278FA8175`
+**SHA-256:** `0E8E01E4CF93A101148892BADF2C85EE17DEE20BD34547B28A1538A04A0C9DB1`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -30,7 +30,9 @@ All settings now live in one combined file, `config/NTM Doors/ntmdoors.cfg`, wit
 sections named after the old files: `ntmdoors` (Security Shroud tuning and armor lists),
 `ntmdoors-recipes` (recipe switches), `ntmdoors-void` (Stasis overlays) and `ntmdoors-energy`
 (Energy system settings), plus `ntmdoors-uhpc` for developer UHPC block and panel tuning (mining
-time, hardness, explosion/breach resistance, harvest level and panel values). Existing root-level
+time, hardness, explosion/breach resistance, harvest level and panel values) and `ntmdoors-signs`
+for the client safety sign render distance (`render.RenderDistance`, default 48 blocks, 0 =
+unlimited). Existing root-level
 `config/ntmdoors*.cfg` files are migrated into the combined file on first launch and removed,
 preserving their values. The derived `config/ntmdoors/void-*.txt` toggles read by InGameInfoXML
 remain in their existing folder.
@@ -355,12 +357,14 @@ losing the previous values.
   printed face (so shader packs light the glyphs like the face and its border instead of shading
   them as a back face) while raw lighting, colour-material, fog, blend and texture-environment
   state are reset/disabled, so light text keeps its exact colour (pure `#FFFFFF` on the
-  white-bordered signs) instead of being shaded or dimmed grey. A stronger polygon offset keeps
-  body text in front of the sign face at long range so it no longer disappears beyond a few
-  metres. Body text is sized slightly larger to use the body panel better: Open Sans Bold at em 23
-  logical pixels, 26 px line pitch, a 102 px four-line block (154 px for six lines), still capped
-  at 226 px maximum line width with horizontal condensing. The text scale is stored per sign
-  (`textScale` in NBT, default 100 for older signs),
+  white-bordered signs) instead of being shaded or dimmed grey. Placed signs render within the
+  configurable `ntmdoors-signs.render.RenderDistance` (default 48 blocks, 0 = unlimited); farther
+  signs are skipped before any sign draw work while their stored lines and scale stay intact.
+  A stronger polygon offset keeps body text in front of the sign face at long range so it no
+  longer disappears beyond a few metres. Body text is sized slightly larger to use the body panel
+  better: Open Sans Bold at em 23 logical pixels, 26 px line pitch, a 102 px four-line block
+  (154 px for six lines), still capped at 226 px maximum line width with horizontal condensing.
+  The text scale is stored per sign (`textScale` in NBT, default 100 for older signs),
   synced by the server, and auto-fits inside the template's body panel with the used lines centred
   as a group: one-to-three-line header signs and up-to-four-line headerless signs can grow up to
   150%; four-line header bodies cap near 106% on WARNING/DANGER, 112% on NOTICE/EMERGENCY and 118%

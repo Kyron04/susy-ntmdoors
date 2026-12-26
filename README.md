@@ -94,6 +94,7 @@ top-level sections:
 - `ntmdoors-void` — Project Stasis overlay and HUD toggles.
 - `ntmdoors-energy` — optional Energy system settings (disabled by default).
 - `ntmdoors-uhpc` — developer tuning for Ultra High Performance Concrete and its decorative panel.
+- `ntmdoors-signs` — safety sign client render distance (default 48 blocks; 0 = unlimited).
 
 Existing root-level `config/ntmdoors.cfg`, `config/ntmdoors-recipes.cfg`,
 `config/ntmdoors-void.cfg` and `config/ntmdoors-energy.cfg` files are migrated into the combined
@@ -259,7 +260,9 @@ file on first launch and removed; their values are preserved. The derived
   `source-art/signage/fonts/`. World text quads carry per-vertex normals matching the printed face
   so shader packs light the glyphs like the face and border, while fixed-function lighting, colour
   material and fog are disabled, so the white text on the white-bordered dark signs renders pure
-  `#FFFFFF`.
+  `#FFFFFF`. Placed signs render within a configurable client distance (default 48 blocks; set
+  `render.RenderDistance` to 0 for unlimited) and beyond it are skipped before any sign draw work
+  without losing their stored text; see [Safety sign configuration](docs/sign-config.md).
 * 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
   gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
   flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge

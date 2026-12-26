@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.tile;
 
+import com.ntmdoors.config.SignConfig;
 import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.sign.SafetySignText;
 
@@ -121,10 +122,16 @@ public class TileEntitySafetySign extends TileEntitySynced {
         return new AxisAlignedBB(pos).grow(0.25D);
     }
 
-    /** Keep the plate and its live text visible at long range like the mod's other flat devices. */
+    /**
+     * Client render distance for the plate and its live text, in blocks (config option
+     * {@code ntmdoors-signs.render.RenderDistance}, default 48, 0 for unlimited). Forge's TESR
+     * dispatcher compares this against the camera distance before setting up lightmap, lighting or
+     * GL state, so signs beyond the limit cost only that distance check; their stored lines and
+     * scale are untouched and reappear when the player returns within range.
+     */
     @SideOnly(Side.CLIENT)
     @Override
     public double getMaxRenderDistanceSquared() {
-        return Double.MAX_VALUE;
+        return SignConfig.renderDistanceSquared();
     }
 }

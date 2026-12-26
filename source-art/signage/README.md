@@ -222,7 +222,10 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   created before the size option keep their exact appearance. `setContent(lines, scale)` truncates
   to the template's line count, sanitizes both values, syncs the tile entity when either changes
   and leaves breaking/drops unchanged (a broken or unsupported sign still drops one blank sign of
-  the same template).
+  the same template). Client rendering uses `getMaxRenderDistanceSquared()` backed by `SignConfig`'s
+  `ntmdoors-signs.render.RenderDistance` (default 48 blocks, 0 = unlimited): Forge's TESR
+  dispatcher skips signs beyond that limit before any lightmap, light or GL state work, while their
+  stored lines and scale stay loaded and reappear when you return within range.
 - `GuiSafetySign`: simple vanilla-style screen with the dimmed world behind it, the title
   `Edit sign message`, a live flat sign preview on the left (the full 260x200 face is scaled down
   into 140x105 with `drawScaledCustomSizeModalRect`, then the player lines are drawn with

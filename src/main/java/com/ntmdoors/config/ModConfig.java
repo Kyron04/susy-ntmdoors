@@ -21,8 +21,9 @@ import java.util.List;
  * <p>The four former root-level files are preserved as top-level categories named after the old
  * files: {@code ntmdoors}, {@code ntmdoors-recipes}, {@code ntmdoors-void} and
  * {@code ntmdoors-energy}; developer tuning for Ultra High Performance Concrete lives in
- * {@code ntmdoors-uhpc}. On first launch after the change, any legacy files still present are
- * migrated into the combined file and removed; existing values are kept intact.</p>
+ * {@code ntmdoors-uhpc}, and client safety sign rendering lives in {@code ntmdoors-signs}. On
+ * first launch after the change, any legacy files still present are migrated into the combined
+ * file and removed; existing values are kept intact.</p>
  */
 public final class ModConfig {
 
@@ -34,6 +35,7 @@ public final class ModConfig {
     public static final String VOID_SECTION = NTMDoors.MODID + "-void";
     public static final String ENERGY_SECTION = NTMDoors.MODID + "-energy";
     public static final String UHPC_SECTION = NTMDoors.MODID + "-uhpc";
+    public static final String SIGNS_SECTION = NTMDoors.MODID + "-signs";
 
     private static final String[] LEGACY_FILES = {
             NTMDoors.MODID + ".cfg",
@@ -65,6 +67,7 @@ public final class ModConfig {
             VoidConfig.read(config, configDirectory);
             EnergyConfig.read(config, master);
             UHPCConfig.read(config);
+            SignConfig.read(config);
             if (config.hasChanged()) config.save();
         } catch (RuntimeException ex) {
             NTMDoors.LOGGER.error("Could not read combined NTM Doors config; using defaults", ex);

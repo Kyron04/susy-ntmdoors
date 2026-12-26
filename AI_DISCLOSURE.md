@@ -237,7 +237,7 @@ HL Blocks assets.
   YELLOW/ORANGE/WHITE, white border on BLUE/GREEN/BLACK/RED with matching `#FFFFFF` body text) and
   six body lines. Every line holds up to 16 printable ASCII characters. It includes
   `SafetySignTemplate`, `SafetySignText`,
-  `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`,
+  `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `SignConfig`,
   `RenderSafetySign`, `SignBodyFont`, `GuiSafetySign`, `MessageSafetySignOpen` and
   `MessageSafetySignText`, plus the generator, single-quad flat face OBJ, face textures, Open Sans
   Bold body glyph atlas and metrics (`body_font.png`/`body_font.txt`), 64x64 flat item icons, model
@@ -251,8 +251,12 @@ HL Blocks assets.
   `textScale` preset in NBT (100 default for older saves, then 115, 130 or 150), sent in the
   existing open/save packets (56/57); the `Size` button cycles it, the server validates and syncs
   it, and both renderers centre the used lines as a group and auto-fit the scaled block inside the
-  template's body panel with 2 px clearance. CAUTION, MANDATORY and PROHIBITED faces use the
-  rounded colored rim/keyline/header layout following the owner-supplied CAUTION reference.
+  template's body panel with 2 px clearance. Placed signs use the configurable
+  `ntmdoors-signs.render.RenderDistance` (default 48 blocks, 0 = unlimited) through
+  `TileEntitySafetySign.getMaxRenderDistanceSquared()`; Forge's TESR dispatcher skips signs beyond
+  it before any draw work, leaving their stored text and scale intact. CAUTION, MANDATORY and
+  PROHIBITED faces use the rounded colored rim/keyline/header layout following the owner-supplied
+  CAUTION reference.
   WARNING uses the owner-supplied high-visibility reference: a bright yellow rounded plate with a
   black keyline/header band, heavy yellow WARNING lettering and a yellow body. DANGER uses the
   owner-supplied DANGER reference: a white rounded card with a thin black outer outline, white rim,
@@ -294,7 +298,8 @@ HL Blocks assets.
   `config/NTM Doors/ntmdoors.cfg` under `ntmdoors`, `ntmdoors-recipes`, `ntmdoors-void` and
   `ntmdoors-energy` sections, with one shared `Configuration` load/save pass and automatic
   value-preserving migration of legacy `config/ntmdoors*.cfg` files. `UHPCConfig` adds the
-  `ntmdoors-uhpc` section for developer tuning of UHPC block and panel values.
+  `ntmdoors-uhpc` section for developer tuning of UHPC block and panel values, and `SignConfig`
+  adds `ntmdoors-signs` for the client safety sign render distance.
 - Security and device fixes: the closed-door interaction guard, the Cognitive Dampener cursor and
   option-list scrolling fixes, the Cleanroom `ResourceLocation` access fix, and the Breaker Relay
   Key ownership and reach checks.

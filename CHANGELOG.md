@@ -19,6 +19,9 @@ iterations (1.0.84 through 1.0.111):
 - Added the `ntmdoors-uhpc` config section for developer tuning of Ultra High Performance Concrete
   and UHPC Panels: hardness, explosion/breach resistance, harvest level, mining duration and panel
   hardness/resistance.
+- Added the `ntmdoors-signs` config section with `render.RenderDistance` (default 48 blocks, 0 =
+  unlimited): placed safety signs beyond the configured client distance are skipped by Forge's TESR
+  dispatcher before any sign draw work, while their block, stored lines and text scale stay intact.
 - Optional Energy system: Energy Gate (GTCEu EU and FE/RF input, 4 FE/RF = 1 EU, higher-voltage
   packet acceptance, no cable/pipe extraction), Energy Relay Key wireless linking, Energy Monocle
   blue link overlay, powered Emancipation Grills, powered Compact Cognitive Dampeners, powered
@@ -90,14 +93,16 @@ iterations (1.0.84 through 1.0.111):
   normals matching the printed face (so shader packs light the glyphs like the face and its border
   instead of shading them as a back face) while raw lighting, colour-material, fog, blend and
   texture-environment state are reset/disabled, so light text renders at its exact colour (pure
-  `#FFFFFF` on the white-bordered signs) instead of being shaded or dimmed grey. Body text is
-  sized to use the body panel better: em 23 logical pixels (was 20), 26 px line pitch (was 24), a
-  102 px four-line block (was 92) and the same 226 px maximum line width with horizontal
-  condensing; four lines leave 5 px top/bottom clearance on WARNING and DANGER, 8 px on NOTICE
-  and EMERGENCY and 11 px on CAUTION, MANDATORY and PROHIBITED. Each sign also saves an optional
-  text scale (`textScale` NBT, default 100 for old worlds/signs) chosen with the `Size` button
-  from 100%, 115%, 130% or 150%, which shows the fitted percentage when the body panel clamps the
-  target; the preview and world
+  `#FFFFFF` on the white-bordered signs) instead of being shaded or dimmed grey. Placed signs
+  render within the configurable `ntmdoors-signs.render.RenderDistance` (default 48 blocks, 0 =
+  unlimited); farther signs are skipped before any TESR state or draw work and keep their stored
+  text. Body text is sized to use the body panel better: em 23 logical pixels (was 20), 26 px
+  line pitch (was 24), a 102 px four-line block (was 92) and the same 226 px maximum line width
+  with horizontal condensing; four lines leave 5 px top/bottom clearance on WARNING and DANGER,
+  8 px on NOTICE and EMERGENCY and 11 px on CAUTION, MANDATORY and PROHIBITED. Each sign also
+  saves an optional text scale (`textScale` NBT, default 100 for old worlds/signs) chosen with the
+  `Size` button from 100%, 115%, 130% or 150%, which shows the fitted percentage when the body
+  panel clamps the target; the preview and world
   renderer centre the used lines as a group and auto-fit the scaled block inside the template body
   with at least 2 px clearance, so fewer-line signs can grow up to 150% while full signs stay
   safely capped: header signs cap near 106%/112%/118% at four lines, headerless plates cap near
@@ -117,8 +122,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,242,251 bytes), SHA-256
-`586CFF5135EB64D99565E3D2C179A774270FFF721F32E0F1B179F2B278FA8175`.
+Official jar: `ntmdoors-1.0.101.jar` (25,243,794 bytes), SHA-256
+`0E8E01E4CF93A101148892BADF2C85EE17DEE20BD34547B28A1538A04A0C9DB1`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny
