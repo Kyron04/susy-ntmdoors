@@ -244,9 +244,10 @@ HL Blocks assets.
   stubs and preview sheet in `source-art/signage/`. The signs have no separate 3D frame and sit
   0.0005 block off the wall (effectively flush, with a renderer depth offset); live body text uses
   a stronger polygon offset than the face so it stays visible at long range, is drawn as alpha-tested
-  per-vertex-coloured quads with raw lighting, colour-material, fog, blend and texture-environment
-  state reset/disabled from the body glyph atlas instead of Minecraft's pixel font, and shares its
-  metrics, layout and per-sign text scale with the editor preview. Each sign stores an optional normalized
+  per-vertex-coloured quads carrying normals aligned with the printed face (raw lighting,
+  colour-material, fog, blend and texture-environment state reset/disabled) from the body glyph
+  atlas instead of Minecraft's pixel font, and shares its metrics, layout and per-sign text scale
+  with the editor preview. Each sign stores an optional normalized
   `textScale` preset in NBT (100 default for older saves, then 115, 130 or 150), sent in the
   existing open/save packets (56/57); the `Size` button cycles it, the server validates and syncs
   it, and both renderers centre the used lines as a group and auto-fit the scaled block inside the

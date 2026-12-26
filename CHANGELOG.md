@@ -86,16 +86,18 @@ iterations (1.0.84 through 1.0.111):
   the server truncates to the template's four or six lines. Body text uses a packaged Open Sans Bold glyph
   atlas with the same metrics in the world renderer and editor preview, so it is smooth and bold
   instead of Minecraft's pixel font, and a stronger text polygon offset keeps it visible in front
-  of the face at long range. World text is drawn with explicit per-vertex colours while raw
-  lighting, colour-material, fog, blend and texture-environment state are reset/disabled, so light
-  text renders at its exact colour (pure `#FFFFFF` on the white-bordered signs) instead of being
-  shaded or dimmed grey. Body text is sized to use the body panel
-  better: em 23 logical pixels (was 20), 26 px line pitch (was 24), a 102 px four-line block (was
-  92) and the same 226 px maximum line width with horizontal condensing; four lines leave 5 px
-  top/bottom clearance on WARNING and DANGER, 8 px on NOTICE and EMERGENCY and 11 px on CAUTION,
-  MANDATORY and PROHIBITED. Each sign also saves an optional text scale (`textScale` NBT, default
-  100 for old worlds/signs) chosen with the `Size` button from 100%, 115%, 130% or 150%, which
-  shows the fitted percentage when the body panel clamps the target; the preview and world
+  of the face at long range. World text is drawn with explicit per-vertex colours and per-vertex
+  normals matching the printed face (so shader packs light the glyphs like the face and its border
+  instead of shading them as a back face) while raw lighting, colour-material, fog, blend and
+  texture-environment state are reset/disabled, so light text renders at its exact colour (pure
+  `#FFFFFF` on the white-bordered signs) instead of being shaded or dimmed grey. Body text is
+  sized to use the body panel better: em 23 logical pixels (was 20), 26 px line pitch (was 24), a
+  102 px four-line block (was 92) and the same 226 px maximum line width with horizontal
+  condensing; four lines leave 5 px top/bottom clearance on WARNING and DANGER, 8 px on NOTICE
+  and EMERGENCY and 11 px on CAUTION, MANDATORY and PROHIBITED. Each sign also saves an optional
+  text scale (`textScale` NBT, default 100 for old worlds/signs) chosen with the `Size` button
+  from 100%, 115%, 130% or 150%, which shows the fitted percentage when the body panel clamps the
+  target; the preview and world
   renderer centre the used lines as a group and auto-fit the scaled block inside the template body
   with at least 2 px clearance, so fewer-line signs can grow up to 150% while full signs stay
   safely capped: header signs cap near 106%/112%/118% at four lines, headerless plates cap near
@@ -115,8 +117,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,242,220 bytes), SHA-256
-`94B6BFA92937898666D188D00A11759956D50AAA3B8B97EF87D0651A3EC52606`.
+Official jar: `ntmdoors-1.0.101.jar` (25,242,251 bytes), SHA-256
+`586CFF5135EB64D99565E3D2C179A774270FFF721F32E0F1B179F2B278FA8175`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

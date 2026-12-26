@@ -248,15 +248,20 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   visible beyond a few metres. It passes the tile entity's `getTextScale()` and template to
   `SignBodyFont`. While drawing text it disables lighting, colour material and fog through both
   `GlStateManager` and raw GL calls, resets the raw blend equation/function, and restores them
-  afterwards, so light text renders at its exact colour (pure `#FFFFFF` on white-bordered signs)
-  regardless of outside render state, stale vertex arrays, blend modes or fog.
+  afterwards. Because shader packs ignore fixed-function lighting and use vertex normals in their
+  deferred pass, the glyph quads carry per-vertex normals aligned with the printed face (the text
+  matrix's 180-degree Y turn would otherwise flip the inherited face normal and shade white text as
+  a back face, leaving it grey). Light text therefore renders at its exact colour (pure `#FFFFFF`
+  on white-bordered signs) regardless of outside render state, stale vertex arrays, blend modes,
+  fog or shader-pack lighting.
 - `SignBodyFont`: client-only loader/renderer for `body_font.png` and `body_font.txt`. It validates
   the metrics header and all 95 advances, caches them until a resource reload (`clear()`), measures
   up to six lines and condenses them to 226 logical px, centres the used lines, scales and
   auto-fits them (keeping 2 px clearance top and bottom in the template body), and draws textured
-  per-vertex-coloured glyph quads from the atlas in logical face pixels for both world and GUI
-  rendering (forcing textured modulation only while glyphs draw). If the metrics are missing or
-  invalid it logs one warning and skips body text instead of crashing.
+  per-vertex-coloured glyph quads with explicit local `+Z` normals (matching the printed face after
+  the text matrix transform) from the atlas in logical face pixels for both world and GUI rendering
+  (forcing textured modulation only while glyphs draw). If the metrics are missing or invalid it
+  logs one warning and skips body text instead of crashing.
 
 ## Verification
 

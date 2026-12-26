@@ -256,8 +256,10 @@ file on first launch and removed; their values are preserved. The derived
   64x64 item icons are original procedural assets built by `source-art/signage/`; header words,
   body glyphs and preview captions are rasterized from Open Sans Bold (and ExtraBold for WARNING,
   DANGER, NOTICE and EMERGENCY) under SIL OFL 1.1, with the font files and license kept only in
-  `source-art/signage/fonts/`. The white text on the white-bordered dark signs is forced unlit
-  (lighting, colour material and fog disabled while drawing) so it renders pure `#FFFFFF`.
+  `source-art/signage/fonts/`. World text quads carry per-vertex normals matching the printed face
+  so shader packs light the glyphs like the face and border, while fixed-function lighting, colour
+  material and fog are disabled, so the white text on the white-bordered dark signs renders pure
+  `#FFFFFF`.
 * 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
   gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
   flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge

@@ -77,9 +77,10 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
 
         if (te.hasText()) {
             GlStateManager.pushMatrix();
-            // The text is self-lit so the chosen contrast palette stays readable in dim rooms.
-            // Use raw GL disables as well as GlStateManager so lighting, colour material or fog
-            // cannot tint the glyph colours (white text must match the white sign borders).
+            // Keep fixed-function lighting, colour material and fog from tinting the glyph colours
+            // (white text must match the white sign borders). Shader packs ignore these disables
+            // and light the glyphs in the deferred pass, so SignBodyFont supplies per-vertex
+            // normals matching the printed face's orientation instead of inheriting a flipped one.
             boolean fogEnabled = GL11.glIsEnabled(GL11.GL_FOG);
             GlStateManager.disableLighting();
             GL11.glDisable(GL11.GL_LIGHTING);

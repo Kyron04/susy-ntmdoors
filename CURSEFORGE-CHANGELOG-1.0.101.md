@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `94B6BFA92937898666D188D00A11759956D50AAA3B8B97EF87D0651A3EC52606`
+**SHA-256:** `586CFF5135EB64D99565E3D2C179A774270FFF721F32E0F1B179F2B278FA8175`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -351,13 +351,16 @@ losing the previous values.
   formatting codes, control characters and non-ASCII characters are stripped, and lines wider than
   the body panel are condensed. Body text is drawn in a smooth, bold Open Sans Bold glyph atlas
   instead of Minecraft's pixel font, with the same atlas and layout in the world renderer and the
-  editor preview. World text uses explicit per-vertex colours while raw lighting, colour-material,
-  fog, blend and texture-environment state are reset/disabled, so light text keeps its exact colour
-  (pure `#FFFFFF` on the white-bordered signs) instead of being shaded or dimmed grey. A stronger polygon offset keeps body text in front of the sign face
-  at long range so it no longer disappears beyond a few metres. Body text is sized slightly larger
-  to use the body panel better: Open Sans Bold at em 23 logical pixels, 26 px line pitch, a 102 px
-  four-line block (154 px for six lines), still capped at 226 px maximum line width with horizontal
-  condensing. The text scale is stored per sign (`textScale` in NBT, default 100 for older signs),
+  editor preview. World text uses explicit per-vertex colours and per-vertex normals matching the
+  printed face (so shader packs light the glyphs like the face and its border instead of shading
+  them as a back face) while raw lighting, colour-material, fog, blend and texture-environment
+  state are reset/disabled, so light text keeps its exact colour (pure `#FFFFFF` on the
+  white-bordered signs) instead of being shaded or dimmed grey. A stronger polygon offset keeps
+  body text in front of the sign face at long range so it no longer disappears beyond a few
+  metres. Body text is sized slightly larger to use the body panel better: Open Sans Bold at em 23
+  logical pixels, 26 px line pitch, a 102 px four-line block (154 px for six lines), still capped
+  at 226 px maximum line width with horizontal condensing. The text scale is stored per sign
+  (`textScale` in NBT, default 100 for older signs),
   synced by the server, and auto-fits inside the template's body panel with the used lines centred
   as a group: one-to-three-line header signs and up-to-four-line headerless signs can grow up to
   150%; four-line header bodies cap near 106% on WARNING/DANGER, 112% on NOTICE/EMERGENCY and 118%

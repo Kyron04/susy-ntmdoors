@@ -147,7 +147,7 @@ public final class SignBodyFont {
                 float advance = m.advances[index];
                 if (c != SPACE && advance > 0F) {
                     if (!any) {
-                        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+                        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR_NORMAL);
                     }
                     int column = index % m.columns;
                     int row = index / m.columns;
@@ -211,9 +211,16 @@ public final class SignBodyFont {
         return false;
     }
 
+    /**
+     * Glyph vertices carry an explicit local +Z normal. The world renderer turns the text plane
+     * 180 degrees around Y, so a missing normal leaves the glyphs inheriting the printed face's -Z
+     * normal and transforming it to the opposite direction. Shader packs would then light the
+     * writing as a back face (ambient only), turning white glyphs grey; local +Z maps to the same
+     * world normal as the face and its white border.
+     */
     private static void vertex(BufferBuilder buffer, float x, float y, float u, float v,
                                int red, int green, int blue) {
-        buffer.pos(x, y, 0D).tex(u, v).color(red, green, blue, 255).endVertex();
+        buffer.pos(x, y, 0D).tex(u, v).color(red, green, blue, 255).normal(0F, 0F, 1F).endVertex();
     }
 
     private static float measure(String line, Metrics m) {
