@@ -3,6 +3,7 @@ package com.ntmdoors.item;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockSafetySign;
+import com.ntmdoors.block.ChainLinkFenceSupport;
 import com.ntmdoors.registry.ModContent;
 import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.tile.TileEntitySafetySign;
@@ -26,8 +27,9 @@ import net.minecraft.world.World;
 /**
  * Item form for the wall-mounted safety sign. One item id carries the fourteen template subtypes
  * as metadata 0-13 (seven header signs followed by seven headerless colour signs). Placement is
- * wall-only: the clicked horizontal face becomes the sign's outward direction, and the sign cell
- * sits in front of that face.
+ * wall-style only: the clicked horizontal face becomes the sign's outward direction and the sign
+ * cell sits in front of that face. The support may be a solid wall or any static chain-link fence
+ * cell (not fence gates); fence-mounted plates sit flush on the fence surface.
  */
 public class ItemSafetySign extends ItemBlock {
 
@@ -82,7 +84,8 @@ public class ItemSafetySign extends ItemBlock {
 
         IBlockState clicked = world.getBlockState(pos);
         if (clicked.getBlock().isReplaceable(world, pos)) return EnumActionResult.FAIL;
-        if (!clicked.getBlock().isSideSolid(clicked, world, pos, side)) {
+        boolean fenceMount = ChainLinkFenceSupport.isChainLinkFence(clicked);
+        if (!fenceMount && !clicked.getBlock().isSideSolid(clicked, world, pos, side)) {
             return EnumActionResult.FAIL;
         }
 
@@ -99,7 +102,9 @@ public class ItemSafetySign extends ItemBlock {
         SafetySignTemplate template = SafetySignTemplate.byMeta(stack.getMetadata());
         IBlockState placed = sign.getDefaultState()
                 .withProperty(BlockSafetySign.FACING, side)
-                .withProperty(BlockSafetySign.TEMPLATE, template);
+                .withProperty(BlockSafetySign.TEMPLATE, template)
+                .withProperty(BlockSafetySign.MOUNT,
+                        fenceMount ? BlockSafetySign.Mount.FENCE : BlockSafetySign.Mount.WALL);
         if (!world.setBlockState(signPos, placed, 3)) return EnumActionResult.FAIL;
 
         TileEntity te = world.getTileEntity(signPos);

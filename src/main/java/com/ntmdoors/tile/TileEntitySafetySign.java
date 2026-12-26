@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package com.ntmdoors.tile;
 
+import com.ntmdoors.block.BlockSafetySign;
 import com.ntmdoors.config.SignConfig;
 import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.sign.SafetySignText;
 
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
@@ -119,6 +121,14 @@ public class TileEntitySafetySign extends TileEntitySynced {
     @SideOnly(Side.CLIENT)
     @Override
     public AxisAlignedBB getRenderBoundingBox() {
+        if (world != null) {
+            IBlockState state = world.getBlockState(pos);
+            if (state.getBlock() instanceof BlockSafetySign
+                    && state.getValue(BlockSafetySign.MOUNT) == BlockSafetySign.Mount.FENCE) {
+                // A fence-mounted plate sits up to half a block inside the fence cell.
+                return new AxisAlignedBB(pos).grow(1.0D);
+            }
+        }
         return new AxisAlignedBB(pos).grow(0.25D);
     }
 

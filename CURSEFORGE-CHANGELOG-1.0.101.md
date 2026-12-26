@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `58811964504ADD4BE957B81B35BB849217B7681F4E4E688512C37DBA52E94955`
+**SHA-256:** `B1768BA7F914396EB1A43D88F65411F2048A047389CBB83CF96A3E94D532EC0D`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -371,9 +371,12 @@ losing the previous values.
   on CAUTION/MANDATORY/PROHIBITED; six-line headerless plates cap near 117% and five lines near
   141%, so nothing clips. Changes are validated and synced by the server; packets 56/57 carry six
   line slots and the server keeps the template's four or six lines.
-- Signs mount on horizontal wall faces only and rotate four ways. Breaking a written sign destroys
-  its text and scale and drops one blank sign of the same template; losing the supporting wall pops
-  the sign off with the same blank drop. Pick-block also returns a blank sign of that template.
+- Signs mount wall-style on horizontal faces of solid blocks or any static chain-link fence cell
+  (all 1x2, wide, 2x2 and 3x3 chain-link sets, at any height; fence gates are excluded). On fences
+  the plate sits flush against the panel, arm or rim while the sign stays in the adjacent air cell.
+  Signs rotate four ways. Breaking a written sign destroys its text and scale and drops one blank
+  sign of the same template; losing the supporting wall or fence pops the sign off with the same
+  blank drop. Pick-block also returns a blank sign of that template.
 - Appended after Razor Wire so every saved block, item and tile-entity ID keeps its position (block
   752 after Razor Wire 751; item 4662 after Razor Wire 4661; network messages 56 and 57 appended).
   It sits at the bottom of the creative tab after Razor Wire and has no crafting recipe. The flat

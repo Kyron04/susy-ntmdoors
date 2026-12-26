@@ -27,6 +27,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
@@ -46,15 +47,29 @@ import java.util.Random;
  * every template survives chunk save/load without consuming extra metadata bits.
  *
  * <p>The sign is a single flat printed face with no separate frame mesh, mounted 0.0005 block off
- * the wall so it sits effectively flush. Anyone can right-click to edit the body text. Breaking
- * the sign, or losing its supporting wall, destroys the text and drops one blank sign of the same
- * template.</p>
+ * the wall so it sits effectively flush. It can also mount wall-style on any static chain-link
+ * fence cell: the sign block stays in the adjacent air cell, metadata bit 2 marks the fence mount
+ * and the plate slides back by the fence piece's per-cell inset so it sits flush on the panel, arm
+ * or rim. Anyone can right-click to edit the body text. Breaking the sign, or losing its supporting
+ * wall or fence, destroys the text and drops one blank sign of the same template.</p>
  */
 public class BlockSafetySign extends Block {
+
+    /** Attachment style: a solid wall behind the sign, or a static chain-link fence panel. */
+    public enum Mount implements IStringSerializable {
+        WALL,
+        FENCE;
+
+        @Override
+        public String getName() {
+            return name().toLowerCase();
+        }
+    }
 
     public static final PropertyDirection FACING = Facings.horizontalProperty();
     public static final PropertyEnum<SafetySignTemplate> TEMPLATE =
             PropertyEnum.create("template", SafetySignTemplate.class);
+    public static final PropertyEnum<Mount> MOUNT = PropertyEnum.create("mount", Mount.class);
 
     /** Ultra-thin flat face in cell-centred model space, NORTH-authored, flush against the wall. */
     private static final AxisAlignedBB LOCAL_BOX = new AxisAlignedBB(
@@ -79,35 +94,58 @@ public class BlockSafetySign extends Block {
         setLightOpacity(0);
         setDefaultState(blockState.getBaseState()
                 .withProperty(FACING, EnumFacing.NORTH)
-                .withProperty(TEMPLATE, SafetySignTemplate.WARNING));
+                .withProperty(TEMPLATE, SafetySignTemplate.WARNING)
+                .withProperty(MOUNT, Mount.WALL));
         for (EnumFacing facing : EnumFacing.Plane.HORIZONTAL) {
             boxes[facing.getHorizontalIndex()] =
                     Facings.rotate(LOCAL_BOX, facing).offset(0.5D, 0.0D, 0.5D);
         }
     }
 
-    private AxisAlignedBB stateBox(IBlockState state) {
-        return boxes[state.getValue(FACING).getHorizontalIndex()];
+    /**
+     * Block-local collision/selection box. Wall-mounted signs sit at the cell boundary against
+     * their support block; fence-mounted signs slide back toward the fence by the fence piece's
+     * per-cell mount inset so the plate sits flush on the panel, arm or rim.
+     */
+    private AxisAlignedBB stateBox(IBlockState state, IBlockAccess world, BlockPos pos) {
+        EnumFacing facing = state.getValue(FACING);
+        AxisAlignedBB box = boxes[facing.getHorizontalIndex()];
+        if (state.getValue(MOUNT) != Mount.FENCE || world == null || pos == null) {
+            return box;
+        }
+        BlockPos supportPos = pos.offset(facing.getOpposite());
+        double inset = ChainLinkFenceSupport.mountInset(world, supportPos,
+                world.getBlockState(supportPos), facing);
+        if (inset == 0D) return box;
+        EnumFacing towardFence = facing.getOpposite();
+        return box.offset(towardFence.getXOffset() * inset, 0D,
+                towardFence.getZOffset() * inset);
     }
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING, TEMPLATE);
+        return new BlockStateContainer(this, FACING, TEMPLATE, MOUNT);
     }
 
-    /** Only the facing is persisted in metadata; the template is restored from the tile entity. */
+    /**
+     * Only the facing and mount style are persisted in metadata (bits 0-1 and bit 2); the
+     * template is restored from the tile entity.
+     */
     @Override
     public IBlockState getStateFromMeta(int meta) {
         EnumFacing facing = EnumFacing.byHorizontalIndex(meta & 3);
         if (facing == null) facing = EnumFacing.NORTH;
+        Mount mount = (meta & 4) != 0 ? Mount.FENCE : Mount.WALL;
         return getDefaultState()
                 .withProperty(FACING, facing)
-                .withProperty(TEMPLATE, SafetySignTemplate.WARNING);
+                .withProperty(TEMPLATE, SafetySignTemplate.WARNING)
+                .withProperty(MOUNT, mount);
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getHorizontalIndex();
+        return state.getValue(FACING).getHorizontalIndex()
+                | (state.getValue(MOUNT) == Mount.FENCE ? 4 : 0);
     }
 
     @Override
@@ -130,9 +168,12 @@ public class BlockSafetySign extends Block {
             face = placer == null ? EnumFacing.NORTH
                     : placer.getHorizontalFacing().getOpposite();
         }
+        boolean fence = ChainLinkFenceSupport.isChainLinkFence(
+                world.getBlockState(pos.offset(face.getOpposite())));
         return getDefaultState()
                 .withProperty(FACING, face)
-                .withProperty(TEMPLATE, SafetySignTemplate.byMeta(meta));
+                .withProperty(TEMPLATE, SafetySignTemplate.byMeta(meta))
+                .withProperty(MOUNT, fence ? Mount.FENCE : Mount.WALL);
     }
 
     @Override
@@ -148,14 +189,14 @@ public class BlockSafetySign extends Block {
 
     @Override
     public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-        return stateBox(state);
+        return stateBox(state, source, pos);
     }
 
     @Nullable
     @Override
     public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess worldIn,
                                                  BlockPos pos) {
-        return stateBox(state);
+        return stateBox(state, worldIn, pos);
     }
 
     @Override
@@ -213,7 +254,7 @@ public class BlockSafetySign extends Block {
         return true;
     }
 
-    /** A sign pops off when the wall behind it can no longer support the plate. */
+    /** A sign pops off when its wall or static chain-link fence support disappears. */
     @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block block,
                                 BlockPos fromPos) {
@@ -222,7 +263,10 @@ public class BlockSafetySign extends Block {
         EnumFacing facing = state.getValue(FACING);
         BlockPos supportPos = pos.offset(facing.getOpposite());
         IBlockState support = world.getBlockState(supportPos);
-        if (!support.getBlock().isSideSolid(support, world, supportPos, facing)) {
+        boolean supported = state.getValue(MOUNT) == Mount.FENCE
+                ? ChainLinkFenceSupport.isChainLinkFence(support)
+                : support.getBlock().isSideSolid(support, world, supportPos, facing);
+        if (!supported) {
             world.destroyBlock(pos, true);
         }
     }

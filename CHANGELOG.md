@@ -106,9 +106,12 @@ iterations (1.0.84 through 1.0.111):
   renderer centre the used lines as a group and auto-fit the scaled block inside the template body
   with at least 2 px clearance, so fewer-line signs can grow up to 150% while full signs stay
   safely capped: header signs cap near 106%/112%/118% at four lines, headerless plates cap near
-  117% at six lines and 141% at five. Signs are wall-mounted only, rotate four ways horizontally,
-  drop one blank sign of the same template with the text and scale destroyed when broken, and pop
-  off blank when their wall support is lost. Appended after Razor Wire as block 752 and item 4662
+  117% at six lines and 141% at five. Signs mount wall-style on horizontal faces of solid blocks
+  or any static chain-link fence cell (all 1x2, wide, 2x2 and 3x3 chain-link sets, at any height;
+  fence gates are excluded); fence-mounted plates slide flush onto the panel, arm or rim and the
+  mount style lives in metadata bit 2 so old saves load as wall-mounted. They rotate four ways
+  horizontally, drop one blank sign of the same template with the text and scale destroyed when
+  broken, and pop off blank when their wall or fence support is lost. Appended after Razor Wire as block 752 and item 4662
   (tile entity and network messages 56/57 appended), placed at the bottom of the creative tab, and
   no crafting recipe. The flat face OBJ, fourteen 260x200 face textures, body glyph atlas/metrics,
   fourteen 64x64 flat icons and preview are original procedural assets in `source-art/signage/`;
@@ -122,8 +125,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,243,794 bytes), SHA-256
-`58811964504ADD4BE957B81B35BB849217B7681F4E4E688512C37DBA52E94955`.
+Official jar: `ntmdoors-1.0.101.jar` (25,248,179 bytes), SHA-256
+`B1768BA7F914396EB1A43D88F65411F2048A047389CBB83CF96A3E94D532EC0D`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

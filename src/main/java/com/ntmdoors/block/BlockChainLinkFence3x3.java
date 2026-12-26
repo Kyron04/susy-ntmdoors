@@ -327,7 +327,8 @@ public class BlockChainLinkFence3x3 extends Block {
                 try {
                     for (BlockPos cell : allCells(corePos, facing, kind)) {
                         if (!cell.equals(pos) && world.getBlockState(cell).getBlock() == this) {
-                            world.setBlockState(cell, Blocks.AIR.getDefaultState(), 2);
+                            // Notify neighbours so signs mounted on partner cells drop with them.
+                            world.setBlockState(cell, Blocks.AIR.getDefaultState(), 3);
                         }
                     }
                 } finally {

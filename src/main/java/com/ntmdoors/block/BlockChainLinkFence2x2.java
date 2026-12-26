@@ -218,7 +218,8 @@ public class BlockChainLinkFence2x2 extends Block {
             try {
                 for (BlockPos other : allCells(pos, state)) {
                     if (!other.equals(pos) && world.getBlockState(other).getBlock() == this) {
-                        world.setBlockState(other, Blocks.AIR.getDefaultState(), 2);
+                        // Notify neighbours so signs mounted on partner cells drop with them.
+                        world.setBlockState(other, Blocks.AIR.getDefaultState(), 3);
                     }
                 }
             } finally {

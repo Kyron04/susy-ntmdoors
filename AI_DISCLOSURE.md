@@ -117,6 +117,10 @@ HL Blocks assets.
   cells), preview-workshop arm geometry built from each height's corner arm pattern, workshop
   exports, runtime OBJs, item placement, creative-tab listing and registration after every older
   fence and gate. No connectivity, redstone, door or recipe logic is added for the fences.
+  Partner and dummy cell removal in the chain-link fences now notifies neighbours so safety signs
+  mounted on any fence cell drop with the piece; signs mount wall-style on any static chain-link
+  fence cell through `ChainLinkFenceSupport`, which derives the flush plate inset from the fence
+  piece's per-cell bounds, while barred fences and fence gates remain excluded.
 - The Black Mesa Approved Armor Cage (`black_mesa_approved_armor_cage`), its wall-mounted variant
   Black Mesa Approved Armor Cage (Wall Mount) (`black_mesa_approved_armor_cage_wall_mount`) and the
   Armor Cage Ramp (`armor_cage_ramp`): `BlockArmorCage`, `BlockArmorCageWall`, `BlockArmorCageRamp`,
@@ -280,10 +284,11 @@ HL Blocks assets.
   Bold (and Open Sans ExtraBold for WARNING, DANGER, NOTICE and EMERGENCY), Copyright 2020 The Open
   Sans Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship
   in the jar, while the TTFs and `OFL.txt` are kept source-art-only in
-  `source-art/signage/fonts/` and are not packaged in the jar. Signs are wall-mounted, editable by
-  anyone, destroy their text and scale when broken and drop a blank sign of the same template;
-  registration, tile entity and network IDs are appended after Razor Wire and no crafting recipe
-  is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER, NOTICE and EMERGENCY
+  `source-art/signage/fonts/` and are not packaged in the jar. Signs mount wall-style on solid wall
+  faces or any static chain-link fence cell (not fence gates); `BlockSafetySign.Mount` is stored in
+  metadata bit 2 so old signs load as wall-mounted. They are editable by anyone, destroy their text
+  and scale when broken and drop a blank sign of the same template; registration, tile entity and
+  network IDs are appended after Razor Wire and no crafting recipe is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER, NOTICE and EMERGENCY
   references were colour, layout and proportion references only; apart from Open Sans Bold and
   ExtraBold, no third-party images, fonts, geometry or textures are included.
 - Energy system: the Energy Gate tile entity and capability bridges (optional GTCEu EU plus Forge

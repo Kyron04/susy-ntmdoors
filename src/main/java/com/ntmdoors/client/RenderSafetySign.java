@@ -3,6 +3,7 @@ package com.ntmdoors.client;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.block.BlockSafetySign;
+import com.ntmdoors.block.ChainLinkFenceSupport;
 import com.ntmdoors.sign.SafetySignLayout;
 import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.tile.TileEntitySafetySign;
@@ -12,6 +13,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -22,8 +24,10 @@ import org.lwjgl.opengl.GL14;
  * Draws the flat safety sign face and the player's live body text in the template's contrast
  * colour. The face has no separate frame mesh: a single textured quad sits almost flush against
  * the wall (0.0005 block), with a -1/-1 polygon depth offset to prevent z-fighting and alpha-tested
- * rounded corners. The four player lines are drawn live from {@link SignBodyFont} with a stronger
- * -2/-2 polygon offset so they stay visible in front of the face at long range.
+ * rounded corners. Chain-link fence mounts slide the whole face and text back toward the fence by
+ * the fence's per-cell mount inset so they match the shifted collision box. The player lines are
+ * drawn live from {@link SignBodyFont} with a stronger -2/-2 polygon offset so they stay visible in
+ * front of the face at long range.
  */
 @SideOnly(Side.CLIENT)
 public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
@@ -63,6 +67,16 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y, z + 0.5D);
         GlStateManager.rotate(Facings.yaw(facing), 0F, 1F, 0F);
+        // Chain-link fence mounts slide the plate back to the fence's nearest surface; local +Z
+        // points toward the support block, matching the shifted collision/selection box.
+        if (state.getValue(BlockSafetySign.MOUNT) == BlockSafetySign.Mount.FENCE) {
+            BlockPos supportPos = te.getPos().offset(facing.getOpposite());
+            double mountInset = ChainLinkFenceSupport.mountInset(te.getWorld(), supportPos,
+                    te.getWorld().getBlockState(supportPos), facing);
+            if (mountInset != 0D) {
+                GlStateManager.translate(0D, 0D, mountInset);
+            }
+        }
 
         // The printed face has rounded transparent corners; cut them out instead of blending depth.
         // A small depth offset keeps the nearly flush face stable against the supporting wall.

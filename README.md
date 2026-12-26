@@ -240,7 +240,9 @@ file on first launch and removed; their values are preserved. The derived
   face quad sits 0.0005 block off
   the wall, effectively flush, with a renderer depth offset to prevent z-fighting; the live text
   uses a stronger polygon offset so it remains visible in front of the face at long range instead
-  of disappearing after a few metres. Header signs hold four lines and headerless signs hold six,
+  of disappearing after a few metres. On the mod's static chain-link fences the sign stays in the
+  adjacent air cell while its plate slides back flush against the panel, arm or rim (edge clicks
+  stay at the cell boundary). Header signs hold four lines and headerless signs hold six,
   each up to 16 printable ASCII characters, drawn in a larger bold smooth Open Sans Bold glyph
   atlas sized to fill the body panel rather than Minecraft's pixel font. Right-clicking opens a
   simple vanilla-style editor for any player: flat sign preview on the left (using the same body
@@ -249,9 +251,10 @@ file on first launch and removed; their values are preserved. The derived
   cycles each sign's saved text scale (100%, 115%, 130% or 150%) and shows the fitted percentage
   when the body panel clamps it; used lines are centred as a group and the scale auto-fits inside
   the template's body panel so text never overflows. There is no ownership or locking. Signs mount
-  on horizontal wall faces only, rotate four ways horizontally, and break into one blank sign of
-  the same template with their text and scale destroyed; losing the supporting wall pops the sign
-  off with the same blank drop. Appended after Razor Wire (block 752 after 751, item 4662 after
+  wall-style on horizontal faces of solid blocks or any static chain-link fence cell (all 1x2,
+  wide, 2x2 and 3x3 chain-link sets, at any height; fence gates are excluded) and rotate four ways
+  horizontally. They break into one blank sign of the same template with their text and scale
+  destroyed; losing the supporting wall or fence pops the sign off with the same blank drop. Appended after Razor Wire (block 752 after 751, item 4662 after
   4661, tile entity and network messages 56/57 appended) so every saved ID stays put; no crafting
   recipe. The flat face OBJ, fourteen 260x200 face textures, body font atlas/metrics and fourteen
   64x64 item icons are original procedural assets built by `source-art/signage/`; header words,

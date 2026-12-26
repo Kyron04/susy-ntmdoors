@@ -200,7 +200,8 @@ public class BlockChainLinkFenceWide extends Block {
             if (world.getBlockState(other).getBlock() == this) {
                 DISMANTLING.set(true);
                 try {
-                    world.setBlockState(other, Blocks.AIR.getDefaultState(), 2);
+                    // Notify neighbours so signs mounted on the partner cell drop with it.
+                    world.setBlockState(other, Blocks.AIR.getDefaultState(), 3);
                 } finally {
                     DISMANTLING.set(false);
                 }

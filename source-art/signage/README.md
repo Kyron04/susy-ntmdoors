@@ -204,17 +204,28 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
 
 ## Behaviour (code)
 
-- `BlockSafetySign`: wall-only placement, four horizontal facings, ultra-thin flat face collision
-  and selection, the fourteen templates stored in `TileEntitySafetySign` and applied through
-  `getActualState`; metadata stores only the facing. There is no harvest-tool requirement, so any
-  break destroys the text and scale and drops one blank sign of the stored template. Losing the
-  supporting wall pops the sign off with the same blank drop. Right-click opens the editor for any
-  player.
+- `BlockSafetySign`: wall-style placement on horizontal faces of solid blocks or static chain-link
+  fences, four horizontal facings, ultra-thin flat face collision and selection, the fourteen
+  templates stored in `TileEntitySafetySign` and applied through `getActualState`; metadata bits
+  0-1 store the facing and bit 2 stores the mount style (`wall`/`fence`, old saves read as wall),
+  while the template comes from the tile entity. Fence-mounted selection and collision boxes slide
+  back from the sign cell into the fence cell by the fence's per-cell mount inset so the plate sits
+  flush on the panel, arm or rim. There is no harvest-tool requirement, so any break destroys the
+  text and scale and drops one blank sign of the stored template. Losing the supporting wall or
+  fence (including a partner cell of a multi-block chain-link piece) pops the sign off with the
+  same blank drop. Right-click opens the editor for any player.
 - `ItemSafetySign`: item metadata 0-13, named subtypes (`Warning Sign`, `Caution Sign`, `Danger
   Sign`, `Notice Sign`, `Mandatory Sign`, `Emergency Sign`, `Prohibited Sign`, then `Blue Sign`,
   `Yellow Sign`, `Orange Sign`, `Green Sign`, `Black Sign`, `Red Sign`, `White Sign`), flat icons
-  registered in `ClientModels` and creative-tab entries in the same order. No new block, item or
-  network IDs are added.
+  registered in `ClientModels` and creative-tab entries in the same order. Placement accepts solid
+  horizontal faces and any static chain-link fence cell (1x2, wide, 2x2 and 3x3 sets, at any
+  height) while rejecting top/bottom face clicks, fence gates, barred fences and vanilla/other
+  fences. No new block, item or network IDs are added.
+- `ChainLinkFenceSupport`: shared static class that recognizes the 27 static chain-link fence
+  blocks (`BlockChainLinkFence`, `BlockChainLinkFenceWide`, `BlockChainLinkFence2x2`,
+  `BlockChainLinkFence3x3`, `BlockChainLinkFenceWideCorner`; gates excluded) and computes the flush
+  mount inset from the clicked fence cell's `getBoundingBox` surface along the clicked horizontal
+  side (0 at cell-boundary arms/edges, 0.46875 on a straight panel face).
 - `TileEntitySafetySign`: stores the template, four lines for header signs or six lines for
   headerless colour signs, and `textScale` in NBT (`template`, `lines`, `textScale`). Header-sign
   saves write four entries in `lines`; headerless saves write six. Missing or invalid `textScale`
@@ -248,7 +259,10 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
 - `RenderSafetySign`: draws only the flat `Face` OBJ group with a `-1, -1` polygon depth offset and
   alpha-tested rounded corners, then the player's live lines in the template's text colour with
   `SignBodyFont` under a `-2, -2` polygon offset and alpha-tested blending so the text stays
-  visible beyond a few metres. It passes the tile entity's `getTextScale()` and template to
+  visible beyond a few metres. Fence-mounted signs translate the whole face and text toward the
+  support cell by the same `ChainLinkFenceSupport.mountInset()` used by the collision box so the
+  plate and writing sit flush on the fence, and their render bounding box grows by one block to
+  cover the shifted plate. It passes the tile entity's `getTextScale()` and template to
   `SignBodyFont`. While drawing text it disables lighting, colour material and fog through both
   `GlStateManager` and raw GL calls, resets the raw blend equation/function, and restores them
   afterwards. Because shader packs ignore fixed-function lighting and use vertex normals in their
@@ -268,12 +282,18 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
 
 ## Verification
 
-- Disposable dev-server probe (11 checks, 0 failures): registry IDs (block 752 after Razor Wire
-  751; item 4662 after Razor Wire 4661), no harvest-tool requirement, wall-only placement, all four
-  facings with flat 0.0005-block collision boxes flush to the wall, all seven header variants, TE template
-  restoration from metadata-only reload state, sanitization, NBT round-trip, direct blank drops and
-  pick-block, breaking with text destroyed and one blank drop, support-loss blank drop, and area
-  cleanup.
+- Disposable dev-server probes, both 0 failures: the safety sign/config probe (14 checks: config
+  `ntmdoors-signs.render.RenderDistance=48`, registry IDs, no harvest tool, wall-only top/bottom
+  rejection, flush 0.0005-block boxes for all four facings, 14 templates and TE restore, NBT line
+  counts, sanitization/scale edit round-trip, header truncation, blank drops, support-loss drop and
+  cleanup) and the fence-mount probe (9 checks: 27 static chain-link blocks all recognized with
+  6 gates and barred/vanilla fences rejected; all 27 blocks × 4 horizontal sides = 108 placements
+  with exact flush plate boxes, fence mount metadata round-trip and TE template; fence top/bottom
+  face clicks rejected; barred/vanilla fence placement rejected; real 1x2 fence with lower/upper
+  north/south signs where breaking either half drops all 4; wide, 2x2, 3x3, 3x1, wide T-junction
+  and 3x3 T-junction pieces each breaking one cell and dropping every mounted sign; wall-mount
+  regression; cleanup). Client-only render offset/bounds compile-checked and derived from the same
+  verified `ChainLinkFenceSupport.mountInset()` geometry.
 - Static texture check: all faces are 260x200 with transparent corners. WARNING matches its
   `#FFE600` rim/body through to its black `#0A0A0A` keyline/header band ending at y=80; DANGER
   matches its thin black outer outline, `#FAFAFA` rim, `#0A0A0A` frame/header, `#E31B23` red oval,
