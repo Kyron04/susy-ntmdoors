@@ -217,25 +217,27 @@ file on first launch and removed; their values are preserved. The derived
 * Safety Signs (`ntmdoors:safety_sign`): a flat, ultra-thin wall-mounted safety face with a live
   player-written body, using ISO 3864-2/3864-4 and ANSI Z535 danger-level colour conventions. One
   block id carries seven templates, listed as separate named item subtypes in the creative tab:
-  WARNING (orange body, black text), CAUTION (yellow body, black text), DANGER (white rounded card,
-  thin black outline, black frame/header, white-outlined red oval with a bold white DANGER word,
-  dark body text), NOTICE (blue body, white text), MANDATORY (white header and blue body, white
-  text), EMERGENCY (green body, white text) and PROHIBITED (white body with a red header, black
-  text). There are no header icons and no separate 3D frame. CAUTION and the remaining five
-  templates use rounded corners, a colored outer rim, a dark keyline/header strip and a bold smooth
-  sans-serif word over a plain body; DANGER alone uses its dedicated white-card, black-header,
-  red-oval design. A single printed face quad sits 0.0005 block off the wall, effectively flush,
-  with a renderer depth offset to prevent z-fighting. The body holds up to four lines of 16
-  characters. Right-clicking opens a simple vanilla-style editor for any player: flat sign preview
-  on the left, four plain text fields on the right, Clear and Shift buttons, and Cancel and Done at
-  the bottom. There is no ownership or locking. Signs mount on horizontal wall faces only, rotate
-  four ways horizontally, and break into one blank sign of the same template with their text
-  destroyed; losing the supporting wall pops the sign off with the same blank drop. Appended after
-  Razor Wire (block 752 after 751, item 4662 after 4661, tile entity and network messages 56/57
-  appended) so every saved ID stays put; no crafting recipe. The flat face OBJ, 260x200
-  rounded-keyline face textures and 64x64 item icons are original procedural assets built by
-  `source-art/signage/`; header words are rasterized from Open Sans Bold (and ExtraBold for DANGER)
-  under SIL OFL 1.1, with the font files and license kept only in `source-art/signage/fonts/`.
+  WARNING (bright yellow rounded plate, black keyline/header band, heavy yellow WARNING word,
+  dark body text), CAUTION (yellow body, black text), DANGER (white rounded card, thin black
+  outline, black frame/header, white-outlined red oval with a bold white DANGER word, dark body
+  text), NOTICE (white rounded card, thin black outline, bright blue rectangular header band with
+  a heavy white NOTICE word, dark body text), MANDATORY (white header and blue body, white text),
+  EMERGENCY (green body, white text) and PROHIBITED (white body with a red header, black text).
+  There are no header icons and no separate 3D frame. CAUTION, MANDATORY, EMERGENCY and PROHIBITED
+  use rounded corners, a colored outer rim, a dark keyline/header strip and a bold smooth sans-serif
+  word over a plain body; WARNING, DANGER and NOTICE follow their dedicated reference designs.
+  A single printed face quad sits 0.0005 block off the wall, effectively flush, with a renderer
+  depth offset to prevent z-fighting. The body holds up to four lines of 16 characters.
+  Right-clicking opens a simple vanilla-style editor for any player: flat sign preview on the left,
+  four plain text fields on the right, Clear and Shift buttons, and Cancel and Done at the bottom.
+  There is no ownership or locking. Signs mount on horizontal wall faces only, rotate four ways
+  horizontally, and break into one blank sign of the same template with their text destroyed;
+  losing the supporting wall pops the sign off with the same blank drop. Appended after Razor Wire
+  (block 752 after 751, item 4662 after 4661, tile entity and network messages 56/57 appended) so
+  every saved ID stays put; no crafting recipe. The flat face OBJ, 260x200 face textures and 64x64
+  item icons are original procedural assets built by `source-art/signage/`; header words are
+  rasterized from Open Sans Bold (and ExtraBold for WARNING, DANGER and NOTICE) under SIL OFL 1.1,
+  with the font files and license kept only in `source-art/signage/fonts/`.
 * 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
   gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
   flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge
@@ -1750,9 +1752,9 @@ Safety Signs, keycards, scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
 Doors work. Razor Wire's model and textures and the Safety Sign generator, flat face OBJ, face
 textures and icons are original procedural assets; Industrial Renewal, the ISO/ANSI safety colour
-standards and the supplied CAUTION and DANGER references were visual and palette references only.
-Safety sign header words are rasterized from Open Sans Bold and ExtraBold (Copyright 2020 The Open
-Sans Project Authors, SIL OFL 1.1); the font files and license are kept in
+standards and the supplied CAUTION, WARNING, DANGER and NOTICE references were visual and palette
+references only. Safety sign header words are rasterized from Open Sans Bold and ExtraBold
+(Copyright 2020 The Open Sans Project Authors, SIL OFL 1.1); the font files and license are kept in
 `source-art/signage/fonts/` and are not packaged in the jar. The
 shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of
 `sound/ambient/levels/outland/ol12chainlinkopen.wav` from the Portal 2 public sound library

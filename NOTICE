@@ -122,9 +122,10 @@ Original NTM Doors material:
     Industrial Renewal was visual reference only; no Industrial Renewal files, geometry or
     textures are included.
   * The Safety Sign procedural generator, preview sheet, runtime single-quad flat Face OBJ,
-    seven 260x200 printed face textures (rounded color rim/keyline faces plus the DANGER
-    white-card/black-header red-oval face) and seven 64x64 flat item icons (`source-art/signage/`).
-    ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION and DANGER reference images were
+    seven 260x200 printed face textures (rounded color rim/keyline faces plus the WARNING
+    yellow/black face, DANGER white-card/black-header red-oval face and NOTICE white-card/blue-
+    header face) and seven 64x64 flat item icons (`source-art/signage/`). ISO 3864-2/3864-4,
+    ANSI Z535 and the project-supplied CAUTION, WARNING, DANGER and NOTICE reference images were
     colour, layout and proportion references only; the header fonts are documented separately
     below.
   * Keycards, biometric identity cards, keycard scanners, keycard programmers,
@@ -348,10 +349,10 @@ Safety sign font
 
 `source-art/signage/fonts/OpenSans-Bold.ttf` (Open Sans Bold) and
 `source-art/signage/fonts/OpenSans-ExtraBold.ttf` (Open Sans ExtraBold, used for
-the DANGER word) are used only by `source-art/signage/build_signage.ps1` to
-rasterize safety sign header words (and preview-sheet captions) into PNG
-textures. The font files are source-art only and are not packaged in the mod
-jar.
+the WARNING, DANGER and NOTICE words) are used only by
+`source-art/signage/build_signage.ps1` to rasterize safety sign header words (and
+preview-sheet captions) into PNG textures. The font files are source-art only and
+are not packaged in the mod jar.
 
 Source: https://github.com/googlefonts/opensans
 Copyright 2020 The Open Sans Project Authors.

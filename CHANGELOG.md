@@ -56,12 +56,16 @@ iterations (1.0.84 through 1.0.111):
 - Safety Signs (`ntmdoors:safety_sign`): flat, ultra-thin wall-mounted personalized ISO/ANSI-style
   safety signs with a fixed header signal word (no icons) and a live player-written body. There is
   no separate 3D frame, and a single printed face sits just 0.0005 block off the wall (effectively
-  flush, with a renderer depth offset). CAUTION and the other five non-DANGER templates use the
+  flush, with a renderer depth offset). CAUTION, MANDATORY, EMERGENCY and PROHIBITED use the
   printed-label layout: rounded corners, a colored outer rim, a dark keyline and header strip, and
-  a bold smooth sans-serif word over a plain body. DANGER uses its dedicated reference design: a
-  white rounded card with a thin black outer outline, white rim, black inner frame/header and a
-  white-outlined red oval carrying a heavy white DANGER word, with a light body and dark player
-  text. One block id carries all seven templates, also listed as named item subtypes: WARNING,
+  a bold smooth sans-serif word over a plain body. WARNING uses its dedicated high-visibility
+  reference: a bright yellow rounded plate with a black keyline/header band, heavy yellow WARNING
+  word and yellow body. DANGER uses its reference design: a white rounded card with a thin black
+  outer outline, white rim, black inner frame/header and a white-outlined red oval carrying a heavy
+  white DANGER word, with a light body and dark player text. NOTICE uses its reference design: a
+  white rounded card with a thin black outer outline, a bright blue rectangular header band with a
+  heavy white NOTICE word, and a near-white body with dark player text. One block id carries all
+  seven templates, also listed as named item subtypes: WARNING,
   CAUTION, DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED, each with its own ISO 3864-2/3864-4
   and ANSI Z535 colour scheme and readable text colour. Right-click opens a simple vanilla-style
   editor for any player with no ownership or locking: flat live preview on the left, four plain
@@ -72,8 +76,9 @@ iterations (1.0.84 through 1.0.111):
   Wire as block 752 and item 4662 (tile entity and network messages 56/57 appended), placed at the
   bottom of the creative tab, and no crafting recipe. The flat face OBJ, seven 260x200 face
   textures, seven 64x64 flat icons and preview are original procedural assets in
-  `source-art/signage/`; header words are rasterized from Open Sans Bold and ExtraBold for DANGER
-  (SIL OFL 1.1), with the fonts and license kept source-art-only in `source-art/signage/fonts/`.
+  `source-art/signage/`; header words are rasterized from Open Sans Bold and ExtraBold for WARNING,
+  DANGER and NOTICE (SIL OFL 1.1), with the fonts and license kept source-art-only in
+  `source-art/signage/fonts/`.
 - Hidden Door, Creative Relay Key, Extraction Relay Key, Keycard Reverse Engineering Station,
   Void and IDEA keycards, Wraith armor set and Compact Cognitive Dampener.
 - The Creative Keycard tooltip now reads `Override EVERYTHING`.
@@ -81,8 +86,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,195,499 bytes), SHA-256
-`E415D9A429E11D095203D302E612B2816091588D1074D6785DC064750CC668C9`.
+Official jar: `ntmdoors-1.0.101.jar` (25,194,599 bytes), SHA-256
+`A9E4EC223894051CCFD010C6FADD39B2F5173A6E4F2677D5C14D6A37D6BCB902`.
 FIXES
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity
   render-distance cap (Chain Link Fences, Barred Fences, Armor Cages, Wall Mounts, Armor Cage Ramps,

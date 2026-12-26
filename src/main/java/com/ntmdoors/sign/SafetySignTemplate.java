@@ -8,17 +8,19 @@ import java.util.Locale;
 /**
  * The seven ISO/ANSI-style safety sign templates. Each template owns its fixed header word and
  * colour scheme; the body is reserved for player text. Palette values follow ISO 3864-2/3864-4 and
- * ANSI Z535 hazard-level colours, with darker header strips for contrast. DANGER uses the dedicated
- * white-card, black-header, red-oval design with dark body text; the other templates use the
- * colored rim/keyline layout until individually refined.
+ * ANSI Z535 hazard-level colours. WARNING uses the black-header/high-visibility-yellow reference,
+ * DANGER the white-card/red-oval reference and NOTICE the white-card/bright-blue-header reference;
+ * CAUTION, MANDATORY, EMERGENCY and PROHIBITED use the colored rim/keyline layout until refined.
  */
 public enum SafetySignTemplate implements IStringSerializable {
 
-    WARNING("warning", "Warning Sign", 0x2B2B2B, 0xF2A36F, 0xD05D29, 0x161616, 130F),
+    /** Bright yellow rounded plate, black keyline/header, heavy yellow word, dark body text. */
+    WARNING("warning", "Warning Sign", 0x0A0A0A, 0xFFE600, 0xFFE600, 0x161616, 136F),
     CAUTION("caution", "Caution Sign", 0x2B2B2B, 0xF3AD1E, 0xF3AD1E, 0x1B1B1B, 130F),
     /** White card, black frame/header, white-outlined red oval, bold white word, dark body text. */
     DANGER("danger", "Danger Sign", 0x0A0A0A, 0xFFFFFF, 0xF2F2F2, 0x1B1B1B, 136F),
-    NOTICE("notice", "Notice Sign", 0x163E5E, 0xEBEEEC, 0x215E8F, 0xEBEEEC, 130F),
+    /** White card with thin black outline, bright blue header band, heavy white word, dark text. */
+    NOTICE("notice", "Notice Sign", 0x00A3FF, 0xFFFFFF, 0xFAFAFA, 0x161616, 135F),
     MANDATORY("mandatory", "Mandatory Sign", 0xEBEEEC, 0x215E8F, 0x215E8F, 0xEBEEEC, 130F),
     EMERGENCY("emergency", "Emergency Sign", 0x1F5A3D, 0xEBEEEC, 0x31865C, 0xEBEEEC, 130F),
     PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B, 130F);

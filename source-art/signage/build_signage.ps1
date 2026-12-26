@@ -9,20 +9,24 @@ param(
 
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
 #   * seven 260x200 printed faces, no 3D frame:
-#       - six use the rounded-corner colored rim + dark keyline/header layout with a bold
-#         Open Sans Bold signal word and a plain flat body;
-#       - DANGER alone uses the owner-supplied reference: white rounded card with a thin outer
-#         outline, white rim, black inner frame/header, white-outlined red oval with heavy white
-#         DANGER lettering and a light flat body with dark player text,
+#       - CAUTION, MANDATORY, EMERGENCY and PROHIBITED use the rounded colored rim + dark
+#         keyline/header layout with a bold Open Sans Bold signal word and a plain flat body;
+#       - WARNING uses its owner-supplied reference: bright yellow rounded plate, black
+#         keyline/header band with a tall heavy yellow WARNING word and a yellow body;
+#       - DANGER uses its owner-supplied reference: white rounded card with a thin outer outline,
+#         white rim, black inner frame/header, white-outlined red oval with heavy white DANGER
+#         lettering and a light flat body with dark player text;
+#       - NOTICE uses its owner-supplied reference: white rounded card with a thin outer outline,
+#         bright blue rectangular header band with a heavy white NOTICE word and a light body,
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
 #   * seven 64x64 flat inventory icons and item model JSON stubs,
 #   * preview_signage.png, a source-art contact sheet with sample player text.
 #
-# Every face is rendered at 4x supersampling with procedural rounded shapes and GDI+ outline paths
-# from Open Sans Bold / ExtraBold (SIL OFL 1.1; fonts/OpenSans-Bold.ttf, fonts/OpenSans-ExtraBold.ttf
+# Every face is rendered at 4x supersampling with procedural shapes and GDI+ outline paths from
+# Open Sans Bold / ExtraBold (SIL OFL 1.1; fonts/OpenSans-Bold.ttf, fonts/OpenSans-ExtraBold.ttf
 # and fonts/OFL.txt), then downsampled with an exact premultiplied-alpha box filter. The TTFs and
 # license are source-art only and are not packaged in the jar. Palette source: ISO 3864-2/3864-4
-# and ANSI Z535 hazard-level colours; DANGER also follows the supplied reference design.
+# and ANSI Z535 hazard-level colours; WARNING, DANGER and NOTICE also follow supplied references.
 
 $ErrorActionPreference = 'Stop'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
@@ -216,10 +220,11 @@ function Draw-PixelText([System.Drawing.Graphics]$g, [string]$text, [int]$scaleX
 }
 
 # ---------------------------------------------------------------- Open Sans Bold header lettering
-# Header words are rasterized from Open Sans Bold (other templates) and Open Sans ExtraBold
-# (DANGER), both SIL OFL 1.1 (see fonts/OFL.txt), using GDI+ outline paths at 4x supersampling.
-# The TTFs and license live only in source-art and are not packaged in the mod jar; only the
-# resulting rasterized sign textures are shipped.
+# Header words are rasterized from Open Sans Bold (CAUTION, MANDATORY, EMERGENCY, PROHIBITED and
+# preview captions) and Open Sans ExtraBold (WARNING, DANGER, NOTICE), both SIL OFL 1.1 (see
+# fonts/OFL.txt), using GDI+ outline paths at 4x supersampling. The TTFs and license live only in
+# source-art and are not packaged in the mod jar; only the resulting rasterized sign textures are
+# shipped.
 $HeaderFontPath = Join-Path $PSScriptRoot 'fonts\OpenSans-Bold.ttf'
 if (-not (Test-Path -LiteralPath $HeaderFontPath)) { throw "Missing header font: $HeaderFontPath" }
 $script:HeaderFontCollection = New-Object System.Drawing.Text.PrivateFontCollection
@@ -272,10 +277,10 @@ function Draw-HeaderText {
 
 # ---------------------------------------------------------------- templates (item metadata order)
 $Templates = @(
-  [ordered]@{ id = 'warning'; label = 'WARNING'; header = '2B2B2B'; labelColor = 'F2A36F'; body = 'D05D29'; text = '161616'; samples = @('HIGH VOLTAGE', 'AUTHORIZED', 'STAFF ONLY') },
+  [ordered]@{ id = 'warning'; style = 'standard'; label = 'WARNING'; header = '0A0A0A'; labelColor = 'FFE600'; body = 'FFE600'; text = '161616'; headerBottom = 80; headerMaxW = 230; headerMaxH = 46; headerFont = 'extrabold'; textCenter = 0.68; samples = @('HIGH VOLTAGE', 'AUTHORIZED', 'STAFF ONLY') },
   [ordered]@{ id = 'caution'; label = 'CAUTION'; header = '2B2B2B'; labelColor = 'F3AD1E'; body = 'F3AD1E'; text = '1B1B1B'; samples = @('SLIPPERY FLOOR', 'CLEAN UP SPILLS') },
-  [ordered]@{ id = 'danger'; style = 'danger'; label = 'DANGER'; header = '0A0A0A'; labelColor = 'FFFFFF'; body = 'F2F2F2'; text = '1B1B1B'; accent = 'E31B23'; samples = @('TEST CHAMBER', 'DO NOT ENTER') },
-  [ordered]@{ id = 'notice'; label = 'NOTICE'; header = '163E5E'; labelColor = 'EBEEEC'; body = '215E8F'; text = 'EBEEEC'; samples = @('SECTOR 07', 'CHECK IN HERE') },
+  [ordered]@{ id = 'danger'; style = 'danger'; label = 'DANGER'; header = '0A0A0A'; labelColor = 'FFFFFF'; body = 'F2F2F2'; text = '1B1B1B'; accent = 'E31B23'; textCenter = 0.68; samples = @('TEST CHAMBER', 'DO NOT ENTER') },
+  [ordered]@{ id = 'notice'; style = 'notice'; label = 'NOTICE'; header = '00A3FF'; labelColor = 'FFFFFF'; body = 'FAFAFA'; text = '161616'; textCenter = 0.675; samples = @('SECTOR 07', 'CHECK IN HERE') },
   [ordered]@{ id = 'mandatory'; label = 'MANDATORY'; header = 'EBEEEC'; labelColor = '215E8F'; body = '215E8F'; text = 'EBEEEC'; samples = @('EYE PROTECTION', 'REQUIRED') },
   [ordered]@{ id = 'emergency'; label = 'EMERGENCY'; header = '1F5A3D'; labelColor = 'EBEEEC'; body = '31865C'; text = 'EBEEEC'; samples = @('FIRST AID KIT', 'ASSEMBLY POINT') },
   [ordered]@{ id = 'prohibited'; label = 'PROHIBITED'; header = '9B2423'; labelColor = 'EBEEEC'; body = 'EBEEEC'; text = '2B2B2B'; samples = @('NO SMOKING', 'AT ANY TIME') }
@@ -283,12 +288,13 @@ $Templates = @(
 
 $FaceWidth = 260
 $FaceHeight = 200
-$HeaderBottom = 68
 
-# Renders the reference-style flat face at any resolution using 4x supersampling:
+# Renders the rounded rim/keyline layout at any resolution using 4x supersampling:
 #   outer rounded rim (body colour, 4px) -> rounded keyline (header colour, 4px) ->
-#   rounded inner surface -> clipped header strip (y 0..68 in 260x200 space) with the bold
-#   signal word -> flat body. The corners outside the rounded outer rim stay transparent.
+#   rounded inner surface -> clipped header strip (default y 0..68 in 260x200 space, or the
+#   template's headerBottom override) with the bold signal word -> flat body. Template keys
+#   headerMaxW/headerMaxH/headerFont/textCenter customize WARNING's taller, heavier reference.
+#   The corners outside the rounded outer rim stay transparent.
 function New-FlatSignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
   $ss = 4
   $srcW = $outW * $ss
@@ -297,6 +303,15 @@ function New-FlatSignBitmap([System.Collections.IDictionary]$template, [int]$out
   $bodyColor = New-Color $template.body
   $headerColor = New-Color $template.header
   $labelColor = New-Color $template.labelColor
+  $headerBottom = 68.0
+  if ($null -ne $template['headerBottom']) { $headerBottom = [double]$template['headerBottom'] }
+  $headerMaxW = 228.0
+  if ($null -ne $template['headerMaxW']) { $headerMaxW = [double]$template['headerMaxW'] }
+  $headerMaxH = 40.0
+  if ($null -ne $template['headerMaxH']) { $headerMaxH = [double]$template['headerMaxH'] }
+  $headerFontFamily = $script:HeaderFontFamily
+  if ($template['headerFont'] -eq 'extrabold') { $headerFontFamily = $script:DangerFontFamily }
+  $headerCenterY = (8.0 + $headerBottom) * 0.5
 
   $canvas = New-Canvas $srcW $srcH
   try {
@@ -317,7 +332,7 @@ function New-FlatSignBitmap([System.Collections.IDictionary]$template, [int]$out
     try {
       $g.FillPath($bodyBrush, $inner)
       $g.SetClip($inner)
-      $g.FillRectangle($headerBrush, 0, 0, $srcW, [single]($HeaderBottom * $k))
+      $g.FillRectangle($headerBrush, 0, 0, $srcW, [single]($headerBottom * $k))
       $g.ResetClip()
     } finally {
       $inner.Dispose()
@@ -325,8 +340,8 @@ function New-FlatSignBitmap([System.Collections.IDictionary]$template, [int]$out
       $headerBrush.Dispose()
     }
 
-    # Bold smooth header word, centred in the header strip (logical y 8..68).
-    Draw-HeaderText $g $template.label (130.0 * $k) (38.0 * $k) (228.0 * $k) (40.0 * $k) $labelColor
+    # Bold smooth header word, centred in the header strip (logical y 8..headerBottom).
+    Draw-HeaderText $g $template.label (130.0 * $k) ($headerCenterY * $k) ($headerMaxW * $k) ($headerMaxH * $k) $labelColor $headerFontFamily
 
     return (Convert-Downsampled $canvas.Bitmap $outW $outH)
   } finally {
@@ -404,9 +419,56 @@ function New-DangerSignBitmap([System.Collections.IDictionary]$template, [int]$o
   }
 }
 
+# NOTICE uses the owner-supplied reference: white rounded card with a thin black outer outline,
+# bright blue rectangular header band inset from the card edges, heavy white NOTICE word and a
+# plain near-white body with dark player text. Coordinates are 260x200 logical space at 4x SS.
+function New-NoticeSignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
+  $ss = 4
+  $srcW = $outW * $ss
+  $srcH = $outH * $ss
+  $k = [double]$srcW / 260.0
+  $outlineColor = New-Color '0A0A0A'
+  $cardColor = New-Color $template.body
+  $headerColor = New-Color $template.header
+  $labelColor = New-Color $template.labelColor
+
+  $canvas = New-Canvas $srcW $srcH
+  try {
+    $g = $canvas.Graphics
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+
+    # White rounded card with a thin black outer outline.
+    Fill-RoundedRect $g 0 0 $srcW $srcH (12.0 * $k) $outlineColor
+    Fill-RoundedRect $g (1.5 * $k) (1.5 * $k) (257.0 * $k) (197.0 * $k) (10.5 * $k) $cardColor
+
+    # Sharp-cornered bright blue header band, inset like a printed label header.
+    $headerBrush = New-Object System.Drawing.SolidBrush $headerColor
+    try {
+      $g.FillRectangle($headerBrush, [single](8.0 * $k), [single](10.0 * $k),
+        [single](244.0 * $k), [single](62.0 * $k))
+    } finally {
+      $headerBrush.Dispose()
+    }
+
+    # Heavy white NOTICE word centred in the blue band (logical y 10..72).
+    Draw-HeaderText $g $template.label (130.0 * $k) (41.0 * $k) (224.0 * $k) (46.0 * $k) $labelColor $script:DangerFontFamily
+
+    return (Convert-Downsampled $canvas.Bitmap $outW $outH)
+  } finally {
+    $canvas.Graphics.Dispose()
+    $canvas.Bitmap.Dispose()
+  }
+}
+
 function New-SignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
   if ($template['style'] -eq 'danger') {
     return (New-DangerSignBitmap $template $outW $outH)
+  }
+  if ($template['style'] -eq 'notice') {
+    return (New-NoticeSignBitmap $template $outW $outH)
   }
   return (New-FlatSignBitmap $template $outW $outH)
 }
@@ -549,7 +611,7 @@ try {
         $linePitch = 48
         $blockHeight = 7 * $sampleScale + ($bodyLines.Count - 1) * $linePitch
         $bodyCenter = 0.65
-        if ($t['style'] -eq 'danger') { $bodyCenter = 0.68 }
+        if ($null -ne $t['textCenter']) { $bodyCenter = [double]$t['textCenter'] }
         $top = [int][Math]::Floor(400.0 * $bodyCenter - $blockHeight / 2.0)
         $textColor = New-Color $t.text
         for ($li = 0; $li -lt $bodyLines.Count; $li++) {
