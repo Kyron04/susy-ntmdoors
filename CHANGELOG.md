@@ -123,7 +123,7 @@ iterations (1.0.84 through 1.0.111):
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
 Official jar: `ntmdoors-1.0.101.jar` (25,243,794 bytes), SHA-256
-`0E8E01E4CF93A101148892BADF2C85EE17DEE20BD34547B28A1538A04A0C9DB1`.
+`58811964504ADD4BE957B81B35BB849217B7681F4E4E688512C37DBA52E94955`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny
