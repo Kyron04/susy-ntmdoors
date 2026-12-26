@@ -221,7 +221,8 @@ file on first launch and removed; their values are preserved. The derived
   dark body text), CAUTION (yellow body, black text), DANGER (white rounded card, thin black
   outline, black frame/header, white-outlined red oval with a bold white DANGER word, dark body
   text), NOTICE (white framed card with thin black outer outline, white rim and black inner frame,
-  bright blue inset header band with a heavy white NOTICE word, dark body text), MANDATORY (white
+  MANDATORY-blue (`#215E8F`) inset header band with a heavy white NOTICE word, dark body text),
+  MANDATORY (white
   header and blue body, white text), EMERGENCY (red plate with a thin black outline, white rim,
   diagonal red/white caution-stripe border, heavy white EMERGENCY word and white body text) and
   PROHIBITED (white body with a red header, black text). Seven headerless colour signs complete

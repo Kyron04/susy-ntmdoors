@@ -5,8 +5,8 @@ family (`ntmdoors:safety_sign`). There is no separate 3D frame mesh and no heade
 header-bearing templates carry fixed signal words: CAUTION, MANDATORY and PROHIBITED use the rounded
 colored rim/keyline printed-label layout; WARNING, DANGER, NOTICE and EMERGENCY follow their own
 reference designs (high-visibility yellow/black, white card/red oval, white framed card with a
-bright blue header band, and a red plate with a red/white caution-stripe border and heavy white
-EMERGENCY header word). Seven headerless colour signs complete the set: BLUE, YELLOW, ORANGE,
+MANDATORY-blue `#215E8F` header band, and a red plate with a red/white caution-stripe border and
+heavy white EMERGENCY header word). Seven headerless colour signs complete the set: BLUE, YELLOW, ORANGE,
 GREEN, BLACK, RED and WHITE. They reuse the same rounded rim/keyline frame as the standard faces
 with no header band or word, their whole inner plate holds up to six body lines, and their
 border/keyline is white on BLUE/GREEN/BLACK/RED and black on YELLOW/ORANGE/WHITE.
@@ -21,7 +21,7 @@ follow this order. Existing metadata 0-6, template ids and colours are unchanged
 | 0 | `WARNING` | `#0A0A0A` | `#FFE600` | `#FFE600` (outer rim and body too) | `#161616` | 4 |
 | 1 | `CAUTION` | `#2B2B2B` | `#F3AD1E` | `#F3AD1E` (outer rim too) | `#1B1B1B` | 4 |
 | 2 | `DANGER` | `#0A0A0A` | `#FFFFFF` | `#F2F2F2` card/body; `#FAFAFA` rim; `#E31B23` red oval | `#1B1B1B` | 4 |
-| 3 | `NOTICE` | `#00A3FF` | `#FFFFFF` | `#FAFAFA` card/body; `#FFFFFF` rim; `#0A0A0A` outer outline + inner frame | `#161616` | 4 |
+| 3 | `NOTICE` | `#215E8F` | `#FFFFFF` | `#FAFAFA` card/body; `#FFFFFF` rim; `#0A0A0A` outer outline + inner frame | `#161616` | 4 |
 | 4 | `MANDATORY` | `#EBEEEC` | `#215E8F` | `#215E8F` (outer rim too) | `#EBEEEC` | 4 |
 | 5 | `EMERGENCY` | `#0A0A0A` outline + `#FFFFFF`/`#E31B23` caution stripes | `#FFFFFF` | `#E31B23` field (white `#FFFFFF` rim) | `#FFFFFF` | 4 |
 | 6 | `PROHIBITED` | `#9B2423` | `#EBEEEC` | `#EBEEEC` (outer rim too) | `#2B2B2B` | 4 |
@@ -39,7 +39,7 @@ keep their rounded rim/keyline palettes. DANGER uses the supplied white-card,
 black-frame/header, white-outlined red-oval design with dark body text. NOTICE uses the supplied
 white-card/reference layout with the same framed-card border treatment as the other signs: thin
 `#0A0A0A` outer outline, `#FFFFFF` rim, `#0A0A0A` inner frame, near-white `#FAFAFA` card/body, inset
-bright `#00A3FF` rectangular header band with a white word and dark `#161616` body text. EMERGENCY
+MANDATORY-blue `#215E8F` rectangular header band with a white word and dark `#161616` body text. EMERGENCY
 uses the supplied red reference: thin `#0A0A0A` outer outline, `#FFFFFF` rim, diagonal `#FFFFFF`/
 `#E31B23` caution-stripe border, solid `#E31B23` inner field, heavy white EMERGENCY word and white
 player text underneath. The seven headerless colour signs reuse existing/standard palette fills
@@ -62,7 +62,7 @@ is defined in `build_signage.ps1`.
 | `fonts/OFL.txt` | SIL Open Font License 1.1 text for the Open Sans fonts. |
 | `preview_signage.png` | Source-art contact sheet (3000x1476, 5x3 cells): all fourteen flat faces with sample player text drawn from the runtime body font atlas (four lines on the seven header signs, six lines on the seven headerless colour signs), palette swatches and the behaviour summary. |
 | `assets/ntmdoors/models/doors/safety_sign.obj` | Runtime flat face: group `Face`, 2 triangles, one quad 0.0005 block off the wall (effectively flush), NORTH-authored with the wall plane at `z = +0.5`. |
-| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Fourteen 260x200 printed faces: CAUTION, MANDATORY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the framed white-card/bright-blue-header design; `emergency.png` uses the red plate with a thin black outline, white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY word and red body; `blue.png`, `yellow.png`, `orange.png`, `green.png`, `black.png`, `red.png` and `white.png` are headerless colour plates with the rounded outer rim, contrasting keyline/border (white on blue/green/black/red, black on yellow/orange/white), flat fill and no header band or word. |
+| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Fourteen 260x200 printed faces: CAUTION, MANDATORY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the framed white-card/MANDATORY-blue-header design (#215E8F band); `emergency.png` uses the red plate with a thin black outline, white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY word and red body; `blue.png`, `yellow.png`, `orange.png`, `green.png`, `black.png`, `red.png` and `white.png` are headerless colour plates with the rounded outer rim, contrasting keyline/border (white on blue/green/black/red, black on yellow/orange/white), flat fill and no header band or word. |
 | `assets/ntmdoors/textures/models/doors/safety_sign/body_font.png` | Runtime 512x256 white alpha glyph atlas for live body text: 16x8 cells of 32x32 logical face pixels (printable ASCII 32..126 fills 16x6 cells; two rows are blank padding). Generated from Open Sans Bold at em 23 logical px with 4x supersampling and box-filter downsampling. |
 | `assets/ntmdoors/textures/models/doors/safety_sign/body_font.txt` | Runtime metrics for the body font atlas: atlas size, cell size, columns, first code, glyph count, padding, baseline, ascent, descent, line pitch, maximum line width and one advance per printable ASCII glyph in 1/1000 logical pixel. |
 | `assets/ntmdoors/textures/items/safety_sign_<template>.png` | Fourteen 64x64 flat inventory icons: the same rounded printed sign at 64x48, transparent outside. |
@@ -112,8 +112,9 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   - white rim `1.5..258.5 x 1.5..198.5`, radius 10.5, `#FFFFFF`;
   - black inner frame `5.5..254.5 x 5.5..194.5`, radius 6.5, `#0A0A0A`;
   - inner rounded card `8..252 x 8..192`, radius 4, `#FAFAFA`;
-  - sharp-cornered bright blue header band `x = 12..248`, `y = 12..74` (236x62), `#00A3FF`,
-    inset 4px inside the inner card like a printed label header;
+  - sharp-cornered MANDATORY-blue header band `x = 12..248`, `y = 12..74` (236x62), `#215E8F`
+    (the same blue as the MANDATORY sign), inset 4px inside the inner card like a printed label
+    header;
   - heavy white NOTICE word (Open Sans ExtraBold) inside 216x46, centred at `(130, 43)`;
   - near-white body `#FAFAFA` below `y = 74` with dark `#161616` player text; body text centre
     V `133/200`.
@@ -269,12 +270,12 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   `#FFE600` rim/body through to its black `#0A0A0A` keyline/header band ending at y=80; DANGER
   matches its thin black outer outline, `#FAFAFA` rim, `#0A0A0A` frame/header, `#E31B23` red oval,
   white word and `#F2F2F2` body; NOTICE matches its thin `#0A0A0A` outer outline, `#FFFFFF` rim,
-  `#0A0A0A` inner frame, `#FAFAFA` card, `#00A3FF` blue band at x 12..248 / y 12..74 and near-white
-  body. CAUTION, MANDATORY and PROHIBITED match their existing rim/keyline/header/body colours, and
+  `#0A0A0A` inner frame, `#FAFAFA` card, `#215E8F` MANDATORY-blue band at x 12..248 / y 12..74 and
+  near-white body. CAUTION, MANDATORY and PROHIBITED match their existing rim/keyline/header/body colours, and
   EMERGENCY matches its red/caution-stripe reference. All icons are 64x64 with transparent corners.
 - `preview_signage.png` (3000x1476, 5x3 cells) visually checked: WARNING uses the yellow/black
   high-visibility reference, DANGER the white-card/red-oval reference, NOTICE the framed
-  white-card/bright-blue-header reference and EMERGENCY the red plate with thin black outline,
+  white-card/MANDATORY-blue-header reference and EMERGENCY the red plate with thin black outline,
   white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY word and four white
   sample lines, while CAUTION, MANDATORY and PROHIBITED keep the Open Sans Bold rounded rim/keyline
   layout. BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and WHITE

@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `030E2503D6454ED28661D1A100354CEC150F2E3A6C7AA3C24AB0EAD6DC84B98F`
+**SHA-256:** `94B6BFA92937898666D188D00A11759956D50AAA3B8B97EF87D0651A3EC52606`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -318,8 +318,9 @@ losing the previous values.
   outer outline, white rim, black inner frame/header and a white-outlined red oval carrying a heavy
   white DANGER word, with a light body and dark player text. NOTICE uses its reference design with
   the same framed-card border treatment as the other signs: a white rounded card with a thin black
-  outer outline, white rim and black inner frame, a bright blue rectangular header band inset
-  inside the card with a heavy white NOTICE word, and a near-white body with dark player text.
+  outer outline, white rim and black inner frame, a MANDATORY-blue (#215E8F) rectangular header
+  band inset inside the card with a heavy white NOTICE word, and a near-white body with dark
+  player text.
   EMERGENCY uses its new red reference: a red plate with a thin black outer outline, white rim,
   diagonal red/white caution-stripe border, heavy white EMERGENCY header word and white player text
   underneath. Seven headerless colour signs complete the set, appended
@@ -332,8 +333,8 @@ losing the previous values.
   fourteen templates, listed as separate named items in the creative tab: WARNING (bright yellow
   plate/rim/word, black keyline/header, dark text), CAUTION (yellow body/rim, dark header and
   keyline, yellow word), DANGER (white card, black frame/header, red oval with white word, dark
-  text), NOTICE (white framed card, black inner border, bright blue inset header with white word,
-  dark text), MANDATORY (white header/keyline, blue body), EMERGENCY (red plate, thin black
+  text), NOTICE (white framed card, black inner border, MANDATORY-blue #215E8F inset header with
+  white word, dark text), MANDATORY (white header/keyline, blue body), EMERGENCY (red plate, thin black
   outline, white rim, red/white caution-stripe border, heavy white word, white text), PROHIBITED
   (white body/rim, red header/keyline), then headerless BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and
   WHITE (item metadata 7-13). Each header template has its own ISO 3864-2/3864-4 and ANSI Z535

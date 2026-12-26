@@ -258,8 +258,9 @@ HL Blocks assets.
   black inner frame/header and a white-outlined red oval carrying heavy white DANGER lettering,
   with a light body and dark player text. NOTICE uses the owner-supplied NOTICE reference with the
   same framed-card border treatment as the other signs: a white rounded card with a thin black
-  outer outline, white rim and black inner frame, a bright blue rectangular header band inset
-  inside the card carrying heavy white NOTICE lettering, a near-white body and dark player text.
+  outer outline, white rim and black inner frame, a MANDATORY-blue (#215E8F) rectangular header
+  band inset inside the card carrying heavy white NOTICE lettering, a near-white body and dark
+  player text.
   EMERGENCY uses the owner-supplied red reference: a red plate with a thin black outer outline,
   white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY lettering and white
   player text underneath.

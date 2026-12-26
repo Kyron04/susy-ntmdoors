@@ -65,8 +65,8 @@ iterations (1.0.84 through 1.0.111):
   rim, black inner frame/header and a white-outlined red oval carrying a heavy white DANGER word,
   with a light body and dark player text. NOTICE uses its reference design with the same framed-card
   border treatment as the other signs: a white rounded card with a thin black outer outline, white
-  rim and black inner frame, a bright blue rectangular header band inset inside the card with a
-  heavy white NOTICE word, and a near-white body with dark player text. EMERGENCY uses its new red
+  rim and black inner frame, a MANDATORY-blue (#215E8F) rectangular header band inset inside the
+  card with a heavy white NOTICE word, and a near-white body with dark player text. EMERGENCY uses its new red
   reference: a red plate with a thin black outer outline, white rim, diagonal red/white
   caution-stripe border, heavy white EMERGENCY header word (Open Sans ExtraBold) and white player
   text underneath. One block id carries all fourteen templates, also listed as named item subtypes: WARNING, CAUTION,
@@ -115,8 +115,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,241,777 bytes), SHA-256
-`030E2503D6454ED28661D1A100354CEC150F2E3A6C7AA3C24AB0EAD6DC84B98F`.
+Official jar: `ntmdoors-1.0.101.jar` (25,242,220 bytes), SHA-256
+`94B6BFA92937898666D188D00A11759956D50AAA3B8B97EF87D0651A3EC52606`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny
