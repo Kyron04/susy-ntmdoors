@@ -8,7 +8,7 @@ param(
 )
 
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
-#   * thirteen 260x200 printed faces, no 3D frame:
+#   * fourteen 260x200 printed faces, no 3D frame:
 #       - CAUTION, MANDATORY, EMERGENCY and PROHIBITED use the rounded colored rim + dark
 #         keyline/header layout with a bold Open Sans Bold signal word and a plain flat body;
 #       - WARNING uses its owner-supplied reference: bright yellow rounded plate, black
@@ -18,14 +18,15 @@ param(
 #         lettering and a light flat body with dark player text;
 #       - NOTICE uses its owner-supplied reference: white rounded card with a thin outer outline,
 #         bright blue rectangular header band with a heavy white NOTICE word and a light body;
-#       - BLUE, YELLOW, ORANGE, GREEN, BLACK and RED are headerless colour signs with the same
-#         rounded rim/keyline frame but no header band or word: black borders on YELLOW/ORANGE,
-#         white borders on BLUE/GREEN/BLACK/RED, and the whole inner plate for up to six body lines,
+#       - BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and WHITE are headerless colour signs with the
+#         same rounded rim/keyline frame but no header band or word: black borders on
+#         YELLOW/ORANGE/WHITE, white borders on BLUE/GREEN/BLACK/RED (and matching #FFFFFF text on
+#         those four), and the whole inner plate for up to six body lines,
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
 #   * body_font.png + body_font.txt, the runtime Open Sans Bold white alpha glyph atlas (printable
 #     ASCII 32..126, 16x8 cells of 32x32 logical px; the 95 glyphs fill six rows) and its
 #     advance/vertical metrics,
-#   * thirteen 64x64 flat inventory icons and item model JSON stubs,
+#   * fourteen 64x64 flat inventory icons and item model JSON stubs,
 #   * preview_signage.png, a source-art contact sheet with sample player text drawn from that atlas.
 #
 # Every face, glyph and the body atlas are rendered at 4x supersampling with procedural shapes and
@@ -456,12 +457,13 @@ $Templates = @(
   [ordered]@{ id = 'mandatory'; label = 'MANDATORY'; header = 'EBEEEC'; labelColor = '215E8F'; body = '215E8F'; text = 'EBEEEC'; samples = @('EYE PROTECTION', 'REQUIRED', 'IN THIS AREA', 'AT ALL TIMES') },
   [ordered]@{ id = 'emergency'; label = 'EMERGENCY'; header = '1F5A3D'; labelColor = 'EBEEEC'; body = '31865C'; text = 'EBEEEC'; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR') },
   [ordered]@{ id = 'prohibited'; label = 'PROHIBITED'; header = '9B2423'; labelColor = 'EBEEEC'; body = 'EBEEEC'; text = '2B2B2B'; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY') },
-  [ordered]@{ id = 'blue'; style = 'headerless'; border = 'FFFFFF'; body = '215E8F'; text = 'EBEEEC'; textCenter = 0.5; samples = @('AUTHORIZED', 'PERSONNEL', 'ONLY BEYOND', 'THIS POINT', 'SAFETY FIRST', 'KEEP CLEAR') },
+  [ordered]@{ id = 'blue'; style = 'headerless'; border = 'FFFFFF'; body = '215E8F'; text = 'FFFFFF'; textCenter = 0.5; samples = @('AUTHORIZED', 'PERSONNEL', 'ONLY BEYOND', 'THIS POINT', 'SAFETY FIRST', 'KEEP CLEAR') },
   [ordered]@{ id = 'yellow'; style = 'headerless'; border = '0A0A0A'; body = 'FFE600'; text = '161616'; textCenter = 0.5; samples = @('FORKLIFTS IN', 'USE', 'TEST WRITING', 'KEEP CLEAR', 'WATCH STEP', 'NO ENTRY') },
   [ordered]@{ id = 'orange'; style = 'headerless'; border = '0A0A0A'; body = 'F3AD1E'; text = '1B1B1B'; textCenter = 0.5; samples = @('SLIPPERY', 'FLOOR', 'CLEAN UP', 'SPILLS', 'IMMEDIATELY', 'KEEP CLEAR') },
-  [ordered]@{ id = 'green'; style = 'headerless'; border = 'FFFFFF'; body = '31865C'; text = 'EBEEEC'; textCenter = 0.5; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR', 'EMERGENCY', 'EXIT ROUTE') },
-  [ordered]@{ id = 'black'; style = 'headerless'; border = 'FFFFFF'; body = '0A0A0A'; text = 'EBEEEC'; textCenter = 0.5; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY', 'VIOLATORS', 'WILL BE FINED') },
-  [ordered]@{ id = 'red'; style = 'headerless'; border = 'FFFFFF'; body = '9B2423'; text = 'EBEEEC'; textCenter = 0.5; samples = @('DANGER', 'HIGH VOLTAGE', 'AUTHORIZED', 'PERSONNEL', 'ONLY', 'KEEP OUT') }
+  [ordered]@{ id = 'green'; style = 'headerless'; border = 'FFFFFF'; body = '31865C'; text = 'FFFFFF'; textCenter = 0.5; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR', 'EMERGENCY', 'EXIT ROUTE') },
+  [ordered]@{ id = 'black'; style = 'headerless'; border = 'FFFFFF'; body = '0A0A0A'; text = 'FFFFFF'; textCenter = 0.5; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY', 'VIOLATORS', 'WILL BE FINED') },
+  [ordered]@{ id = 'red'; style = 'headerless'; border = 'FFFFFF'; body = '9B2423'; text = 'FFFFFF'; textCenter = 0.5; samples = @('DANGER', 'HIGH VOLTAGE', 'AUTHORIZED', 'PERSONNEL', 'ONLY', 'KEEP OUT') },
+  [ordered]@{ id = 'white'; style = 'headerless'; border = '0A0A0A'; body = 'FFFFFF'; text = '161616'; textCenter = 0.5; samples = @('WHITE SIGN', 'GENERAL', 'INFORMATION', 'IN THIS AREA', 'KEEP CLEAR', 'REPORT TO DESK') }
 )
 
 $FaceWidth = 260
@@ -903,8 +905,8 @@ try {
   $mutedBrush = New-Object System.Drawing.SolidBrush (New-Color 'AFAFAF')
   $g.DrawString('NTM DOORS SAFETY SIGNAGE', $legendTitleFont, $legendBrush, [single]$legendX, [single]($legendY + 14))
   $notes = @(
-    '13 templates: 7 signal-word signs + 6 headerless colour signs',
-    'Headerless: no header, 6 body lines; black border on yellow/orange',
+    '14 templates: 7 signal-word signs + 7 headerless colour signs',
+    'Headerless: no header, 6 body lines; black border on yellow/orange/white',
     'White borders on blue, green, black and red; same rounded frame',
     'Bold Open Sans signal words and body text (no pixel font)',
     'Flat single face sits almost flush, 0.0005 block off the wall',

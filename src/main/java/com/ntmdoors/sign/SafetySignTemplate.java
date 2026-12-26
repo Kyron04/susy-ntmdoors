@@ -6,11 +6,11 @@ import net.minecraft.util.IStringSerializable;
 import java.util.Locale;
 
 /**
- * The thirteen ISO/ANSI-style safety sign templates. The first seven carry a fixed header word,
- * four body lines and their reference colour schemes. The last six are headerless colour signs
- * (blue, yellow, orange, green, black and red) with a contrasting border, no header word or band,
- * and six body lines filling the inner plate; existing templates keep all their IDs and metadata.
- * Palette values follow ISO 3864-2/3864-4 and ANSI Z535 hazard-level colours.
+ * The fourteen ISO/ANSI-style safety sign templates. The first seven carry a fixed header word,
+ * four body lines and their reference colour schemes. The last seven are headerless colour signs
+ * (blue, yellow, orange, green, black, red and white) with a contrasting border, no header word or
+ * band, and six body lines filling the inner plate; existing templates keep all their IDs and
+ * metadata. Palette values follow ISO 3864-2/3864-4 and ANSI Z535 hazard-level colours.
  */
 public enum SafetySignTemplate implements IStringSerializable {
 
@@ -31,18 +31,20 @@ public enum SafetySignTemplate implements IStringSerializable {
             130F, 124F, 4),
     PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B,
             130F, 124F, 4),
-    /** Headerless blue plate with a white border and six body lines. */
-    BLUE("blue", "Blue Sign", 0xFFFFFF, 0xEBEEEC, 0x215E8F, 0xEBEEEC, 100F, 184F, 6),
+    /** Headerless blue plate with a white border, white text and six body lines. */
+    BLUE("blue", "Blue Sign", 0xFFFFFF, 0xFFFFFF, 0x215E8F, 0xFFFFFF, 100F, 184F, 6),
     /** Headerless yellow plate with a black border and six body lines. */
     YELLOW("yellow", "Yellow Sign", 0x0A0A0A, 0x161616, 0xFFE600, 0x161616, 100F, 184F, 6),
     /** Headerless orange plate with a black border and six body lines. */
     ORANGE("orange", "Orange Sign", 0x0A0A0A, 0x1B1B1B, 0xF3AD1E, 0x1B1B1B, 100F, 184F, 6),
-    /** Headerless green plate with a white border and six body lines. */
-    GREEN("green", "Green Sign", 0xFFFFFF, 0xEBEEEC, 0x31865C, 0xEBEEEC, 100F, 184F, 6),
-    /** Headerless black plate with a white border and six body lines. */
-    BLACK("black", "Black Sign", 0xFFFFFF, 0xEBEEEC, 0x0A0A0A, 0xEBEEEC, 100F, 184F, 6),
-    /** Headerless red plate with a white border and six body lines. */
-    RED("red", "Red Sign", 0xFFFFFF, 0xEBEEEC, 0x9B2423, 0xEBEEEC, 100F, 184F, 6);
+    /** Headerless green plate with a white border, white text and six body lines. */
+    GREEN("green", "Green Sign", 0xFFFFFF, 0xFFFFFF, 0x31865C, 0xFFFFFF, 100F, 184F, 6),
+    /** Headerless black plate with a white border, white text and six body lines. */
+    BLACK("black", "Black Sign", 0xFFFFFF, 0xFFFFFF, 0x0A0A0A, 0xFFFFFF, 100F, 184F, 6),
+    /** Headerless red plate with a white border, white text and six body lines. */
+    RED("red", "Red Sign", 0xFFFFFF, 0xFFFFFF, 0x9B2423, 0xFFFFFF, 100F, 184F, 6),
+    /** Headerless white plate with a black border, dark text and six body lines. */
+    WHITE("white", "White Sign", 0x0A0A0A, 0x161616, 0xFFFFFF, 0x161616, 100F, 184F, 6);
 
     private final String id;
     private final String englishName;

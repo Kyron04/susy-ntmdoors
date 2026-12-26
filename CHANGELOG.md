@@ -55,7 +55,7 @@ iterations (1.0.84 through 1.0.111):
   textures are included).
 - Safety Signs (`ntmdoors:safety_sign`): flat, ultra-thin wall-mounted personalized ISO/ANSI-style
   safety signs with no header icons and a live player-written body: seven header signs with a fixed
-  signal word and four lines, plus six headerless colour signs with six lines. There is no separate
+  signal word and four lines, plus seven headerless colour signs with six lines. There is no separate
   3D frame, and a single printed face sits just 0.0005 block off the wall (effectively flush, with
   a renderer depth offset). CAUTION, MANDATORY, EMERGENCY and PROHIBITED use the
   printed-label layout: rounded corners, a colored outer rim, a dark keyline and header strip, and
@@ -67,14 +67,15 @@ iterations (1.0.84 through 1.0.111):
   the same framed-card border treatment as the other signs: a white rounded card with a thin black
   outer outline, white rim and black inner frame, a bright blue rectangular header band inset
   inside the card with a heavy white NOTICE word, and a near-white body with dark player text. One
-  block id carries all thirteen templates, also listed as named item subtypes: WARNING, CAUTION,
+  block id carries all fourteen templates, also listed as named item subtypes: WARNING, CAUTION,
   DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED, each with its own ISO 3864-2/3864-4 and
   ANSI Z535 colour scheme and readable text colour, followed by the headerless colour signs BLUE,
-  YELLOW, ORANGE, GREEN, BLACK and RED (item metadata 7-12). Headerless signs have no header band,
-  icon or word: they reuse the same rounded outer rim and keyline frame, with a white border on
-  BLUE (#215E8F fill), GREEN (#31865C), BLACK (#0A0A0A) and RED (#9B2423), a black border on YELLOW
-  (#FFE600) and ORANGE (#F3AD1E), dark text on YELLOW/ORANGE and light #EBEEEC text on the other
-  four, and the whole 184 px inner plate reserved for six body lines. Right-click opens a simple
+  YELLOW, ORANGE, GREEN, BLACK, RED and WHITE (item metadata 7-13). Headerless signs have no
+  header band, icon or word: they reuse the same rounded outer rim and keyline frame, with a white
+  border and matching #FFFFFF body text on BLUE (#215E8F fill), GREEN (#31865C), BLACK (#0A0A0A)
+  and RED (#9B2423), and a black border with dark text on YELLOW (#FFE600, #161616 text), ORANGE
+  (#F3AD1E, #1B1B1B) and WHITE (#FFFFFF fill, #161616 text), with the whole 184 px inner plate
+  reserved for six body lines. Right-click opens a simple
   vanilla-style editor for any player with no ownership or locking: flat live preview on the left,
   four plain text fields on the right for header signs or six for headerless signs, Clear/Shift/
   Size buttons and Cancel/Done at the bottom. Header signs take four lines and headerless signs
@@ -96,8 +97,8 @@ iterations (1.0.84 through 1.0.111):
   only, rotate four ways horizontally, drop one blank sign of the same template with the text and
   scale destroyed when broken, and pop off blank when their wall support is lost. Appended after
   Razor Wire as block 752 and item 4662 (tile entity and network messages 56/57 appended), placed
-  at the bottom of the creative tab, and no crafting recipe. The flat face OBJ, thirteen 260x200
-  face textures, body glyph atlas/metrics, thirteen 64x64 flat icons and preview are original
+  at the bottom of the creative tab, and no crafting recipe. The flat face OBJ, fourteen 260x200
+  face textures, body glyph atlas/metrics, fourteen 64x64 flat icons and preview are original
   procedural assets in `source-art/signage/`; header words, body glyphs and preview captions are
   rasterized from Open Sans Bold and ExtraBold for WARNING, DANGER and NOTICE (SIL OFL 1.1), with
   the fonts and license kept source-art-only in `source-art/signage/fonts/`.
@@ -108,8 +109,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,237,075 bytes), SHA-256
-`CC112B762A1243A705B0A074BA4A3F8E4E6B9A893A04B27BE7A300E73D3CE409`.
+Official jar: `ntmdoors-1.0.101.jar` (25,239,418 bytes), SHA-256
+`069788AEA293B16CE9FC0ADE3EBEB54B33E49D3C1855423BA92FD57BAD0080FD`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

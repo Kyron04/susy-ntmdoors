@@ -122,11 +122,11 @@ Original NTM Doors material:
     Industrial Renewal was visual reference only; no Industrial Renewal files, geometry or
     textures are included.
   * The Safety Sign procedural generator, preview sheet, runtime single-quad flat Face OBJ,
-    thirteen 260x200 printed face textures (rounded color rim/keyline faces plus the WARNING
+    fourteen 260x200 printed face textures (rounded color rim/keyline faces plus the WARNING
     yellow/black face, DANGER white-card/black-header red-oval face, NOTICE framed-white-card/
-    blue-header face and the six headerless BLUE/YELLOW/ORANGE/GREEN/BLACK/RED colour plates with
-    contrasting borders and no header band or word), the runtime Open Sans Bold body glyph atlas
-    and metrics (`body_font.png`/`body_font.txt`) and thirteen 64x64 flat item icons
+    blue-header face and the seven headerless BLUE/YELLOW/ORANGE/GREEN/BLACK/RED/WHITE colour
+    plates with contrasting borders and no header band or word), the runtime Open Sans Bold body
+    glyph atlas and metrics (`body_font.png`/`body_font.txt`) and fourteen 64x64 flat item icons
     (`source-art/signage/`).
     ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION, WARNING, DANGER and NOTICE
     reference images were colour, layout and proportion references only; the header and body

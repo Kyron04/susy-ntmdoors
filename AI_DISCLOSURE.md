@@ -228,14 +228,15 @@ HL Blocks assets.
   `Razor Wire` display name. Industrial Renewal was visual reference only for the idea of a coiled
   razor-wire fence topper; no Industrial Renewal files, geometry or textures were copied or
   included. No crafting recipe is added.
-- The Safety Signs (`safety_sign`): an original procedural thirteen-template ISO/ANSI-style wall
+- The Safety Signs (`safety_sign`): an original procedural fourteen-template ISO/ANSI-style wall
   sign family. One block id and one metadata-subtyped item carry seven header templates (WARNING,
   CAUTION, DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED) with fixed header words (no
   icons), approved ISO 3864-2/3864-4 and ANSI Z535 colour schemes and four body lines, followed by
-  six headerless colour templates (BLUE, YELLOW, ORANGE, GREEN, BLACK and RED, metadata 7-12) with
-  no header band or word, the same rounded rim/keyline frame (black border on YELLOW/ORANGE, white
-  border on BLUE/GREEN/BLACK/RED) and six body lines. Every line holds up to 16 printable ASCII
-  characters. It includes `SafetySignTemplate`, `SafetySignText`,
+  seven headerless colour templates (BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and WHITE, metadata
+  7-13) with no header band or word, the same rounded rim/keyline frame (black border on
+  YELLOW/ORANGE/WHITE, white border on BLUE/GREEN/BLACK/RED with matching `#FFFFFF` body text) and
+  six body lines. Every line holds up to 16 printable ASCII characters. It includes
+  `SafetySignTemplate`, `SafetySignText`,
   `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`,
   `RenderSafetySign`, `SignBodyFont`, `GuiSafetySign`, `MessageSafetySignOpen` and
   `MessageSafetySignText`, plus the generator, single-quad flat face OBJ, face textures, Open Sans
@@ -259,7 +260,7 @@ HL Blocks assets.
   with a thin black outer outline, white rim and black inner frame, a bright blue rectangular
   header band inset inside the card carrying heavy white NOTICE lettering, a near-white body and
   dark player text.
-  The six headerless faces are original procedural colour plates built by the same generator with
+  The seven headerless faces are original procedural colour plates built by the same generator with
   no header strip, word or icon; their outer rim is the fill color, the 4px keyline is the
   contrasting border, and the inner 244x184 plate holds only live player text. NBT `lines` stores
   four entries for header signs and six for headerless signs. Packets 56/57 still use the same IDs
