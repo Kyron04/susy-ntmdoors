@@ -46,7 +46,7 @@ colours are mirrored in `SafetySignTemplate.java`; the DANGER red oval accent is
 | `preview_signage.png` | Source-art contact sheet: all seven reference-style flat faces with sample player text drawn from the runtime body font atlas, palette swatches and the behaviour summary. |
 | `assets/ntmdoors/models/doors/safety_sign.obj` | Runtime flat face: group `Face`, 2 triangles, one quad 0.0005 block off the wall (effectively flush), NORTH-authored with the wall plane at `z = +0.5`. |
 | `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Seven 260x200 printed faces: CAUTION, MANDATORY, EMERGENCY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the framed white-card/bright-blue-header design. |
-| `assets/ntmdoors/textures/models/doors/safety_sign/body_font.png` | Runtime 512x256 white alpha glyph atlas for live body text: 16x8 cells of 32x32 logical face pixels (printable ASCII 32..126 fills 16x6 cells; two rows are blank padding). Generated from Open Sans Bold at em 20 logical px with 4x supersampling and box-filter downsampling. |
+| `assets/ntmdoors/textures/models/doors/safety_sign/body_font.png` | Runtime 512x256 white alpha glyph atlas for live body text: 16x8 cells of 32x32 logical face pixels (printable ASCII 32..126 fills 16x6 cells; two rows are blank padding). Generated from Open Sans Bold at em 23 logical px with 4x supersampling and box-filter downsampling. |
 | `assets/ntmdoors/textures/models/doors/safety_sign/body_font.txt` | Runtime metrics for the body font atlas: atlas size, cell size, columns, first code, glyph count, padding, baseline, ascent, descent, line pitch, maximum line width and one advance per printable ASCII glyph in 1/1000 logical pixel. |
 | `assets/ntmdoors/textures/items/safety_sign_<template>.png` | Seven 64x64 flat inventory icons: the same rounded printed sign at 64x48, transparent outside. |
 | `assets/ntmdoors/models/item/safety_sign_<template>.json` | Standard `item/generated` model stubs pointing at the icons. |
@@ -111,21 +111,23 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   the jar; the rasterized header textures, body glyph atlas and metrics are.
 - Body font atlas and layout: 512x256 white alpha glyph atlas, 16x8 cells of 32x32 logical face
   pixels, covering printable ASCII 32..126 (95 glyphs; the 16x6 used cells leave two blank rows).
-  Glyphs are rendered with Open Sans Bold at em 20 logical px, 4x supersampled and box-filtered,
-  with the pen origin 3 logical px into each cell and the baseline at y=23. Runtime metrics in
-  `body_font.txt`: padding 3, baseline 23, ascent 15, descent 5, line pitch 24, maximum line width
-  226, plus each glyph advance in 1/1000 logical pixel. Four line slots span a 92-logical-pixel
+  Glyphs are rendered with Open Sans Bold at em 23 logical px, 4x supersampled and box-filtered,
+  with the pen origin 3 logical px into each cell and the baseline at y=25. Runtime metrics in
+  `body_font.txt`: padding 3, baseline 25, ascent 18, descent 6, line pitch 26, maximum line width
+  226, plus each glyph advance in 1/1000 logical pixel. Four line slots span a 102-logical-pixel
   block (`ascent + 3 * linePitch + descent`), horizontally centred on x=130. Lines wider than 226
   logical px are condensed horizontally to fit; glyphs and vertical positions are not scaled.
+  Four lines leave symmetric clearances inside each body panel: 5 px top/bottom on WARNING and
+  DANGER, 8 px on NOTICE and 11 px on CAUTION, MANDATORY, EMERGENCY and PROHIBITED.
 - Player text: four lines, up to 16 printable ASCII characters per line, drawn live from the
   packaged Open Sans Bold atlas by `SignBodyFont` in the template's text colour. The same atlas,
   metrics and layout drive both `RenderSafetySign` and the `GuiSafetySign` preview, so the editor
   preview matches the world face. The body centre is selected per template (`SafetySignTemplate`
   `getBodyCenterV()`): V `136/200` for WARNING and DANGER, V `133/200` for NOTICE and V `130/200`
   for CAUTION, MANDATORY, EMERGENCY and PROHIBITED. One logical face pixel is 1/320 block
-  (`SafetySignLayout.FACE_TEXEL_WORLD_SIZE`), so em 20 px is 0.0625 block and the 92 px line block
-  is 0.2875 block high. Body text is alpha-tested and blended over the face; the text quads use a
-  `-2, -2` polygon offset against the face's `-1, -1` so they remain visible at long range.
+  (`SafetySignLayout.FACE_TEXEL_WORLD_SIZE`), so em 23 px is 0.071875 block and the 102 px line
+  block is 0.31875 block high. Body text is alpha-tested and blended over the face; the text quads
+  use a `-2, -2` polygon offset against the face's `-1, -1` so they remain visible at long range.
 
 The ISO 3864-2/3864-4 and ANSI Z535 publications and the owner-supplied CAUTION, WARNING, DANGER
 and NOTICE reference images were colour, layout and proportion references only. Apart from Open
@@ -192,14 +194,17 @@ intended normal while writing the OBJ, and removes any stale `frame.png`.
 - `preview_signage.png` visually checked: WARNING uses the yellow/black high-visibility reference,
   DANGER the white-card/red-oval reference and NOTICE the framed white-card/bright-blue-header
   reference, while CAUTION, MANDATORY, EMERGENCY and PROHIBITED keep the Open Sans Bold rounded
-  rim/keyline layout. Sample body text centres are V 136/200 for WARNING and DANGER, V 133/200 for
-  NOTICE and V 130/200 for the other four; sample body text is drawn from the runtime body atlas
-  and is bold Open Sans rather than Minecraft's pixel font.
+  rim/keyline layout. Every tile now shows four sample body lines drawn from the runtime body atlas
+  and metrics, in bold Open Sans rather than Minecraft's pixel font; sample body text centres are V
+  136/200 for WARNING and DANGER, V 133/200 for NOTICE and V 130/200 for the other four.
 - Body font atlas check: `body_font.png` is 512x256; the 95 printable ASCII cells (space blank,
   94 glyphs non-blank) use rows 0..5 only, rows 6..7 are fully transparent, every glyph stays
-  inside its 32x32 cell (ink x 1..22, y 7..27), and RGB is white (255) in every pixel, including
+  inside its 32x32 cell (ink x 1..25, y 7..30), and RGB is white (255) in every pixel, including
   transparent background pixels, so tinted sampling has no dark edge fringe. `body_font.txt` parses
-  with 95 advances, padding 3, baseline 23, ascent 15,
-  descent 5, line pitch 24, max line width 226 and a 92 px four-line block. Sample widths:
-  `ABCDEFGHIJKLMNOP` 208.17 logical px (uncondensed), 16 `W`s 309.38 logical px condensed by
-  0.731 to 226, `SLIPPERY FLOOR` 163.45 logical px.
+  with 95 advances, padding 3, baseline 25, ascent 18, descent 6, line pitch 26, max line width
+  226 and a 102 px four-line block. Sample widths at em 23: `ABCDEFGHIJKLMNOP` 239.39 logical px
+  (condensed by 0.944 to 226), 16 `W`s 355.78 logical px condensed by 0.635 to 226,
+  `SLIPPERY FLOOR` 187.97 logical px. A four-line sample using the owner's lines (`FORKLIFTS IN` /
+  `USE` / `TEST WRITING` / `GOOOOOOOOOOOOOOOG`) confirmed the first three lines are uncondensed
+  (152.89, 42.93 and 159.48 logical px), the long fourth line condenses to 226 logical px, and all
+  four lines fit inside the WARNING body with top/bottom clearance.

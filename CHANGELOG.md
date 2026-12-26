@@ -76,7 +76,11 @@ iterations (1.0.84 through 1.0.111):
   non-ASCII glyphs are stripped. Body text uses a packaged Open Sans Bold glyph atlas with the same
   metrics in the world renderer and editor preview, so it is smooth and bold instead of
   Minecraft's pixel font, and a stronger text polygon offset keeps it visible in front of the face
-  at long range. Signs are wall-mounted only, rotate four ways horizontally, drop one blank sign of
+  at long range. Body text is sized to use the body panel better: em 23 logical pixels (was 20),
+  26 px line pitch (was 24), a 102 px four-line block (was 92) and the same 226 px maximum line
+  width with horizontal condensing; four lines leave 5 px top/bottom clearance on WARNING and
+  DANGER, 8 px on NOTICE and 11 px on the other templates. Signs are wall-mounted only, rotate
+  four ways horizontally, drop one blank sign of
   the same template with the text destroyed when broken, and pop off blank when their wall support
   is lost. Appended after Razor Wire as block 752 and item 4662 (tile entity and network messages
   56/57 appended), placed at the bottom of the creative tab, and no crafting recipe. The flat face
@@ -91,8 +95,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,216,938 bytes), SHA-256
-`89A89D20BB4613FCC1F9C9CA560A236372D678C7E12D4F66CA0C182F1F9E1E9A`.
+Official jar: `ntmdoors-1.0.101.jar` (25,219,201 bytes), SHA-256
+`A53ABA1324623CAF4B433E6C3C23DABEE06BDBAC3184F4BCB5B006F7F9FFF49D`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

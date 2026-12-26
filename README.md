@@ -230,8 +230,9 @@ file on first launch and removed; their values are preserved. The derived
   A single printed face quad sits 0.0005 block off the wall, effectively flush, with a renderer
   depth offset to prevent z-fighting; the live text uses a stronger polygon offset so it remains
   visible in front of the face at long range instead of disappearing after a few metres. The body
-  holds up to four lines of 16 printable ASCII characters, drawn in a bold smooth Open Sans Bold
-  glyph atlas rather than Minecraft's pixel font. Right-clicking opens a simple vanilla-style
+  holds up to four lines of 16 printable ASCII characters, drawn in a larger bold smooth Open Sans
+  Bold glyph atlas sized to fill the body panel rather than Minecraft's pixel font. Right-clicking
+  opens a simple vanilla-style
   editor for any player: flat sign preview on the left (using the same body font and layout as the
   world sign), four plain text fields on the right, Clear and Shift buttons, and Cancel and Done at
   the bottom. There is no ownership or locking. Signs mount on horizontal wall faces only, rotate

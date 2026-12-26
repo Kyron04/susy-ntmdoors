@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `89A89D20BB4613FCC1F9C9CA560A236372D678C7E12D4F66CA0C182F1F9E1E9A`
+**SHA-256:** `A53ABA1324623CAF4B433E6C3C23DABEE06BDBAC3184F4BCB5B006F7F9FFF49D`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -336,8 +336,10 @@ losing the previous values.
   the body panel are condensed. Body text is drawn in a smooth, bold Open Sans Bold glyph atlas
   instead of Minecraft's pixel font, with the same atlas and layout in the world renderer and the
   editor preview. A stronger polygon offset keeps body text in front of the sign face at long
-  range so it no longer disappears beyond a few metres. Changes are validated and synced by the
-  server.
+  range so it no longer disappears beyond a few metres. Body text is sized slightly larger to use
+  the body panel better: Open Sans Bold at em 23 logical pixels, 26 px line pitch and a 102 px
+  four-line block, still capped at 226 px maximum line width with horizontal condensing. Changes
+  are validated and synced by the server.
 - Signs mount on horizontal wall faces only and rotate four ways. Breaking a written sign destroys
   its text and drops one blank sign of the same template; losing the supporting wall pops the sign
   off with the same blank drop. Pick-block also returns a blank sign of that template.

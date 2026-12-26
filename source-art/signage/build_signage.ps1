@@ -208,12 +208,12 @@ $BodyFontRows = 8
 $BodyFontCell = 32
 $BodyFontFirst = 32
 $BodyFontCount = 95
-$BodyFontEm = 20
-$BodyFontBaseline = 23
+$BodyFontEm = 23
+$BodyFontBaseline = 25
 $BodyFontPadX = 3
-$BodyFontAscent = 15
-$BodyFontDescent = 5
-$BodyFontLinePitch = 24
+$BodyFontAscent = 18
+$BodyFontDescent = 6
+$BodyFontLinePitch = 26
 $BodyFontMaxLineWidth = 226
 $BodyFontSs = 4
 $BodyFontAtlasW = $BodyFontColumns * $BodyFontCell
@@ -449,13 +449,13 @@ function Draw-HeaderText {
 
 # ---------------------------------------------------------------- templates (item metadata order)
 $Templates = @(
-  [ordered]@{ id = 'warning'; style = 'standard'; label = 'WARNING'; header = '0A0A0A'; labelColor = 'FFE600'; body = 'FFE600'; text = '161616'; headerBottom = 80; headerMaxW = 230; headerMaxH = 46; headerFont = 'extrabold'; textCenter = 0.68; samples = @('HIGH VOLTAGE', 'AUTHORIZED', 'STAFF ONLY') },
-  [ordered]@{ id = 'caution'; label = 'CAUTION'; header = '2B2B2B'; labelColor = 'F3AD1E'; body = 'F3AD1E'; text = '1B1B1B'; samples = @('SLIPPERY FLOOR', 'CLEAN UP SPILLS') },
-  [ordered]@{ id = 'danger'; style = 'danger'; label = 'DANGER'; header = '0A0A0A'; labelColor = 'FFFFFF'; body = 'F2F2F2'; text = '1B1B1B'; accent = 'E31B23'; textCenter = 0.68; samples = @('TEST CHAMBER', 'DO NOT ENTER') },
-  [ordered]@{ id = 'notice'; style = 'notice'; label = 'NOTICE'; header = '00A3FF'; labelColor = 'FFFFFF'; body = 'FAFAFA'; text = '161616'; textCenter = 0.665; samples = @('SECTOR 07', 'CHECK IN HERE') },
-  [ordered]@{ id = 'mandatory'; label = 'MANDATORY'; header = 'EBEEEC'; labelColor = '215E8F'; body = '215E8F'; text = 'EBEEEC'; samples = @('EYE PROTECTION', 'REQUIRED') },
-  [ordered]@{ id = 'emergency'; label = 'EMERGENCY'; header = '1F5A3D'; labelColor = 'EBEEEC'; body = '31865C'; text = 'EBEEEC'; samples = @('FIRST AID KIT', 'ASSEMBLY POINT') },
-  [ordered]@{ id = 'prohibited'; label = 'PROHIBITED'; header = '9B2423'; labelColor = 'EBEEEC'; body = 'EBEEEC'; text = '2B2B2B'; samples = @('NO SMOKING', 'AT ANY TIME') }
+  [ordered]@{ id = 'warning'; style = 'standard'; label = 'WARNING'; header = '0A0A0A'; labelColor = 'FFE600'; body = 'FFE600'; text = '161616'; headerBottom = 80; headerMaxW = 230; headerMaxH = 46; headerFont = 'extrabold'; textCenter = 0.68; samples = @('HIGH VOLTAGE', 'AUTHORIZED', 'STAFF ONLY', 'KEEP OUT') },
+  [ordered]@{ id = 'caution'; label = 'CAUTION'; header = '2B2B2B'; labelColor = 'F3AD1E'; body = 'F3AD1E'; text = '1B1B1B'; samples = @('SLIPPERY FLOOR', 'CLEAN UP SPILLS', 'IMMEDIATELY', 'KEEP CLEAR') },
+  [ordered]@{ id = 'danger'; style = 'danger'; label = 'DANGER'; header = '0A0A0A'; labelColor = 'FFFFFF'; body = 'F2F2F2'; text = '1B1B1B'; accent = 'E31B23'; textCenter = 0.68; samples = @('TEST CHAMBER', 'DO NOT ENTER', 'RESTRICTED', 'AREA') },
+  [ordered]@{ id = 'notice'; style = 'notice'; label = 'NOTICE'; header = '00A3FF'; labelColor = 'FFFFFF'; body = 'FAFAFA'; text = '161616'; textCenter = 0.665; samples = @('SECTOR 07', 'CHECK IN HERE', 'ALL VISITORS', 'REPORT TO DESK') },
+  [ordered]@{ id = 'mandatory'; label = 'MANDATORY'; header = 'EBEEEC'; labelColor = '215E8F'; body = '215E8F'; text = 'EBEEEC'; samples = @('EYE PROTECTION', 'REQUIRED', 'IN THIS AREA', 'AT ALL TIMES') },
+  [ordered]@{ id = 'emergency'; label = 'EMERGENCY'; header = '1F5A3D'; labelColor = 'EBEEEC'; body = '31865C'; text = 'EBEEEC'; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR') },
+  [ordered]@{ id = 'prohibited'; label = 'PROHIBITED'; header = '9B2423'; labelColor = 'EBEEEC'; body = 'EBEEEC'; text = '2B2B2B'; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY') }
 )
 
 $FaceWidth = 260
