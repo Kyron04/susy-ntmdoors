@@ -27,8 +27,9 @@ public enum SafetySignTemplate implements IStringSerializable {
             133F, 118F, 4),
     MANDATORY("mandatory", "Mandatory Sign", 0xEBEEEC, 0x215E8F, 0x215E8F, 0xEBEEEC,
             130F, 124F, 4),
-    EMERGENCY("emergency", "Emergency Sign", 0x1F5A3D, 0xEBEEEC, 0x31865C, 0xEBEEEC,
-            130F, 124F, 4),
+    /** Red plate with white/red caution-stripe border, heavy white EMERGENCY word and white text. */
+    EMERGENCY("emergency", "Emergency Sign", 0xE31B23, 0xFFFFFF, 0xE31B23, 0xFFFFFF,
+            127F, 118F, 4),
     PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B,
             130F, 124F, 4),
     /** Headerless blue plate with a white border, white text and six body lines. */

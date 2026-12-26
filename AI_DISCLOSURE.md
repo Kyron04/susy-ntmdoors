@@ -243,23 +243,26 @@ HL Blocks assets.
   Bold body glyph atlas and metrics (`body_font.png`/`body_font.txt`), 64x64 flat item icons, model
   stubs and preview sheet in `source-art/signage/`. The signs have no separate 3D frame and sit
   0.0005 block off the wall (effectively flush, with a renderer depth offset); live body text uses
-  a stronger polygon offset than the face so it stays visible at long range, is alpha-tested and
-  blended from the body glyph atlas instead of Minecraft's pixel font, and shares its metrics,
-  layout and per-sign text scale with the editor preview. Each sign stores an optional normalized
+  a stronger polygon offset than the face so it stays visible at long range, is drawn as unlit
+  immediate-mode alpha-tested quads with lighting/colour-material/fog disabled from the body glyph
+  atlas instead of Minecraft's pixel font, and shares its metrics, layout and per-sign text scale
+  with the editor preview. Each sign stores an optional normalized
   `textScale` preset in NBT (100 default for older saves, then 115, 130 or 150), sent in the
   existing open/save packets (56/57); the `Size` button cycles it, the server validates and syncs
   it, and both renderers centre the used lines as a group and auto-fit the scaled block inside the
-  template's body panel with 2 px clearance. CAUTION, MANDATORY, EMERGENCY and PROHIBITED
-  faces use the rounded colored rim/keyline/header layout following the owner-supplied CAUTION
-  reference. WARNING uses the owner-supplied high-visibility reference: a bright yellow rounded
-  plate with a black keyline/header band, heavy yellow WARNING lettering and a yellow body. DANGER
-  uses the owner-supplied DANGER reference: a white rounded card with a thin black outer outline,
-  white rim, black inner frame/header and a white-outlined red oval carrying heavy white DANGER
-  lettering, with a light body and dark player text. NOTICE uses the owner-supplied NOTICE
-  reference with the same framed-card border treatment as the other signs: a white rounded card
-  with a thin black outer outline, white rim and black inner frame, a bright blue rectangular
-  header band inset inside the card carrying heavy white NOTICE lettering, a near-white body and
-  dark player text.
+  template's body panel with 2 px clearance. CAUTION, MANDATORY and PROHIBITED faces use the
+  rounded colored rim/keyline/header layout following the owner-supplied CAUTION reference.
+  WARNING uses the owner-supplied high-visibility reference: a bright yellow rounded plate with a
+  black keyline/header band, heavy yellow WARNING lettering and a yellow body. DANGER uses the
+  owner-supplied DANGER reference: a white rounded card with a thin black outer outline, white rim,
+  black inner frame/header and a white-outlined red oval carrying heavy white DANGER lettering,
+  with a light body and dark player text. NOTICE uses the owner-supplied NOTICE reference with the
+  same framed-card border treatment as the other signs: a white rounded card with a thin black
+  outer outline, white rim and black inner frame, a bright blue rectangular header band inset
+  inside the card carrying heavy white NOTICE lettering, a near-white body and dark player text.
+  EMERGENCY uses the owner-supplied red reference: a red plate with a thin black outer outline,
+  white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY lettering and white
+  player text underneath.
   The seven headerless faces are original procedural colour plates built by the same generator with
   no header strip, word or icon; their outer rim is the fill color, the 4px keyline is the
   contrasting border, and the inner 244x184 plate holds only live player text. NBT `lines` stores
@@ -268,12 +271,13 @@ HL Blocks assets.
   six lines. The editor shows four plain fields for header signs and six for headerless signs,
   with Clear/Shift/Size and Cancel/Done.
   Header words, body glyphs and preview captions are rasterized at generation time from Open Sans
-  Bold (and Open Sans ExtraBold for WARNING, DANGER and NOTICE), Copyright 2020 The Open Sans
-  Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship in
-  the jar, while the TTFs and `OFL.txt` are kept source-art-only in `source-art/signage/fonts/` and
-  are not packaged in the jar. Signs are wall-mounted, editable by anyone, destroy their text and
-  scale when broken and drop a blank sign of the same template; registration, tile entity and
-  network IDs are appended after Razor Wire and no crafting recipe is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER and NOTICE
+  Bold (and Open Sans ExtraBold for WARNING, DANGER, NOTICE and EMERGENCY), Copyright 2020 The Open
+  Sans Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship
+  in the jar, while the TTFs and `OFL.txt` are kept source-art-only in
+  `source-art/signage/fonts/` and are not packaged in the jar. Signs are wall-mounted, editable by
+  anyone, destroy their text and scale when broken and drop a blank sign of the same template;
+  registration, tile entity and network IDs are appended after Razor Wire and no crafting recipe
+  is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER, NOTICE and EMERGENCY
   references were colour, layout and proportion references only; apart from Open Sans Bold and
   ExtraBold, no third-party images, fonts, geometry or textures are included.
 - Energy system: the Energy Gate tile entity and capability bridges (optional GTCEu EU plus Forge

@@ -124,13 +124,13 @@ Original NTM Doors material:
   * The Safety Sign procedural generator, preview sheet, runtime single-quad flat Face OBJ,
     fourteen 260x200 printed face textures (rounded color rim/keyline faces plus the WARNING
     yellow/black face, DANGER white-card/black-header red-oval face, NOTICE framed-white-card/
-    blue-header face and the seven headerless BLUE/YELLOW/ORANGE/GREEN/BLACK/RED/WHITE colour
-    plates with contrasting borders and no header band or word), the runtime Open Sans Bold body
-    glyph atlas and metrics (`body_font.png`/`body_font.txt`) and fourteen 64x64 flat item icons
-    (`source-art/signage/`).
-    ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION, WARNING, DANGER and NOTICE
-    reference images were colour, layout and proportion references only; the header and body
-    fonts are documented separately below.
+    blue-header face, EMERGENCY red plate with red/white caution-stripe border and the seven
+    headerless BLUE/YELLOW/ORANGE/GREEN/BLACK/RED/WHITE colour plates with contrasting borders
+    and no header band or word), the runtime Open Sans Bold body glyph atlas and metrics
+    (`body_font.png`/`body_font.txt`) and fourteen 64x64 flat item icons (`source-art/signage/`).
+    ISO 3864-2/3864-4, ANSI Z535 and the project-supplied CAUTION, WARNING, DANGER, NOTICE and
+    EMERGENCY reference images were colour, layout and proportion references only; the header and
+    body fonts are documented separately below.
   * Keycards, biometric identity cards, keycard scanners, keycard programmers,
     the Keycard Reverse Engineering Station, keypads and the keypad model,
     safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,
@@ -352,7 +352,7 @@ Safety sign font
 
 `source-art/signage/fonts/OpenSans-Bold.ttf` (Open Sans Bold) and
 `source-art/signage/fonts/OpenSans-ExtraBold.ttf` (Open Sans ExtraBold, used for
-the WARNING, DANGER and NOTICE words) are used only by
+the WARNING, DANGER, NOTICE and EMERGENCY words) are used only by
 `source-art/signage/build_signage.ps1` to rasterize safety sign header words,
 the runtime body glyph atlas (`body_font.png` with `body_font.txt` metrics) and
 preview-sheet captions into raster textures. The font files are source-art only

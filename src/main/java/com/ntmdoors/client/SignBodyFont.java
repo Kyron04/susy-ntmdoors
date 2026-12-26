@@ -6,9 +6,6 @@ import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.sign.SafetySignText;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
@@ -121,8 +118,6 @@ public final class SignBodyFont {
         int green = (rgb >> 8) & 0xFF;
         int blue = rgb & 0xFF;
 
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
         boolean any = false;
         for (int lineIndex = firstLine; lineIndex <= lastLine; lineIndex++) {
             String line = lines[lineIndex];
@@ -143,7 +138,7 @@ public final class SignBodyFont {
                 float advance = m.advances[index];
                 if (c != SPACE && advance > 0F) {
                     if (!any) {
-                        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR);
+                        GL11.glBegin(GL11.GL_QUADS);
                     }
                     int column = index % m.columns;
                     int row = index / m.columns;
@@ -153,16 +148,20 @@ public final class SignBodyFont {
                     float u1 = ((column + 1) * m.cell) / (float) m.atlasWidth;
                     float v0 = (row * m.cell) / (float) m.atlasHeight;
                     float v1 = v0 + m.cell / (float) m.atlasHeight;
-                    vertex(buffer, x0, cellTop, u0, v0, red, green, blue);
-                    vertex(buffer, x0, cellBottom, u0, v1, red, green, blue);
-                    vertex(buffer, x1, cellBottom, u1, v1, red, green, blue);
-                    vertex(buffer, x1, cellTop, u1, v0, red, green, blue);
+                    vertex(x0, cellTop, u0, v0, red, green, blue);
+                    vertex(x0, cellBottom, u0, v1, red, green, blue);
+                    vertex(x1, cellBottom, u1, v1, red, green, blue);
+                    vertex(x1, cellTop, u1, v0, red, green, blue);
                     any = true;
                 }
                 pen += advance;
             }
         }
-        if (any) tessellator.draw();
+        if (any) {
+            GL11.glEnd();
+            // Immediate mode changes raw GL colour; restore white so cached GlStateManager stays valid.
+            GL11.glColor4f(1F, 1F, 1F, 1F);
+        }
         return any;
     }
 
@@ -204,9 +203,10 @@ public final class SignBodyFont {
         return false;
     }
 
-    private static void vertex(BufferBuilder buffer, float x, float y, float u, float v,
-                               int red, int green, int blue) {
-        buffer.pos(x, y, 0D).tex(u, v).color(red, green, blue, 255).endVertex();
+    private static void vertex(float x, float y, float u, float v, int red, int green, int blue) {
+        GL11.glTexCoord2f(u, v);
+        GL11.glColor4f(red / 255F, green / 255F, blue / 255F, 1F);
+        GL11.glVertex3f(x, y, 0F);
     }
 
     private static float measure(String line, Metrics m) {

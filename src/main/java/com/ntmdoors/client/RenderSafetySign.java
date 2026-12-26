@@ -77,7 +77,15 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         if (te.hasText()) {
             GlStateManager.pushMatrix();
             // The text is self-lit so the chosen contrast palette stays readable in dim rooms.
+            // Use raw GL disables as well as GlStateManager so lighting, colour material or fog
+            // cannot tint the glyph colours (white text must match the white sign borders).
+            boolean fogEnabled = GL11.glIsEnabled(GL11.GL_FOG);
             GlStateManager.disableLighting();
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GlStateManager.disableColorMaterial();
+            GL11.glDisable(GL11.GL_COLOR_MATERIAL);
+            GlStateManager.disableFog();
+            GL11.glDisable(GL11.GL_FOG);
             GlStateManager.translate(0D, template.getTextCenterY(), SafetySignLayout.TEXT_Z);
             // Face the viewer for a NORTH-authored sign: text X runs to the viewer's right and
             // text Y (downwards) maps to local -Y. Logical face pixels match the 260x200 face.
@@ -95,8 +103,16 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
             GlStateManager.disableAlpha();
             GlStateManager.disablePolygonOffset();
+            GL11.glColor4f(1F, 1F, 1F, 1F);
             GlStateManager.color(1F, 1F, 1F, 1F);
             GlStateManager.enableLighting();
+            GL11.glEnable(GL11.GL_LIGHTING);
+            GlStateManager.enableColorMaterial();
+            GL11.glEnable(GL11.GL_COLOR_MATERIAL);
+            if (fogEnabled) {
+                GlStateManager.enableFog();
+                GL11.glEnable(GL11.GL_FOG);
+            }
             GlStateManager.popMatrix();
         }
 

@@ -9,8 +9,8 @@ param(
 
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
 #   * fourteen 260x200 printed faces, no 3D frame:
-#       - CAUTION, MANDATORY, EMERGENCY and PROHIBITED use the rounded colored rim + dark
-#         keyline/header layout with a bold Open Sans Bold signal word and a plain flat body;
+#       - CAUTION, MANDATORY and PROHIBITED use the rounded colored rim + dark keyline/header
+#         layout with a bold Open Sans Bold signal word and a plain flat body;
 #       - WARNING uses its owner-supplied reference: bright yellow rounded plate, black
 #         keyline/header band with a tall heavy yellow WARNING word and a yellow body;
 #       - DANGER uses its owner-supplied reference: white rounded card with a thin outer outline,
@@ -18,6 +18,9 @@ param(
 #         lettering and a light flat body with dark player text;
 #       - NOTICE uses its owner-supplied reference: white rounded card with a thin outer outline,
 #         bright blue rectangular header band with a heavy white NOTICE word and a light body;
+#       - EMERGENCY uses its owner-supplied reference: red plate with a thin black outer outline,
+#         white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY header word
+#         and a red body for white player text;
 #       - BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and WHITE are headerless colour signs with the
 #         same rounded rim/keyline frame but no header band or word: black borders on
 #         YELLOW/ORANGE/WHITE, white borders on BLUE/GREEN/BLACK/RED (and matching #FFFFFF text on
@@ -455,7 +458,7 @@ $Templates = @(
   [ordered]@{ id = 'danger'; style = 'danger'; label = 'DANGER'; header = '0A0A0A'; labelColor = 'FFFFFF'; body = 'F2F2F2'; text = '1B1B1B'; accent = 'E31B23'; textCenter = 0.68; samples = @('TEST CHAMBER', 'DO NOT ENTER', 'RESTRICTED', 'AREA') },
   [ordered]@{ id = 'notice'; style = 'notice'; label = 'NOTICE'; header = '00A3FF'; labelColor = 'FFFFFF'; body = 'FAFAFA'; text = '161616'; textCenter = 0.665; samples = @('SECTOR 07', 'CHECK IN HERE', 'ALL VISITORS', 'REPORT TO DESK') },
   [ordered]@{ id = 'mandatory'; label = 'MANDATORY'; header = 'EBEEEC'; labelColor = '215E8F'; body = '215E8F'; text = 'EBEEEC'; samples = @('EYE PROTECTION', 'REQUIRED', 'IN THIS AREA', 'AT ALL TIMES') },
-  [ordered]@{ id = 'emergency'; label = 'EMERGENCY'; header = '1F5A3D'; labelColor = 'EBEEEC'; body = '31865C'; text = 'EBEEEC'; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR') },
+  [ordered]@{ id = 'emergency'; style = 'emergency'; label = 'EMERGENCY'; header = 'E31B23'; outline = '0A0A0A'; rim = 'FFFFFF'; stripeWhite = 'FFFFFF'; labelColor = 'FFFFFF'; body = 'E31B23'; text = 'FFFFFF'; textCenter = 0.635; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR') },
   [ordered]@{ id = 'prohibited'; label = 'PROHIBITED'; header = '9B2423'; labelColor = 'EBEEEC'; body = 'EBEEEC'; text = '2B2B2B'; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY') },
   [ordered]@{ id = 'blue'; style = 'headerless'; border = 'FFFFFF'; body = '215E8F'; text = 'FFFFFF'; textCenter = 0.5; samples = @('AUTHORIZED', 'PERSONNEL', 'ONLY BEYOND', 'THIS POINT', 'SAFETY FIRST', 'KEEP CLEAR') },
   [ordered]@{ id = 'yellow'; style = 'headerless'; border = '0A0A0A'; body = 'FFE600'; text = '161616'; textCenter = 0.5; samples = @('FORKLIFTS IN', 'USE', 'TEST WRITING', 'KEEP CLEAR', 'WATCH STEP', 'NO ENTRY') },
@@ -655,6 +658,74 @@ function New-NoticeSignBitmap([System.Collections.IDictionary]$template, [int]$o
   }
 }
 
+# EMERGENCY uses the owner-supplied red reference: thin black outer outline, white rim, diagonal
+# red/white caution-stripe border, solid red inner field, heavy white EMERGENCY header word and a
+# red body for white player text. Coordinates are 260x200 logical space at 4x supersampling.
+function New-EmergencySignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
+  $ss = 4
+  $srcW = $outW * $ss
+  $srcH = $outH * $ss
+  $k = [double]$srcW / 260.0
+  $outlineColor = New-Color $template.outline
+  $rimColor = New-Color $template.rim
+  $stripeWhite = New-Color $template.stripeWhite
+  $redColor = New-Color $template.body
+  $labelColor = New-Color $template.labelColor
+
+  $canvas = New-Canvas $srcW $srcH
+  $stripeCanvas = New-Canvas $srcW $srcH
+  try {
+    # White strip canvas with diagonal red bands; 16 px logical period, 8 px red / 8 px white.
+    $sg = $stripeCanvas.Graphics
+    $sg.Clear($stripeWhite)
+    $sg.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::None
+    $sg.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
+    $sg.TranslateTransform([single](130.0 * $k), [single](100.0 * $k))
+    $sg.RotateTransform(-45.0)
+    $stripePeriod = 16.0 * $k
+    $stripeHalf = 8.0 * $k
+    $stripeSpan = 420.0 * $k
+    $redBrush = New-Object System.Drawing.SolidBrush $redColor
+    try {
+      for ($y = -$stripeSpan; $y -lt $stripeSpan; $y += $stripePeriod) {
+        $sg.FillRectangle($redBrush, [single](-$stripeSpan), [single]$y,
+          [single](2.0 * $stripeSpan), [single]$stripeHalf)
+      }
+    } finally {
+      $redBrush.Dispose()
+    }
+
+    $g = $canvas.Graphics
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+
+    # Thin outer outline, white rim, caution-stripe band and inner red field.
+    Fill-RoundedRect $g 0 0 $srcW $srcH (12.0 * $k) $outlineColor
+    Fill-RoundedRect $g (1.5 * $k) (1.5 * $k) (257.0 * $k) (197.0 * $k) (10.5 * $k) $rimColor
+    $stripePath = New-RoundedPath (4.0 * $k) (4.0 * $k) (252.0 * $k) (192.0 * $k) (9.0 * $k)
+    try {
+      $g.SetClip($stripePath)
+      $g.DrawImageUnscaled($stripeCanvas.Bitmap, 0, 0)
+      $g.ResetClip()
+    } finally {
+      $stripePath.Dispose()
+    }
+    Fill-RoundedRect $g (14.0 * $k) (14.0 * $k) (232.0 * $k) (172.0 * $k) (5.0 * $k) $redColor
+
+    # Heavy white EMERGENCY header word inside the top of the red field.
+    Draw-HeaderText $g $template.label (130.0 * $k) (41.0 * $k) (204.0 * $k) (34.0 * $k) $labelColor $script:DangerFontFamily
+
+    return (Convert-Downsampled $canvas.Bitmap $outW $outH)
+  } finally {
+    $stripeCanvas.Graphics.Dispose()
+    $stripeCanvas.Bitmap.Dispose()
+    $canvas.Graphics.Dispose()
+    $canvas.Bitmap.Dispose()
+  }
+}
+
 # Headerless colour signs use the same rounded rim/keyline frame as the standard header faces but
 # have no header strip or signal word. The template's border colour is the 4px keyline colour;
 # the inner 244x184 plate is available for up to six body lines. Coordinates are 260x200 logical
@@ -695,6 +766,9 @@ function New-SignBitmap([System.Collections.IDictionary]$template, [int]$outW, [
   if ($template['style'] -eq 'notice') {
     return (New-NoticeSignBitmap $template $outW $outH)
   }
+  if ($template['style'] -eq 'emergency') {
+    return (New-EmergencySignBitmap $template $outW $outH)
+  }
   if ($template['style'] -eq 'headerless') {
     return (New-HeaderlessSignBitmap $template $outW $outH)
   }
@@ -712,6 +786,8 @@ foreach ($t in $Templates) {
   }
   if ($t['style'] -eq 'headerless') {
     Write-Output ("face {0,-10} {1}x{2} headerless border={3} label=none body={4} text={5} lines=6" -f $t.id, $FaceWidth, $FaceHeight, $t.border, $t.body, $t.text)
+  } elseif ($t['style'] -eq 'emergency') {
+    Write-Output ("face {0,-10} {1}x{2} caution-stripe outline={3} stripe={4}/{5} label={6} body={7} text={8}" -f $t.id, $FaceWidth, $FaceHeight, $t.outline, $t.stripeWhite, $t.body, $t.labelColor, $t.body, $t.text)
   } else {
     Write-Output ("face {0,-10} {1}x{2} rounded keyline header={3} label={4} body={5} text={6}" -f $t.id, $FaceWidth, $FaceHeight, $t.header, $t.labelColor, $t.body, $t.text)
   }

@@ -2,10 +2,11 @@
 
 Original procedural source and runtime assets for the flat wall-mounted personalized safety sign
 family (`ntmdoors:safety_sign`). There is no separate 3D frame mesh and no header icons. Seven
-header-bearing templates carry fixed signal words: CAUTION, MANDATORY, EMERGENCY and PROHIBITED use
-the rounded colored rim/keyline printed-label layout; WARNING, DANGER and NOTICE follow their own
-reference designs (high-visibility yellow/black, white card/red oval, and white framed card with a
-bright blue header band). Seven headerless colour signs complete the set: BLUE, YELLOW, ORANGE,
+header-bearing templates carry fixed signal words: CAUTION, MANDATORY and PROHIBITED use the rounded
+colored rim/keyline printed-label layout; WARNING, DANGER, NOTICE and EMERGENCY follow their own
+reference designs (high-visibility yellow/black, white card/red oval, white framed card with a
+bright blue header band, and a red plate with a red/white caution-stripe border and heavy white
+EMERGENCY header word). Seven headerless colour signs complete the set: BLUE, YELLOW, ORANGE,
 GREEN, BLACK, RED and WHITE. They reuse the same rounded rim/keyline frame as the standard faces
 with no header band or word, their whole inner plate holds up to six body lines, and their
 border/keyline is white on BLUE/GREEN/BLACK/RED and black on YELLOW/ORANGE/WHITE.
@@ -22,7 +23,7 @@ follow this order. Existing metadata 0-6, template ids and colours are unchanged
 | 2 | `DANGER` | `#0A0A0A` | `#FFFFFF` | `#F2F2F2` card/body; `#FAFAFA` rim; `#E31B23` red oval | `#1B1B1B` | 4 |
 | 3 | `NOTICE` | `#00A3FF` | `#FFFFFF` | `#FAFAFA` card/body; `#FFFFFF` rim; `#0A0A0A` outer outline + inner frame | `#161616` | 4 |
 | 4 | `MANDATORY` | `#EBEEEC` | `#215E8F` | `#215E8F` (outer rim too) | `#EBEEEC` | 4 |
-| 5 | `EMERGENCY` | `#1F5A3D` | `#EBEEEC` | `#31865C` (outer rim too) | `#EBEEEC` | 4 |
+| 5 | `EMERGENCY` | `#0A0A0A` outline + `#FFFFFF`/`#E31B23` caution stripes | `#FFFFFF` | `#E31B23` field (white `#FFFFFF` rim) | `#FFFFFF` | 4 |
 | 6 | `PROHIBITED` | `#9B2423` | `#EBEEEC` | `#EBEEEC` (outer rim too) | `#2B2B2B` | 4 |
 | 7 | `BLUE` | `#FFFFFF` border | — (none) | `#215E8F` | `#FFFFFF` | 6 |
 | 8 | `YELLOW` | `#0A0A0A` border | — (none) | `#FFE600` | `#161616` | 6 |
@@ -33,15 +34,18 @@ follow this order. Existing metadata 0-6, template ids and colours are unchanged
 | 13 | `WHITE` | `#0A0A0A` border | — (none) | `#FFFFFF` | `#161616` | 6 |
 
 WARNING uses the supplied high-visibility reference: black header/keyline, bright `#FFE600` outer
-rim, body and heavy header word, and dark `#161616` body text. CAUTION, MANDATORY, EMERGENCY and
-PROHIBITED keep their rounded rim/keyline palettes. DANGER uses the supplied white-card,
+rim, body and heavy header word, and dark `#161616` body text. CAUTION, MANDATORY and PROHIBITED
+keep their rounded rim/keyline palettes. DANGER uses the supplied white-card,
 black-frame/header, white-outlined red-oval design with dark body text. NOTICE uses the supplied
 white-card/reference layout with the same framed-card border treatment as the other signs: thin
 `#0A0A0A` outer outline, `#FFFFFF` rim, `#0A0A0A` inner frame, near-white `#FAFAFA` card/body, inset
-bright `#00A3FF` rectangular header band with a white word and dark `#161616` body text. The seven
-headerless colour signs reuse the existing palette fills (BLUE = MANDATORY blue, YELLOW = WARNING
-yellow, ORANGE = CAUTION yellow-orange, GREEN = EMERGENCY green, BLACK = `#0A0A0A`, RED = PROHIBITED
-red, WHITE = `#FFFFFF`), with black keyline/borders and dark text on YELLOW (`#161616`), ORANGE
+bright `#00A3FF` rectangular header band with a white word and dark `#161616` body text. EMERGENCY
+uses the supplied red reference: thin `#0A0A0A` outer outline, `#FFFFFF` rim, diagonal `#FFFFFF`/
+`#E31B23` caution-stripe border, solid `#E31B23` inner field, heavy white EMERGENCY word and white
+player text underneath. The seven headerless colour signs reuse existing/standard palette fills
+(BLUE = MANDATORY blue, YELLOW = WARNING yellow, ORANGE = CAUTION yellow-orange, GREEN = `#31865C`,
+BLACK = `#0A0A0A`, RED = PROHIBITED red, WHITE = `#FFFFFF`), with black keyline/borders and dark
+text on YELLOW (`#161616`), ORANGE
 (`#1B1B1B`) and WHITE (`#161616`), and white `#FFFFFF` keyline/borders and matching `#FFFFFF`
 player text on BLUE, GREEN, BLACK and RED. In `SafetySignTemplate` the `headerColor` field holds
 that contrasting keyline colour for headerless templates, and `labelColor` is unused (set to the
@@ -52,13 +56,13 @@ is defined in `build_signage.ps1`.
 
 | File | Purpose |
 |---|---|
-| `build_signage.ps1` | Generates every runtime asset below, the body font atlas/metrics, the 64x64 item icons, item model JSON stubs and the contact-sheet preview. It renders the faces and body glyphs at 4x supersampling with procedural shapes and Open Sans Bold/ExtraBold outline paths, then downsamples with an exact premultiplied-alpha box filter. It branches to the dedicated DANGER oval renderer (`danger`), the NOTICE framed blue-header renderer (`notice`), the headerless colour-plate renderer (`headerless`; no band or word, contrasting border) and the customizable rim/keyline renderer (others; WARNING overrides the taller header, heavier ExtraBold fit and yellow palette), and removes any stale runtime `frame.png`. |
-| `fonts/OpenSans-Bold.ttf` | Open Sans Bold (SIL OFL 1.1), used at generation time for the runtime body glyph atlas, CAUTION, MANDATORY, EMERGENCY and PROHIBITED header words plus preview captions. Source-art only; not packaged in the mod jar. |
-| `fonts/OpenSans-ExtraBold.ttf` | Open Sans ExtraBold (SIL OFL 1.1), used at generation time for the heavy WARNING, DANGER and NOTICE words. Source-art only; not packaged in the mod jar. |
+| `build_signage.ps1` | Generates every runtime asset below, the body font atlas/metrics, the 64x64 item icons, item model JSON stubs and the contact-sheet preview. It renders the faces and body glyphs at 4x supersampling with procedural shapes and Open Sans Bold/ExtraBold outline paths, then downsamples with an exact premultiplied-alpha box filter. It branches to the dedicated DANGER oval renderer (`danger`), the NOTICE framed blue-header renderer (`notice`), the EMERGENCY caution-stripe renderer (`emergency`), the headerless colour-plate renderer (`headerless`; no band or word, contrasting border) and the customizable rim/keyline renderer (others; WARNING overrides the taller header, heavier ExtraBold fit and yellow palette), and removes any stale runtime `frame.png`. |
+| `fonts/OpenSans-Bold.ttf` | Open Sans Bold (SIL OFL 1.1), used at generation time for the runtime body glyph atlas, CAUTION, MANDATORY and PROHIBITED header words plus preview captions. Source-art only; not packaged in the mod jar. |
+| `fonts/OpenSans-ExtraBold.ttf` | Open Sans ExtraBold (SIL OFL 1.1), used at generation time for the heavy WARNING, DANGER, NOTICE and EMERGENCY words. Source-art only; not packaged in the mod jar. |
 | `fonts/OFL.txt` | SIL Open Font License 1.1 text for the Open Sans fonts. |
 | `preview_signage.png` | Source-art contact sheet (3000x1476, 5x3 cells): all fourteen flat faces with sample player text drawn from the runtime body font atlas (four lines on the seven header signs, six lines on the seven headerless colour signs), palette swatches and the behaviour summary. |
 | `assets/ntmdoors/models/doors/safety_sign.obj` | Runtime flat face: group `Face`, 2 triangles, one quad 0.0005 block off the wall (effectively flush), NORTH-authored with the wall plane at `z = +0.5`. |
-| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Fourteen 260x200 printed faces: CAUTION, MANDATORY, EMERGENCY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the framed white-card/bright-blue-header design; `blue.png`, `yellow.png`, `orange.png`, `green.png`, `black.png`, `red.png` and `white.png` are headerless colour plates with the rounded outer rim, contrasting keyline/border (white on blue/green/black/red, black on yellow/orange/white), flat fill and no header band or word. |
+| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Fourteen 260x200 printed faces: CAUTION, MANDATORY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the framed white-card/bright-blue-header design; `emergency.png` uses the red plate with a thin black outline, white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY word and red body; `blue.png`, `yellow.png`, `orange.png`, `green.png`, `black.png`, `red.png` and `white.png` are headerless colour plates with the rounded outer rim, contrasting keyline/border (white on blue/green/black/red, black on yellow/orange/white), flat fill and no header band or word. |
 | `assets/ntmdoors/textures/models/doors/safety_sign/body_font.png` | Runtime 512x256 white alpha glyph atlas for live body text: 16x8 cells of 32x32 logical face pixels (printable ASCII 32..126 fills 16x6 cells; two rows are blank padding). Generated from Open Sans Bold at em 23 logical px with 4x supersampling and box-filter downsampling. |
 | `assets/ntmdoors/textures/models/doors/safety_sign/body_font.txt` | Runtime metrics for the body font atlas: atlas size, cell size, columns, first code, glyph count, padding, baseline, ascent, descent, line pitch, maximum line width and one advance per printable ASCII glyph in 1/1000 logical pixel. |
 | `assets/ntmdoors/textures/items/safety_sign_<template>.png` | Fourteen 64x64 flat inventory icons: the same rounded printed sign at 64x48, transparent outside. |
@@ -80,7 +84,7 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   flush surface stays stable against the wall. Live text is drawn 0.0008 block closer with a
   stronger `-2, -2` polygon offset, so it stays in front of the face at long range where the tiny
   physical separation is below depth precision; both offsets are disabled afterwards.
-- Standard printed face (CAUTION, MANDATORY, EMERGENCY, PROHIBITED) in 260x200 logical space:
+- Standard printed face (CAUTION, MANDATORY, PROHIBITED) in 260x200 logical space:
   - outer rounded rectangle `0..260 x 0..200`, radius 14, body/rim colour;
   - rounded keyline `4..256 x 4..196`, radius 10, header/keyline colour (4px keyline);
   - rounded inner surface `8..252 x 8..192`, radius 6, body colour (4px outer rim);
@@ -113,6 +117,15 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   - heavy white NOTICE word (Open Sans ExtraBold) inside 216x46, centred at `(130, 43)`;
   - near-white body `#FAFAFA` below `y = 74` with dark `#161616` player text; body text centre
     V `133/200`.
+- EMERGENCY face (owner-supplied red reference) in 260x200 logical space:
+  - outer rounded card `0..260 x 0..200`, radius 12, `#0A0A0A` thin outer outline;
+  - white rim `1.5..258.5 x 1.5..198.5`, radius 10.5, `#FFFFFF`;
+  - rounded caution-stripe band `4..256 x 4..196`, radius 9, clipped diagonal stripes: white
+    `#FFFFFF` base with 8px `#E31B23` red stripes at 45 degrees on a 16px logical period;
+  - inner red field `14..246 x 14..186`, radius 5, `#E31B23`;
+  - heavy white `EMERGENCY` word (Open Sans ExtraBold) inside 204x34, centred at `(130, 41)`;
+  - red body below the header (`y = 68..186`, 118px high) for white `#FFFFFF` player text; body
+    text centre V `127/200`.
 - Headerless colour faces (BLUE, YELLOW, ORANGE, GREEN, BLACK, RED, WHITE) in 260x200 logical
   space:
   - outer rounded rectangle `0..260 x 0..200`, radius 14, body/rim colour;
@@ -124,8 +137,8 @@ All runtime paths are relative to `src/main/resources/` in the repository.
 - Pixels outside the outer rounded rectangle are transparent on every face. `RenderSafetySign`
   draws the face with alpha testing, and the GUI/item icons blend it over their backgrounds.
 - Header words and body font: Open Sans Bold for the runtime body glyph atlas, CAUTION,
-  MANDATORY, EMERGENCY, PROHIBITED and preview captions; Open Sans ExtraBold for WARNING, DANGER
-  and NOTICE. Copyright 2020 The Open Sans Project Authors, licensed under SIL OFL 1.1
+  MANDATORY, PROHIBITED and preview captions; Open Sans ExtraBold for WARNING, DANGER, NOTICE and
+  EMERGENCY. Copyright 2020 The Open Sans Project Authors, licensed under SIL OFL 1.1
   (`fonts/OFL.txt`). `build_signage.ps1` loads `fonts/OpenSans-Bold.ttf` and
   `fonts/OpenSans-ExtraBold.ttf` into private font collections and builds GDI+ outline paths with
   `GraphicsPath.AddString`. The font files and license are source-art only and are not packaged in
@@ -139,19 +152,20 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   block (`ascent + 3 * linePitch + descent`); six line slots span a 154-logical-pixel block
   (`ascent + 5 * linePitch + descent`), horizontally centred on x=130. Lines wider than 226
   logical px are condensed horizontally to fit. At 100%, four lines leave symmetric clearances
-  inside each header body panel: 5 px top/bottom on WARNING and DANGER, 8 px on NOTICE and 11 px
-  on CAUTION, MANDATORY, EMERGENCY and PROHIBITED; six lines leave 15 px top/bottom on each
-  headerless plate.
+  inside each header body panel: 5 px top/bottom on WARNING and DANGER, 8 px on NOTICE and
+  EMERGENCY and 11 px on CAUTION, MANDATORY and PROHIBITED; six lines leave 15 px top/bottom on
+  each headerless plate.
 - Player text: header signs have four lines and headerless colour signs have six, up to 16
   printable ASCII characters per line, drawn live from the packaged Open Sans Bold atlas by
   `SignBodyFont` in the template's text colour. The same atlas, metrics, scale and layout drive
   both `RenderSafetySign` and the `GuiSafetySign` preview, so the editor preview matches the world
   face. The body centre is selected per template (`SafetySignTemplate` `getBodyCenterV()`):
-  V `136/200` for WARNING and DANGER, V `133/200` for NOTICE, V `130/200` for CAUTION, MANDATORY,
-  EMERGENCY and PROHIBITED, and V `100/200` for the seven headerless colour signs. Each template
-  also exposes its body-panel height (`getBodyHeightPixels()`): 112 px for WARNING and DANGER,
-  118 px for NOTICE, 124 px for the other four header signs and 184 px for the headerless signs,
-  plus its line count (`getLineCount()`: 4 or 6). One logical face pixel is 1/320 block
+  V `136/200` for WARNING and DANGER, V `133/200` for NOTICE, V `127/200` for EMERGENCY,
+  V `130/200` for CAUTION, MANDATORY and PROHIBITED, and V `100/200` for the seven headerless
+  colour signs. Each template also exposes its body-panel height (`getBodyHeightPixels()`): 112 px
+  for WARNING and DANGER, 118 px for NOTICE and EMERGENCY, 124 px for CAUTION, MANDATORY and
+  PROHIBITED and 184 px for the headerless signs, plus its line count (`getLineCount()`: 4 or 6).
+  One logical face pixel is 1/320 block
   (`SafetySignLayout.FACE_TEXEL_WORLD_SIZE`), so at 100% em 23 px is 0.071875 block, the 102 px
   four-line block is 0.31875 block high and the 154 px six-line block is 0.48125 block high. Body
   text is alpha-tested and blended over the face; the text quads use a `-2, -2` polygon offset
@@ -163,16 +177,17 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   clamps the effective scale to `(bodyHeight - 2 * 2 px) / usedBaseBlockHeight` so the scaled block
   keeps at least 2 px clearance top and bottom and never clips. Lines still condense horizontally
   to the 226 px cap. On header signs with four lines, the effective maximum is about 105.9% on
-  WARNING/DANGER, 111.8% on NOTICE and 117.6% on the other four; three lines on WARNING/DANGER
-  reach 142.1%, and one or two lines can use the full 150%. On the 184 px headerless plates, six
-  lines cap near 116.9%, five lines near 140.6%, and four or fewer lines can use the full 150%.
+  WARNING/DANGER, 111.8% on NOTICE/EMERGENCY and 117.6% on CAUTION/MANDATORY/PROHIBITED; three
+  lines reach 142.1% on WARNING/DANGER and 150% on the other header signs, and one or two lines
+  can use the full 150% everywhere. On the 184 px headerless plates, six lines cap near 116.9%,
+  five lines near 140.6%, and four or fewer lines can use the full 150%.
   Blank gaps between used lines keep their slot spacing, and one-to-three-line signs are centred
   as a group instead of sitting at the top of a four-line block.
 
-The ISO 3864-2/3864-4 and ANSI Z535 publications and the owner-supplied CAUTION, WARNING, DANGER
-and NOTICE reference images were colour, layout and proportion references only. Apart from Open
-Sans Bold and ExtraBold (documented above), no third-party images, fonts, vectors or textures are
-included in the shipped textures; every other pixel is written by the generator.
+The ISO 3864-2/3864-4 and ANSI Z535 publications and the owner-supplied CAUTION, WARNING, DANGER,
+NOTICE and EMERGENCY reference images were colour, layout and proportion references only. Apart
+from Open Sans Bold and ExtraBold (documented above), no third-party images, fonts, vectors or
+textures are included in the shipped textures; every other pixel is written by the generator.
 
 ## Regenerate
 
@@ -230,14 +245,16 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   alpha-tested rounded corners, then the player's live lines in the template's text colour with
   `SignBodyFont` under a `-2, -2` polygon offset and alpha-tested blending so the text stays
   visible beyond a few metres. It passes the tile entity's `getTextScale()` and template to
-  `SignBodyFont`.
+  `SignBodyFont`. While drawing text it disables lighting, colour material and fog through both
+  `GlStateManager` and raw GL calls, restoring them afterwards, so light text renders at its exact
+  colour (pure `#FFFFFF` on white-bordered signs) regardless of outside render state or fog.
 - `SignBodyFont`: client-only loader/renderer for `body_font.png` and `body_font.txt`. It validates
   the metrics header and all 95 advances, caches them until a resource reload (`clear()`), measures
   up to six lines and condenses them to 226 logical px, centres the used lines, scales and
-  auto-fits them (keeping 2 px clearance top and bottom in the template body), and draws
-  tessellated glyph quads from the atlas in logical face pixels for both world and GUI rendering.
-  If the metrics are missing or invalid it logs one warning and skips body text instead of
-  crashing.
+  auto-fits them (keeping 2 px clearance top and bottom in the template body), and draws textured
+  immediate-mode glyph quads from the atlas in logical face pixels for both world and GUI
+  rendering (setting raw GL colour per quad and restoring white afterwards). If the metrics are
+  missing or invalid it logs one warning and skips body text instead of crashing.
 
 ## Verification
 
@@ -252,12 +269,14 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   matches its thin black outer outline, `#FAFAFA` rim, `#0A0A0A` frame/header, `#E31B23` red oval,
   white word and `#F2F2F2` body; NOTICE matches its thin `#0A0A0A` outer outline, `#FFFFFF` rim,
   `#0A0A0A` inner frame, `#FAFAFA` card, `#00A3FF` blue band at x 12..248 / y 12..74 and near-white
-  body. CAUTION, MANDATORY, EMERGENCY and PROHIBITED match their existing rim/keyline/header/body
-  colours. All icons are 64x64 with transparent corners.
+  body. CAUTION, MANDATORY and PROHIBITED match their existing rim/keyline/header/body colours, and
+  EMERGENCY matches its red/caution-stripe reference. All icons are 64x64 with transparent corners.
 - `preview_signage.png` (3000x1476, 5x3 cells) visually checked: WARNING uses the yellow/black
-  high-visibility reference, DANGER the white-card/red-oval reference and NOTICE the framed
-  white-card/bright-blue-header reference, while CAUTION, MANDATORY, EMERGENCY and PROHIBITED keep
-  the Open Sans Bold rounded rim/keyline layout. BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and WHITE
+  high-visibility reference, DANGER the white-card/red-oval reference, NOTICE the framed
+  white-card/bright-blue-header reference and EMERGENCY the red plate with thin black outline,
+  white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY word and four white
+  sample lines, while CAUTION, MANDATORY and PROHIBITED keep the Open Sans Bold rounded rim/keyline
+  layout. BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and WHITE
   show the headerless six-line plates with no header band or word, white borders and matching white
   sample text on BLUE/GREEN/BLACK/RED, and black borders with dark sample text on YELLOW/ORANGE/
   WHITE. Every tile's sample body text is drawn from the runtime body atlas and metrics in bold
@@ -284,7 +303,7 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   render vertically centred. No visual clipping or overlaps observed.
 - Headerless template checks: enum order/appended metadata 7-13 is BLUE, YELLOW, ORANGE, GREEN,
   BLACK, RED, WHITE after PROHIBITED; all fourteen names/translation keys resolve; line counts are
-  `[4,4,4,4,4,4,4,6,6,6,6,6,6,6]`; body-panel heights are `[112,124,112,118,124,124,124,184,184,
+  `[4,4,4,4,4,4,4,6,6,6,6,6,6,6]`; body-panel heights are `[112,124,112,118,124,118,124,184,184,
   184,184,184,184,184]` with body centres V 100/200 on the headerless plates. Text colours are
   `#FFFFFF` on BLUE/GREEN/BLACK/RED (matching their white borders), `#161616` on YELLOW and WHITE
   and `#1B1B1B` on ORANGE. Static pixel checks on all seven headerless 260x200 faces confirmed
@@ -294,3 +313,8 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   confirmed old four-line header saves stay four lines, headerless saves write six (including the
   WHITE sign), legacy templates ignore rogue 5th/6th lines on load, and packet round-trips carry
   six line slots plus the normalized scale byte.
+- EMERGENCY check: `emergency.png` is 260x200 with transparent corners, `#0A0A0A` outer outline,
+  `#FFFFFF` rim, alternating `#FFFFFF`/`#E31B23` diagonal stripes in the caution border band, solid
+  `#E31B23` inner field with heavy white EMERGENCY lettering, and white sample body text centred
+  at V 127/200; its template entry uses body height 118px, four lines, `#FFFFFF` label/text
+  colours and `#E31B23` header/body metadata.

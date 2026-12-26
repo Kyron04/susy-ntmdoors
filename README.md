@@ -222,18 +222,20 @@ file on first launch and removed; their values are preserved. The derived
   outline, black frame/header, white-outlined red oval with a bold white DANGER word, dark body
   text), NOTICE (white framed card with thin black outer outline, white rim and black inner frame,
   bright blue inset header band with a heavy white NOTICE word, dark body text), MANDATORY (white
-  header and blue body, white text), EMERGENCY (green body, white text) and PROHIBITED (white body
-  with a red header, black text). Seven headerless colour signs complete the set, appended after
+  header and blue body, white text), EMERGENCY (red plate with a thin black outline, white rim,
+  diagonal red/white caution-stripe border, heavy white EMERGENCY word and white body text) and
+  PROHIBITED (white body with a red header, black text). Seven headerless colour signs complete
+  the set, appended after
   PROHIBITED as item metadata 7-13: BLUE (blue plate, white border), YELLOW (yellow plate, black
   border), ORANGE (caution yellow-orange plate, black border), GREEN (green plate, white border),
   BLACK (black plate, white border), RED (red plate, white border) and WHITE (white plate, black
   border). The white-bordered signs use matching `#FFFFFF` body text; YELLOW, ORANGE and WHITE use
   dark text. Headerless signs have no header band, icon or word; they reuse the same rounded
   rim/keyline frame, and their whole inner plate holds up to six body lines. There are no header
-  icons and no separate 3D frame. CAUTION,
-  MANDATORY, EMERGENCY and PROHIBITED use rounded corners, a colored outer rim, a dark
-  keyline/header strip and a bold smooth sans-serif word over a plain body; WARNING, DANGER and
-  NOTICE follow their dedicated reference designs. A single printed face quad sits 0.0005 block off
+  icons and no separate 3D frame. CAUTION, MANDATORY and PROHIBITED use rounded corners, a colored
+  outer rim, a dark keyline/header strip and a bold smooth sans-serif word over a plain body;
+  WARNING, DANGER, NOTICE and EMERGENCY follow their dedicated reference designs. A single printed
+  face quad sits 0.0005 block off
   the wall, effectively flush, with a renderer depth offset to prevent z-fighting; the live text
   uses a stronger polygon offset so it remains visible in front of the face at long range instead
   of disappearing after a few metres. Header signs hold four lines and headerless signs hold six,
@@ -252,8 +254,9 @@ file on first launch and removed; their values are preserved. The derived
   recipe. The flat face OBJ, fourteen 260x200 face textures, body font atlas/metrics and fourteen
   64x64 item icons are original procedural assets built by `source-art/signage/`; header words,
   body glyphs and preview captions are rasterized from Open Sans Bold (and ExtraBold for WARNING,
-  DANGER and NOTICE) under SIL OFL 1.1, with the font files and license kept only in
-  `source-art/signage/fonts/`.
+  DANGER, NOTICE and EMERGENCY) under SIL OFL 1.1, with the font files and license kept only in
+  `source-art/signage/fonts/`. The white text on the white-bordered dark signs is forced unlit
+  (lighting, colour material and fog disabled while drawing) so it renders pure `#FFFFFF`.
 * 3 by 1 Chain Link Fence Gate (`ntmdoors:chain_link_fence_gate_3x1`): a 1-wide, 3-tall swinging
   gate for the big fence sets, using the Chain Link Fence Gate's round tubular dark silver frame,
   flat inner tension bars, fine woven diamond lattice with knuckle loops and three left-side hinge
@@ -1768,10 +1771,10 @@ Safety Signs, keycards, scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
 Doors work. Razor Wire's model and textures and the Safety Sign generator, flat face OBJ, face
 textures, body glyph atlas/metrics and icons are original procedural assets; Industrial Renewal,
-the ISO/ANSI safety colour standards and the supplied CAUTION, WARNING, DANGER and NOTICE
-references were visual and palette references only. Safety sign header words, body glyphs and
-preview captions are rasterized from Open Sans Bold and ExtraBold (Copyright 2020 The Open Sans
-Project Authors, SIL OFL 1.1); the font files and license are kept in `source-art/signage/fonts/`
+the ISO/ANSI safety colour standards and the supplied CAUTION, WARNING, DANGER, NOTICE and
+EMERGENCY references were visual and palette references only. Safety sign header words, body glyphs
+and preview captions are rasterized from Open Sans Bold and ExtraBold (Copyright 2020 The Open
+Sans Project Authors, SIL OFL 1.1); the font files and license are kept in `source-art/signage/fonts/`
 and are not packaged in the jar. The
 shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of
 `sound/ambient/levels/outland/ol12chainlinkopen.wav` from the Portal 2 public sound library

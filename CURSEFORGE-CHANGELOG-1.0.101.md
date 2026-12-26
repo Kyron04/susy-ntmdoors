@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `069788AEA293B16CE9FC0ADE3EBEB54B33E49D3C1855423BA92FD57BAD0080FD`
+**SHA-256:** `039E972A9F3A05450751B439E8D710216596A34CC0C24A9BAF12A1675B69F857`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -310,17 +310,19 @@ losing the previous values.
   ISO/ANSI-style safety signs with no header icons and a blank body box the player fills in: seven
   header signs with a fixed bold signal word and four lines, plus seven headerless colour signs
   with six lines. There is no separate 3D frame; a single printed face quad sits just 0.0005 block off
-  the wall (effectively flush, with a renderer depth offset). CAUTION, MANDATORY,
-  EMERGENCY and PROHIBITED use the printed-label layout: rounded corners, a colored outer rim, a
-  dark keyline and header strip, and a bold smooth sans-serif word over a plain body. WARNING uses
-  its dedicated high-visibility reference: a bright yellow rounded plate with a black
-  keyline/header band, heavy yellow WARNING word and yellow body. DANGER uses its reference design:
-  a white rounded card with a thin black outer outline, white rim, black inner frame/header and a
-  white-outlined red oval carrying a heavy white DANGER word, with a light body and dark player
-  text. NOTICE uses its reference design with the same framed-card border treatment as the other
-  signs: a white rounded card with a thin black outer outline, white rim and black inner frame, a
-  bright blue rectangular header band inset inside the card with a heavy white NOTICE word, and a
-  near-white body with dark player text. Seven headerless colour signs complete the set, appended
+  the wall (effectively flush, with a renderer depth offset). CAUTION, MANDATORY and PROHIBITED use
+  the printed-label layout: rounded corners, a colored outer rim, a dark keyline and header strip,
+  and a bold smooth sans-serif word over a plain body. WARNING uses its dedicated high-visibility
+  reference: a bright yellow rounded plate with a black keyline/header band, heavy yellow WARNING
+  word and yellow body. DANGER uses its reference design: a white rounded card with a thin black
+  outer outline, white rim, black inner frame/header and a white-outlined red oval carrying a heavy
+  white DANGER word, with a light body and dark player text. NOTICE uses its reference design with
+  the same framed-card border treatment as the other signs: a white rounded card with a thin black
+  outer outline, white rim and black inner frame, a bright blue rectangular header band inset
+  inside the card with a heavy white NOTICE word, and a near-white body with dark player text.
+  EMERGENCY uses its new red reference: a red plate with a thin black outer outline, white rim,
+  diagonal red/white caution-stripe border, heavy white EMERGENCY header word and white player text
+  underneath. Seven headerless colour signs complete the set, appended
   after PROHIBITED: BLUE (blue plate, white border), YELLOW (yellow plate, black border), ORANGE
   (caution yellow-orange plate, black border), GREEN (green plate, white border), BLACK (black
   plate, white border), RED (red plate, white border) and WHITE (white plate, black border). They
@@ -331,7 +333,8 @@ losing the previous values.
   plate/rim/word, black keyline/header, dark text), CAUTION (yellow body/rim, dark header and
   keyline, yellow word), DANGER (white card, black frame/header, red oval with white word, dark
   text), NOTICE (white framed card, black inner border, bright blue inset header with white word,
-  dark text), MANDATORY (white header/keyline, blue body), EMERGENCY (green body), PROHIBITED
+  dark text), MANDATORY (white header/keyline, blue body), EMERGENCY (red plate, thin black
+  outline, white rim, red/white caution-stripe border, heavy white word, white text), PROHIBITED
   (white body/rim, red header/keyline), then headerless BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and
   WHITE (item metadata 7-13). Each header template has its own ISO 3864-2/3864-4 and ANSI Z535
   colour scheme with a readable player text colour.
@@ -347,17 +350,19 @@ losing the previous values.
   formatting codes, control characters and non-ASCII characters are stripped, and lines wider than
   the body panel are condensed. Body text is drawn in a smooth, bold Open Sans Bold glyph atlas
   instead of Minecraft's pixel font, with the same atlas and layout in the world renderer and the
-  editor preview. A stronger polygon offset keeps body text in front of the sign face at long
-  range so it no longer disappears beyond a few metres. Body text is sized slightly larger to use
-  the body panel better: Open Sans Bold at em 23 logical pixels, 26 px line pitch, a 102 px
-  four-line block (154 px for six lines), still capped at 226 px maximum line width with
-  horizontal condensing. The text scale is stored per sign (`textScale` in NBT, default 100 for
-  older signs), synced by the server, and auto-fits inside the template's body panel with the used
-  lines centred as a group: one-to-three-line header signs and up-to-four-line headerless signs can
-  grow up to 150%; four-line header bodies cap near 106% on WARNING/DANGER, 112% on NOTICE and
-  118% on the other four; six-line headerless plates cap near 117% and five lines near 141%, so
-  nothing clips. Changes are validated and synced by the server; packets 56/57 carry six line
-  slots and the server keeps the template's four or six lines.
+  editor preview. World text is drawn as immediate-mode quads with raw lighting, colour-material
+  and fog disables so light text keeps its exact colour (pure `#FFFFFF` on the white-bordered signs)
+  instead of being shaded grey. A stronger polygon offset keeps body text in front of the sign face
+  at long range so it no longer disappears beyond a few metres. Body text is sized slightly larger
+  to use the body panel better: Open Sans Bold at em 23 logical pixels, 26 px line pitch, a 102 px
+  four-line block (154 px for six lines), still capped at 226 px maximum line width with horizontal
+  condensing. The text scale is stored per sign (`textScale` in NBT, default 100 for older signs),
+  synced by the server, and auto-fits inside the template's body panel with the used lines centred
+  as a group: one-to-three-line header signs and up-to-four-line headerless signs can grow up to
+  150%; four-line header bodies cap near 106% on WARNING/DANGER, 112% on NOTICE/EMERGENCY and 118%
+  on CAUTION/MANDATORY/PROHIBITED; six-line headerless plates cap near 117% and five lines near
+  141%, so nothing clips. Changes are validated and synced by the server; packets 56/57 carry six
+  line slots and the server keeps the template's four or six lines.
 - Signs mount on horizontal wall faces only and rotate four ways. Breaking a written sign destroys
   its text and scale and drops one blank sign of the same template; losing the supporting wall pops
   the sign off with the same blank drop. Pick-block also returns a blank sign of that template.
@@ -367,8 +372,8 @@ losing the previous values.
   face OBJ, fourteen 260x200 face textures, body glyph atlas/metrics, fourteen 64x64 flat item
   icons and preview sheet are original procedural assets generated by
   `source-art/signage/build_signage.ps1`; header words, body glyphs and preview captions are
-  rasterized from Open Sans Bold and ExtraBold for WARNING, DANGER and NOTICE (SIL OFL 1.1), with
-  the fonts and license kept source-art-only in `source-art/signage/fonts/`.
+  rasterized from Open Sans Bold and ExtraBold for WARNING, DANGER, NOTICE and EMERGENCY (SIL OFL
+  1.1), with the fonts and license kept source-art-only in `source-art/signage/fonts/`.
 
 ### Security Devices and Items
 

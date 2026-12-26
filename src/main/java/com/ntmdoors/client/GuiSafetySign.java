@@ -298,12 +298,16 @@ public class GuiSafetySign extends GuiScreen {
                 SafetySignLayout.TEXTURE_WIDTH, SafetySignLayout.TEXTURE_HEIGHT);
 
         float previewScale = PREVIEW_WIDTH / (float) SafetySignLayout.TEXTURE_WIDTH;
+        boolean fogEnabled = GL11.glIsEnabled(GL11.GL_FOG);
         GlStateManager.enableTexture2D();
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         GlStateManager.disableLighting();
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GlStateManager.disableFog();
+        GL11.glDisable(GL11.GL_FOG);
         GlStateManager.enableAlpha();
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.02F);
         GlStateManager.pushMatrix();
@@ -314,7 +318,12 @@ public class GuiSafetySign extends GuiScreen {
         GlStateManager.popMatrix();
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
         GlStateManager.disableAlpha();
+        if (fogEnabled) {
+            GlStateManager.enableFog();
+            GL11.glEnable(GL11.GL_FOG);
+        }
         GlStateManager.color(1F, 1F, 1F, 1F);
+        GL11.glColor4f(1F, 1F, 1F, 1F);
     }
 
     private void drawSimpleButton(int mouseX, int mouseY, int x, int y, int width, int height,
