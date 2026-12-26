@@ -240,8 +240,12 @@ HL Blocks assets.
   stubs and preview sheet in `source-art/signage/`. The signs have no separate 3D frame and sit
   0.0005 block off the wall (effectively flush, with a renderer depth offset); live body text uses
   a stronger polygon offset than the face so it stays visible at long range, is alpha-tested and
-  blended from the body glyph atlas instead of Minecraft's pixel font, and shares its metrics and
-  layout with the editor preview. CAUTION, MANDATORY, EMERGENCY and PROHIBITED
+  blended from the body glyph atlas instead of Minecraft's pixel font, and shares its metrics,
+  layout and per-sign text scale with the editor preview. Each sign stores an optional normalized
+  `textScale` preset in NBT (100 default for older saves, then 115, 130 or 150), sent in the
+  existing open/save packets (56/57); the `Size` button cycles it, the server validates and syncs
+  it, and both renderers centre the used lines as a group and auto-fit the scaled block inside the
+  template's body panel with 2 px clearance. CAUTION, MANDATORY, EMERGENCY and PROHIBITED
   faces use the rounded colored rim/keyline/header layout following the owner-supplied CAUTION
   reference. WARNING uses the owner-supplied high-visibility reference: a bright yellow rounded
   plate with a black keyline/header band, heavy yellow WARNING lettering and a yellow body. DANGER
@@ -257,7 +261,7 @@ HL Blocks assets.
   Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship in
   the jar, while the TTFs and `OFL.txt` are kept source-art-only in `source-art/signage/fonts/` and
   are not packaged in the jar. The editor is a simple vanilla-style
-  screen with a flat preview, four plain fields, Clear/Shift and Cancel/Done. Signs are
+  screen with a flat preview, four plain fields, Clear/Shift/Size and Cancel/Done. Signs are
   wall-mounted, editable by anyone, destroy their text when broken and drop a blank sign of the
   same template; registration, tile entity and network IDs are appended after Razor Wire and no
   crafting recipe is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER and NOTICE

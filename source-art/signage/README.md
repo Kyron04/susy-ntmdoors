@@ -116,18 +116,32 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   `body_font.txt`: padding 3, baseline 25, ascent 18, descent 6, line pitch 26, maximum line width
   226, plus each glyph advance in 1/1000 logical pixel. Four line slots span a 102-logical-pixel
   block (`ascent + 3 * linePitch + descent`), horizontally centred on x=130. Lines wider than 226
-  logical px are condensed horizontally to fit; glyphs and vertical positions are not scaled.
-  Four lines leave symmetric clearances inside each body panel: 5 px top/bottom on WARNING and
-  DANGER, 8 px on NOTICE and 11 px on CAUTION, MANDATORY, EMERGENCY and PROHIBITED.
+  logical px are condensed horizontally to fit. Four lines at 100% leave symmetric clearances
+  inside each body panel: 5 px top/bottom on WARNING and DANGER, 8 px on NOTICE and 11 px on
+  CAUTION, MANDATORY, EMERGENCY and PROHIBITED.
 - Player text: four lines, up to 16 printable ASCII characters per line, drawn live from the
   packaged Open Sans Bold atlas by `SignBodyFont` in the template's text colour. The same atlas,
-  metrics and layout drive both `RenderSafetySign` and the `GuiSafetySign` preview, so the editor
-  preview matches the world face. The body centre is selected per template (`SafetySignTemplate`
-  `getBodyCenterV()`): V `136/200` for WARNING and DANGER, V `133/200` for NOTICE and V `130/200`
-  for CAUTION, MANDATORY, EMERGENCY and PROHIBITED. One logical face pixel is 1/320 block
-  (`SafetySignLayout.FACE_TEXEL_WORLD_SIZE`), so em 23 px is 0.071875 block and the 102 px line
-  block is 0.31875 block high. Body text is alpha-tested and blended over the face; the text quads
-  use a `-2, -2` polygon offset against the face's `-1, -1` so they remain visible at long range.
+  metrics, scale and layout drive both `RenderSafetySign` and the `GuiSafetySign` preview, so the
+  editor preview matches the world face. The body centre is selected per template
+  (`SafetySignTemplate` `getBodyCenterV()`): V `136/200` for WARNING and DANGER, V `133/200` for
+  NOTICE and V `130/200` for CAUTION, MANDATORY, EMERGENCY and PROHIBITED. Each template also
+  exposes its body-panel height (`getBodyHeightPixels()`): 112 px for WARNING and DANGER, 118 px
+  for NOTICE and 124 px for the other four. One logical face pixel is 1/320 block
+  (`SafetySignLayout.FACE_TEXEL_WORLD_SIZE`), so at 100% em 23 px is 0.071875 block and the 102 px
+  line block is 0.31875 block high. Body text is alpha-tested and blended over the face; the text
+  quads use a `-2, -2` polygon offset against the face's `-1, -1` so they remain visible at long
+  range.
+- Text scale: each sign stores an optional `textScale` percentage preset: 100 (default), 115, 130
+  or 150 (`SafetySignText.normalizeTextScale` snaps malformed values; `MIN`/`MAX` are 100/150).
+  `SignBodyFont` finds the first and last lines containing visible glyphs, centres that used-line
+  block vertically on the body centre, scales glyphs and line pitch by the requested factor, and
+  clamps the effective scale to `(bodyHeight - 2 * 2 px) / usedBaseBlockHeight` so the scaled block
+  keeps at least 2 px clearance top and bottom and never clips. Lines still condense horizontally
+  to the 226 px cap. With four lines, the effective maximum is about 105.9% on WARNING/DANGER,
+  111.8% on NOTICE and 117.6% on the other four; three lines on WARNING/DANGER reach 142.1%, and
+  one or two lines can use the full 150%. Blank gaps between used lines keep their slot spacing,
+  and one-to-three-line signs are now centred as a group instead of sitting at the top of a
+  four-line block.
 
 The ISO 3864-2/3864-4 and ANSI Z535 publications and the owner-supplied CAUTION, WARNING, DANGER
 and NOTICE reference images were colour, layout and proportion references only. Apart from Open
@@ -155,25 +169,37 @@ intended normal while writing the OBJ, and removes any stale `frame.png`.
   off with the same blank drop. Right-click opens the editor for any player.
 - `ItemSafetySign`: item metadata 0-6, named subtypes (`Warning Sign` ... `Prohibited Sign`), flat
   icons registered in `ClientModels`.
+- `TileEntitySafetySign`: stores the template, the four body lines and `textScale` in NBT
+  (`template`, `lines`, `textScale`). Missing or invalid `textScale` loads as 100, so older saves
+  and signs created before the size option keep their exact appearance. `setContent(lines, scale)`
+  sanitizes both values, syncs the tile entity when either changes and leaves breaking/drops
+  unchanged (a broken or unsupported sign still drops one blank sign of the same template).
 - `GuiSafetySign`: simple vanilla-style screen with the dimmed world behind it, the title
   `Edit sign message`, a live flat sign preview on the left (the full 260x200 face is scaled down
   into 140x105 with `drawScaledCustomSizeModalRect`, then the player lines are drawn with
-  `SignBodyFont` using the same layout as the world renderer), four plain `GuiTextField` lines on
-  the right, small `Clear` and `Shift` buttons, and `Cancel` / `Done` at the bottom. `Clear` empties
-  all four lines; `Shift` cycles the active line. Enter saves, Escape cancels and Tab/Shift-Tab
-  cycles fields. There is no custom dark panel, chip, helper copy or frame chrome.
-- `MessageSafetySignOpen` / `MessageSafetySignText`: packets 56/57. The server validates reach and
-  that the block is still a sign, re-sanitizes every line (keeps printable ASCII 32..126 only,
-  stripping formatting codes, control characters and non-ASCII glyphs; 16-character cap) and syncs
-  the tile entity. There is no ownership or lock check.
+  `SignBodyFont` using the same scale and layout as the world renderer), four plain `GuiTextField`
+  lines on the right, small `Clear` and `Shift` buttons under the preview, a wider `Size: 100%`
+  button below them, and `Cancel` / `Done` at the bottom. `Clear` empties all four lines without
+  changing the selected size; `Shift` cycles the active line; `Size` cycles
+  100% -> 115% -> 130% -> 150% -> 100% and updates the preview live. When the body panel clamps
+  the selected preset for the current lines, the button appends the fitted value (for example
+  `Size: 150% (fit 106%)`). Enter saves, Escape cancels and Tab/Shift-Tab cycles fields. There is
+  no custom dark panel, chip, helper copy or frame chrome.
+- `MessageSafetySignOpen` / `MessageSafetySignText`: packets 56/57 (no new network IDs). The open
+  packet now carries the stored `textScale` byte after the four lines; the save packet appends the
+  requested `textScale` byte after the four lines. The server validates reach and that the block
+  is still a sign, re-sanitizes every line (keeps printable ASCII 32..126 only, stripping formatting
+  codes, control characters and non-ASCII glyphs; 16-character cap), snaps the scale to a preset,
+  updates lines and scale together and syncs the tile entity. There is no ownership or lock check.
 - `RenderSafetySign`: draws only the flat `Face` OBJ group with a `-1, -1` polygon depth offset and
   alpha-tested rounded corners, then the player's live lines in the template's text colour with
   `SignBodyFont` under a `-2, -2` polygon offset and alpha-tested blending so the text stays
-  visible beyond a few metres.
+  visible beyond a few metres. It passes the tile entity's `getTextScale()` to `SignBodyFont`.
 - `SignBodyFont`: client-only loader/renderer for `body_font.png` and `body_font.txt`. It validates
   the metrics header and all 95 advances, caches them until a resource reload (`clear()`), measures
-  and condenses lines to 226 logical px, and draws tessellated glyph quads from the atlas in
-  logical face pixels for both world and GUI rendering. If the metrics are missing or invalid it
+  lines and condenses them to 226 logical px, scales and auto-fits the used lines (keeping 2 px
+  clearance top and bottom in the template body), and draws tessellated glyph quads from the atlas
+  in logical face pixels for both world and GUI rendering. If the metrics are missing or invalid it
   logs one warning and skips body text instead of crashing.
 
 ## Verification
@@ -208,3 +234,10 @@ intended normal while writing the OBJ, and removes any stale `frame.png`.
   `USE` / `TEST WRITING` / `GOOOOOOOOOOOOOOOG`) confirmed the first three lines are uncondensed
   (152.89, 42.93 and 159.48 logical px), the long fourth line condenses to 226 logical px, and all
   four lines fit inside the WARNING body with top/bottom clearance.
+- Text scale checks: old NBT without `textScale` loads as 100; NBT round-trip writes `textScale`;
+  stored values normalize to presets (0/50 -> 100, 121 -> 115, 124/130 -> 130, 200 -> 150) and a
+  wrong-type key falls back to 100. Raw and normal packet round-trips preserve the scale byte and
+  normalize invalid values; non-ASCII text is stripped. Layout check sheet: WARNING four lines on
+  the owner's sample grows from 100% to the 105.9% fit at a 150% request, three lines reach 142.1%
+  with 2 px reserved clearance, two lines and one line reach 150%, and one-to-three-line bodies
+  render vertically centred. No visual clipping or overlaps observed.

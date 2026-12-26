@@ -21,9 +21,9 @@ import java.io.IOException;
 
 /**
  * Simple vanilla-style editor for a flat wall-mounted safety sign: dimmed world, a live plate
- * preview on the left, four plain text fields on the right, small Clear and Shift buttons and
- * Cancel/Done at the bottom. Clear empties every line; Shift cycles the active line. No custom
- * panel, frames or helper chrome.
+ * preview on the left, four plain text fields on the right, small Clear, Shift and Size buttons,
+ * and Cancel/Done at the bottom. Clear empties every line; Shift cycles the active line; Size
+ * cycles the saved text scale preset. No custom panel, frames or helper chrome.
  */
 @SideOnly(Side.CLIENT)
 public class GuiSafetySign extends GuiScreen {
@@ -44,11 +44,15 @@ public class GuiSafetySign extends GuiScreen {
     private static final int FIELD_HEIGHT = 20;
     private static final int FIELD_STEP = 24;
 
-    private static final int SMALL_BUTTON_X = 170;
-    private static final int SMALL_BUTTON_WIDTH = 60;
+    private static final int SMALL_BUTTON_X = 78;
+    private static final int SMALL_BUTTON_Y = 166;
+    private static final int SMALL_BUTTON_WIDTH = 64;
+    private static final int SMALL_BUTTON_GAP = 4;
+    private static final int SHIFT_BUTTON_X = SMALL_BUTTON_X + SMALL_BUTTON_WIDTH + SMALL_BUTTON_GAP;
     private static final int SMALL_BUTTON_HEIGHT = 20;
-    private static final int CLEAR_Y = 166;
-    private static final int SHIFT_Y = 190;
+    private static final int SIZE_BUTTON_X = SMALL_BUTTON_X;
+    private static final int SIZE_BUTTON_Y = 190;
+    private static final int SIZE_BUTTON_WIDTH = SMALL_BUTTON_WIDTH * 2 + SMALL_BUTTON_GAP;
 
     private static final int BOTTOM_BUTTON_WIDTH = 160;
     private static final int BOTTOM_BUTTON_HEIGHT = 22;
@@ -67,14 +71,17 @@ public class GuiSafetySign extends GuiScreen {
 
     private GuiTextField[] fields;
     private int focusedIndex;
+    private int textScale;
     private int screenLeft;
     private int screenTop;
     private float guiScale = 1F;
 
-    public GuiSafetySign(BlockPos pos, SafetySignTemplate template, String[] lines) {
+    public GuiSafetySign(BlockPos pos, SafetySignTemplate template, String[] lines,
+                         int textScale) {
         this.pos = pos;
         this.template = template == null ? SafetySignTemplate.WARNING : template;
         this.initialLines = SafetySignText.sanitizeLines(lines);
+        this.textScale = SafetySignText.normalizeTextScale(textScale);
     }
 
     public boolean isFor(BlockPos other) {
@@ -170,12 +177,19 @@ public class GuiSafetySign extends GuiScreen {
         int bx = toBaseX(mouseX);
         int by = toBaseY(mouseY);
 
-        if (inRect(bx, by, SMALL_BUTTON_X, CLEAR_Y, SMALL_BUTTON_WIDTH, SMALL_BUTTON_HEIGHT)) {
+        if (inRect(bx, by, SMALL_BUTTON_X, SMALL_BUTTON_Y, SMALL_BUTTON_WIDTH,
+                SMALL_BUTTON_HEIGHT)) {
             clearFields();
             return;
         }
-        if (inRect(bx, by, SMALL_BUTTON_X, SHIFT_Y, SMALL_BUTTON_WIDTH, SMALL_BUTTON_HEIGHT)) {
+        if (inRect(bx, by, SHIFT_BUTTON_X, SMALL_BUTTON_Y, SMALL_BUTTON_WIDTH,
+                SMALL_BUTTON_HEIGHT)) {
             if (fields != null) setFocus((focusedIndex + 1) % fields.length);
+            return;
+        }
+        if (inRect(bx, by, SIZE_BUTTON_X, SIZE_BUTTON_Y, SIZE_BUTTON_WIDTH,
+                SMALL_BUTTON_HEIGHT)) {
+            textScale = SafetySignText.nextTextScale(textScale);
             return;
         }
         if (inRect(bx, by, CANCEL_X, BOTTOM_BUTTON_Y, BOTTOM_BUTTON_WIDTH,
@@ -228,7 +242,8 @@ public class GuiSafetySign extends GuiScreen {
 
     private void save() {
         if (pos != null) {
-            ModNetwork.INSTANCE.sendToServer(new MessageSafetySignText(pos, currentLines()));
+            ModNetwork.INSTANCE.sendToServer(
+                    new MessageSafetySignText(pos, currentLines(), textScale));
         }
         mc.displayGuiScreen(null);
     }
@@ -245,14 +260,17 @@ public class GuiSafetySign extends GuiScreen {
         GlStateManager.color(1F, 1F, 1F, 1F);
 
         drawCenteredString(fontRenderer, "Edit sign message", BASE_WIDTH / 2, TITLE_Y, TEXT_WHITE);
-        drawSignPreview(currentLines());
+        String[] lines = currentLines();
+        drawSignPreview(lines, textScale);
         if (fields != null) {
             for (GuiTextField field : fields) field.drawTextBox();
         }
-        drawSimpleButton(bx, by, SMALL_BUTTON_X, CLEAR_Y, SMALL_BUTTON_WIDTH,
+        drawSimpleButton(bx, by, SMALL_BUTTON_X, SMALL_BUTTON_Y, SMALL_BUTTON_WIDTH,
                 SMALL_BUTTON_HEIGHT, "Clear");
-        drawSimpleButton(bx, by, SMALL_BUTTON_X, SHIFT_Y, SMALL_BUTTON_WIDTH,
+        drawSimpleButton(bx, by, SHIFT_BUTTON_X, SMALL_BUTTON_Y, SMALL_BUTTON_WIDTH,
                 SMALL_BUTTON_HEIGHT, "Shift");
+        drawSimpleButton(bx, by, SIZE_BUTTON_X, SIZE_BUTTON_Y, SIZE_BUTTON_WIDTH,
+                SMALL_BUTTON_HEIGHT, sizeButtonLabel(lines));
         drawSimpleButton(bx, by, CANCEL_X, BOTTOM_BUTTON_Y, BOTTOM_BUTTON_WIDTH,
                 BOTTOM_BUTTON_HEIGHT, "Cancel");
         drawSimpleButton(bx, by, DONE_X, BOTTOM_BUTTON_Y, BOTTOM_BUTTON_WIDTH,
@@ -262,7 +280,13 @@ public class GuiSafetySign extends GuiScreen {
         GlStateManager.popMatrix();
     }
 
-    private void drawSignPreview(String[] lines) {
+    private String sizeButtonLabel(String[] lines) {
+        int fitted = SignBodyFont.effectiveScalePercent(lines, template, textScale);
+        if (fitted < textScale) return "Size: " + textScale + "% (fit " + fitted + "%)";
+        return "Size: " + textScale + "%";
+    }
+
+    private void drawSignPreview(String[] lines, int scalePercent) {
         mc.getTextureManager().bindTexture(RenderSafetySign.faceTexture(template));
         GlStateManager.color(1F, 1F, 1F, 1F);
         // Source UV span is the whole 260x200 face; destination is the smaller preview rectangle.
@@ -284,7 +308,7 @@ public class GuiSafetySign extends GuiScreen {
         GlStateManager.translate(PREVIEW_X + PREVIEW_WIDTH * 0.5F,
                 PREVIEW_Y + PREVIEW_HEIGHT * template.getBodyCenterV(), 0.05F);
         GlStateManager.scale(previewScale, previewScale, 1F);
-        SignBodyFont.drawLines(lines, template.getTextColor());
+        SignBodyFont.drawLines(lines, template.getTextColor(), template, scalePercent);
         GlStateManager.popMatrix();
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
         GlStateManager.disableAlpha();

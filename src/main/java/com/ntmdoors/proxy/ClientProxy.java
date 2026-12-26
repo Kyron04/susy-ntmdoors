@@ -259,7 +259,8 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void openSafetySignGui(BlockPos pos, SafetySignTemplate template, String[] lines) {
+    public void openSafetySignGui(BlockPos pos, SafetySignTemplate template, String[] lines,
+                                  int textScale) {
         if (pos == null) return;
         Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(() -> {
@@ -268,7 +269,7 @@ public class ClientProxy extends CommonProxy {
                     && ((GuiSafetySign) mc.currentScreen).isFor(pos)) {
                 return;
             }
-            mc.displayGuiScreen(new GuiSafetySign(pos, template, lines));
+            mc.displayGuiScreen(new GuiSafetySign(pos, template, lines, textScale));
         });
     }
 

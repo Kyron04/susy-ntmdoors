@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `A53ABA1324623CAF4B433E6C3C23DABEE06BDBAC3184F4BCB5B006F7F9FFF49D`
+**SHA-256:** `89E3AE87F86EA0A0EE7E6116C9A88A3E14335500DBCC98F707F401A14D7AB416`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -329,17 +329,23 @@ losing the previous values.
   and ANSI Z535 colour scheme with a readable player text colour.
 - Right-clicking a sign opens a simple vanilla-style editor for any player: dimmed world, title
   `Edit sign message`, flat live sign preview on the left, four plain text fields on the right,
-  small Clear and Shift buttons, and Cancel / Done at the bottom. Clear empties every line and
-  Shift cycles the active line. There is no ownership, keycard or lock behaviour. The body holds
-  four lines of up to 16 printable ASCII characters (blank lines and a blank body are allowed);
-  formatting codes, control characters and non-ASCII characters are stripped, and lines wider than
-  the body panel are condensed. Body text is drawn in a smooth, bold Open Sans Bold glyph atlas
-  instead of Minecraft's pixel font, with the same atlas and layout in the world renderer and the
-  editor preview. A stronger polygon offset keeps body text in front of the sign face at long
-  range so it no longer disappears beyond a few metres. Body text is sized slightly larger to use
-  the body panel better: Open Sans Bold at em 23 logical pixels, 26 px line pitch and a 102 px
-  four-line block, still capped at 226 px maximum line width with horizontal condensing. Changes
-  are validated and synced by the server.
+  small Clear and Shift buttons under the preview, a `Size: 100%` button below them, and Cancel /
+  Done at the bottom. Clear empties every line, Shift cycles the active line, and Size cycles the
+  saved text scale (100% -> 115% -> 130% -> 150%) with an immediate preview update; when the body
+  panel clamps the selected size for the current lines, the button shows the fitted percentage
+  (for example `Size: 150% (fit 106%)`). There is no ownership, keycard or lock behaviour. The body holds four lines of up to 16 printable ASCII
+  characters (blank lines and a blank body are allowed); formatting codes, control characters and
+  non-ASCII characters are stripped, and lines wider than the body panel are condensed. Body text
+  is drawn in a smooth, bold Open Sans Bold glyph atlas instead of Minecraft's pixel font, with
+  the same atlas and layout in the world renderer and the editor preview. A stronger polygon
+  offset keeps body text in front of the sign face at long range so it no longer disappears beyond
+  a few metres. Body text is sized slightly larger to use the body panel better: Open Sans Bold at
+  em 23 logical pixels, 26 px line pitch and a 102 px four-line block, still capped at 226 px
+  maximum line width with horizontal condensing. The text scale is stored per sign (`textScale`
+  in NBT, default 100 for older signs), synced by the server, and auto-fits inside the template's
+  body panel with the used lines centred as a group: one-to-three-line signs can grow up to 150%,
+  while four-line bodies are capped near 106% on WARNING/DANGER, 112% on NOTICE and 118% on the
+  other templates so nothing clips. Changes are validated and synced by the server.
 - Signs mount on horizontal wall faces only and rotate four ways. Breaking a written sign destroys
   its text and drops one blank sign of the same template; losing the supporting wall pops the sign
   off with the same blank drop. Pick-block also returns a blank sign of that template.

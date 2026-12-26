@@ -16,22 +16,25 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
 
 /**
- * Client to server: save the four body lines of the safety sign at {@code pos}. The server checks
- * reach and that the block is still an intact sign, sanitizes the lines again and syncs the tile
- * entity. There is no ownership, keycard or lock requirement.
+ * Client to server: save the four body lines and text scale of the safety sign at {@code pos}.
+ * The server checks reach and that the block is still an intact sign, sanitizes the lines again,
+ * clamps the scale and syncs the tile entity. There is no ownership, keycard or lock requirement.
  */
 public class MessageSafetySignText implements IMessage {
 
     private BlockPos pos;
     private String[] lines;
+    private int textScale;
 
     public MessageSafetySignText() {
         lines = SafetySignText.emptyLines();
+        textScale = SafetySignText.DEFAULT_TEXT_SCALE;
     }
 
-    public MessageSafetySignText(BlockPos pos, String[] lines) {
+    public MessageSafetySignText(BlockPos pos, String[] lines, int textScale) {
         this.pos = pos;
         this.lines = SafetySignText.sanitizeLines(lines);
+        this.textScale = SafetySignText.normalizeTextScale(textScale);
     }
 
     @Override
@@ -41,6 +44,7 @@ public class MessageSafetySignText implements IMessage {
         for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
             lines[i] = SafetySignText.sanitizeLine(ByteBufUtils.readUTF8String(buf));
         }
+        textScale = SafetySignText.normalizeTextScale(buf.readUnsignedByte());
     }
 
     @Override
@@ -50,6 +54,7 @@ public class MessageSafetySignText implements IMessage {
         for (int i = 0; i < SafetySignText.LINE_COUNT; i++) {
             ByteBufUtils.writeUTF8String(buf, clean[i]);
         }
+        buf.writeByte(SafetySignText.normalizeTextScale(textScale));
     }
 
     public static class Handler implements IMessageHandler<MessageSafetySignText, IMessage> {
@@ -69,7 +74,7 @@ public class MessageSafetySignText implements IMessage {
             }
             TileEntity te = player.world.getTileEntity(message.pos);
             if (!(te instanceof TileEntitySafetySign)) return;
-            ((TileEntitySafetySign) te).setLines(message.lines);
+            ((TileEntitySafetySign) te).setContent(message.lines, message.textScale);
         }
     }
 }

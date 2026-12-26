@@ -2,6 +2,7 @@
 package com.ntmdoors.client;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.sign.SafetySignTemplate;
 import com.ntmdoors.sign.SafetySignText;
 
 import net.minecraft.client.Minecraft;
@@ -26,7 +27,9 @@ import java.nio.charset.StandardCharsets;
  * metrics in {@code body_font.txt}, so signs use the same smooth bold lettering as the printed
  * header instead of Minecraft's pixel font. The atlas covers printable ASCII 32..126; text is
  * sanitized to that range before it reaches the tile entity. All coordinates are logical face
- * pixels (the 260x200 printed-face space), shared by the world renderer and editor preview.</p>
+ * pixels (the 260x200 printed-face space), shared by the world renderer and editor preview.
+ * The used lines are centred vertically as a group, and an optional per-sign scale enlarges the
+ * glyphs and line pitch up to the template's safe body area (never overflowing it).</p>
  */
 @SideOnly(Side.CLIENT)
 public final class SignBodyFont {
@@ -39,6 +42,8 @@ public final class SignBodyFont {
     private static final int FIRST_CHAR = 32;
     private static final int GLYPH_COUNT = 95;
     private static final int SPACE = 32;
+    /** Minimum clearance kept between the scaled line block and the body panel's edges. */
+    private static final float SAFE_PADDING = 2F;
 
     private static Metrics metrics;
     private static boolean loadFailed;
@@ -67,24 +72,50 @@ public final class SignBodyFont {
         }
     }
 
-    /** Width of one line in logical face pixels, before any fit condensing. */
+    /** Width of one line at 100% in logical face pixels, before any fit condensing. */
     public static float measureLine(String line) {
         if (line == null || line.isEmpty() || !isAvailable()) return 0F;
         return measure(line, metrics);
     }
 
     /**
-     * Draws the four body lines centred on the current origin using the current GL matrix.
+     * Fitted text scale for the current lines, as a whole percentage. Equals the requested preset
+     * unless the used-line block is too tall for the template body; with no visible glyphs it
+     * returns the requested preset.
+     */
+    public static int effectiveScalePercent(String[] lines, SafetySignTemplate template,
+                                            int scalePercent) {
+        int normalized = SafetySignText.normalizeTextScale(scalePercent);
+        if (lines == null || template == null || !isAvailable()) return normalized;
+        Metrics m = metrics;
+        int firstLine = firstUsedLine(lines, m);
+        if (firstLine < 0) return normalized;
+        int lastLine = lastUsedLine(lines, m, firstLine);
+        return Math.round(fitScale(firstLine, lastLine, template, m, normalized) * 100F);
+    }
+
+    /**
+     * Draws the non-empty body lines centred on the current origin using the current GL matrix.
      * X runs right, Y runs down and all glyph geometry is in logical face pixels. The caller sets
      * blending, texture and lighting state.
      *
      * @param lines four sanitized body lines
      * @param rgb text colour as {@code 0xRRGGBB}
+     * @param template supplies the body-panel height used to auto-fit enlarged text
+     * @param scalePercent requested text scale preset (100, 115, 130 or 150)
      * @return whether at least one visible glyph was drawn
      */
-    public static boolean drawLines(String[] lines, int rgb) {
-        if (lines == null || !isAvailable()) return false;
+    public static boolean drawLines(String[] lines, int rgb, SafetySignTemplate template,
+                                    int scalePercent) {
+        if (lines == null || template == null || !isAvailable()) return false;
         Metrics m = metrics;
+        int firstLine = firstUsedLine(lines, m);
+        if (firstLine < 0) return false;
+        int lastLine = lastUsedLine(lines, m, firstLine);
+        float baseBlockHeight = m.ascent + (lastLine - firstLine) * m.linePitch + m.descent;
+        float scale = fitScale(firstLine, lastLine, template, m, scalePercent);
+        float blockTop = -baseBlockHeight * scale * 0.5F;
+
         Minecraft.getMinecraft().getTextureManager().bindTexture(TEXTURE);
         int red = (rgb >> 16) & 0xFF;
         int green = (rgb >> 8) & 0xFF;
@@ -93,17 +124,17 @@ public final class SignBodyFont {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
         boolean any = false;
-        float blockHeight = m.ascent + (SafetySignText.LINE_COUNT - 1) * m.linePitch + m.descent;
-        float firstBaseline = -blockHeight * 0.5F + m.ascent;
-        for (int lineIndex = 0; lineIndex < SafetySignText.LINE_COUNT && lineIndex < lines.length;
-             lineIndex++) {
+        for (int lineIndex = firstLine; lineIndex <= lastLine; lineIndex++) {
             String line = lines[lineIndex];
-            if (line == null || line.isEmpty()) continue;
+            if (!lineHasGlyphs(line, m)) continue;
             float width = measure(line, m);
-            if (width <= 0F) continue;
-            float fit = width > m.maxLineWidth ? m.maxLineWidth / width : 1F;
-            float cellTop = firstBaseline + lineIndex * m.linePitch - m.baseline;
-            float cellBottom = cellTop + m.cell;
+            float scaledWidth = width * scale;
+            float fit = scaledWidth > m.maxLineWidth ? m.maxLineWidth / scaledWidth : 1F;
+            float cellScaleX = scale * fit;
+            float baseline = blockTop
+                    + (m.ascent + (lineIndex - firstLine) * m.linePitch) * scale;
+            float cellTop = baseline - m.baseline * scale;
+            float cellBottom = cellTop + m.cell * scale;
             float pen = -width * 0.5F;
             for (int i = 0; i < line.length(); i++) {
                 char c = line.charAt(i);
@@ -116,8 +147,8 @@ public final class SignBodyFont {
                     }
                     int column = index % m.columns;
                     int row = index / m.columns;
-                    float x0 = (pen - m.padding) * fit;
-                    float x1 = x0 + m.cell * fit;
+                    float x0 = (pen - m.padding) * cellScaleX;
+                    float x1 = x0 + m.cell * cellScaleX;
                     float u0 = (column * m.cell) / (float) m.atlasWidth;
                     float u1 = ((column + 1) * m.cell) / (float) m.atlasWidth;
                     float v0 = (row * m.cell) / (float) m.atlasHeight;
@@ -133,6 +164,44 @@ public final class SignBodyFont {
         }
         if (any) tessellator.draw();
         return any;
+    }
+
+    private static int firstUsedLine(String[] lines, Metrics m) {
+        int limit = Math.min(SafetySignText.LINE_COUNT, lines.length);
+        for (int i = 0; i < limit; i++) {
+            if (lineHasGlyphs(lines[i], m)) return i;
+        }
+        return -1;
+    }
+
+    private static int lastUsedLine(String[] lines, Metrics m, int firstLine) {
+        int limit = Math.min(SafetySignText.LINE_COUNT, lines.length);
+        for (int i = limit - 1; i > firstLine; i--) {
+            if (lineHasGlyphs(lines[i], m)) return i;
+        }
+        return firstLine;
+    }
+
+    private static float fitScale(int firstLine, int lastLine, SafetySignTemplate template,
+                                  Metrics m, int scalePercent) {
+        float requestedScale = SafetySignText.normalizeTextScale(scalePercent) / 100F;
+        float baseBlockHeight = m.ascent + (lastLine - firstLine) * m.linePitch + m.descent;
+        float usableHeight = Math.max(1F,
+                template.getBodyHeightPixels() - 2F * SAFE_PADDING);
+        return Math.min(requestedScale, usableHeight / baseBlockHeight);
+    }
+
+    private static boolean lineHasGlyphs(String line, Metrics m) {
+        if (line == null || line.isEmpty()) return false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            int index = c - FIRST_CHAR;
+            if (c != SPACE && index >= 0 && index < m.advances.length
+                    && m.advances[index] > 0F) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void vertex(BufferBuilder buffer, float x, float y, float u, float v,

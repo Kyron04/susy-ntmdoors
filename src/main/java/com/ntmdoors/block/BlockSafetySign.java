@@ -205,7 +205,8 @@ public class BlockSafetySign extends Block {
         if (player instanceof EntityPlayerMP) {
             TileEntitySafetySign sign = (TileEntitySafetySign) te;
             ModNetwork.INSTANCE.sendTo(
-                    new MessageSafetySignOpen(pos, sign.getTemplate(), sign.getLines()),
+                    new MessageSafetySignOpen(pos, sign.getTemplate(), sign.getLines(),
+                            sign.getTextScale()),
                     (EntityPlayerMP) player);
         }
         return true;

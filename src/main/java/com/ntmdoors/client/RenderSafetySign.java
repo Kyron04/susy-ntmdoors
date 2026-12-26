@@ -90,7 +90,8 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
             GlStateManager.doPolygonOffset(-2F, -2F);
             GlStateManager.enableAlpha();
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.02F);
-            SignBodyFont.drawLines(te.getLines(), template.getTextColor());
+            SignBodyFont.drawLines(te.getLines(), template.getTextColor(), template,
+                    te.getTextScale());
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
             GlStateManager.disableAlpha();
             GlStateManager.disablePolygonOffset();

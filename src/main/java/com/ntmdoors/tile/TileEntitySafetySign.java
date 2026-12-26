@@ -15,20 +15,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.Arrays;
 
 /**
- * State for one wall-mounted safety sign: the fixed template and four blank-or-written body lines.
+ * State for one wall-mounted safety sign: the fixed template, four blank-or-written body lines
+ * and an optional body text scale percentage.
  *
- * <p>NBT stores the template by lower-case id ({@code template}) and the four lines as a string list
- * ({@code lines}). Missing or malformed keys fall back to WARNING with an empty body, so old or
- * partially written data still loads. The body text is not an item property: breaking the sign
- * removes this tile entity and drops a blank sign of the same template.</p>
+ * <p>NBT stores the template by lower-case id ({@code template}), the four lines as a string list
+ * ({@code lines}) and the text scale preset as {@code textScale} (100 default when absent, so old
+ * worlds load unchanged). Missing or malformed keys fall back to WARNING with an empty body, so
+ * old or partially written data still loads. The body text and scale are not item properties:
+ * breaking the sign removes this tile entity and drops a blank sign of the same template.</p>
  */
 public class TileEntitySafetySign extends TileEntitySynced {
 
     private static final String KEY_TEMPLATE = "template";
     private static final String KEY_LINES = "lines";
+    private static final String KEY_TEXT_SCALE = "textScale";
 
     private SafetySignTemplate template = SafetySignTemplate.WARNING;
     private final String[] lines = SafetySignText.emptyLines();
+    private int textScale = SafetySignText.DEFAULT_TEXT_SCALE;
 
     public TileEntitySafetySign() {
     }
@@ -51,19 +55,26 @@ public class TileEntitySafetySign extends TileEntitySynced {
         return lines.clone();
     }
 
+    /** Normalized body text scale percentage (100, 115, 130 or 150). */
+    public int getTextScale() {
+        return textScale;
+    }
+
     public boolean hasText() {
         return SafetySignText.hasText(lines);
     }
 
     /**
-     * Server side: replaces the body with sanitized lines and broadcasts the change to clients.
-     * Anyone may edit; this method performs no ownership check.
+     * Server side: replaces the body lines and text scale with sanitized values and broadcasts
+     * the change to clients. Anyone may edit; this method performs no ownership check.
      */
-    public boolean setLines(String[] newLines) {
+    public boolean setContent(String[] newLines, int newScale) {
         if (world == null || world.isRemote) return false;
         String[] clean = SafetySignText.sanitizeLines(newLines);
-        if (Arrays.equals(lines, clean)) return false;
+        int cleanScale = SafetySignText.normalizeTextScale(newScale);
+        if (Arrays.equals(lines, clean) && textScale == cleanScale) return false;
         System.arraycopy(clean, 0, lines, 0, lines.length);
+        textScale = cleanScale;
         sync();
         return true;
     }
@@ -80,6 +91,9 @@ public class TileEntitySafetySign extends TileEntitySynced {
             }
         }
         System.arraycopy(loaded, 0, lines, 0, lines.length);
+        int storedScale = compound.hasKey(KEY_TEXT_SCALE, Constants.NBT.TAG_INT)
+                ? compound.getInteger(KEY_TEXT_SCALE) : SafetySignText.DEFAULT_TEXT_SCALE;
+        textScale = SafetySignText.normalizeTextScale(storedScale);
     }
 
     @Override
@@ -91,6 +105,7 @@ public class TileEntitySafetySign extends TileEntitySynced {
             list.appendTag(new NBTTagString(line));
         }
         compound.setTag(KEY_LINES, list);
+        compound.setInteger(KEY_TEXT_SCALE, textScale);
         return compound;
     }
 

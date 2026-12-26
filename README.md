@@ -232,10 +232,12 @@ file on first launch and removed; their values are preserved. The derived
   visible in front of the face at long range instead of disappearing after a few metres. The body
   holds up to four lines of 16 printable ASCII characters, drawn in a larger bold smooth Open Sans
   Bold glyph atlas sized to fill the body panel rather than Minecraft's pixel font. Right-clicking
-  opens a simple vanilla-style
-  editor for any player: flat sign preview on the left (using the same body font and layout as the
-  world sign), four plain text fields on the right, Clear and Shift buttons, and Cancel and Done at
-  the bottom. There is no ownership or locking. Signs mount on horizontal wall faces only, rotate
+  opens a simple vanilla-style editor for any player: flat sign preview on the left (using the same
+  body font and layout as the world sign), four plain text fields on the right, Clear, Shift and
+  Size buttons, and Cancel and Done at the bottom. Size cycles each sign's saved text scale
+  (100%, 115%, 130% or 150%) and shows the fitted percentage when the body panel clamps it; used
+  lines are centred as a group and the scale auto-fits inside the template's body panel so text
+  never overflows. There is no ownership or locking. Signs mount on horizontal wall faces only, rotate
   four ways horizontally, and break into one blank sign of the same template with their text
   destroyed; losing the supporting wall pops the sign off with the same blank drop. Appended after
   Razor Wire (block 752 after 751, item 4662 after 4661, tile entity and network messages 56/57

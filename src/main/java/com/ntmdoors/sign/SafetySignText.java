@@ -7,14 +7,45 @@ import java.util.Arrays;
  * Shared limits for safety sign bodies. The body has four fixed lines of at most sixteen
  * printable ASCII characters each. Minecraft formatting codes, control characters and anything
  * outside the packaged Open Sans Bold glyph atlas are stripped so player text always keeps the
- * template's approved contrast colour and renders with a known glyph.
+ * template's approved contrast colour and renders with a known glyph. The optional per-sign text
+ * scale is stored as a percentage snapped to the supported presets.
  */
 public final class SafetySignText {
 
     public static final int LINE_COUNT = 4;
     public static final int MAX_LINE_LENGTH = 16;
 
+    public static final int DEFAULT_TEXT_SCALE = 100;
+    public static final int MIN_TEXT_SCALE = 100;
+    public static final int MAX_TEXT_SCALE = 150;
+    private static final int[] TEXT_SCALE_PRESETS = {100, 115, 130, 150};
+
     private SafetySignText() {
+    }
+
+    /** Snaps a stored or received text scale percentage to one of the supported presets. */
+    public static int normalizeTextScale(int raw) {
+        if (raw <= MIN_TEXT_SCALE) return MIN_TEXT_SCALE;
+        if (raw >= MAX_TEXT_SCALE) return MAX_TEXT_SCALE;
+        int best = TEXT_SCALE_PRESETS[0];
+        int bestDistance = Integer.MAX_VALUE;
+        for (int preset : TEXT_SCALE_PRESETS) {
+            int distance = Math.abs(raw - preset);
+            if (distance < bestDistance) {
+                best = preset;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /** Next text scale preset after {@code current}, wrapping back to 100%. */
+    public static int nextTextScale(int current) {
+        int normalized = normalizeTextScale(current);
+        for (int preset : TEXT_SCALE_PRESETS) {
+            if (preset > normalized) return preset;
+        }
+        return MIN_TEXT_SCALE;
     }
 
     public static String[] emptyLines() {
