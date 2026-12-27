@@ -15,7 +15,6 @@ Forge writes category names in lowercase. The dotted paths below are relative to
 | Category / key | Default | Meaning |
 |---|---:|---|
 | `energy.enabled` | `false` | Master switch for all energy mechanics. |
-| `energy.ShowArmorHud` | `true` | Show the compact worn Security Shroud energy bars panel above the armor bar. |
 | `energy.AcceptThirdPartyArmors` | `true` | Let Armor Cages/Wall Mounts charge non-Shroud armor with Forge Energy or GTCEu electric storage. |
 | `gate.buffer` | `32000` | Internal Energy Gate buffer in EU. |
 | `gate.inputPerTick` | `32` | Average EU/t input budget from GT cables and FE/RF sources (GT LV scale). Whole higher-voltage GT packets are accepted and paid back as short input debt. |
@@ -104,10 +103,8 @@ show Redstone links or energy levels. The Redstone Monocle overlay is unchanged.
   while hiding name tags, leggings drain while granting speed, chestplate does not drain for its own
   effect, and boots drain only when they prevent a lethal fall. The full-set Unity effect drains all
   four pieces every tick. Abilities stop when a piece reaches zero EU. Wraith armor is not enrolled
-  and is unaffected. While energy is enabled, the standard durability bar remains, each Shroud
-  tooltip shows the current/max EU, and a compact HUD panel above the vanilla armor bar shows a
-  labelled energy bar and `stored/max EU` for every worn configured Shroud piece
-  (`energy.ShowArmorHud=false` hides that panel).
+  and is unaffected. While energy is enabled, the standard durability bar remains and each Shroud
+  tooltip shows the current/max EU.
 
 ## HUD and The One Probe
 
@@ -116,8 +113,6 @@ Dampener, Armor Cage or Wall Mount shows its current/max EU buffer and a progres
 also list a bar for each Security Shroud piece mounted on their interior stand. The Energy Gate's
 gate bar comes from GregTech's own EU provider when GregTech is installed; the mod's provider is
 used otherwise, and TOP's generic RF line is suppressed on the gate to avoid a duplicate readout.
-The vanilla-style armor HUD bar panel is drawn only while energy is enabled, at least one
-configured Shroud piece is worn, and `energy.ShowArmorHud` is true.
 
 ## Compatibility notes
 

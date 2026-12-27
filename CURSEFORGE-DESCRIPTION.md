@@ -250,8 +250,7 @@ original behavior.
   Forge Energy or GregTech CEu `IElectricItem` storage.
 - **Security Shroud armor** — per-piece buffers; helmet and leggings drain while active, chestplate
   only under Unity, boots only when preventing a lethal fall, Unity drains all pieces constantly.
-  Abilities stop at zero. A compact armor HUD shows worn piece bars and amounts, and tooltips show
-  `Energy: stored / capacity EU`. Wraith armor is unaffected.
+  Abilities stop at zero. Tooltips show `Energy: stored / capacity EU`. Wraith armor is unaffected.
 - Tuning covers master enable, gate buffer/input/transfer, link range/limit, master device
   buffer/usage and per-device overrides (see `docs/energy.md`).
 

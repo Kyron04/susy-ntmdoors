@@ -28,7 +28,7 @@ iterations (1.0.84 through 1.0.111):
   packet acceptance, no cable/pipe extraction), Energy Relay Key wireless linking, Energy Monocle
   blue link overlay, powered Emancipation Grills, powered Compact Cognitive Dampeners, powered
   Armor Cages and Wall Mounts with Security Shroud and third-party armor charging, per-piece
-  Security Shroud buffers, worn-armor HUD bars, numeric tooltips, optional The One Probe readouts,
+  Security Shroud buffers, numeric tooltips, optional The One Probe readouts,
   and live-reloaded `ntmdoors-energy` section (disabled by default).
 - Project Stasis, Void Doors, `/stasis` commands and the `ntmdoors-void` config section.
 - Shroud Tech Artificial Gateway.
@@ -146,9 +146,12 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,266,022 bytes), SHA-256
-`BF1320EF53422E66713F1B1034758EC3912D65CAB4703A86E4D33FCFFCD4100E`.
+Official jar: `ntmdoors-1.0.101.jar` (25,262,317 bytes), SHA-256
+`EB39ED35EAAAF717FE8BA7164663A0A65210E24B2087DEBF3969A055B9265C89`.
 FIXES
+- Removed the worn Security Shroud armor HUD panel and the now-unused `energy.ShowArmorHud` config
+  option; the standard durability bar, numeric tooltip energy line and The One Probe armor-cage
+  readouts remain.
 - Fixed Safety Signs switching to their plain back face when a player pressed against them from
   the front: the renderer now compares the camera against the actual printed face plane (including
   the fence mount inset) instead of the block cell centre, so wall and fence faces near the cell

@@ -832,8 +832,7 @@ master). Full defaults and the config table are in [Energy system configuration]
   Redstone links or energy levels; the Redstone Monocle is unchanged.
 * **Energy readouts** - with The One Probe installed, looking at the gate, grill, compact dampener,
   armor cage or wall mount shows its buffer amount and bar; armor cages also list bars for mounted
-  Shroud armor. Worn Shroud armor gets a compact four-row energy bar/amount HUD panel above the
-  vanilla armor bar (`energy.ShowArmorHud`, default true), and the item tooltip shows the numeric
+  Shroud armor. While energy is enabled, each Shroud item tooltip shows the numeric
   `Energy: stored / capacity EU` line.
 * **Emancipation Grills** consume their configured usage each tick while the field is up. At zero
   EU the field shuts off without changing the configured on/off switch and resumes once charged.

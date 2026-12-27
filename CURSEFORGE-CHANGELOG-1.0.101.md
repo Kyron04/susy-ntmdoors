@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `BF1320EF53422E66713F1B1034758EC3912D65CAB4703A86E4D33FCFFCD4100E`
+**SHA-256:** `EB39ED35EAAAF717FE8BA7164663A0A65210E24B2087DEBF3969A055B9265C89`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -91,9 +91,8 @@ losing the previous values.
   leggings drain while granting speed, the chestplate does not drain for its own effect, and the
   boots drain only when they prevent a lethal fall. Full-set Unity drains all four pieces every
   tick. Abilities stop at zero EU. Wraith armor is unaffected.
-- Armor HUD panel above the vanilla armor bar shows worn configured Shroud piece bars and
-  `stored/max EU` (`energy.ShowArmorHud`, default true). Item tooltips show the numeric
-  `Energy: stored / capacity EU` line while keeping the standard durability bar.
+- Item tooltips show the numeric `Energy: stored / capacity EU` line while keeping the standard
+  durability bar.
 
 ## New Additions
 
@@ -465,6 +464,9 @@ losing the previous values.
 
 ## Fixes
 
+- Removed the worn Security Shroud armor HUD panel and the now-unused `energy.ShowArmorHud` config
+  option; the standard durability bar, numeric tooltip energy line and The One Probe armor-cage
+  readouts remain.
 - Fixed Safety Signs switching to their plain back face when a player pressed against them from
   the front: the renderer now compares the camera against the actual printed face plane (including
   the fence mount inset) instead of the block cell centre, so wall and fence faces near the cell
@@ -542,7 +544,7 @@ losing the previous values.
 - Third-party GT electric armor charging now works for GregTech CEu `ArmorMetaItem` pieces such as
   the electric helmet, not only vanilla `ItemArmor` subclasses.
 - Removed the text progress bar from the Security Shroud tooltip; the numeric
-  `Energy: stored / capacity EU` line and the worn-armor HUD bars remain.
+  `Energy: stored / capacity EU` line remains (the worn-armor HUD panel has since been removed).
 - Malformed or partial energy config rewrites are rejected during live reload, keeping the previous
   valid values instead of falling back to defaults.
 - Fixed custom-rendered blocks disappearing at distance due to Minecraft's tile-entity

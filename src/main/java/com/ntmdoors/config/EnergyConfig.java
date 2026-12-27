@@ -64,7 +64,6 @@ public final class EnergyConfig {
     private static long observedLength = -1L;
 
     private static volatile boolean enabled;
-    private static volatile boolean showArmorHud = true;
     private static volatile boolean acceptThirdPartyArmors = true;
     private static volatile int gateBuffer = DEFAULT_GATE_BUFFER;
     private static volatile int gateInputPerTick = DEFAULT_GATE_INPUT;
@@ -158,9 +157,6 @@ public final class EnergyConfig {
         out.enabled = getBoolean(config, ENERGY, "enabled", false,
                 "Enable the Energy Gate, wireless energy links and powered devices. Default false "
                         + "so packs without GregTech are unaffected.");
-        out.showArmorHud = getBoolean(config, ENERGY, "ShowArmorHud", true,
-                "Show the worn Security Shroud armor energy bars and amounts on the HUD while "
-                        + "energy is enabled.");
         out.acceptThirdPartyArmors = getBoolean(config, ENERGY, "AcceptThirdPartyArmors", true,
                 "Allow Armor Cages and Wall Mounts to charge non-Shroud armor that exposes a "
                         + "Forge Energy or GregTech CEu electric-item capability. Set false to "
@@ -265,7 +261,6 @@ public final class EnergyConfig {
 
     private static void apply(Snapshot out) {
         enabled = out.enabled;
-        showArmorHud = out.showArmorHud;
         acceptThirdPartyArmors = out.acceptThirdPartyArmors;
         gateBuffer = clamp(out.gateBuffer, 1, MAX_ENERGY);
         gateInputPerTick = clamp(out.gateInputPerTick, 1, MAX_USAGE);
@@ -308,10 +303,6 @@ public final class EnergyConfig {
 
     public static boolean enabled() {
         return enabled;
-    }
-
-    public static boolean showArmorHud() {
-        return showArmorHud;
     }
 
     public static boolean acceptThirdPartyArmors() {
@@ -396,7 +387,6 @@ public final class EnergyConfig {
 
     private static final class Snapshot {
         boolean enabled;
-        boolean showArmorHud;
         boolean acceptThirdPartyArmors;
         int gateBuffer;
         int gateInputPerTick;
@@ -422,7 +412,6 @@ public final class EnergyConfig {
 
         Snapshot() {
             enabled = false;
-            showArmorHud = true;
             acceptThirdPartyArmors = true;
             gateBuffer = DEFAULT_GATE_BUFFER;
             gateInputPerTick = DEFAULT_GATE_INPUT;

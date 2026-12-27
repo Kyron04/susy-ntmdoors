@@ -325,8 +325,8 @@ HL Blocks assets.
   linking/session flow, Energy Monocle blue overlay, live-reload `EnergyConfig` with malformed-edit
   rejection, device energy buffers and consumption for Grills, Compact Cognitive Dampeners and
   Armor Cages/Wall Mounts, third-party Forge Energy/GTCEu `IElectricItem` armor charging in cages,
-  optional The One Probe providers, per-piece Security Shroud armor buffers, drain rules, numeric
-  tooltip energy line and worn-armor HUD bars. The Energy Relay Key texture is a blue channel swap
+  optional The One Probe providers, per-piece Security Shroud armor buffers, drain rules and
+  numeric tooltip energy line. The Energy Relay Key texture is a blue channel swap
   of the project's existing Redstone Relay Key sprite.
 - Combined configuration layout: `ModConfig` centralizes the four former root-level configs into
   `config/NTM Doors/ntmdoors.cfg` under `ntmdoors`, `ntmdoors-recipes`, `ntmdoors-void` and
