@@ -26,16 +26,18 @@ import org.lwjgl.opengl.GL14;
 
 /**
  * Draws the flat safety sign face and the player's live body text in the template's contrast
- * colour. The face has no separate frame mesh: a single textured quad sits almost flush against
- * the wall (0.0005 block), with a -1/-1 polygon depth offset to prevent z-fighting and alpha-tested
- * rounded corners. Chain-link fence mounts slide the whole face and text back toward the fence by
- * the fence's per-cell mount inset so they match the shifted collision box. Standing signs draw a
- * small oak wooden post from the floor and translate the same wall-authored face/text up and back
- * onto the front of the post. The room plaque
- * selects one of seven headerless colour face textures and matching text colour from its skin
- * index; all other templates use their single default face. The player lines are drawn live from
- * {@link SignBodyFont} with a stronger -2/-2 polygon offset so they stay visible in front of the
- * face at long range.
+ * colour, and a plain back face on the viewer's side when the sign is seen from behind. The face
+ * has no separate frame mesh: a single textured quad sits almost flush against the wall (0.0005
+ * block), with a -1/-1 polygon depth offset to prevent z-fighting and alpha-tested rounded corners.
+ * Chain-link fence mounts slide the whole face and text back toward the fence by the fence's
+ * per-cell mount inset so they match the shifted collision box. Standing signs draw a small oak
+ * wooden post from the floor and translate the same wall-authored face/text up and back onto the
+ * front of the post. The back face uses a white alpha silhouette mask tinted with the template or
+ * skin's primary body colour (player text, header words and header bands never show through from
+ * behind). The room plaque selects one of seven headerless colour face textures and matching text
+ * colour from its skin index; all other templates use their single default face. The player lines
+ * are drawn live from {@link SignBodyFont} with a stronger -2/-2 polygon offset so they stay
+ * visible in front of the face at long range.
  */
 @SideOnly(Side.CLIENT)
 public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
@@ -44,6 +46,10 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
             new ResourceLocation(NTMDoors.MODID, "models/doors/safety_sign.obj");
     public static final ResourceLocation POST_TEXTURE = new ResourceLocation(NTMDoors.MODID,
             "textures/models/doors/safety_sign/post.png");
+    public static final ResourceLocation BACK_FULL_TEXTURE = new ResourceLocation(NTMDoors.MODID,
+            "textures/models/doors/safety_sign/back_full.png");
+    public static final ResourceLocation BACK_PLAQUE_TEXTURE = new ResourceLocation(NTMDoors.MODID,
+            "textures/models/doors/safety_sign/back_plaque.png");
     public static final String GROUP_FACE = "Face";
 
     private static final ResourceLocation[][] FACE_TEXTURES = buildFaceTextures();
@@ -87,6 +93,12 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         SafetySignTemplate template = te.getTemplate();
         int skinIndex = te.getSkinIndex();
         SafetySignTemplate skin = template.getSkin(skinIndex);
+        // TESR x/z are tile-pos minus camera-pos, so the camera sits on the printed face's side
+        // when this dot product is positive. Drawing only the side facing the camera keeps the
+        // mirrored face, headers and player text from ever showing through the back.
+        double frontSide = -(x + 0.5D) * facing.getXOffset()
+                - (z + 0.5D) * facing.getZOffset();
+        boolean showBack = frontSide < 0D;
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y, z + 0.5D);
         GlStateManager.rotate(Facings.yaw(facing), 0F, 1F, 0F);
@@ -106,6 +118,12 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
             if (mountInset != 0D) {
                 GlStateManager.translate(0D, 0D, mountInset);
             }
+        }
+
+        if (showBack) {
+            drawBackFace(template, skin.getBodyColor());
+            GlStateManager.popMatrix();
+            return;
         }
 
         // The printed face has rounded transparent corners; cut them out instead of blending depth.
@@ -167,6 +185,53 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         }
 
         GlStateManager.popMatrix();
+    }
+
+    /**
+     * Draws the plain primary-colour back face at {@link SafetySignLayout#BACK_Z}: a white alpha
+     * silhouette mask tinted by the template or skin's body colour, facing local +Z (away from the
+     * printed side) with an outward normal for shader packs.
+     */
+    private static void drawBackFace(SafetySignTemplate template, int rgb) {
+        Minecraft.getMinecraft().getTextureManager().bindTexture(
+                template == SafetySignTemplate.ROOM_PLAQUE
+                        ? BACK_PLAQUE_TEXTURE : BACK_FULL_TEXTURE);
+        int red = (rgb >> 16) & 0xFF;
+        int green = (rgb >> 8) & 0xFF;
+        int blue = rgb & 0xFF;
+        int previousEnvMode = GL11.glGetTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE);
+        if (previousEnvMode != GL11.GL_MODULATE) {
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
+        }
+        GlStateManager.enablePolygonOffset();
+        GlStateManager.doPolygonOffset(-1.0F, -1.0F);
+        GlStateManager.enableAlpha();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR_NORMAL);
+        float halfW = SafetySignLayout.PANEL_WIDTH * 0.5F;
+        float bottom = SafetySignLayout.PLATE_BOTTOM;
+        float top = SafetySignLayout.PLATE_TOP;
+        float z = SafetySignLayout.BACK_Z;
+        backVertex(buffer, -halfW, bottom, z, 0F, 1F, red, green, blue);
+        backVertex(buffer, halfW, bottom, z, 1F, 1F, red, green, blue);
+        backVertex(buffer, halfW, top, z, 1F, 0F, red, green, blue);
+        backVertex(buffer, -halfW, top, z, 0F, 0F, red, green, blue);
+        tessellator.draw();
+        GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
+        GlStateManager.disableAlpha();
+        GlStateManager.disablePolygonOffset();
+        GL11.glColor4f(1F, 1F, 1F, 1F);
+        GlStateManager.color(1F, 1F, 1F, 1F);
+        if (previousEnvMode != GL11.GL_MODULATE) {
+            GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, previousEnvMode);
+        }
+    }
+
+    private static void backVertex(BufferBuilder buffer, float x, float y, float z, float u, float v,
+                                   int red, int green, int blue) {
+        buffer.pos(x, y, z).tex(u, v).color(red, green, blue, 255).normal(0F, 0F, 1F).endVertex();
     }
 
     /** Draws the small oak wooden standing-sign post in NORTH-authored cell space (y 0..POST_TOP). */

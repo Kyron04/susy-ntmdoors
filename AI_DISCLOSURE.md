@@ -254,11 +254,15 @@ HL Blocks assets.
   `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `SignConfig`,
   `RenderSafetySign`, `SignBodyFont`, `GuiSafetySign`, `MessageSafetySignOpen` and
   `MessageSafetySignText`, plus the generator, single-quad flat face OBJ, face textures, the 16x16
-  oak wooden standing-post texture (`post.png`), Open Sans
+  oak wooden standing-post texture (`post.png`), two 260x200 white alpha back-face silhouette masks
+  (`back_full.png`/`back_plaque.png`), Open Sans
   Bold body glyph atlas and metrics (`body_font.png`/`body_font.txt`), 64x64 flat item icons, model
   stubs and preview sheet in `source-art/signage/`. The signs have no separate 3D frame and sit
-  0.0005 block off the wall (effectively flush, with a renderer depth offset); standing signs reuse
-  the same flat face translated up and forward onto the front of a 1x1-pixel oak wooden post inside
+  0.0005 block off the wall (effectively flush, with a renderer depth offset); when viewed from
+  behind, only a plain primary-colour back face (a silhouette mask tinted with the template or
+  skin body colour) is drawn, so mirrored face art, headers and text never show through. Standing
+  signs reuse the same flat face translated up and forward onto the front of a 1x1-pixel oak
+  wooden post whose top reaches 10 model pixels (0.625) inside
   the cell above a solid floor block, with selection over plate and post and separate plate/post
   collision boxes; live body text uses
   a stronger polygon offset than the face so it stays visible at long range, is drawn as alpha-tested

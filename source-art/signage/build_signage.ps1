@@ -35,6 +35,9 @@ param(
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
 #   * post.png, the 16x16 oak wooden standing-sign post texture (standing signs reuse the same flat
 #     face translated up onto the post's front plane),
+#   * back_full.png and back_plaque.png, the 260x200 white RGB + alpha silhouette masks of the
+#     rounded full-face plates and the slim centered room plaque, tinted at runtime by each
+#     template or skin's primary body colour for the plain back face,
 #   * body_font.png + body_font.txt, the runtime Open Sans Bold white alpha glyph atlas (printable
 #     ASCII 32..126, 16x8 cells of 32x32 logical px; the 95 glyphs fill six rows) and its
 #     advance/vertical metrics,
@@ -894,6 +897,28 @@ foreach ($t in $Templates) {
     }
   }
 }
+
+# ---------------------------------------------------------------- back-face alpha silhouettes (260x200)
+# White RGB + the rounded outer alpha shape copied from a representative full face and the room
+# plaque; RenderSafetySign tints these with the template/skin body colour as the plain back face.
+foreach ($pair in @(@('warning.png', 'back_full.png'), @('room_plaque.png', 'back_plaque.png'))) {
+  $srcFace = New-Object System.Drawing.Bitmap (Join-Path $TextureDir $pair[0])
+  try {
+    $mask = New-Object System.Drawing.Bitmap $srcFace.Width, $srcFace.Height, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    try {
+      $mg = [System.Drawing.Graphics]::FromImage($mask)
+      try {
+        $mg.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+        $mg.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+        $mg.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
+        $mg.DrawImageUnscaled($srcFace, 0, 0)
+      } finally { $mg.Dispose() }
+      Set-WhiteRgb $mask
+      Save-Bitmap $mask (Join-Path $TextureDir $pair[1])
+    } finally { $mask.Dispose() }
+  } finally { $srcFace.Dispose() }
+}
+Write-Output 'back   back_full.png + back_plaque.png 260x200 white alpha back-face silhouettes'
 
 # Remove the old separate frame tile if present so the runtime asset tree never keeps an orphan.
 $legacyFrame = Join-Path $TextureDir 'frame.png'
