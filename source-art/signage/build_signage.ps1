@@ -8,7 +8,7 @@ param(
 )
 
 # Builds the runtime and source-art assets for the NTM Doors safety sign family (ntmdoors:safety_sign):
-#   * fourteen 260x200 printed faces, no 3D frame:
+#   * fifteen 260x200 printed faces, no 3D frame:
 #       - CAUTION, MANDATORY and PROHIBITED use the rounded colored rim + dark keyline/header
 #         layout with a bold Open Sans Bold signal word and a plain flat body;
 #       - WARNING uses its owner-supplied reference: bright yellow rounded plate, black
@@ -25,12 +25,15 @@ param(
 #       - BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and WHITE are headerless colour signs with the
 #         same rounded rim/keyline frame but no header band or word: black borders on
 #         YELLOW/ORANGE/WHITE, white borders on BLUE/GREEN/BLACK/RED (and matching #FFFFFF text on
-#         those four), and the whole inner plate for up to six body lines,
+#         those four), and the whole inner plate for up to six body lines;
+#       - ROOM_PLAQUE is a two-line slim plaque: a 260x112 black (#0A0A0A) rounded plate with a
+#         4px white frame centered in the transparent 260x200 face, white text and a 150% default
+#         text scale (plate spans y=44..156, inner field 244x96 at x=8..252, y=52..148).
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
 #   * body_font.png + body_font.txt, the runtime Open Sans Bold white alpha glyph atlas (printable
 #     ASCII 32..126, 16x8 cells of 32x32 logical px; the 95 glyphs fill six rows) and its
 #     advance/vertical metrics,
-#   * fourteen 64x64 flat inventory icons and item model JSON stubs,
+#   * fifteen 64x64 flat inventory icons and item model JSON stubs,
 #   * preview_signage.png, a source-art contact sheet with sample player text drawn from that atlas.
 #
 # Every face, glyph and the body atlas are rendered at 4x supersampling with procedural shapes and
@@ -365,10 +368,14 @@ function Draw-BodyTextLineFromAtlas {
     [double]$centerX, [double]$cellTop, [double]$scale, [System.Drawing.Color]$color)
   $width = Measure-BodyText $text
   if ($width -le 0.0) { return }
+  # $scale is the preview's pixel scale (2x face size times the template text scale).
+  $logicalScale = $scale / 2.0
   $fit = 1.0
-  if ($width -gt $BodyFontMaxLineWidth) { $fit = $BodyFontMaxLineWidth / $width }
-  $cellH = $BodyFontCell * $scale
-  $cellW = $BodyFontCell * $fit * $scale
+  if ($width * $logicalScale -gt $BodyFontMaxLineWidth) {
+    $fit = $BodyFontMaxLineWidth / ($width * $logicalScale)
+  }
+  $cellH = $BodyFontCell * $logicalScale * 2.0
+  $cellW = $BodyFontCell * $fit * $logicalScale * 2.0
 
   $attrs = New-Object System.Drawing.Imaging.ImageAttributes
   $matrix = New-Object System.Drawing.Imaging.ColorMatrix
@@ -389,7 +396,7 @@ function Draw-BodyTextLineFromAtlas {
       if ($code -ne 32) {
         $col = $index % $BodyFontColumns
         $row = [int][Math]::Floor($index / $BodyFontColumns)
-        $destX = [single]($centerX + ($pen - $BodyFontPadX) * $fit * $scale)
+        $destX = [single]($centerX + ($pen - $BodyFontPadX) * $fit * $logicalScale * 2.0)
         $topY = [single]$cellTop
         $srcRect = New-Object System.Drawing.RectangleF ($col * $BodyFontCell),
           ($row * $BodyFontCell), $BodyFontCell, $BodyFontCell
@@ -467,7 +474,8 @@ $Templates = @(
   [ordered]@{ id = 'green'; style = 'headerless'; border = 'FFFFFF'; body = '31865C'; text = 'FFFFFF'; textCenter = 0.5; samples = @('FIRST AID KIT', 'ASSEMBLY POINT', 'LOCATED HERE', 'KEEP CLEAR', 'EMERGENCY', 'EXIT ROUTE') },
   [ordered]@{ id = 'black'; style = 'headerless'; border = 'FFFFFF'; body = '0A0A0A'; text = 'FFFFFF'; textCenter = 0.5; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY', 'VIOLATORS', 'WILL BE FINED') },
   [ordered]@{ id = 'red'; style = 'headerless'; border = 'FFFFFF'; body = '9B2423'; text = 'FFFFFF'; textCenter = 0.5; samples = @('DANGER', 'HIGH VOLTAGE', 'AUTHORIZED', 'PERSONNEL', 'ONLY', 'KEEP OUT') },
-  [ordered]@{ id = 'white'; style = 'headerless'; border = '0A0A0A'; body = 'FFFFFF'; text = '161616'; textCenter = 0.5; samples = @('WHITE SIGN', 'GENERAL', 'INFORMATION', 'IN THIS AREA', 'KEEP CLEAR', 'REPORT TO DESK') }
+  [ordered]@{ id = 'white'; style = 'headerless'; border = '0A0A0A'; body = 'FFFFFF'; text = '161616'; textCenter = 0.5; samples = @('WHITE SIGN', 'GENERAL', 'INFORMATION', 'IN THIS AREA', 'KEEP CLEAR', 'REPORT TO DESK') },
+  [ordered]@{ id = 'room_plaque'; style = 'plaque'; border = 'FFFFFF'; body = '0A0A0A'; text = 'FFFFFF'; textCenter = 0.5; samples = @('BEDROOM', 'KYRON') }
 )
 
 $FaceWidth = 260
@@ -760,6 +768,38 @@ function New-HeaderlessSignBitmap([System.Collections.IDictionary]$template, [in
   }
 }
 
+# ROOM_PLAQUE is a small two-line slim plaque centered in the 260x200 face. Its 260x112 plate
+# spans y=44..156 with transparent margins above and below. The frame uses the same 4px white
+# border and rounded corners as the headerless signs over a #0A0A0A black field; text is drawn
+# live by the runtime at 150% by default. Coordinates are 260x200 logical space at 4x supersampling.
+function New-PlaqueSignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
+  $ss = 4
+  $srcW = $outW * $ss
+  $srcH = $outH * $ss
+  $k = [double]$srcW / 260.0
+  $bodyColor = New-Color $template.body
+  $borderColor = New-Color $template.border
+
+  $canvas = New-Canvas $srcW $srcH
+  try {
+    $g = $canvas.Graphics
+    $g.Clear([System.Drawing.Color]::Transparent)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+    $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+
+    # Slim plate y=44..156: outer black lip, 4px white frame, rounded black interior y=52..148.
+    Fill-RoundedRect $g 0 (44.0 * $k) (260.0 * $k) (112.0 * $k) (12.0 * $k) $bodyColor
+    Fill-RoundedRect $g (4.0 * $k) (48.0 * $k) (252.0 * $k) (104.0 * $k) (8.0 * $k) $borderColor
+    Fill-RoundedRect $g (8.0 * $k) (52.0 * $k) (244.0 * $k) (96.0 * $k) (5.0 * $k) $bodyColor
+
+    return (Convert-Downsampled $canvas.Bitmap $outW $outH)
+  } finally {
+    $canvas.Graphics.Dispose()
+    $canvas.Bitmap.Dispose()
+  }
+}
+
 function New-SignBitmap([System.Collections.IDictionary]$template, [int]$outW, [int]$outH) {
   if ($template['style'] -eq 'danger') {
     return (New-DangerSignBitmap $template $outW $outH)
@@ -772,6 +812,9 @@ function New-SignBitmap([System.Collections.IDictionary]$template, [int]$outW, [
   }
   if ($template['style'] -eq 'headerless') {
     return (New-HeaderlessSignBitmap $template $outW $outH)
+  }
+  if ($template['style'] -eq 'plaque') {
+    return (New-PlaqueSignBitmap $template $outW $outH)
   }
   return (New-FlatSignBitmap $template $outW $outH)
 }
@@ -787,6 +830,8 @@ foreach ($t in $Templates) {
   }
   if ($t['style'] -eq 'headerless') {
     Write-Output ("face {0,-10} {1}x{2} headerless border={3} label=none body={4} text={5} lines=6" -f $t.id, $FaceWidth, $FaceHeight, $t.border, $t.body, $t.text)
+  } elseif ($t['style'] -eq 'plaque') {
+    Write-Output ("face {0,-12} {1}x{2} slim plaque border={3} label=none body={4} text={5} plate=260x112 lines=2 default=150%" -f $t.id, $FaceWidth, $FaceHeight, $t.border, $t.body, $t.text)
   } elseif ($t['style'] -eq 'emergency') {
     Write-Output ("face {0,-10} {1}x{2} caution-stripe outline={3} stripe={4}/{5} label={6} body={7} text={8}" -f $t.id, $FaceWidth, $FaceHeight, $t.outline, $t.stripeWhite, $t.body, $t.labelColor, $t.body, $t.text)
   } else {
@@ -890,8 +935,8 @@ Write-Output ("obj    {0} triangles, flat face x +/-{1} y {2}..{3} z {4} (offset
 # ---------------------------------------------------------------- preview contact sheet (source-art only)
 $TileW = 600
 $TileH = 492
-$PreviewCols = 5
-$PreviewRows = 3
+$PreviewCols = 4
+$PreviewRows = 4
 $PreviewW = $TileW * $PreviewCols
 $PreviewH = $TileH * $PreviewRows
 $sheet = New-Canvas $PreviewW $PreviewH
@@ -929,17 +974,19 @@ try {
         }
         if ($firstLine -ge 0) {
           $bodyCenter = 0.65
-          if ($t['style'] -eq 'headerless') { $bodyCenter = 0.5 }
+          if ($t['style'] -eq 'headerless' -or $t['style'] -eq 'plaque') { $bodyCenter = 0.5 }
           if ($null -ne $t['textCenter']) { $bodyCenter = [double]$t['textCenter'] }
           $textColor = New-Color $t.text
+          $textScale = 1.0
+          if ($t['style'] -eq 'plaque') { $textScale = 1.5 }
           $blockHeight = $BodyFontAscent + ($lastLine - $firstLine) * $BodyFontLinePitch + $BodyFontDescent
           $centerY = 400.0 * $bodyCenter
           for ($li = $firstLine; $li -le $lastLine; $li++) {
             $lineText = [string]$bodyLines[$li]
             if ([string]::IsNullOrEmpty($lineText)) { continue }
-            $baselineRel = -$blockHeight * 0.5 + $BodyFontAscent + ($li - $firstLine) * $BodyFontLinePitch
-            $cellTop = $centerY + ($baselineRel - $BodyFontBaseline) * 2.0
-            Draw-BodyTextLineFromAtlas $sg $bodyAtlasImage $lineText 260.0 $cellTop 2.0 $textColor
+            $baselineRel = (-$blockHeight * 0.5 + $BodyFontAscent + ($li - $firstLine) * $BodyFontLinePitch) * $textScale
+            $cellTop = $centerY + ($baselineRel - $BodyFontBaseline * $textScale) * 2.0
+            Draw-BodyTextLineFromAtlas $sg $bodyAtlasImage $lineText 260.0 $cellTop (2.0 * $textScale) $textColor
           }
         }
       } finally {
@@ -966,6 +1013,9 @@ try {
       } else {
         $textColor = New-Color 'E8E8E8'
       }
+    } elseif ($t['style'] -eq 'plaque') {
+      $caption = 'ROOM_PLAQUE  -  slim 2-line plaque, 150% default'
+      $textColor = New-Color 'E8E8E8'
     } else {
       $textColor = New-Color $t.labelColor
     }
@@ -982,12 +1032,13 @@ try {
   $mutedBrush = New-Object System.Drawing.SolidBrush (New-Color 'AFAFAF')
   $g.DrawString('NTM DOORS SAFETY SIGNAGE', $legendTitleFont, $legendBrush, [single]$legendX, [single]($legendY + 14))
   $notes = @(
-    '14 templates: 7 signal-word signs + 7 headerless colour signs',
+    '15 templates: 7 signal-word + 7 headerless colour + 1 room plaque',
     'Headerless: no header, 6 body lines; black border on yellow/orange/white',
     'White borders on blue, green, black and red; same rounded frame',
+    'ROOM_PLAQUE: 260x112 slim black plaque, white frame, 2 lines, 150%',
     'Bold Open Sans signal words and body text (no pixel font)',
     'Flat single face sits almost flush, 0.0005 block off the wall',
-    'Body: 16 printable ASCII chars/line; 4 lines header, 6 headerless',
+    'Body: 16 printable ASCII chars/line; 4 header, 6 headerless, 2 plaque',
     'Editor: preview, Clear/Shift/Size, Cancel/Done; anyone can edit'
   )
   for ($li = 0; $li -lt $notes.Count; $li++) {
@@ -1008,7 +1059,7 @@ try {
       Fill-Rect $g $swatchX ($swatchY + 7) $swatchWidth 7 (New-Color $t.labelColor)
       Fill-Rect $g $swatchX ($swatchY + 14) $swatchWidth 7 (New-Color $t.accent)
       Fill-Rect $g $swatchX ($swatchY + 21) $swatchWidth 7 (New-Color $t.body)
-    } elseif ($t['style'] -eq 'headerless') {
+    } elseif ($t['style'] -eq 'headerless' -or $t['style'] -eq 'plaque') {
       Fill-Rect $g $swatchX $swatchY $swatchWidth 9 (New-Color $t.border)
       Fill-Rect $g $swatchX ($swatchY + 9) $swatchWidth 18 (New-Color $t.body)
     } else {

@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `B1768BA7F914396EB1A43D88F65411F2048A047389CBB83CF96A3E94D532EC0D`
+**SHA-256:** `F86CAF96EE91ECECDDEF54B40F7193D53CA456971832C9818B193195AA9B8F9B`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -310,8 +310,9 @@ losing the previous values.
 
 - Added **Safety Signs** (`ntmdoors:safety_sign`): flat, ultra-thin wall-mounted personalized
   ISO/ANSI-style safety signs with no header icons and a blank body box the player fills in: seven
-  header signs with a fixed bold signal word and four lines, plus seven headerless colour signs
-  with six lines. There is no separate 3D frame; a single printed face quad sits just 0.0005 block off
+  header signs with a fixed bold signal word and four lines, seven headerless colour signs with six
+  lines, plus the two-line Room Identification Plaque with a 150% default text scale. There is no
+  separate 3D frame; a single printed face quad sits just 0.0005 block off
   the wall (effectively flush, with a renderer depth offset). CAUTION, MANDATORY and PROHIBITED use
   the printed-label layout: rounded corners, a colored outer rim, a dark keyline and header strip,
   and a bold smooth sans-serif word over a plain body. WARNING uses its dedicated high-visibility
@@ -325,31 +326,35 @@ losing the previous values.
   player text.
   EMERGENCY uses its new red reference: a red plate with a thin black outer outline, white rim,
   diagonal red/white caution-stripe border, heavy white EMERGENCY header word and white player text
-  underneath. Seven headerless colour signs complete the set, appended
+  underneath. Seven headerless colour signs complete the colour set, appended
   after PROHIBITED: BLUE (blue plate, white border), YELLOW (yellow plate, black border), ORANGE
   (caution yellow-orange plate, black border), GREEN (green plate, white border), BLACK (black
   plate, white border), RED (red plate, white border) and WHITE (white plate, black border). They
   reuse the same rounded rim/keyline frame with no header band, word or icon, use `#FFFFFF` text on
   the white-bordered BLUE/GREEN/BLACK/RED plates to match their borders, use dark text on
-  YELLOW/ORANGE/WHITE, and reserve the whole inner plate for six body lines. One block id carries
-  fourteen templates, listed as separate named items in the creative tab: WARNING (bright yellow
+  YELLOW/ORANGE/WHITE, and reserve the whole inner plate for six body lines. The Room
+  Identification Plaque finishes the set at item metadata 14: a small two-line slim plaque with a
+  white rounded frame, #0A0A0A black interior and #FFFFFF text, its 260x112 plate centered in the
+  transparent face, defaulting to 150% text. One block id carries
+  fifteen templates, listed as separate named items in the creative tab: WARNING (bright yellow
   plate/rim/word, black keyline/header, dark text), CAUTION (yellow body/rim, dark header and
   keyline, yellow word), DANGER (white card, black frame/header, red oval with white word, dark
   text), NOTICE (white framed card, black inner border, MANDATORY-blue #215E8F inset header with
   white word, dark text), MANDATORY (white header/keyline, blue body), EMERGENCY (red plate, thin black
   outline, white rim, red/white caution-stripe border, heavy white word, white text), PROHIBITED
   (white body/rim, red header/keyline), then headerless BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and
-  WHITE (item metadata 7-13). Each header template has its own ISO 3864-2/3864-4 and ANSI Z535
-  colour scheme with a readable player text colour.
+  WHITE (item metadata 7-13) and ROOM_PLAQUE (item metadata 14). Each header template has its own
+  ISO 3864-2/3864-4 and ANSI Z535 colour scheme with a readable player text colour.
 - Right-clicking a sign opens a simple vanilla-style editor for any player: dimmed world, title
-  `Edit sign message`, flat live sign preview on the left, four plain text fields on the right for
-  header signs or six for headerless signs, small Clear and Shift buttons under the preview, a
-  `Size: 100%` button below them, and Cancel / Done at the bottom. Clear empties every line, Shift
-  cycles the active line, and Size cycles the saved text scale (100% -> 115% -> 130% -> 150%) with
+  `Edit sign message`, flat live sign preview on the left, two plain text fields on the right for
+  the room plaque, four for header signs or six for headerless signs, small Clear and Shift
+  buttons under the preview, a `Size: 100%` button below them, and Cancel / Done at the bottom.
+  Clear empties every line, Shift cycles the active line, and Size cycles the saved text scale
+  (100% -> 115% -> 130% -> 150%; the room plaque starts at 150%) with
   an immediate preview update; when the body panel clamps the selected size for the current lines,
   the button shows the fitted percentage (for example `Size: 150% (fit 106%)`). There is no
-  ownership, keycard or lock behaviour. Header signs hold four lines and headerless colour signs
-  hold six, each up to 16 printable ASCII characters (blank lines and a blank body are allowed);
+  ownership, keycard or lock behaviour. Header signs hold four lines, headerless colour signs hold
+  six and the room plaque holds two, each up to 16 printable ASCII characters (blank lines and a blank body are allowed);
   formatting codes, control characters and non-ASCII characters are stripped, and lines wider than
   the body panel are condensed. Body text is drawn in a smooth, bold Open Sans Bold glyph atlas
   instead of Minecraft's pixel font, with the same atlas and layout in the world renderer and the
@@ -364,13 +369,13 @@ losing the previous values.
   longer disappears beyond a few metres. Body text is sized slightly larger to use the body panel
   better: Open Sans Bold at em 23 logical pixels, 26 px line pitch, a 102 px four-line block
   (154 px for six lines), still capped at 226 px maximum line width with horizontal condensing.
-  The text scale is stored per sign (`textScale` in NBT, default 100 for older signs),
-  synced by the server, and auto-fits inside the template's body panel with the used lines centred
+  The text scale is stored per sign (`textScale` in NBT, default 100 for older signs and 150 for
+  the room plaque), synced by the server, and auto-fits inside the template's body panel with the used lines centred
   as a group: one-to-three-line header signs and up-to-four-line headerless signs can grow up to
   150%; four-line header bodies cap near 106% on WARNING/DANGER, 112% on NOTICE/EMERGENCY and 118%
   on CAUTION/MANDATORY/PROHIBITED; six-line headerless plates cap near 117% and five lines near
   141%, so nothing clips. Changes are validated and synced by the server; packets 56/57 carry six
-  line slots and the server keeps the template's four or six lines.
+  line slots and the server keeps the template's two, four or six lines.
 - Signs mount wall-style on horizontal faces of solid blocks or any static chain-link fence cell
   (all 1x2, wide, 2x2 and 3x3 chain-link sets, at any height; fence gates are excluded). On fences
   the plate sits flush against the panel, arm or rim while the sign stays in the adjacent air cell.
@@ -380,7 +385,7 @@ losing the previous values.
 - Appended after Razor Wire so every saved block, item and tile-entity ID keeps its position (block
   752 after Razor Wire 751; item 4662 after Razor Wire 4661; network messages 56 and 57 appended).
   It sits at the bottom of the creative tab after Razor Wire and has no crafting recipe. The flat
-  face OBJ, fourteen 260x200 face textures, body glyph atlas/metrics, fourteen 64x64 flat item
+  face OBJ, fifteen 260x200 face textures, body glyph atlas/metrics, fifteen 64x64 flat item
   icons and preview sheet are original procedural assets generated by
   `source-art/signage/build_signage.ps1`; header words, body glyphs and preview captions are
   rasterized from Open Sans Bold and ExtraBold for WARNING, DANGER, NOTICE and EMERGENCY (SIL OFL

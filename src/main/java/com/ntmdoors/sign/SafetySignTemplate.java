@@ -6,11 +6,12 @@ import net.minecraft.util.IStringSerializable;
 import java.util.Locale;
 
 /**
- * The fourteen ISO/ANSI-style safety sign templates. The first seven carry a fixed header word,
- * four body lines and their reference colour schemes. The last seven are headerless colour signs
- * (blue, yellow, orange, green, black, red and white) with a contrasting border, no header word or
- * band, and six body lines filling the inner plate; existing templates keep all their IDs and
- * metadata. Palette values follow ISO 3864-2/3864-4 and ANSI Z535 hazard-level colours.
+ * The fifteen safety sign templates. The first seven carry a fixed header word, four body lines
+ * and their reference colour schemes. The next seven are headerless colour signs (blue, yellow,
+ * orange, green, black, red and white) with a contrasting border, no header word or band, and six
+ * body lines filling the inner plate. The last is the two-line Room Identification Plaque: a slim
+ * black plate with a white frame and a 150% default text scale. Existing templates keep all their
+ * IDs and metadata. Palette values follow ISO 3864-2/3864-4 and ANSI Z535 hazard-level colours.
  */
 public enum SafetySignTemplate implements IStringSerializable {
 
@@ -45,7 +46,13 @@ public enum SafetySignTemplate implements IStringSerializable {
     /** Headerless red plate with a white border, white text and six body lines. */
     RED("red", "Red Sign", 0xFFFFFF, 0xFFFFFF, 0x9B2423, 0xFFFFFF, 100F, 184F, 6),
     /** Headerless white plate with a black border, dark text and six body lines. */
-    WHITE("white", "White Sign", 0x0A0A0A, 0x161616, 0xFFFFFF, 0x161616, 100F, 184F, 6);
+    WHITE("white", "White Sign", 0x0A0A0A, 0x161616, 0xFFFFFF, 0x161616, 100F, 184F, 6),
+    /**
+     * Two-line slim room plaque: a 260x112 black plate with a white frame centered in the face,
+     * white text and a 150% default text scale (body field y=52..148, 96 px tall).
+     */
+    ROOM_PLAQUE("room_plaque", "Room Identification Plaque", 0xFFFFFF, 0xFFFFFF, 0x0A0A0A,
+            0xFFFFFF, 100F, 96F, 2);
 
     private final String id;
     private final String englishName;
@@ -127,9 +134,14 @@ public enum SafetySignTemplate implements IStringSerializable {
         return bodyHeightPixels;
     }
 
-    /** Number of editable body lines: 4 for header signs, 6 for headerless colour signs. */
+    /** Number of editable body lines: 4 header, 6 headerless colour, 2 room plaque. */
     public int getLineCount() {
         return lineCount;
+    }
+
+    /** Default text scale for a newly placed sign: 150% on the room plaque, 100% otherwise. */
+    public int getDefaultTextScale() {
+        return this == ROOM_PLAQUE ? 150 : SafetySignText.DEFAULT_TEXT_SCALE;
     }
 
     /** Model-space Y of the player text centre for this template. */

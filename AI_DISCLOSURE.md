@@ -232,14 +232,16 @@ HL Blocks assets.
   `Razor Wire` display name. Industrial Renewal was visual reference only for the idea of a coiled
   razor-wire fence topper; no Industrial Renewal files, geometry or textures were copied or
   included. No crafting recipe is added.
-- The Safety Signs (`safety_sign`): an original procedural fourteen-template ISO/ANSI-style wall
+- The Safety Signs (`safety_sign`): an original procedural fifteen-template ISO/ANSI-style wall
   sign family. One block id and one metadata-subtyped item carry seven header templates (WARNING,
   CAUTION, DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED) with fixed header words (no
   icons), approved ISO 3864-2/3864-4 and ANSI Z535 colour schemes and four body lines, followed by
   seven headerless colour templates (BLUE, YELLOW, ORANGE, GREEN, BLACK, RED and WHITE, metadata
   7-13) with no header band or word, the same rounded rim/keyline frame (black border on
   YELLOW/ORANGE/WHITE, white border on BLUE/GREEN/BLACK/RED with matching `#FFFFFF` body text) and
-  six body lines. Every line holds up to 16 printable ASCII characters. It includes
+  six body lines, then the Room Identification Plaque (ROOM_PLAQUE, metadata 14): a two-line slim
+  260x112 black plate with a 4px white rounded frame centered in the transparent 260x200 face,
+  white text and a 150% default text scale. Every line holds up to 16 printable ASCII characters. It includes
   `SafetySignTemplate`, `SafetySignText`,
   `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `SignConfig`,
   `RenderSafetySign`, `SignBodyFont`, `GuiSafetySign`, `MessageSafetySignOpen` and
@@ -252,7 +254,8 @@ HL Blocks assets.
   colour-material, fog, blend and texture-environment state reset/disabled) from the body glyph
   atlas instead of Minecraft's pixel font, and shares its metrics, layout and per-sign text scale
   with the editor preview. Each sign stores an optional normalized
-  `textScale` preset in NBT (100 default for older saves, then 115, 130 or 150), sent in the
+  `textScale` preset in NBT (100 default for older saves and 150 for a new room plaque, then 115,
+  130 or 150), sent in the
   existing open/save packets (56/57); the `Size` button cycles it, the server validates and syncs
   it, and both renderers centre the used lines as a group and auto-fit the scaled block inside the
   template's body panel with 2 px clearance. Placed signs use the configurable
@@ -275,11 +278,14 @@ HL Blocks assets.
   player text underneath.
   The seven headerless faces are original procedural colour plates built by the same generator with
   no header strip, word or icon; their outer rim is the fill color, the 4px keyline is the
-  contrasting border, and the inner 244x184 plate holds only live player text. NBT `lines` stores
-  four entries for header signs and six for headerless signs. Packets 56/57 still use the same IDs
-  and now carry six line slots plus the scale byte; the server truncates to the template's four or
-  six lines. The editor shows four plain fields for header signs and six for headerless signs,
-  with Clear/Shift/Size and Cancel/Done.
+  contrasting border, and the inner 244x184 plate holds only live player text. The room plaque face
+  is transparent above y=44 and below y=156 in the same 260x200 face, with a black `#0A0A0A`
+  260x112 plate, a 4px white frame and a 244x96 inner field for two live lines. NBT `lines` stores
+  two entries for the room plaque, four for header signs and six for headerless signs. Packets
+  56/57 still use the same IDs and now carry six line slots plus the scale byte; the server
+  truncates to the template's two, four or six lines. The editor shows two plain fields for the
+  room plaque, four for header signs and six for headerless signs, with Clear/Shift/Size and
+  Cancel/Done.
   Header words, body glyphs and preview captions are rasterized at generation time from Open Sans
   Bold (and Open Sans ExtraBold for WARNING, DANGER, NOTICE and EMERGENCY), Copyright 2020 The Open
   Sans Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship

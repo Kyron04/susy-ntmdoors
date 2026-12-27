@@ -17,7 +17,7 @@ import io.netty.buffer.ByteBuf;
 
 /**
  * Client to server: save the body lines and text scale of the safety sign at {@code pos}. Six
- * line slots are sent; the server keeps only the template's four or six lines. It checks reach
+ * line slots are sent; the server keeps only the template's two, four or six lines. It checks reach
  * and that the block is still an intact sign, sanitizes the lines again, clamps the scale and
  * syncs the tile entity. There is no ownership, keycard or lock requirement.
  */

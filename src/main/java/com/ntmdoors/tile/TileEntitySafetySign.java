@@ -18,16 +18,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.Arrays;
 
 /**
- * State for one wall-mounted safety sign: the fixed template, four (header signs) or six
- * (headerless colour signs) blank-or-written body lines and an optional body text scale
- * percentage.
+ * State for one wall-mounted safety sign: the fixed template, four (header signs), six
+ * (headerless colour signs) or two (room plaque) blank-or-written body lines and an optional body
+ * text scale percentage.
  *
  * <p>NBT stores the template by lower-case id ({@code template}), the body lines as a string list
- * ({@code lines}) and the text scale preset as {@code textScale} (100 default when absent, so old
- * worlds load unchanged). Existing header signs write their four lines; headerless signs write
- * six. Missing or malformed keys fall back to WARNING with an empty body, so old or partially
- * written data still loads. The body text and scale are not item properties: breaking the sign
- * removes this tile entity and drops a blank sign of the same template.</p>
+ * ({@code lines}) and the text scale preset as {@code textScale} (the template's default when
+ * absent: 150 for the room plaque, 100 otherwise, so old worlds load unchanged). Existing header
+ * signs write their four lines, headerless signs write six and the room plaque writes two. Missing
+ * or malformed keys fall back to WARNING with an empty body, so old or partially written data
+ * still loads. The body text and scale are not item properties: breaking the sign removes this
+ * tile entity and drops a blank sign of the same template.</p>
  */
 public class TileEntitySafetySign extends TileEntitySynced {
 
@@ -44,6 +45,7 @@ public class TileEntitySafetySign extends TileEntitySynced {
 
     public TileEntitySafetySign(SafetySignTemplate template) {
         this.template = template == null ? SafetySignTemplate.WARNING : template;
+        this.textScale = this.template.getDefaultTextScale();
     }
 
     public SafetySignTemplate getTemplate() {
@@ -100,7 +102,7 @@ public class TileEntitySafetySign extends TileEntitySynced {
         }
         System.arraycopy(loaded, 0, lines, 0, lines.length);
         int storedScale = compound.hasKey(KEY_TEXT_SCALE, Constants.NBT.TAG_INT)
-                ? compound.getInteger(KEY_TEXT_SCALE) : SafetySignText.DEFAULT_TEXT_SCALE;
+                ? compound.getInteger(KEY_TEXT_SCALE) : template.getDefaultTextScale();
         textScale = SafetySignText.normalizeTextScale(storedScale);
     }
 

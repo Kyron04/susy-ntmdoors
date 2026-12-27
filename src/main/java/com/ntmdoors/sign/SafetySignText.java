@@ -5,8 +5,8 @@ import java.util.Arrays;
 
 /**
  * Shared limits for safety sign bodies. Header-bearing signs have four fixed lines and headerless
- * colour signs have six (up to {@link #MAX_LINE_COUNT}), each at most sixteen printable ASCII
- * characters. Minecraft formatting codes, control characters and anything outside the packaged
+ * colour signs have six and the room plaque has two (up to {@link #MAX_LINE_COUNT}), each at most
+ * sixteen printable ASCII characters. Minecraft formatting codes, control characters and anything outside the packaged
  * Open Sans Bold glyph atlas are stripped so player text always keeps the template's approved
  * contrast colour and renders with a known glyph. The optional per-sign text scale is stored as a
  * percentage snapped to the supported presets.

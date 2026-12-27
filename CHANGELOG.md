@@ -58,7 +58,8 @@ iterations (1.0.84 through 1.0.111):
   textures are included).
 - Safety Signs (`ntmdoors:safety_sign`): flat, ultra-thin wall-mounted personalized ISO/ANSI-style
   safety signs with no header icons and a live player-written body: seven header signs with a fixed
-  signal word and four lines, plus seven headerless colour signs with six lines. There is no separate
+  signal word and four lines, seven headerless colour signs with six lines, plus the two-line Room
+  Identification Plaque with a 150% default text scale. There is no separate
   3D frame, and a single printed face sits just 0.0005 block off the wall (effectively flush, with
   a renderer depth offset). CAUTION, MANDATORY and PROHIBITED use the printed-label layout:
   rounded corners, a colored outer rim, a dark keyline and header strip, and a bold smooth
@@ -72,21 +73,25 @@ iterations (1.0.84 through 1.0.111):
   card with a heavy white NOTICE word, and a near-white body with dark player text. EMERGENCY uses its new red
   reference: a red plate with a thin black outer outline, white rim, diagonal red/white
   caution-stripe border, heavy white EMERGENCY header word (Open Sans ExtraBold) and white player
-  text underneath. One block id carries all fourteen templates, also listed as named item subtypes: WARNING, CAUTION,
+  text underneath. One block id carries all fifteen templates, also listed as named item subtypes: WARNING, CAUTION,
   DANGER, NOTICE, MANDATORY, EMERGENCY and PROHIBITED, each with its own ISO 3864-2/3864-4 and
   ANSI Z535 colour scheme and readable text colour, followed by the headerless colour signs BLUE,
-  YELLOW, ORANGE, GREEN, BLACK, RED and WHITE (item metadata 7-13). Headerless signs have no
+  YELLOW, ORANGE, GREEN, BLACK, RED and WHITE (item metadata 7-13) and the Room Identification
+  Plaque (item metadata 14): a small two-line slim plaque with a white rounded frame, #0A0A0A black
+  interior and #FFFFFF text, its 260x112 plate centered in the transparent face, defaulting to
+  150% text. Headerless signs have no
   header band, icon or word: they reuse the same rounded outer rim and keyline frame, with a white
   border and matching #FFFFFF body text on BLUE (#215E8F fill), GREEN (#31865C), BLACK (#0A0A0A)
   and RED (#9B2423), and a black border with dark text on YELLOW (#FFE600, #161616 text), ORANGE
   (#F3AD1E, #1B1B1B) and WHITE (#FFFFFF fill, #161616 text), with the whole 184 px inner plate
   reserved for six body lines. Right-click opens a simple
   vanilla-style editor for any player with no ownership or locking: flat live preview on the left,
-  four plain text fields on the right for header signs or six for headerless signs, Clear/Shift/
-  Size buttons and Cancel/Done at the bottom. Header signs take four lines and headerless signs
-  six, each up to 16 printable ASCII characters (blank allowed); formatting codes, control
-  characters and non-ASCII glyphs are stripped. The existing packets 56/57 carry six line slots so
-  the server truncates to the template's four or six lines. Body text uses a packaged Open Sans Bold glyph
+  two plain text fields on the right for the room plaque, four for header signs or six for
+  headerless signs, Clear/Shift/Size buttons and Cancel/Done at the bottom. Header signs take four
+  lines, headerless signs six and the room plaque two, each up to 16 printable ASCII characters
+  (blank allowed); formatting codes, control characters and non-ASCII glyphs are stripped. The
+  existing packets 56/57 carry six line slots so the server truncates to the template's two, four
+  or six lines. Body text uses a packaged Open Sans Bold glyph
   atlas with the same metrics in the world renderer and editor preview, so it is smooth and bold
   instead of Minecraft's pixel font, and a stronger text polygon offset keeps it visible in front
   of the face at long range. World text is drawn with explicit per-vertex colours and per-vertex
@@ -100,9 +105,9 @@ iterations (1.0.84 through 1.0.111):
   line pitch (was 24), a 102 px four-line block (was 92) and the same 226 px maximum line width
   with horizontal condensing; four lines leave 5 px top/bottom clearance on WARNING and DANGER,
   8 px on NOTICE and EMERGENCY and 11 px on CAUTION, MANDATORY and PROHIBITED. Each sign also
-  saves an optional text scale (`textScale` NBT, default 100 for old worlds/signs) chosen with the
-  `Size` button from 100%, 115%, 130% or 150%, which shows the fitted percentage when the body
-  panel clamps the target; the preview and world
+  saves an optional text scale (`textScale` NBT, default 100 for old worlds/signs and 150 for the
+  room plaque) chosen with the `Size` button from 100%, 115%, 130% or 150%, which shows the fitted
+  percentage when the body panel clamps the target; the preview and world
   renderer centre the used lines as a group and auto-fit the scaled block inside the template body
   with at least 2 px clearance, so fewer-line signs can grow up to 150% while full signs stay
   safely capped: header signs cap near 106%/112%/118% at four lines, headerless plates cap near
@@ -113,8 +118,8 @@ iterations (1.0.84 through 1.0.111):
   horizontally, drop one blank sign of the same template with the text and scale destroyed when
   broken, and pop off blank when their wall or fence support is lost. Appended after Razor Wire as block 752 and item 4662
   (tile entity and network messages 56/57 appended), placed at the bottom of the creative tab, and
-  no crafting recipe. The flat face OBJ, fourteen 260x200 face textures, body glyph atlas/metrics,
-  fourteen 64x64 flat icons and preview are original procedural assets in `source-art/signage/`;
+  no crafting recipe. The flat face OBJ, fifteen 260x200 face textures, body glyph atlas/metrics,
+  fifteen 64x64 flat icons and preview are original procedural assets in `source-art/signage/`;
   header words, body glyphs and preview captions are rasterized from Open Sans Bold and ExtraBold
   for WARNING, DANGER, NOTICE and EMERGENCY (SIL OFL 1.1), with the fonts and license kept
   source-art-only in `source-art/signage/fonts/`.
@@ -125,8 +130,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,248,179 bytes), SHA-256
-`B1768BA7F914396EB1A43D88F65411F2048A047389CBB83CF96A3E94D532EC0D`.
+Official jar: `ntmdoors-1.0.101.jar` (25,250,627 bytes), SHA-256
+`F86CAF96EE91ECECDDEF54B40F7193D53CA456971832C9818B193195AA9B8F9B`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

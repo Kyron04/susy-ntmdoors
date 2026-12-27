@@ -25,8 +25,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 /**
- * Item form for the wall-mounted safety sign. One item id carries the fourteen template subtypes
- * as metadata 0-13 (seven header signs followed by seven headerless colour signs). Placement is
+ * Item form for the wall-mounted safety sign. One item id carries the fifteen template subtypes
+ * as metadata 0-14 (seven header signs, seven headerless colour signs and the room plaque). Placement is
  * wall-style only: the clicked horizontal face becomes the sign's outward direction and the sign
  * cell sits in front of that face. The support may be a solid wall or any static chain-link fence
  * cell (not fence gates); fence-mounted plates sit flush on the fence surface.

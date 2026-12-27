@@ -16,7 +16,7 @@ import io.netty.buffer.ByteBuf;
 /**
  * Server to client: open the safety sign editor with the authoritative template, body text and
  * text scale. Six line slots are always sent; the editor and tile entity use only the template's
- * four or six lines. Anyone in reach may edit a sign, so the server sends this after a plain
+ * two, four or six lines. Anyone in reach may edit a sign, so the server sends this after a plain
  * right-click.
  */
 public class MessageSafetySignOpen implements IMessage {

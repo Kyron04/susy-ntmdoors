@@ -1056,7 +1056,7 @@ public class ModContent {
         // Razor Wire item follows every older item so every previously saved numeric item ID stays put.
         e.getRegistry().register(new ItemRazorWire(RAZOR_WIRE)
                 .setRegistryName(RAZOR_WIRE.getRegistryName()));
-        // Safety sign item (seven template subtypes) is appended last so saved item IDs stay put.
+        // Safety sign item (fifteen template subtypes) is appended last so saved item IDs stay put.
         e.getRegistry().register(new ItemSafetySign(SAFETY_SIGN)
                 .setRegistryName(SAFETY_SIGN.getRegistryName()));
     }

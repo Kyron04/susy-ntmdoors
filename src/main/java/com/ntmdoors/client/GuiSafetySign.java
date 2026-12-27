@@ -22,8 +22,9 @@ import java.io.IOException;
 
 /**
  * Simple vanilla-style editor for a flat wall-mounted safety sign: dimmed world, a live plate
- * preview on the left, four plain text fields on the right for header signs (six for headerless
- * colour signs), small Clear, Shift and Size buttons, and Cancel/Done at the bottom. Clear empties
+ * preview on the left, two plain text fields on the right for the room plaque, four for header
+ * signs or six for headerless colour signs, small Clear, Shift and Size buttons, and Cancel/Done
+ * at the bottom. Clear empties
  * every line; Shift cycles the active line; Size cycles the saved text scale preset. No custom
  * panel, frames or helper chrome.
  */
