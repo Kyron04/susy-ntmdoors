@@ -18,7 +18,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.Arrays;
 
 /**
- * State for one wall-mounted safety sign: the fixed template, four (header signs), six
+ * State for one placed safety sign: the fixed template, four (header signs), six
  * (headerless colour signs) or two (room plaque) blank-or-written body lines and an optional body
  * text scale percentage.
  *

@@ -9,7 +9,9 @@ package com.ntmdoors.sign;
  * has its mounting face toward +Z. The printed face texture is 260x200 texels, mapped to a
  * 13 x 9.75 model-pixel flat face with no separate frame. The single face quad sits only 0.0005
  * block (0.008 model pixel) off the wall so it reads as flush; the renderer adds a polygon depth
- * offset to keep it from z-fighting without a visible gap.</p>
+ * offset to keep it from z-fighting without a visible gap. Standing signs reuse the same flat
+ * face near the top of the cell, translated by {@link #STANDING_SHIFT_Y}/{@link #STANDING_SHIFT_Z},
+ * on a 2x2-pixel dark iron post rising from the floor.</p>
  */
 public final class SafetySignLayout {
 
@@ -36,6 +38,22 @@ public final class SafetySignLayout {
      * world renderer also gives text a stronger polygon offset than the face for distant views.
      */
     public static final float TEXT_Z = FACE_Z - 0.0008F;
+
+    /** Standing post-mounted layout (NORTH-authored model space, cell centre at x/z 0, y 0..1). */
+    public static final float STANDING_PLATE_TOP = 15.5F * BLOCK_PIXEL;
+    public static final float STANDING_PLATE_BOTTOM = STANDING_PLATE_TOP - PLATE_HEIGHT;
+    /** Slim dark iron post cross-section (2 model pixels square). */
+    public static final float POST_WIDTH = 2F * BLOCK_PIXEL;
+    /** Post height; its top hides behind the plate for support. */
+    public static final float POST_TOP = 8F * BLOCK_PIXEL;
+    /** Front face of the post / back of the standing plate (toward -Z for NORTH). */
+    public static final float STANDING_FRONT_Z = -POST_WIDTH * 0.5F;
+    /** Printed face plane of a standing plate. */
+    public static final float STANDING_FACE_Z = STANDING_FRONT_Z - SURFACE_OFFSET;
+    /** Renderer translation from the wall-authored OBJ face/text to the standing plate plane. */
+    public static final float STANDING_SHIFT_Y =
+            (STANDING_PLATE_TOP + STANDING_PLATE_BOTTOM) * 0.5F - 0.5F;
+    public static final float STANDING_SHIFT_Z = STANDING_FACE_Z - FACE_Z;
 
     /** Printed face texture dimensions in texels. */
     public static final int TEXTURE_WIDTH = 260;

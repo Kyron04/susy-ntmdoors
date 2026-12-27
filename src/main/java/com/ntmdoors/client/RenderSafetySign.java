@@ -10,7 +10,11 @@ import com.ntmdoors.tile.TileEntitySafetySign;
 import com.ntmdoors.util.Facings;
 
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -25,7 +29,9 @@ import org.lwjgl.opengl.GL14;
  * colour. The face has no separate frame mesh: a single textured quad sits almost flush against
  * the wall (0.0005 block), with a -1/-1 polygon depth offset to prevent z-fighting and alpha-tested
  * rounded corners. Chain-link fence mounts slide the whole face and text back toward the fence by
- * the fence's per-cell mount inset so they match the shifted collision box. The room plaque
+ * the fence's per-cell mount inset so they match the shifted collision box. Standing signs draw a
+ * slim dark iron post from the floor and translate the same wall-authored face/text up and back
+ * onto the front of the post. The room plaque
  * selects one of seven headerless colour face textures and matching text colour from its skin
  * index; all other templates use their single default face. The player lines are drawn live from
  * {@link SignBodyFont} with a stronger -2/-2 polygon offset so they stay visible in front of the
@@ -36,6 +42,8 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
 
     public static final ResourceLocation MODEL =
             new ResourceLocation(NTMDoors.MODID, "models/doors/safety_sign.obj");
+    public static final ResourceLocation POST_TEXTURE = new ResourceLocation(NTMDoors.MODID,
+            "textures/models/doors/safety_sign/post.png");
     public static final String GROUP_FACE = "Face";
 
     private static final ResourceLocation[][] FACE_TEXTURES = buildFaceTextures();
@@ -82,9 +90,16 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y, z + 0.5D);
         GlStateManager.rotate(Facings.yaw(facing), 0F, 1F, 0F);
-        // Chain-link fence mounts slide the plate back to the fence's nearest surface; local +Z
-        // points toward the support block, matching the shifted collision/selection box.
-        if (state.getValue(BlockSafetySign.MOUNT) == BlockSafetySign.Mount.FENCE) {
+        BlockSafetySign.Mount mount = state.getValue(BlockSafetySign.MOUNT);
+        if (mount == BlockSafetySign.Mount.STANDING) {
+            // Post rises from the floor behind the plate; then shift the wall-authored face and
+            // text up and forward onto the post's front plane.
+            drawPost();
+            GlStateManager.translate(0D, SafetySignLayout.STANDING_SHIFT_Y,
+                    SafetySignLayout.STANDING_SHIFT_Z);
+        } else if (mount == BlockSafetySign.Mount.FENCE) {
+            // Chain-link fence mounts slide the plate back to the fence's nearest surface; local +Z
+            // points toward the support block, matching the shifted collision/selection box.
             BlockPos supportPos = te.getPos().offset(facing.getOpposite());
             double mountInset = ChainLinkFenceSupport.mountInset(te.getWorld(), supportPos,
                     te.getWorld().getBlockState(supportPos), facing);
@@ -152,5 +167,40 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         }
 
         GlStateManager.popMatrix();
+    }
+
+    /** Draws the slim dark iron standing-sign post in NORTH-authored cell space (y 0..POST_TOP). */
+    private static void drawPost() {
+        Minecraft.getMinecraft().getTextureManager().bindTexture(POST_TEXTURE);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX_COLOR_NORMAL);
+        float h = SafetySignLayout.POST_WIDTH * 0.5F;
+        float top = SafetySignLayout.POST_TOP;
+        // North, south, west, east, top and bottom faces with outward normals for shader packs.
+        postQuad(buffer, -h, 0F, -h, h, 0F, -h, h, top, -h, -h, top, -h, 0F, 0F, -1F);
+        postQuad(buffer, h, 0F, h, -h, 0F, h, -h, top, h, h, top, h, 0F, 0F, 1F);
+        postQuad(buffer, -h, 0F, h, -h, 0F, -h, -h, top, -h, -h, top, h, -1F, 0F, 0F);
+        postQuad(buffer, h, 0F, -h, h, 0F, h, h, top, h, h, top, -h, 1F, 0F, 0F);
+        postQuad(buffer, -h, top, -h, h, top, -h, h, top, h, -h, top, h, 0F, 1F, 0F);
+        postQuad(buffer, -h, 0F, h, h, 0F, h, h, 0F, -h, -h, 0F, -h, 0F, -1F, 0F);
+        tessellator.draw();
+        GL11.glColor4f(1F, 1F, 1F, 1F);
+        GlStateManager.color(1F, 1F, 1F, 1F);
+    }
+
+    private static void postQuad(BufferBuilder buffer,
+                                 float x1, float y1, float z1, float x2, float y2, float z2,
+                                 float x3, float y3, float z3, float x4, float y4, float z4,
+                                 float nx, float ny, float nz) {
+        postVertex(buffer, x1, y1, z1, 0F, 1F, nx, ny, nz);
+        postVertex(buffer, x2, y2, z2, 1F, 1F, nx, ny, nz);
+        postVertex(buffer, x3, y3, z3, 1F, 0F, nx, ny, nz);
+        postVertex(buffer, x4, y4, z4, 0F, 0F, nx, ny, nz);
+    }
+
+    private static void postVertex(BufferBuilder buffer, float x, float y, float z, float u,
+                                   float v, float nx, float ny, float nz) {
+        buffer.pos(x, y, z).tex(u, v).color(255, 255, 255, 255).normal(nx, ny, nz).endVertex();
     }
 }

@@ -25,11 +25,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 /**
- * Item form for the wall-mounted safety sign. One item id carries the fifteen template subtypes
- * as metadata 0-14 (seven header signs, seven headerless colour signs and the room plaque). Placement is
- * wall-style only: the clicked horizontal face becomes the sign's outward direction and the sign
- * cell sits in front of that face. The support may be a solid wall or any static chain-link fence
- * cell (not fence gates); fence-mounted plates sit flush on the fence surface.
+ * Item form for the safety sign. One item id carries the fifteen template subtypes as metadata
+ * 0-14 (seven header signs, seven headerless colour signs and the room plaque). Clicking a
+ * horizontal side of a solid block or static chain-link fence cell places a wall/fence sign like
+ * before (the clicked face becomes the outward direction and fence plates sit flush on the fence).
+ * Clicking the top face of a solid block - or a horizontal side that cannot support a wall/fence
+ * sign - places a standing sign on a post in the cell above, facing the player; bottom clicks are
+ * rejected and fences are not valid standing floors.
  */
 public class ItemSafetySign extends ItemBlock {
 
@@ -78,33 +80,65 @@ public class ItemSafetySign extends ItemBlock {
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand,
                                       EnumFacing side, float hitX, float hitY, float hitZ) {
         ItemStack stack = player.getHeldItem(hand);
-        if (stack.isEmpty()) return EnumActionResult.FAIL;
-        // Signs are wall-mounted only; clicking a floor or ceiling is rejected.
-        if (side == null || side.getAxis() == EnumFacing.Axis.Y) return EnumActionResult.FAIL;
+        if (stack.isEmpty() || side == null) return EnumActionResult.FAIL;
 
         IBlockState clicked = world.getBlockState(pos);
         if (clicked.getBlock().isReplaceable(world, pos)) return EnumActionResult.FAIL;
+        SafetySignTemplate template = SafetySignTemplate.byMeta(stack.getMetadata());
+
+        if (side == EnumFacing.UP) {
+            // Floor placement: stand on a post above the clicked block.
+            return placeStanding(player, world, pos, stack, template);
+        }
+        if (side == EnumFacing.DOWN) return EnumActionResult.FAIL;
+
         boolean fenceMount = ChainLinkFenceSupport.isChainLinkFence(clicked);
         if (!fenceMount && !clicked.getBlock().isSideSolid(clicked, world, pos, side)) {
-            return EnumActionResult.FAIL;
+            // Not against a wall or chain-link fence: stand on top of the clicked block instead.
+            return placeStanding(player, world, pos, stack, template);
         }
 
         BlockPos signPos = pos.offset(side);
-        if (world.isOutsideBuildHeight(signPos) || !world.isBlockLoaded(signPos)) {
-            return EnumActionResult.FAIL;
-        }
-        if (!player.canPlayerEdit(signPos, side, stack)) return EnumActionResult.FAIL;
-        IBlockState target = world.getBlockState(signPos);
-        if (!target.getBlock().isReplaceable(world, signPos)) return EnumActionResult.FAIL;
-
+        if (!canPlace(world, player, signPos, side, stack)) return EnumActionResult.FAIL;
         if (world.isRemote) return EnumActionResult.SUCCESS;
 
-        SafetySignTemplate template = SafetySignTemplate.byMeta(stack.getMetadata());
         IBlockState placed = sign.getDefaultState()
                 .withProperty(BlockSafetySign.FACING, side)
                 .withProperty(BlockSafetySign.TEMPLATE, template)
                 .withProperty(BlockSafetySign.MOUNT,
                         fenceMount ? BlockSafetySign.Mount.FENCE : BlockSafetySign.Mount.WALL);
+        return finishPlacement(player, world, signPos, stack, placed);
+    }
+
+    /** Places a standing sign on a post in the cell above a solid floor block. */
+    private EnumActionResult placeStanding(EntityPlayer player, World world, BlockPos supportPos,
+                                           ItemStack stack, SafetySignTemplate template) {
+        IBlockState support = world.getBlockState(supportPos);
+        if (!support.getBlock().isSideSolid(support, world, supportPos, EnumFacing.UP)) {
+            return EnumActionResult.FAIL;
+        }
+        BlockPos signPos = supportPos.up();
+        if (!canPlace(world, player, signPos, EnumFacing.UP, stack)) return EnumActionResult.FAIL;
+        if (world.isRemote) return EnumActionResult.SUCCESS;
+
+        EnumFacing face = player == null ? EnumFacing.NORTH
+                : player.getHorizontalFacing().getOpposite();
+        IBlockState placed = sign.getDefaultState()
+                .withProperty(BlockSafetySign.FACING, face)
+                .withProperty(BlockSafetySign.TEMPLATE, template)
+                .withProperty(BlockSafetySign.MOUNT, BlockSafetySign.Mount.STANDING);
+        return finishPlacement(player, world, signPos, stack, placed);
+    }
+
+    private boolean canPlace(World world, EntityPlayer player, BlockPos signPos, EnumFacing side,
+                             ItemStack stack) {
+        if (world.isOutsideBuildHeight(signPos) || !world.isBlockLoaded(signPos)) return false;
+        if (!player.canPlayerEdit(signPos, side, stack)) return false;
+        return world.getBlockState(signPos).getBlock().isReplaceable(world, signPos);
+    }
+
+    private EnumActionResult finishPlacement(EntityPlayer player, World world, BlockPos signPos,
+                                             ItemStack stack, IBlockState placed) {
         if (!world.setBlockState(signPos, placed, 3)) return EnumActionResult.FAIL;
 
         TileEntity te = world.getTileEntity(signPos);

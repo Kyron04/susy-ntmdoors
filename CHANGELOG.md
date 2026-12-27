@@ -116,14 +116,19 @@ iterations (1.0.84 through 1.0.111):
   safely capped: header signs cap near 106%/112%/118% at four lines, headerless plates cap near
   117% at six lines and 141% at five. Signs mount wall-style on horizontal faces of solid blocks
   or any static chain-link fence cell (all 1x2, wide, 2x2 and 3x3 chain-link sets, at any height;
-  fence gates are excluded); fence-mounted plates slide flush onto the panel, arm or rim and the
-  mount style lives in metadata bit 2 so old saves load as wall-mounted. They rotate four ways
-  horizontally, drop one blank sign of the same template with the text and scale destroyed when
-  broken, and pop off blank when their wall or fence support is lost. Appended after Razor Wire as block 752 and item 4662
+  fence gates are excluded); fence-mounted plates slide flush onto the panel, arm or rim.
+  Clicking the top face of a solid block (or a horizontal side that cannot host a wall/fence sign)
+  places a standing sign on a slim dark iron post in the cell above, facing the player four ways,
+  with selection over plate and post and collision on the thin plate plus slim post. Mount style
+  lives in metadata bits 2-3 (0 wall, 1 fence, 2 standing) so old signs keep wall/fence mounts.
+  They rotate four ways horizontally, drop one blank sign of the same template with the text and
+  scale destroyed when broken, and pop off blank when their wall, fence or floor support is lost.
+  Appended after Razor Wire as block 752 and item 4662
   (tile entity and network messages 56/57 appended), placed at the bottom of the creative tab, and
   no crafting recipe. The flat face OBJ, fifteen 260x200 template face textures plus six
-  room-plaque colour skin faces, body glyph atlas/metrics,
-  fifteen 64x64 flat icons and preview are original procedural assets in `source-art/signage/`;
+  room-plaque colour skin faces, the 16x16 dark iron standing post texture, body glyph
+  atlas/metrics, fifteen 64x64 flat icons and preview are original procedural assets in
+  `source-art/signage/`;
   header words, body glyphs and preview captions are rasterized from Open Sans Bold and ExtraBold
   for WARNING, DANGER, NOTICE and EMERGENCY (SIL OFL 1.1), with the fonts and license kept
   source-art-only in `source-art/signage/fonts/`.
@@ -134,8 +139,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,260,361 bytes), SHA-256
-`291BE43E76514C82AB6CB7AA137DD73DB8F32C21C5F2F6888FFC439EC18C1D93`.
+Official jar: `ntmdoors-1.0.101.jar` (25,263,280 bytes), SHA-256
+`0EA002FB524D652DAEBD602B06B2BC261A0C78812110D07E67F8977CED568299`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

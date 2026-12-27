@@ -518,6 +518,7 @@ public class ClientProxy extends CommonProxy {
         check(resources, RenderRazorWire.TEX_DARK, "texture", "the razor wire");
         check(resources, RenderRazorWire.TEX_STEEL, "texture", "the razor wire");
         check(resources, RenderSafetySign.MODEL, "model", "the safety signs");
+        check(resources, RenderSafetySign.POST_TEXTURE, "texture", "the safety signs");
         for (SafetySignTemplate template : SafetySignTemplate.values()) {
             for (int skin = 0; skin < template.getSkinCount(); skin++) {
                 check(resources, RenderSafetySign.faceTexture(template, skin), "texture",

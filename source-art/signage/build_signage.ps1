@@ -33,6 +33,8 @@ param(
 #         sign palettes (border, body, text) as screwdriver-cycled colour skins; BLACK is the
 #         default room_plaque.png.
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
+#   * post.png, the 16x16 dark iron standing-sign post texture (standing signs reuse the same flat
+#     face translated up onto the post's front plane),
 #   * body_font.png + body_font.txt, the runtime Open Sans Bold white alpha glyph atlas (printable
 #     ASCII 32..126, 16x8 cells of 32x32 logical px; the 95 glyphs fill six rows) and its
 #     advance/vertical metrics,
@@ -824,6 +826,22 @@ function New-SignBitmap([System.Collections.IDictionary]$template, [int]$outW, [
   }
   return (New-FlatSignBitmap $template $outW $outH)
 }
+
+# ---------------------------------------------------------------- standing-sign post texture (16x16)
+$postBmp = New-Object System.Drawing.Bitmap 16, 16, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+try {
+  $pg = [System.Drawing.Graphics]::FromImage($postBmp)
+  try {
+    Fill-Rect $pg 0 0 16 16 (New-Color '24282C')
+    Fill-Rect $pg 0 0 2 16 (New-Color '363C42')
+    Fill-Rect $pg 14 0 2 16 (New-Color '15171A')
+    Fill-Rect $pg 6 0 2 16 (New-Color '2E3338')
+    Fill-Rect $pg 0 0 16 1 (New-Color '3B4148')
+    Fill-Rect $pg 0 15 16 1 (New-Color '16181B')
+  } finally { $pg.Dispose() }
+  Save-Bitmap $postBmp (Join-Path $TextureDir 'post.png')
+} finally { $postBmp.Dispose() }
+Write-Output 'post   16x16 dark iron standing-sign post texture'
 
 # ---------------------------------------------------------------- printed face textures (260x200)
 foreach ($t in $Templates) {

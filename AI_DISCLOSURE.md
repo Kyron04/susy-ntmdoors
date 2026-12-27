@@ -253,10 +253,14 @@ HL Blocks assets.
   `SafetySignTemplate`, `SafetySignText`,
   `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `SignConfig`,
   `RenderSafetySign`, `SignBodyFont`, `GuiSafetySign`, `MessageSafetySignOpen` and
-  `MessageSafetySignText`, plus the generator, single-quad flat face OBJ, face textures, Open Sans
+  `MessageSafetySignText`, plus the generator, single-quad flat face OBJ, face textures, the 16x16
+  dark iron standing-post texture (`post.png`), Open Sans
   Bold body glyph atlas and metrics (`body_font.png`/`body_font.txt`), 64x64 flat item icons, model
   stubs and preview sheet in `source-art/signage/`. The signs have no separate 3D frame and sit
-  0.0005 block off the wall (effectively flush, with a renderer depth offset); live body text uses
+  0.0005 block off the wall (effectively flush, with a renderer depth offset); standing signs reuse
+  the same flat face translated up and forward onto the front of a 2x2-pixel dark iron post inside
+  the cell above a solid floor block, with selection over plate and post and separate plate/post
+  collision boxes; live body text uses
   a stronger polygon offset than the face so it stays visible at long range, is drawn as alpha-tested
   per-vertex-coloured quads carrying normals aligned with the printed face (raw lighting,
   colour-material, fog, blend and texture-environment state reset/disabled) from the body glyph
@@ -302,8 +306,11 @@ HL Blocks assets.
   Sans Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship
   in the jar, while the TTFs and `OFL.txt` are kept source-art-only in
   `source-art/signage/fonts/` and are not packaged in the jar. Signs mount wall-style on solid wall
-  faces or any static chain-link fence cell (not fence gates); `BlockSafetySign.Mount` is stored in
-  metadata bit 2 so old signs load as wall-mounted. They are editable by anyone, destroy their text,
+  faces or any static chain-link fence cell (not fence gates), or stand on a post in the cell above
+  a solid floor block when placed on a top face (or a horizontal side that cannot host a wall/fence
+  sign), facing the player four ways; `BlockSafetySign.Mount` (WALL/FENCE/STANDING) is stored in
+  metadata bits 2-3 so old wall/fence signs keep their mounts and missing bits read as wall-mounted.
+  Standing signs pop off blank when the floor below is removed. They are editable by anyone, destroy their text,
   scale and room-plaque skin when broken and drop a blank default sign of the same template
   (without NBT skin); registration, tile entity and
   network IDs are appended after Razor Wire and no crafting recipe is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER, NOTICE and EMERGENCY
