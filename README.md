@@ -260,13 +260,13 @@ file on first launch and removed; their values are preserved. The derived
   wall-style on horizontal faces of solid blocks or any static chain-link fence cell (all 1x2,
   wide, 2x2 and 3x3 chain-link sets, at any height; fence gates are excluded) and rotate four ways
   horizontally. Clicking the top face of a solid block (or a horizontal side that cannot support a
-  wall/fence sign) places a standing sign on a slim dark iron post in the cell above, facing the
-  player; selection covers the plate and post and collision uses the thin plate plus slim post.
+  wall/fence sign) places a standing sign on a small wooden post in the cell above, facing the
+  player; selection covers the plate and post and collision uses the thin plate plus wooden post.
   They break into one blank sign of the same template with their text and scale destroyed; losing
   the supporting wall, fence or floor pops the sign off with the same blank drop. Appended after Razor Wire (block 752 after 751, item 4662 after
   4661, tile entity and network messages 56/57 appended) so every saved ID stays put; no crafting
   recipe. The flat face OBJ, fifteen 260x200 template face textures plus six room-plaque colour
-  skin faces, the 16x16 dark iron standing post texture, body font atlas/metrics and fifteen 64x64
+  skin faces, the 16x16 oak wooden standing post texture, body font atlas/metrics and fifteen 64x64
   item icons are original procedural assets
   built by `source-art/signage/`; header words,
   body glyphs and preview captions are rasterized from Open Sans Bold (and ExtraBold for WARNING,

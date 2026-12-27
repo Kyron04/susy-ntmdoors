@@ -51,8 +51,8 @@ import java.util.Random;
  * the wall so it sits effectively flush. On any static chain-link fence cell the sign block stays
  * in the adjacent air cell and the plate slides back by the fence piece's per-cell inset so it sits
  * flush on the panel, arm or rim. A standing sign sits in the cell above a solid floor block: the
- * same flat face is shifted up and forward onto the front of a slim dark iron post (2x2 model
- * pixels, post top hidden behind the plate) and selection/collision cover the plate plus post.
+ * same flat face is shifted up and forward onto the front of a small wooden post (1x1 model
+ * pixel, post top hidden behind the plate) and selection/collision cover the plate plus post.
  * Anyone can right-click to edit the body text. Breaking the sign, or losing its supporting wall,
  * fence or floor, destroys the text and drops one blank sign of the same template.</p>
  */
@@ -156,7 +156,7 @@ public class BlockSafetySign extends Block {
                 towardFence.getZOffset() * inset);
     }
 
-    /** Standing signs collide with the thin plate and the slim post separately. */
+    /** Standing signs collide with the thin plate and the small wooden post separately. */
     @Override
     public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos,
                                       AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes,

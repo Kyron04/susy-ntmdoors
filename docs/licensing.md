@@ -117,7 +117,7 @@ generator, preview sheet, runtime single-quad flat face OBJ, twenty-one 260x200 
 face, NOTICE framed-white-card/blue-header face, EMERGENCY red caution-stripe plate, the seven
 headerless BLUE/YELLOW/ORANGE/GREEN/BLACK/RED/WHITE colour plates, the slim ROOM_PLAQUE black
 plate with white frame and its six headerless-palette alternate colour skin faces), the 16x16
-dark iron standing-sign post texture (`post.png`), the runtime Open Sans Bold body glyph atlas and
+oak wooden standing-sign post texture (`post.png`), the runtime Open Sans Bold body glyph atlas and
 metrics (`body_font.png`/`body_font.txt`) and fifteen 64x64 flat item icons
 (`source-art/signage/`) are original NTM Doors work; ISO 3864-2/3864-4, ANSI Z535 and the
 project-supplied CAUTION, WARNING, DANGER, NOTICE and EMERGENCY references were colour, layout and

@@ -120,15 +120,16 @@ iterations (1.0.84 through 1.0.111):
   or any static chain-link fence cell (all 1x2, wide, 2x2 and 3x3 chain-link sets, at any height;
   fence gates are excluded); fence-mounted plates slide flush onto the panel, arm or rim.
   Clicking the top face of a solid block (or a horizontal side that cannot host a wall/fence sign)
-  places a standing sign on a slim dark iron post in the cell above, facing the player four ways,
-  with selection over plate and post and collision on the thin plate plus slim post. Mount style
+  places a standing sign on a small wooden post (1x1 model pixel) in the cell above, facing the
+  player four ways, with selection over plate and post and collision on the thin plate plus wooden
+  post. Mount style
   lives in metadata bits 2-3 (0 wall, 1 fence, 2 standing) so old signs keep wall/fence mounts.
   They rotate four ways horizontally, drop one blank sign of the same template with the text and
   scale destroyed when broken, and pop off blank when their wall, fence or floor support is lost.
   Appended after Razor Wire as block 752 and item 4662
   (tile entity and network messages 56/57 appended), placed at the bottom of the creative tab, and
   no crafting recipe. The flat face OBJ, fifteen 260x200 template face textures plus six
-  room-plaque colour skin faces, the 16x16 dark iron standing post texture, body glyph
+  room-plaque colour skin faces, the 16x16 oak wooden standing post texture, body glyph
   atlas/metrics, fifteen 64x64 flat icons and preview are original procedural assets in
   `source-art/signage/`;
   header words, body glyphs and preview captions are rasterized from Open Sans Bold and ExtraBold
@@ -141,8 +142,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,263,282 bytes), SHA-256
-`7ECD7794ACEB8B19DB29A31A66FBE741D6B4E0FCEE91DB27E2061261F0214517`.
+Official jar: `ntmdoors-1.0.101.jar` (25,263,368 bytes), SHA-256
+`B42CA93CAADE1FAB89BF3F9384A609A6E56DF50F47F1A59AA4C79AA9F18C48CF`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

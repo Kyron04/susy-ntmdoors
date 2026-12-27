@@ -30,7 +30,7 @@ import org.lwjgl.opengl.GL14;
  * the wall (0.0005 block), with a -1/-1 polygon depth offset to prevent z-fighting and alpha-tested
  * rounded corners. Chain-link fence mounts slide the whole face and text back toward the fence by
  * the fence's per-cell mount inset so they match the shifted collision box. Standing signs draw a
- * slim dark iron post from the floor and translate the same wall-authored face/text up and back
+ * small oak wooden post from the floor and translate the same wall-authored face/text up and back
  * onto the front of the post. The room plaque
  * selects one of seven headerless colour face textures and matching text colour from its skin
  * index; all other templates use their single default face. The player lines are drawn live from
@@ -169,7 +169,7 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         GlStateManager.popMatrix();
     }
 
-    /** Draws the slim dark iron standing-sign post in NORTH-authored cell space (y 0..POST_TOP). */
+    /** Draws the small oak wooden standing-sign post in NORTH-authored cell space (y 0..POST_TOP). */
     private static void drawPost() {
         Minecraft.getMinecraft().getTextureManager().bindTexture(POST_TEXTURE);
         Tessellator tessellator = Tessellator.getInstance();

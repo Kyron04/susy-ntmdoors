@@ -11,7 +11,7 @@ package com.ntmdoors.sign;
  * block (0.008 model pixel) off the wall so it reads as flush; the renderer adds a polygon depth
  * offset to keep it from z-fighting without a visible gap. Standing signs reuse the same flat
  * face near the top of the cell, translated by {@link #STANDING_SHIFT_Y}/{@link #STANDING_SHIFT_Z},
- * on a 2x2-pixel dark iron post rising from the floor.</p>
+ * on a 1x1-pixel oak wooden post rising from the floor.</p>
  */
 public final class SafetySignLayout {
 
@@ -42,8 +42,8 @@ public final class SafetySignLayout {
     /** Standing post-mounted layout (NORTH-authored model space, cell centre at x/z 0, y 0..1). */
     public static final float STANDING_PLATE_TOP = 15.5F * BLOCK_PIXEL;
     public static final float STANDING_PLATE_BOTTOM = STANDING_PLATE_TOP - PLATE_HEIGHT;
-    /** Slim dark iron post cross-section (2 model pixels square). */
-    public static final float POST_WIDTH = 2F * BLOCK_PIXEL;
+    /** Small oak wooden post cross-section (1 model pixel square). */
+    public static final float POST_WIDTH = 1F * BLOCK_PIXEL;
     /** Post height; its top hides behind the plate for support. */
     public static final float POST_TOP = 8F * BLOCK_PIXEL;
     /** Front face of the post / back of the standing plate (toward -Z for NORTH). */

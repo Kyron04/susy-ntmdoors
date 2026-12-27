@@ -33,7 +33,7 @@ param(
 #         sign palettes (border, body, text) as screwdriver-cycled colour skins; BLACK is the
 #         default room_plaque.png.
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
-#   * post.png, the 16x16 dark iron standing-sign post texture (standing signs reuse the same flat
+#   * post.png, the 16x16 oak wooden standing-sign post texture (standing signs reuse the same flat
 #     face translated up onto the post's front plane),
 #   * body_font.png + body_font.txt, the runtime Open Sans Bold white alpha glyph atlas (printable
 #     ASCII 32..126, 16x8 cells of 32x32 logical px; the 95 glyphs fill six rows) and its
@@ -832,16 +832,35 @@ $postBmp = New-Object System.Drawing.Bitmap 16, 16, ([System.Drawing.Imaging.Pix
 try {
   $pg = [System.Drawing.Graphics]::FromImage($postBmp)
   try {
-    Fill-Rect $pg 0 0 16 16 (New-Color '24282C')
-    Fill-Rect $pg 0 0 2 16 (New-Color '363C42')
-    Fill-Rect $pg 14 0 2 16 (New-Color '15171A')
-    Fill-Rect $pg 6 0 2 16 (New-Color '2E3338')
-    Fill-Rect $pg 0 0 16 1 (New-Color '3B4148')
-    Fill-Rect $pg 0 15 16 1 (New-Color '16181B')
+    # Oak body with vertical grain bands, shaded ends and short horizontal grain breaks so the
+    # 1-pixel post face reads as wood banding rather than a flat tint.
+    Fill-Rect $pg 0 0 16 16 (New-Color 'B4905A')
+    Fill-Rect $pg 0 0 2 16 (New-Color 'BC9862')
+    Fill-Rect $pg 2 0 1 16 (New-Color '9F844D')
+    Fill-Rect $pg 3 0 1 16 (New-Color 'B08C56')
+    Fill-Rect $pg 4 0 1 16 (New-Color '9A7C49')
+    Fill-Rect $pg 5 0 2 16 (New-Color 'B8945E')
+    Fill-Rect $pg 7 0 1 16 (New-Color '8B6E3F')
+    Fill-Rect $pg 8 0 2 16 (New-Color 'BC9862')
+    Fill-Rect $pg 10 0 1 16 (New-Color 'A9854F')
+    Fill-Rect $pg 11 0 1 16 (New-Color 'B4905A')
+    Fill-Rect $pg 12 0 1 16 (New-Color '947746')
+    Fill-Rect $pg 13 0 2 16 (New-Color 'B08C56')
+    Fill-Rect $pg 15 0 1 16 (New-Color '9F844D')
+    Fill-Rect $pg 0 0 16 1 (New-Color '8C7040')
+    Fill-Rect $pg 0 15 16 1 (New-Color '6B5532')
+    Fill-Rect $pg 0 14 16 1 (New-Color '8F7343')
+    Fill-Rect $pg 4 4 6 1 (New-Color '9F844D')
+    Fill-Rect $pg 0 6 5 1 (New-Color 'C19D66')
+    Fill-Rect $pg 11 6 5 1 (New-Color '947746')
+    Fill-Rect $pg 6 8 7 1 (New-Color 'C19D66')
+    Fill-Rect $pg 1 10 5 1 (New-Color '947746')
+    Fill-Rect $pg 10 10 5 1 (New-Color 'C19D66')
+    Fill-Rect $pg 4 12 8 1 (New-Color '9F844D')
   } finally { $pg.Dispose() }
   Save-Bitmap $postBmp (Join-Path $TextureDir 'post.png')
 } finally { $postBmp.Dispose() }
-Write-Output 'post   16x16 dark iron standing-sign post texture'
+Write-Output 'post   16x16 oak wooden standing-sign post texture'
 
 # ---------------------------------------------------------------- printed face textures (260x200)
 foreach ($t in $Templates) {
