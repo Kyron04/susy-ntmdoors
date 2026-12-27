@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `1CA054ADAF8E803C16B24A36A75480D2380C84EFBC86A0B7F86DEB99219E8266`
+**SHA-256:** `BF1320EF53422E66713F1B1034758EC3912D65CAB4703A86E4D33FCFFCD4100E`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -465,6 +465,10 @@ losing the previous values.
 
 ## Fixes
 
+- Fixed Safety Signs switching to their plain back face when a player pressed against them from
+  the front: the renderer now compares the camera against the actual printed face plane (including
+  the fence mount inset) instead of the block cell centre, so wall and fence faces near the cell
+  boundary keep showing the printed side unless the camera is truly behind the sign.
 - Optimized the Armor Cage, Armor Cage (Wall Mount) and Armor Cage Ramp models: 5,231 hidden or
   coplanar triangles were removed (30,260 -> 25,029, 17.3% fewer) while keeping the rendered
   surface, bounds and glass panels unchanged.

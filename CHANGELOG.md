@@ -146,9 +146,13 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,265,962 bytes), SHA-256
-`1CA054ADAF8E803C16B24A36A75480D2380C84EFBC86A0B7F86DEB99219E8266`.
+Official jar: `ntmdoors-1.0.101.jar` (25,266,022 bytes), SHA-256
+`BF1320EF53422E66713F1B1034758EC3912D65CAB4703A86E4D33FCFFCD4100E`.
 FIXES
+- Fixed Safety Signs switching to their plain back face when a player pressed against them from
+  the front: the renderer now compares the camera against the actual printed face plane (including
+  the fence mount inset) instead of the block cell centre, so wall and fence faces near the cell
+  boundary keep showing the printed side unless the camera is truly behind the sign.
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny
   text separation at range. Replaced Minecraft's pixel body font with a packaged Open Sans Bold

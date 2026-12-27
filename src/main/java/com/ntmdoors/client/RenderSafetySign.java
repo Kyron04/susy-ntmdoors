@@ -93,16 +93,27 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         SafetySignTemplate template = te.getTemplate();
         int skinIndex = te.getSkinIndex();
         SafetySignTemplate skin = template.getSkin(skinIndex);
-        // TESR x/z are tile-pos minus camera-pos, so the camera sits on the printed face's side
-        // when this dot product is positive. Drawing only the side facing the camera keeps the
-        // mirrored face, headers and player text from ever showing through the back.
-        double frontSide = -(x + 0.5D) * facing.getXOffset()
-                - (z + 0.5D) * facing.getZOffset();
-        boolean showBack = frontSide < 0D;
+        BlockSafetySign.Mount mount = state.getValue(BlockSafetySign.MOUNT);
+        double mountInset = 0D;
+        if (mount == BlockSafetySign.Mount.FENCE) {
+            BlockPos supportPos = te.getPos().offset(facing.getOpposite());
+            mountInset = ChainLinkFenceSupport.mountInset(te.getWorld(), supportPos,
+                    te.getWorld().getBlockState(supportPos), facing);
+        }
+        // TESR x/z are tile-pos minus camera-pos: this is the camera's local +Z offset from the
+        // cell centre (local +Z points toward the wall/fence support, away from the printed side).
+        // Compare it with the actual printed face plane, not the cell centre: wall and fence faces
+        // sit near the support-side cell boundary, so a player pressing against the sign is still
+        // well in front of the plane and must keep seeing the printed face.
+        double cameraLocalZ = (x + 0.5D) * facing.getXOffset()
+                + (z + 0.5D) * facing.getZOffset();
+        double facePlaneZ = mount == BlockSafetySign.Mount.STANDING
+                ? SafetySignLayout.STANDING_FACE_Z
+                : SafetySignLayout.FACE_Z + mountInset;
+        boolean showBack = cameraLocalZ > facePlaneZ;
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y, z + 0.5D);
         GlStateManager.rotate(Facings.yaw(facing), 0F, 1F, 0F);
-        BlockSafetySign.Mount mount = state.getValue(BlockSafetySign.MOUNT);
         if (mount == BlockSafetySign.Mount.STANDING) {
             // Post rises from the floor behind the plate; then shift the wall-authored face and
             // text up and forward onto the post's front plane.
@@ -112,9 +123,6 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         } else if (mount == BlockSafetySign.Mount.FENCE) {
             // Chain-link fence mounts slide the plate back to the fence's nearest surface; local +Z
             // points toward the support block, matching the shifted collision/selection box.
-            BlockPos supportPos = te.getPos().offset(facing.getOpposite());
-            double mountInset = ChainLinkFenceSupport.mountInset(te.getWorld(), supportPos,
-                    te.getWorld().getBlockState(supportPos), facing);
             if (mountInset != 0D) {
                 GlStateManager.translate(0D, 0D, mountInset);
             }
