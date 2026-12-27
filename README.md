@@ -233,7 +233,10 @@ file on first launch and removed; their values are preserved. The derived
   BLACK (black plate, white border), RED (red plate, white border) and WHITE (white plate, black
   border), then the Room Identification Plaque at item metadata 14: a small two-line slim plaque
   with a white rounded frame, `#0A0A0A` black interior and `#FFFFFF` text, its 260x112 plate
-  centered in the transparent face, defaulting to 150% text. The white-bordered signs use matching
+  centered in the transparent face, defaulting to 150% text. The plaque has seven headerless-palette
+  colour skins — BLACK (default), BLUE, YELLOW, ORANGE, GREEN, RED and WHITE — cycled with sneak +
+  right click of the Screwdriver and stored as `skin` on the tile entity; broken or pick-blocked
+  signs drop the plain default plaque item with no NBT skin. The white-bordered signs use matching
   `#FFFFFF` body text; YELLOW, ORANGE and WHITE use dark text. Headerless signs have no header
   band, icon or word; they reuse the same rounded rim/keyline frame, and their whole inner plate
   holds up to six body lines. There are no header icons and no separate 3D frame. CAUTION, MANDATORY and PROHIBITED use rounded corners, a colored
@@ -259,8 +262,9 @@ file on first launch and removed; their values are preserved. The derived
   horizontally. They break into one blank sign of the same template with their text and scale
   destroyed; losing the supporting wall or fence pops the sign off with the same blank drop. Appended after Razor Wire (block 752 after 751, item 4662 after
   4661, tile entity and network messages 56/57 appended) so every saved ID stays put; no crafting
-  recipe. The flat face OBJ, fifteen 260x200 face textures, body font atlas/metrics and fifteen
-  64x64 item icons are original procedural assets built by `source-art/signage/`; header words,
+  recipe. The flat face OBJ, fifteen 260x200 template face textures plus six room-plaque colour
+  skin faces, body font atlas/metrics and fifteen 64x64 item icons are original procedural assets
+  built by `source-art/signage/`; header words,
   body glyphs and preview captions are rasterized from Open Sans Bold (and ExtraBold for WARNING,
   DANGER, NOTICE and EMERGENCY) under SIL OFL 1.1, with the font files and license kept only in
   `source-art/signage/fonts/`. World text quads carry per-vertex normals matching the printed face
@@ -389,7 +393,8 @@ file on first launch and removed; their values are preserved. The derived
   Fence Gate and Vent, and Office Doors 1-3 in single, 2x2 double and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
   [Included door assets](#included-door-assets) for the full door list, the ported/original split
   and animated groups.
-* Screwdriver: sneak + right click on a door with alternate skins cycles through them; right click
+* Screwdriver: sneak + right click on a door with alternate skins cycles through them, and sneak +
+  right click a Room Identification Plaque cycles its seven headerless colour skins; right click
   a keypad to start its code-reset sequence; sneak + right click an unused keypad cycles its
   binding mode. Every interaction the tool handles plays `button9`, so nearby players hear the
   tool being used

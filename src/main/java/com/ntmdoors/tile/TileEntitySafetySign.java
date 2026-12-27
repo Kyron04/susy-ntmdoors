@@ -23,8 +23,9 @@ import java.util.Arrays;
  * text scale percentage.
  *
  * <p>NBT stores the template by lower-case id ({@code template}), the body lines as a string list
- * ({@code lines}) and the text scale preset as {@code textScale} (the template's default when
- * absent: 150 for the room plaque, 100 otherwise, so old worlds load unchanged). Existing header
+ * ({@code lines}), the text scale preset as {@code textScale} (the template's default when
+ * absent: 150 for the room plaque, 100 otherwise, so old worlds load unchanged) and the room
+ * plaque's colour skin as {@code skin} (default 0, missing keys read as 0). Existing header
  * signs write their four lines, headerless signs write six and the room plaque writes two. Missing
  * or malformed keys fall back to WARNING with an empty body, so old or partially written data
  * still loads. The body text and scale are not item properties: breaking the sign removes this
@@ -35,10 +36,12 @@ public class TileEntitySafetySign extends TileEntitySynced {
     private static final String KEY_TEMPLATE = "template";
     private static final String KEY_LINES = "lines";
     private static final String KEY_TEXT_SCALE = "textScale";
+    private static final String KEY_SKIN = "skin";
 
     private SafetySignTemplate template = SafetySignTemplate.WARNING;
     private final String[] lines = SafetySignText.emptyLines();
     private int textScale = SafetySignText.DEFAULT_TEXT_SCALE;
+    private int skinIndex;
 
     public TileEntitySafetySign() {
     }
@@ -65,6 +68,22 @@ public class TileEntitySafetySign extends TileEntitySynced {
     /** Normalized body text scale percentage (100, 115, 130 or 150). */
     public int getTextScale() {
         return textScale;
+    }
+
+    /** Active colour skin index, normalized to the template's skin count (0 for non-plaque signs). */
+    public int getSkinIndex() {
+        return template.normalizeSkin(skinIndex);
+    }
+
+    /**
+     * Server side: advances the room plaque to its next headerless colour skin and syncs it to
+     * clients. Other templates have no alternate skins and return false.
+     */
+    public boolean cycleSkin() {
+        if (template == null || !template.hasSkinVariants()) return false;
+        skinIndex = template.normalizeSkin(skinIndex + 1);
+        sync();
+        return true;
     }
 
     public boolean hasText() {
@@ -104,6 +123,9 @@ public class TileEntitySafetySign extends TileEntitySynced {
         int storedScale = compound.hasKey(KEY_TEXT_SCALE, Constants.NBT.TAG_INT)
                 ? compound.getInteger(KEY_TEXT_SCALE) : template.getDefaultTextScale();
         textScale = SafetySignText.normalizeTextScale(storedScale);
+        int storedSkin = compound.hasKey(KEY_SKIN, Constants.NBT.TAG_INT)
+                ? compound.getInteger(KEY_SKIN) : 0;
+        skinIndex = template.normalizeSkin(storedSkin);
     }
 
     @Override
@@ -117,6 +139,7 @@ public class TileEntitySafetySign extends TileEntitySynced {
         }
         compound.setTag(KEY_LINES, list);
         compound.setInteger(KEY_TEXT_SCALE, textScale);
+        compound.setInteger(KEY_SKIN, getSkinIndex());
         return compound;
     }
 

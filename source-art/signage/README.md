@@ -11,7 +11,9 @@ YELLOW, ORANGE, GREEN, BLACK, RED and WHITE. They reuse the same rounded rim/key
 standard faces with no header band or word, their whole inner plate holds up to six body lines, and
 their border/keyline is white on BLUE/GREEN/BLACK/RED and black on YELLOW/ORANGE/WHITE. The
 fifteenth template is the two-line ROOM_PLAQUE: a small 260x112 black plate with a 4px white frame
-centered in the same 260x200 face, white text and a 150% default text scale.
+centered in the same 260x200 face, white text and a 150% default text scale. It has seven colour
+skins — BLACK (default), BLUE, YELLOW, ORANGE, GREEN, RED and WHITE — reusing the headerless sign
+palettes and cycled with the Screwdriver (sneak + right click).
 
 ## Templates and palette
 
@@ -34,7 +36,7 @@ follow this order. Existing metadata 0-13, template ids and colours are unchange
 | 11 | `BLACK` | `#FFFFFF` border | — (none) | `#0A0A0A` | `#FFFFFF` | 6 |
 | 12 | `RED` | `#FFFFFF` border | — (none) | `#9B2423` | `#FFFFFF` | 6 |
 | 13 | `WHITE` | `#0A0A0A` border | – (none) | `#FFFFFF` | `#161616` | 6 |
-| 14 | `ROOM_PLAQUE` | `#FFFFFF` 4px frame, rounded | – (none) | `#0A0A0A` on a 260x112 slim plate (transparent margins) | `#FFFFFF` | 2 (150% default) |
+| 14 | `ROOM_PLAQUE` | `#FFFFFF` 4px frame, rounded (7 skins: BLACK default, BLUE, YELLOW, ORANGE, GREEN, RED, WHITE) | – (none) | `#0A0A0A` default on a 260x112 slim plate (transparent margins) | `#FFFFFF` default | 2 (150% default) |
 
 WARNING uses the supplied high-visibility reference: black header/keyline, bright `#FFE600` outer
 rim, body and heavy header word, and dark `#161616` body text. CAUTION, MANDATORY and PROHIBITED
@@ -54,9 +56,13 @@ player text on BLUE, GREEN, BLACK and RED. In `SafetySignTemplate` the `headerCo
 that contrasting keyline colour for headerless templates, and `labelColor` is unused (set to the
 text colour). `ROOM_PLAQUE` reuses the same headerless palette convention with a `#FFFFFF` frame,
 `#0A0A0A` interior and `#FFFFFF` text; its plate is 260x112 inside the 260x200 face (transparent
-above and below), with two editable lines and a 150% default text scale. Runtime colours are
-mirrored in `SafetySignTemplate.java`; the DANGER red oval accent is defined in
-`build_signage.ps1`.
+above and below), with two editable lines and a 150% default text scale. Its seven skins follow
+the headerless palettes exactly: BLACK (default: white frame, `#0A0A0A` interior, white text),
+BLUE (white frame, `#215E8F` interior, white text), YELLOW (black frame, `#FFE600` interior,
+`#161616` text), ORANGE (black frame, `#F3AD1E` interior, `#1B1B1B` text), GREEN (white frame,
+`#31865C` interior, white text), RED (white frame, `#9B2423` interior, white text) and WHITE
+(black frame, `#FFFFFF` interior, `#161616` text). Runtime colours are mirrored in
+`SafetySignTemplate.java`; the DANGER red oval accent is defined in `build_signage.ps1`.
 
 ## Files
 
@@ -68,7 +74,7 @@ mirrored in `SafetySignTemplate.java`; the DANGER red oval accent is defined in
 | `fonts/OFL.txt` | SIL Open Font License 1.1 text for the Open Sans fonts. |
 | `preview_signage.png` | Source-art contact sheet (2400x1968, 4x4 cells): all fifteen flat faces with sample player text drawn from the runtime body font atlas (four lines on the seven header signs, six lines on the seven headerless colour signs, two lines at 150% on the room plaque), palette swatches and the behaviour summary. |
 | `assets/ntmdoors/models/doors/safety_sign.obj` | Runtime flat face: group `Face`, 2 triangles, one quad 0.0005 block off the wall (effectively flush), NORTH-authored with the wall plane at `z = +0.5`. |
-| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Fifteen 260x200 printed faces: CAUTION, MANDATORY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the framed white-card/MANDATORY-blue-header design (#215E8F band); `emergency.png` uses the red plate with a thin black outline, white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY word and red body; `blue.png`, `yellow.png`, `orange.png`, `green.png`, `black.png`, `red.png` and `white.png` are headerless colour plates with the rounded outer rim, contrasting keyline/border (white on blue/green/black/red, black on yellow/orange/white), flat fill and no header band or word; `room_plaque.png` is a 260x112 centered black `#0A0A0A` slim plate with a 4px white `#FFFFFF` frame and rounded corners, transparent above y=44 and below y=156 in the 260x200 face. |
+| `assets/ntmdoors/textures/models/doors/safety_sign/<template>.png` | Fifteen 260x200 printed faces: CAUTION, MANDATORY and PROHIBITED use transparent rounded corners, 4px colored outer rim, 4px keyline/header strip, bold header word and a plain flat body; `warning.png` uses the yellow/black reference with a taller header; `danger.png` uses the white-card/black-frame red-oval design; `notice.png` uses the framed white-card/MANDATORY-blue-header design (#215E8F band); `emergency.png` uses the red plate with a thin black outline, white rim, diagonal red/white caution-stripe border, heavy white EMERGENCY word and red body; `blue.png`, `yellow.png`, `orange.png`, `green.png`, `black.png`, `red.png` and `white.png` are headerless colour plates with the rounded outer rim, contrasting keyline/border (white on blue/green/black/red, black on yellow/orange/white), flat fill and no header band or word; `room_plaque.png` is a 260x112 centered black `#0A0A0A` slim plate with a 4px white `#FFFFFF` frame and rounded corners, transparent above y=44 and below y=156 in the 260x200 face; `room_plaque_blue/yellow/orange/green/red/white.png` are the six alternate colour skin faces using the headerless border/body colours. |
 | `assets/ntmdoors/textures/models/doors/safety_sign/body_font.png` | Runtime 512x256 white alpha glyph atlas for live body text: 16x8 cells of 32x32 logical face pixels (printable ASCII 32..126 fills 16x6 cells; two rows are blank padding). Generated from Open Sans Bold at em 23 logical px with 4x supersampling and box-filter downsampling. |
 | `assets/ntmdoors/textures/models/doors/safety_sign/body_font.txt` | Runtime metrics for the body font atlas: atlas size, cell size, columns, first code, glyph count, padding, baseline, ascent, descent, line pitch, maximum line width and one advance per printable ASCII glyph in 1/1000 logical pixel. |
 | `assets/ntmdoors/textures/items/safety_sign_<template>.png` | Fifteen 64x64 flat inventory icons: the same rounded printed sign at 64x48, transparent outside (the room plaque icon is the slim plate centered in the 64x64 canvas, y=18..46). |
@@ -148,6 +154,10 @@ All runtime paths are relative to `src/main/resources/` in the repository.
   - rounded black interior `8..252 x 52..148`, radius 5, `#0A0A0A`;
   - no header strip, band or word; the 244x96 inner field holds two editable lines at body text
     centre V `100/200`, with a 150% default text scale.
+  - seven colour skins reuse the headerless border/body/text colours on the same geometry; the
+    default `room_plaque.png` is skin 0 (BLACK), and skin 1..6 are `room_plaque_blue.png`,
+    `room_plaque_yellow.png`, `room_plaque_orange.png`, `room_plaque_green.png`,
+    `room_plaque_red.png` and `room_plaque_white.png`.
 - Pixels outside the outer rounded rectangle are transparent on every face. `RenderSafetySign`
   draws the face with alpha testing, and the GUI/item icons blend it over their backgrounds.
 - Header words and body font: Open Sans Bold for the runtime body glyph atlas, CAUTION,
@@ -214,8 +224,9 @@ textures are included in the shipped textures; every other pixel is written by t
 powershell -NoProfile -ExecutionPolicy Bypass -File source-art/signage/build_signage.ps1
 ```
 
-The generator is deterministic and rewrites the runtime OBJ, fifteen face textures, the body font
-atlas and metrics, fifteen item icons, fifteen item model stubs and `preview_signage.png`. It
+The generator is deterministic and rewrites the runtime OBJ, fifteen template face textures plus
+the six room-plaque skin faces, the body font atlas and metrics, fifteen item icons, fifteen item
+model stubs and `preview_signage.png`. It
 needs `fonts/OpenSans-Bold.ttf`, `fonts/OpenSans-ExtraBold.ttf` and `fonts/OFL.txt` beside the
 script, validates every body glyph fits its 32x32 cell and every generated triangle winding
 against its intended normal while writing the OBJ, and removes any stale `frame.png`.
@@ -246,12 +257,16 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   mount inset from the clicked fence cell's `getBoundingBox` surface along the clicked horizontal
   side (0 at cell-boundary arms/edges, 0.46875 on a straight panel face).
 - `TileEntitySafetySign`: stores the template, two lines for the room plaque, four lines for header
-  signs or six lines for headerless colour signs, and `textScale` in NBT (`template`, `lines`,
-  `textScale`). Room-plaque saves write two entries in `lines`, header-sign saves write four and
-  headerless saves write six. Missing `textScale` loads the template default (150 for a new room
+  signs or six lines for headerless colour signs, `textScale` and the room plaque skin index in NBT
+  (`template`, `lines`, `textScale`, `skin`). Room-plaque saves write two entries in `lines`,
+  header-sign saves write four and headerless saves write six; `skin` defaults to 0 for old saves
+  and non-plaque templates. Missing `textScale` loads the template default (150 for a new room
   plaque, 100 for all existing templates); malformed values snap to a preset, and extra lines on a
   legacy header template are ignored, so older saves and signs created before the size option keep
-  their exact appearance. `setContent(lines, scale)` truncates
+  their exact appearance. `cycleSkin()` advances the room plaque through the seven headerless
+  colour skins (wrapping to the default BLACK) and syncs the tile entity; it returns false for all
+  other templates. Breaking or pick-blocking a sign returns the plain default item with no NBT
+  skin, so the skin is not carried by dropped items. `setContent(lines, scale)` truncates
   to the template's line count, sanitizes both values, syncs the tile entity when either changes
   and leaves breaking/drops unchanged (a broken or unsupported sign still drops one blank sign of
   the same template). Client rendering uses `getMaxRenderDistanceSquared()` backed by `SignConfig`'s
@@ -261,7 +276,8 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
 - `GuiSafetySign`: simple vanilla-style screen with the dimmed world behind it, the title
   `Edit sign message`, a live flat sign preview on the left (the full 260x200 face is scaled down
   into 140x105 with `drawScaledCustomSizeModalRect`, then the player lines are drawn with
-  `SignBodyFont` using the same scale and layout as the world renderer), two plain `GuiTextField`
+  `SignBodyFont` using the same scale and layout as the world renderer, with the room plaque's
+  active skin face and text colour), two plain `GuiTextField`
   rows on the right for the room plaque, four for header signs or six for headerless colour signs
   (the last row ends at y=194, clear of the buttons and bottom row), small `Clear` and `Shift` buttons under the
   preview, a wider `Size: 100%` button below them, and `Cancel` / `Done` at the bottom. `Clear`
@@ -271,14 +287,22 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   fitted value (for example `Size: 150% (fit 106%)`). Enter saves, Escape cancels and Tab/Shift-Tab
   cycles fields. There is no custom dark panel, chip, helper copy or frame chrome.
 - `MessageSafetySignOpen` / `MessageSafetySignText`: packets 56/57 (no new network IDs). Both
-  packets carry six line slots plus a `textScale` byte; room plaques keep two slots, header signs
+  packets carry six line slots plus a `textScale` byte; the open packet (56) also carries the
+  normalized skin byte so the editor preview shows the active room-plaque colour, while the save
+  packet (57) leaves skin to the screwdriver. Room plaques keep two slots, header signs
   keep four and the server truncates to the template's two, four or six lines. The server validates reach and that
   the block is still a sign, re-sanitizes every line (keeps printable ASCII 32..126 only, stripping
   formatting codes, control characters and non-ASCII glyphs; 16-character cap), snaps the scale to
   a preset, updates lines and scale together and syncs the tile entity. There is no ownership or
   lock check.
+- `ItemScrewdriver`: sneak + right click on a room plaque cycles its skin index (server-side
+  `TileEntitySafetySign.cycleSkin()` then sync) and returns SUCCESS so the editor does not open;
+  plain right click returns PASS and opens the editor as usual. Sneaking on any other sign
+  template returns PASS because only the room plaque has alternate skins.
 - `RenderSafetySign`: draws only the flat `Face` OBJ group with a `-1, -1` polygon depth offset and
-  alpha-tested rounded corners, then the player's live lines in the template's text colour with
+  alpha-tested rounded corners, selecting the face texture and text colour for the tile entity's
+  skin index (`SafetySignTemplate.getFaceTextureId(skin)` and `getSkin(skin).getTextColor()`), then
+  the player's live lines in the skin's text colour with
   `SignBodyFont` under a `-2, -2` polygon offset and alpha-tested blending so the text stays
   visible beyond a few metres. Fence-mounted signs translate the whole face and text toward the
   support cell by the same `ChainLinkFenceSupport.mountInset()` used by the collision box so the
@@ -319,8 +343,14 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   textScale defaults 150 for plaque and 100 for WARNING, stored scale 115, six-slot edit truncated
   to two lines with sanitization and NBT round-trip; pick/break blank drop metadata 14; chain-link
   fence mount flush at 0.46875 inset and fence-break drop; existing 4/6-line default-100
-  regression; cleanup). Client-only render offset/bounds compile-checked and derived from the same
-  verified `ChainLinkFenceSupport.mountInset()` geometry.
+  regression; cleanup), and the room-plaque skin probe (6 checks: 7 skins in order black/blue/
+  yellow/orange/green/red/white with exact headerless border/body/text colours and face ids,
+  all other templates single-skin; tile entity cycle sequence 1..6->0, skin NBT write/read, missing
+  skin -> 0, invalid skin 99 -> 1, setContent preserves skin, WARNING cannot cycle; screwdriver
+  plain right click PASS, sneak right click SUCCESS cycling 1..6->0->1 including fence-mounted
+  plaque, WARNING PASS; pick/break drop plain metadata-14 item with no NBT tag; open packet skin
+  byte round-trip and normalization; cleanup). Client-only render offset/bounds compile-checked
+  and derived from the same verified `ChainLinkFenceSupport.mountInset()` geometry.
 - Static texture check: all faces are 260x200 with transparent corners. WARNING matches its
   `#FFE600` rim/body through to its black `#0A0A0A` keyline/header band ending at y=80; DANGER
   matches its thin black outer outline, `#FAFAFA` rim, `#0A0A0A` frame/header, `#E31B23` red oval,
@@ -330,7 +360,11 @@ against its intended normal while writing the OBJ, and removes any stale `frame.
   EMERGENCY matches its red/caution-stripe reference. ROOM_PLAQUE is transparent at y 0..43 and
   156..199; its opaque bounds are x 0..259, y 44..155 with black `#0A0A0A` at y 44..47/52..147,
   white `#FFFFFF` border at y 48..51/148..151 and black interior throughout the center; its icon
-  is 64x64 with the slim plate at y 18..46. All icons are 64x64 with transparent corners.
+  is 64x64 with the slim plate at y 18..46. The six alternate room-plaque faces keep the same
+  transparent margins/bounds and use the headerless colours: BLUE white border/#215E8F fill,
+  YELLOW black border/#FFE600 fill, ORANGE black border/#F3AD1E fill, GREEN white border/#31865C
+  fill, RED white border/#9B2423 fill, WHITE black border/#FFFFFF fill. All icons are 64x64 with
+  transparent corners.
 - `preview_signage.png` (2400x1968, 4x4 cells) visually checked: WARNING uses the yellow/black
   high-visibility reference, DANGER the white-card/red-oval reference, NOTICE the framed
   white-card/MANDATORY-blue-header reference and EMERGENCY the red plate with thin black outline,

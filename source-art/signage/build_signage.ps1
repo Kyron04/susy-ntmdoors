@@ -28,7 +28,10 @@ param(
 #         those four), and the whole inner plate for up to six body lines;
 #       - ROOM_PLAQUE is a two-line slim plaque: a 260x112 black (#0A0A0A) rounded plate with a
 #         4px white frame centered in the transparent 260x200 face, white text and a 150% default
-#         text scale (plate spans y=44..156, inner field 244x96 at x=8..252, y=52..148).
+#         text scale (plate spans y=44..156, inner field 244x96 at x=8..252, y=52..148). Six
+#         extra faces (room_plaque_blue/yellow/orange/green/red/white.png) reuse the headerless
+#         sign palettes (border, body, text) as screwdriver-cycled colour skins; BLACK is the
+#         default room_plaque.png.
 #   * the ultra-thin flat runtime OBJ (single Face quad, NORTH-authored, 0.0005 block off the wall),
 #   * body_font.png + body_font.txt, the runtime Open Sans Bold white alpha glyph atlas (printable
 #     ASCII 32..126, 16x8 cells of 32x32 logical px; the 95 glyphs fill six rows) and its
@@ -475,8 +478,11 @@ $Templates = @(
   [ordered]@{ id = 'black'; style = 'headerless'; border = 'FFFFFF'; body = '0A0A0A'; text = 'FFFFFF'; textCenter = 0.5; samples = @('NO SMOKING', 'AT ANY TIME', 'IN THIS', 'FACILITY', 'VIOLATORS', 'WILL BE FINED') },
   [ordered]@{ id = 'red'; style = 'headerless'; border = 'FFFFFF'; body = '9B2423'; text = 'FFFFFF'; textCenter = 0.5; samples = @('DANGER', 'HIGH VOLTAGE', 'AUTHORIZED', 'PERSONNEL', 'ONLY', 'KEEP OUT') },
   [ordered]@{ id = 'white'; style = 'headerless'; border = '0A0A0A'; body = 'FFFFFF'; text = '161616'; textCenter = 0.5; samples = @('WHITE SIGN', 'GENERAL', 'INFORMATION', 'IN THIS AREA', 'KEEP CLEAR', 'REPORT TO DESK') },
-  [ordered]@{ id = 'room_plaque'; style = 'plaque'; border = 'FFFFFF'; body = '0A0A0A'; text = 'FFFFFF'; textCenter = 0.5; samples = @('BEDROOM', 'KYRON') }
+  [ordered]@{ id = 'room_plaque'; style = 'plaque'; border = 'FFFFFF'; body = '0A0A0A'; text = 'FFFFFF'; textCenter = 0.5; skins = @('blue', 'yellow', 'orange', 'green', 'red', 'white'); samples = @('BEDROOM', 'KYRON') }
 )
+
+$TemplateById = @{}
+foreach ($templateEntry in $Templates) { $TemplateById[$templateEntry.id] = $templateEntry }
 
 $FaceWidth = 260
 $FaceHeight = 200
@@ -837,6 +843,19 @@ foreach ($t in $Templates) {
   } else {
     Write-Output ("face {0,-10} {1}x{2} rounded keyline header={3} label={4} body={5} text={6}" -f $t.id, $FaceWidth, $FaceHeight, $t.header, $t.labelColor, $t.body, $t.text)
   }
+  if ($null -ne $t['skins']) {
+    foreach ($skinId in @($t['skins'])) {
+      $palette = $TemplateById[$skinId]
+      $skinTemplate = [ordered]@{
+        id = ($t.id + '_' + $skinId); style = 'plaque';
+        border = $palette['border']; body = $palette['body']; text = $palette['text']; textCenter = 0.5
+      }
+      $skinPath = Join-Path $TextureDir ($skinTemplate.id + '.png')
+      $skinFace = New-SignBitmap $skinTemplate $FaceWidth $FaceHeight
+      try { Save-Bitmap $skinFace $skinPath } finally { $skinFace.Dispose() }
+      Write-Output ("face {0,-18} {1}x{2} slim plaque border={3} label=none body={4} text={5} plate=260x112 skinOf={6}" -f $skinTemplate.id, $FaceWidth, $FaceHeight, $skinTemplate.border, $skinTemplate.body, $skinTemplate.text, $t.id)
+    }
+  }
 }
 
 # Remove the old separate frame tile if present so the runtime asset tree never keeps an orphan.
@@ -1035,7 +1054,7 @@ try {
     '15 templates: 7 signal-word + 7 headerless colour + 1 room plaque',
     'Headerless: no header, 6 body lines; black border on yellow/orange/white',
     'White borders on blue, green, black and red; same rounded frame',
-    'ROOM_PLAQUE: 260x112 slim black plaque, white frame, 2 lines, 150%',
+    'ROOM_PLAQUE: 260x112 slim plaque, 7 headerless colour skins, 2 lines, 150%',
     'Bold Open Sans signal words and body text (no pixel font)',
     'Flat single face sits almost flush, 0.0005 block off the wall',
     'Body: 16 printable ASCII chars/line; 4 header, 6 headerless, 2 plaque',

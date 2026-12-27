@@ -25,9 +25,11 @@ import org.lwjgl.opengl.GL14;
  * colour. The face has no separate frame mesh: a single textured quad sits almost flush against
  * the wall (0.0005 block), with a -1/-1 polygon depth offset to prevent z-fighting and alpha-tested
  * rounded corners. Chain-link fence mounts slide the whole face and text back toward the fence by
- * the fence's per-cell mount inset so they match the shifted collision box. The player lines are
- * drawn live from {@link SignBodyFont} with a stronger -2/-2 polygon offset so they stay visible in
- * front of the face at long range.
+ * the fence's per-cell mount inset so they match the shifted collision box. The room plaque
+ * selects one of seven headerless colour face textures and matching text colour from its skin
+ * index; all other templates use their single default face. The player lines are drawn live from
+ * {@link SignBodyFont} with a stronger -2/-2 polygon offset so they stay visible in front of the
+ * face at long range.
  */
 @SideOnly(Side.CLIENT)
 public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
@@ -36,21 +38,32 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
             new ResourceLocation(NTMDoors.MODID, "models/doors/safety_sign.obj");
     public static final String GROUP_FACE = "Face";
 
-    private static final ResourceLocation[] FACE_TEXTURES = buildFaceTextures();
+    private static final ResourceLocation[][] FACE_TEXTURES = buildFaceTextures();
 
-    private static ResourceLocation[] buildFaceTextures() {
+    private static ResourceLocation[][] buildFaceTextures() {
         SafetySignTemplate[] templates = SafetySignTemplate.values();
-        ResourceLocation[] textures = new ResourceLocation[templates.length];
+        ResourceLocation[][] textures = new ResourceLocation[templates.length][];
         for (SafetySignTemplate template : templates) {
-            textures[template.ordinal()] = new ResourceLocation(NTMDoors.MODID,
-                    "textures/models/doors/safety_sign/" + template.getId() + ".png");
+            int skinCount = template.getSkinCount();
+            ResourceLocation[] skins = new ResourceLocation[skinCount];
+            for (int skin = 0; skin < skinCount; skin++) {
+                skins[skin] = new ResourceLocation(NTMDoors.MODID,
+                        "textures/models/doors/safety_sign/"
+                                + template.getFaceTextureId(skin) + ".png");
+            }
+            textures[template.ordinal()] = skins;
         }
         return textures;
     }
 
-    /** Flat printed face texture for one template. */
+    /** Flat printed face texture for one template's default skin. */
     public static ResourceLocation faceTexture(SafetySignTemplate template) {
-        return FACE_TEXTURES[template.ordinal()];
+        return faceTexture(template, 0);
+    }
+
+    /** Flat printed face texture for a template and colour skin index (wrapped into range). */
+    public static ResourceLocation faceTexture(SafetySignTemplate template, int skinIndex) {
+        return FACE_TEXTURES[template.ordinal()][template.normalizeSkin(skinIndex)];
     }
 
     @Override
@@ -64,6 +77,8 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
 
         EnumFacing facing = state.getValue(BlockSafetySign.FACING);
         SafetySignTemplate template = te.getTemplate();
+        int skinIndex = te.getSkinIndex();
+        SafetySignTemplate skin = template.getSkin(skinIndex);
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y, z + 0.5D);
         GlStateManager.rotate(Facings.yaw(facing), 0F, 1F, 0F);
@@ -84,7 +99,7 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
         GlStateManager.doPolygonOffset(-1.0F, -1.0F);
         GlStateManager.enableAlpha();
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
-        bindTexture(faceTexture(template));
+        bindTexture(faceTexture(template, skinIndex));
         model.draw(GROUP_FACE);
         GlStateManager.disableAlpha();
         GlStateManager.disablePolygonOffset();
@@ -118,7 +133,7 @@ public class RenderSafetySign extends DeviceRenderer<TileEntitySafetySign> {
             GL14.glBlendEquation(GL14.GL_FUNC_ADD);
             GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
                     GL11.GL_ONE, GL11.GL_ZERO);
-            SignBodyFont.drawLines(te.getLines(), template.getTextColor(), template,
+            SignBodyFont.drawLines(te.getLines(), skin.getTextColor(), template,
                     te.getTextScale());
             GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
             GlStateManager.disableAlpha();

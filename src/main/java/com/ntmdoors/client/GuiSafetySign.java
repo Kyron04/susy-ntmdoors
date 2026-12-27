@@ -71,6 +71,7 @@ public class GuiSafetySign extends GuiScreen {
     private final BlockPos pos;
     private final SafetySignTemplate template;
     private final String[] initialLines;
+    private final int skinIndex;
 
     private GuiTextField[] fields;
     private int focusedIndex;
@@ -80,11 +81,12 @@ public class GuiSafetySign extends GuiScreen {
     private float guiScale = 1F;
 
     public GuiSafetySign(BlockPos pos, SafetySignTemplate template, String[] lines,
-                         int textScale) {
+                         int textScale, int skinIndex) {
         this.pos = pos;
         this.template = template == null ? SafetySignTemplate.WARNING : template;
         this.initialLines = SafetySignText.sanitizeLines(lines, this.template.getLineCount());
         this.textScale = SafetySignText.normalizeTextScale(textScale);
+        this.skinIndex = this.template.normalizeSkin(skinIndex);
     }
 
     public boolean isFor(BlockPos other) {
@@ -291,7 +293,7 @@ public class GuiSafetySign extends GuiScreen {
     }
 
     private void drawSignPreview(String[] lines, int scalePercent) {
-        mc.getTextureManager().bindTexture(RenderSafetySign.faceTexture(template));
+        mc.getTextureManager().bindTexture(RenderSafetySign.faceTexture(template, skinIndex));
         GlStateManager.color(1F, 1F, 1F, 1F);
         // Source UV span is the whole 260x200 face; destination is the smaller preview rectangle.
         drawScaledCustomSizeModalRect(PREVIEW_X, PREVIEW_Y, 0F, 0F,
@@ -319,7 +321,8 @@ public class GuiSafetySign extends GuiScreen {
         GlStateManager.translate(PREVIEW_X + PREVIEW_WIDTH * 0.5F,
                 PREVIEW_Y + PREVIEW_HEIGHT * template.getBodyCenterV(), 0.05F);
         GlStateManager.scale(previewScale, previewScale, 1F);
-        SignBodyFont.drawLines(lines, template.getTextColor(), template, scalePercent);
+        SignBodyFont.drawLines(lines, template.getSkin(skinIndex).getTextColor(), template,
+                scalePercent);
         GlStateManager.popMatrix();
         GlStateManager.alphaFunc(GL11.GL_GREATER, 0.1F);
         GlStateManager.disableAlpha();

@@ -249,7 +249,7 @@ public class BlockSafetySign extends Block {
             TileEntitySafetySign sign = (TileEntitySafetySign) te;
             ModNetwork.INSTANCE.sendTo(
                     new MessageSafetySignOpen(pos, sign.getTemplate(), sign.getLines(),
-                            sign.getTextScale()),
+                            sign.getTextScale(), sign.getSkinIndex()),
                     (EntityPlayerMP) player);
         }
         return true;

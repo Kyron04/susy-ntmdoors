@@ -9,6 +9,7 @@ import com.ntmdoors.tile.TileEntityArmorCage;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorKeypad;
 import com.ntmdoors.tile.TileEntityKeycardScanner;
+import com.ntmdoors.tile.TileEntitySafetySign;
 import com.ntmdoors.util.ModSounds;
 import com.ntmdoors.util.Names;
 
@@ -36,8 +37,8 @@ import java.util.List;
  * to enter a binding mode, then sneak + right click closed doors or armor cages to link them.
  * Sneak + right click a keycard scanner to enter its binding mode, sneak + right click closed
  * doors or armor cages to collect them and right click the scanner again to commit. Sneak + right
- * click a door with alternate skins cycles through them. Every interaction the tool handles clicks
- * once.
+ * click a door with alternate skins cycles through them; sneak + right click a room plaque cycles
+ * its seven headerless colour skins. Every interaction the tool handles clicks once.
  */
 public class ItemScrewdriver extends Item {
 
@@ -131,6 +132,12 @@ public class ItemScrewdriver extends Item {
         }
 
         if (!player.isSneaking()) return EnumActionResult.PASS;
+        if (te instanceof TileEntitySafetySign) {
+            TileEntitySafetySign sign = (TileEntitySafetySign) te;
+            if (!sign.getTemplate().hasSkinVariants()) return EnumActionResult.PASS;
+            if (!world.isRemote) sign.cycleSkin();
+            return EnumActionResult.SUCCESS;
+        }
         TileEntityDoorGeneric core = findCore(world, pos);
         TileEntityArmorCage cage = core == null ? findCage(world, pos) : null;
         if (core == null && cage == null) return EnumActionResult.PASS;

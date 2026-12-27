@@ -241,7 +241,15 @@ HL Blocks assets.
   YELLOW/ORANGE/WHITE, white border on BLUE/GREEN/BLACK/RED with matching `#FFFFFF` body text) and
   six body lines, then the Room Identification Plaque (ROOM_PLAQUE, metadata 14): a two-line slim
   260x112 black plate with a 4px white rounded frame centered in the transparent 260x200 face,
-  white text and a 150% default text scale. Every line holds up to 16 printable ASCII characters. It includes
+  white text and a 150% default text scale. ROOM_PLAQUE has seven colour skins in the order
+  BLACK (default), BLUE, YELLOW, ORANGE, GREEN, RED and WHITE, reusing the headerless templates'
+  border/body/text colours; `SafetySignTemplate.getSkinCount()`, `getSkin()`, `normalizeSkin()` and
+  `getFaceTextureId()` expose them, `TileEntitySafetySign` stores `skin` in NBT (default 0) and
+  `cycleSkin()`, `ItemScrewdriver` sneak + right-click cycles it like door skins,
+  `MessageSafetySignOpen` carries the skin byte for the editor preview, `RenderSafetySign` and
+  `GuiSafetySign` select the matching skin face texture and text colour, and broken or
+  pick-blocked signs drop the plain default item without NBT skin. Every line holds up to 16
+  printable ASCII characters. It includes
   `SafetySignTemplate`, `SafetySignText`,
   `SafetySignLayout`, `BlockSafetySign`, `ItemSafetySign`, `TileEntitySafetySign`, `SignConfig`,
   `RenderSafetySign`, `SignBodyFont`, `GuiSafetySign`, `MessageSafetySignOpen` and
@@ -280,20 +288,24 @@ HL Blocks assets.
   no header strip, word or icon; their outer rim is the fill color, the 4px keyline is the
   contrasting border, and the inner 244x184 plate holds only live player text. The room plaque face
   is transparent above y=44 and below y=156 in the same 260x200 face, with a black `#0A0A0A`
-  260x112 plate, a 4px white frame and a 244x96 inner field for two live lines. NBT `lines` stores
-  two entries for the room plaque, four for header signs and six for headerless signs. Packets
-  56/57 still use the same IDs and now carry six line slots plus the scale byte; the server
-  truncates to the template's two, four or six lines. The editor shows two plain fields for the
-  room plaque, four for header signs and six for headerless signs, with Clear/Shift/Size and
-  Cancel/Done.
+  260x112 plate, a 4px white frame and a 244x96 inner field for two live lines; six alternate
+  face textures (room_plaque_blue/yellow/orange/green/red/white.png) carry the same geometry with
+  the headerless border/body colours. NBT `lines` stores two entries for the room plaque, four for
+  header signs and six for headerless signs, plus `skin` for the plaque's colour skin. Packets
+  56/57 still use the same IDs and carry six line slots plus the scale byte; the open packet (56)
+  also carries the skin byte for the editor preview while the save packet (57) leaves skin to the
+  screwdriver, and the server truncates lines to the template's two, four or six lines. The editor
+  shows two plain fields for the room plaque, four for header signs and six for headerless signs,
+  with Clear/Shift/Size and Cancel/Done.
   Header words, body glyphs and preview captions are rasterized at generation time from Open Sans
   Bold (and Open Sans ExtraBold for WARNING, DANGER, NOTICE and EMERGENCY), Copyright 2020 The Open
   Sans Project Authors, licensed under SIL OFL 1.1; the rasterized body glyph atlas and metrics ship
   in the jar, while the TTFs and `OFL.txt` are kept source-art-only in
   `source-art/signage/fonts/` and are not packaged in the jar. Signs mount wall-style on solid wall
   faces or any static chain-link fence cell (not fence gates); `BlockSafetySign.Mount` is stored in
-  metadata bit 2 so old signs load as wall-mounted. They are editable by anyone, destroy their text
-  and scale when broken and drop a blank sign of the same template; registration, tile entity and
+  metadata bit 2 so old signs load as wall-mounted. They are editable by anyone, destroy their text,
+  scale and room-plaque skin when broken and drop a blank default sign of the same template
+  (without NBT skin); registration, tile entity and
   network IDs are appended after Razor Wire and no crafting recipe is added. ISO and ANSI publications and the CAUTION, WARNING, DANGER, NOTICE and EMERGENCY
   references were colour, layout and proportion references only; apart from Open Sans Bold and
   ExtraBold, no third-party images, fonts, geometry or textures are included.

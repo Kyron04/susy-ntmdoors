@@ -54,6 +54,15 @@ public enum SafetySignTemplate implements IStringSerializable {
     ROOM_PLAQUE("room_plaque", "Room Identification Plaque", 0xFFFFFF, 0xFFFFFF, 0x0A0A0A,
             0xFFFFFF, 100F, 96F, 2);
 
+    /**
+     * The room plaque's seven skin palettes: the default look (BLACK) followed by the other
+     * headerless colour signs. Each entry supplies its border/keyline, body fill and text colour
+     * through the headerless template's existing colour fields.
+     */
+    private static final SafetySignTemplate[] ROOM_PLAQUE_SKINS = {
+            BLACK, BLUE, YELLOW, ORANGE, GREEN, RED, WHITE
+    };
+
     private final String id;
     private final String englishName;
     private final int headerColor;
@@ -142,6 +151,38 @@ public enum SafetySignTemplate implements IStringSerializable {
     /** Default text scale for a newly placed sign: 150% on the room plaque, 100% otherwise. */
     public int getDefaultTextScale() {
         return this == ROOM_PLAQUE ? 150 : SafetySignText.DEFAULT_TEXT_SCALE;
+    }
+
+    /** Number of selectable colour skins: 7 for the room plaque, 1 for every other template. */
+    public int getSkinCount() {
+        return this == ROOM_PLAQUE ? ROOM_PLAQUE_SKINS.length : 1;
+    }
+
+    /** True when the screwdriver can cycle this template's colour skins. */
+    public boolean hasSkinVariants() {
+        return getSkinCount() > 1;
+    }
+
+    /**
+     * Palette template for a skin index, wrapped into range. Other templates always return
+     * themselves; the room plaque's skins reuse the seven headerless colour templates.
+     */
+    public SafetySignTemplate getSkin(int skinIndex) {
+        if (this != ROOM_PLAQUE) return this;
+        return ROOM_PLAQUE_SKINS[normalizeSkin(skinIndex)];
+    }
+
+    /** Wraps a stored skin index into {@code 0..getSkinCount()-1}; non-plaque templates return 0. */
+    public int normalizeSkin(int skinIndex) {
+        int count = getSkinCount();
+        return count <= 1 ? 0 : Math.floorMod(skinIndex, count);
+    }
+
+    /** Face texture base name (without extension) for a skin index: room_plaque[_<colour>]. */
+    public String getFaceTextureId(int skinIndex) {
+        int wrapped = normalizeSkin(skinIndex);
+        if (this == ROOM_PLAQUE && wrapped > 0) return id + "_" + getSkin(wrapped).getId();
+        return id;
     }
 
     /** Model-space Y of the player text centre for this template. */

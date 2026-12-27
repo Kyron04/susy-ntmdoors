@@ -183,7 +183,7 @@ public class CommonProxy {
 
     /** Client only: open the safety sign editor with the server's template, lines and scale. */
     public void openSafetySignGui(BlockPos pos, SafetySignTemplate template, String[] lines,
-                                  int textScale) {
+                                  int textScale, int skinIndex) {
     }
 
     /** Client only: open the Cognitive Dampener console. */

@@ -79,7 +79,10 @@ iterations (1.0.84 through 1.0.111):
   YELLOW, ORANGE, GREEN, BLACK, RED and WHITE (item metadata 7-13) and the Room Identification
   Plaque (item metadata 14): a small two-line slim plaque with a white rounded frame, #0A0A0A black
   interior and #FFFFFF text, its 260x112 plate centered in the transparent face, defaulting to
-  150% text. Headerless signs have no
+  150% text. The plaque also has seven headerless-palette colour skins — BLACK (default), BLUE,
+  YELLOW, ORANGE, GREEN, RED and WHITE — cycled with sneak + right click of the Screwdriver,
+  stored as `skin` in tile entity NBT, synced to clients and shown in the editor preview; broken or
+  pick-blocked signs drop the plain default item with no NBT skin. Headerless signs have no
   header band, icon or word: they reuse the same rounded outer rim and keyline frame, with a white
   border and matching #FFFFFF body text on BLUE (#215E8F fill), GREEN (#31865C), BLACK (#0A0A0A)
   and RED (#9B2423), and a black border with dark text on YELLOW (#FFE600, #161616 text), ORANGE
@@ -118,7 +121,8 @@ iterations (1.0.84 through 1.0.111):
   horizontally, drop one blank sign of the same template with the text and scale destroyed when
   broken, and pop off blank when their wall or fence support is lost. Appended after Razor Wire as block 752 and item 4662
   (tile entity and network messages 56/57 appended), placed at the bottom of the creative tab, and
-  no crafting recipe. The flat face OBJ, fifteen 260x200 face textures, body glyph atlas/metrics,
+  no crafting recipe. The flat face OBJ, fifteen 260x200 template face textures plus six
+  room-plaque colour skin faces, body glyph atlas/metrics,
   fifteen 64x64 flat icons and preview are original procedural assets in `source-art/signage/`;
   header words, body glyphs and preview captions are rasterized from Open Sans Bold and ExtraBold
   for WARNING, DANGER, NOTICE and EMERGENCY (SIL OFL 1.1), with the fonts and license kept
@@ -130,8 +134,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,250,627 bytes), SHA-256
-`F86CAF96EE91ECECDDEF54B40F7193D53CA456971832C9818B193195AA9B8F9B`.
+Official jar: `ntmdoors-1.0.101.jar` (25,260,361 bytes), SHA-256
+`291BE43E76514C82AB6CB7AA137DD73DB8F32C21C5F2F6888FFC439EC18C1D93`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

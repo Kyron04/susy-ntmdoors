@@ -260,7 +260,7 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void openSafetySignGui(BlockPos pos, SafetySignTemplate template, String[] lines,
-                                  int textScale) {
+                                  int textScale, int skinIndex) {
         if (pos == null) return;
         Minecraft mc = Minecraft.getMinecraft();
         mc.addScheduledTask(() -> {
@@ -269,7 +269,7 @@ public class ClientProxy extends CommonProxy {
                     && ((GuiSafetySign) mc.currentScreen).isFor(pos)) {
                 return;
             }
-            mc.displayGuiScreen(new GuiSafetySign(pos, template, lines, textScale));
+            mc.displayGuiScreen(new GuiSafetySign(pos, template, lines, textScale, skinIndex));
         });
     }
 
@@ -519,7 +519,10 @@ public class ClientProxy extends CommonProxy {
         check(resources, RenderRazorWire.TEX_STEEL, "texture", "the razor wire");
         check(resources, RenderSafetySign.MODEL, "model", "the safety signs");
         for (SafetySignTemplate template : SafetySignTemplate.values()) {
-            check(resources, RenderSafetySign.faceTexture(template), "texture", "the safety signs");
+            for (int skin = 0; skin < template.getSkinCount(); skin++) {
+                check(resources, RenderSafetySign.faceTexture(template, skin), "texture",
+                        "the safety signs");
+            }
         }
         check(resources, SignBodyFont.TEXTURE, "texture", "the safety sign body font");
         check(resources, SignBodyFont.METRICS, "metrics", "the safety sign body font");
