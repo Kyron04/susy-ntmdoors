@@ -200,7 +200,7 @@ public class NTMDoors {
         public String getTranslationKey() {
             // Fallback so the tab name never shows a raw translation key.
             String key = "itemGroup." + getTabLabel();
-            return Names.canTranslate(key) ? key : "NTM Doors";
+            return Names.canTranslate(key) ? key : "Closedsecurity";
         }
     };
 

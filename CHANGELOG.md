@@ -12,6 +12,8 @@ Minecraft 1.12.2 / Forge 14.23.5.2847
 1.0.101 Pre Release (Official CurseForge release)
 This is the official CurseForge launch build. It rolls up all work from the earlier development
 iterations (1.0.84 through 1.0.111):
+- Renamed the creative tab to `Closedsecurity` (previously `NTM Doors`); the tab id `ntmdoors` is
+  unchanged.
 - All configs consolidated into `config/NTM Doors/ntmdoors.cfg` under four top-level sections
   named after the old files: `ntmdoors`, `ntmdoors-recipes`, `ntmdoors-void` and
   `ntmdoors-energy`. Legacy root-level `config/ntmdoors*.cfg` files migrate automatically on first
@@ -139,8 +141,8 @@ iterations (1.0.84 through 1.0.111):
   development entries below (including the Energy Gate FE StackOverflowError fix, third-party GT
   `ArmorMetaItem` armor charging, numeric-only armor tooltip and malformed-config reload safety).
 See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release note.
-Official jar: `ntmdoors-1.0.101.jar` (25,263,280 bytes), SHA-256
-`0EA002FB524D652DAEBD602B06B2BC261A0C78812110D07E67F8977CED568299`.
+Official jar: `ntmdoors-1.0.101.jar` (25,263,282 bytes), SHA-256
+`7ECD7794ACEB8B19DB29A31A66FBE741D6B4E0FCEE91DB27E2061261F0214517`.
 FIXES
 - Fixed Safety Sign body text disappearing beyond a few metres: live text now uses a `-2, -2`
   polygon offset against the face's `-1, -1`, so the face depth bias no longer overtakes the tiny

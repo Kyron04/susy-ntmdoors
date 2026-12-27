@@ -1,4 +1,4 @@
-itemGroup.ntmdoors=NTM Doors
+itemGroup.ntmdoors=Closedsecurity
 tile.ntmdoors.vault_door.name=Vault-Tec Blast Door
 tile.ntmdoors.sliding_blast_door.name=Sliding Blast Door
 tile.ntmdoors.qe_sliding_door.name=QE Sliding Door

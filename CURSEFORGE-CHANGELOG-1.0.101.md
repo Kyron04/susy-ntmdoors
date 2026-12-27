@@ -4,7 +4,7 @@ Minecraft 1.12.2 / Forge 14.23.5.2847+ (tested on 14.23.5.2864)
 Requires Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31
 
 **File:** `ntmdoors-1.0.101.jar`
-**SHA-256:** `0EA002FB524D652DAEBD602B06B2BC261A0C78812110D07E67F8977CED568299`
+**SHA-256:** `7ECD7794ACEB8B19DB29A31A66FBE741D6B4E0FCEE91DB27E2061261F0214517`
 
 > **Official CurseForge release note:** `1.0.101 Pre Release` is the official CurseForge release
 > label for this launch. Higher version numbers found in project material (for example
@@ -96,6 +96,9 @@ losing the previous values.
   `Energy: stored / capacity EU` line while keeping the standard durability bar.
 
 ## New Additions
+
+- The creative tab is now named `Closedsecurity` (previously `NTM Doors`); the tab id `ntmdoors`
+  is unchanged.
 
 ### Project Stasis and Void Doors
 

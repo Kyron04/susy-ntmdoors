@@ -296,7 +296,7 @@ A four-piece utility armor set with custom 3D models and textures. It is creativ
   and panel hardness/resistance in the `ntmdoors-uhpc` section of
   `config/NTM Doors/ntmdoors.cfg`.
 - Concrete has recipes and flat Chisel carving groups. Concrete registers under `concrete` and `blockConcrete`; HL Blocks register under `blockhl`. HL Blocks are creative-only.
-- All concrete and HL Blocks are listed in the NTM Doors creative tab.
+- All concrete and HL Blocks are listed in the Closedsecurity creative tab.
 - Shift + scroll cycles a held concrete or HL stack through its texture family. The cycle modifier is rebindable under Controls.
 - Chisel 1.12.2-1.0.2.45 and CTM 1.12.2-1.0.2.31 are required.
 

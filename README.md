@@ -496,7 +496,7 @@ file on first launch and removed; their values are preserved. The derived
   the item they expect, and every machine slot only accepts its allowed item type or types. Shift
   clicking moves items between the player inventory and the slots of the page on screen, so nothing
   is dropped into a hidden page. The GUI darkens the world like a normal container GUI and draws
-  item tooltips above JEI/HEI. It is craftable and sits in the NTM Doors creative tab with a flat
+  item tooltips above JEI/HEI. It is craftable and sits in the Closedsecurity creative tab with a flat
   16x16 icon derived from the model.
 * Keycard Reverse Engineering Station (`ntmdoors:keycard_reverse_engineering_station`): a desk
   console that reuses the Keycard Programmer model and collision box in black, without the
@@ -1642,7 +1642,7 @@ dragging. See [Crafting](#crafting) for which items are recipe-free or creative-
 The mod includes the NTM CE concrete building set and the included HL Blocks. The concrete set is
 derived from NTM CE under GPL-3.0. Builder's Choice is the HBM/NTM `concrete_colored_ext` family, not
 a separate mod; Neorussia ported it. The HL Blocks assets are used under LGPL-3.0. Both sets are
-listed in the NTM Doors creative tab; the HL Blocks are creative-only, and the sections below cover
+listed in the Closedsecurity creative tab; the HL Blocks are creative-only, and the sections below cover
 the block layout, behaviour, UHPC and the slab model note. Concrete has its own recipes; most
 non-door mod items also have recipes in `ModRecipes`, while the screwdriver recipe is registered in
 `ModContent`.
@@ -1674,7 +1674,7 @@ remain reachable by metadata.
 
 ### In-game behaviour
 
-- **Creative tabs.** The concrete and HL families are listed in the `NTM Doors` creative tab.
+- **Creative tabs.** The concrete and HL families are listed in the `Closedsecurity` creative tab.
 - **Shift-scroll cycling.** Hold a concrete or HL stack and scroll with the cycle modifier
   (left shift by default, rebindable under Controls → HL Blocks). It cycles every texture in the
   family in both hands, and the server applies the change.
