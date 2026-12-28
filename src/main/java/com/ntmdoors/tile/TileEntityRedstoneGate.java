@@ -79,6 +79,8 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
     private int ignoreNeighborTicks;
     /** True while this gate is writing its own output state and driving linked receivers. */
     private boolean applyingOutput;
+    /** First-tick input refresh requested by onLoad, deferred so loading never reads neighbours. */
+    private boolean loadRefreshPending;
 
     /** Security-net switch. Off forces the output low and ignores input and wireless pulses. */
     private boolean enabled = true;
@@ -440,6 +442,11 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
         if (world == null || world.isRemote) return;
         redstoneBinding.update();
 
+        if (loadRefreshPending) {
+            loadRefreshPending = false;
+            if (applyLoadedState()) return;
+        }
+
         if (isSystemIdle()) {
             if (!systemIdle) {
                 systemIdle = true;
@@ -514,17 +521,33 @@ public class TileEntityRedstoneGate extends TileEntitySynced implements ITickabl
     @Override
     public void onLoad() {
         if (getWorld() == null || getWorld().isRemote) return;
+        // Reading inputs or updating the block here can synchronously load a neighbouring chunk
+        // while Chunk.onLoad() is iterating its tile entities, which throws
+        // ConcurrentModificationException. Refresh on the first server tick instead.
+        loadRefreshPending = true;
+    }
+
+    /**
+     * Server side: applies the saved gate state on the first tick after loading. Returns true when
+     * the rest of the tick must be skipped so an inverted gate's probe gets its settle tick.
+     */
+    private boolean applyLoadedState() {
         if (!enabled) {
             systemIdle = true;
             setPowered(false);
-        } else if (invert && !isPulsing()) {
+            redstoneBinding.applyOutput(isPoweredOn());
+            return true;
+        }
+        if (invert && !isPulsing()) {
             // The saved gate may be powering its own attached wire; probe before trusting input.
             startInvertProbe();
-        } else {
-            refreshPower();
+            redstoneBinding.applyOutput(isPoweredOn());
+            return true;
         }
+        refreshPower();
         // Seed receivers from the saved output state; persisted inputs cover chunk-load order.
         redstoneBinding.applyOutput(isPoweredOn());
+        return false;
     }
 
     public boolean isPoweredOn() {

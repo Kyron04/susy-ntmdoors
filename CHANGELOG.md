@@ -158,6 +158,10 @@ See `CURSEFORGE-CHANGELOG-1.0.101.md` for the complete player-facing release not
 Official jar: `ntmdoors-1.0.101.jar` (25,262,317 bytes), SHA-256
 `EB39ED35EAAAF717FE8BA7164663A0A65210E24B2087DEBF3969A055B9265C89`.
 FIXES
+- Fixed a `ConcurrentModificationException` server crash when reloading a chunk containing a
+  Redstone Gate or Speaker next to an unloaded chunk. The gate now applies its saved-state refresh
+  on the first server tick instead of reading neighbours in `onLoad`, and the speaker no longer
+  reads neighbours in `onLoad` (its normal tick already recomputes input).
 - Removed the worn Security Shroud armor HUD panel and the now-unused `energy.ShowArmorHud` config
   option; the standard durability bar, numeric tooltip energy line and The One Probe armor-cage
   readouts remain.

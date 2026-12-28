@@ -199,13 +199,6 @@ public class TileEntitySpeaker extends TileEntitySynced implements ITickable, Re
         player.sendStatusMessage(new TextComponentTranslation(key), true);
     }
 
-    @Override
-    public void onLoad() {
-        if (world != null && !world.isRemote) {
-            powered = isRedstonePowered() || isWirelessPowered();
-        }
-    }
-
     /** Server side: called by the block when a neighbouring redstone component changes. */
     public void onNeighborChanged() {
         if (world == null || world.isRemote) return;
