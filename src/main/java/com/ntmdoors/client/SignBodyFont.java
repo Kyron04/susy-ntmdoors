@@ -72,12 +72,6 @@ public final class SignBodyFont {
         }
     }
 
-    /** Width of one line at 100% in logical face pixels, before any fit condensing. */
-    public static float measureLine(String line) {
-        if (line == null || line.isEmpty() || !isAvailable()) return 0F;
-        return measure(line, metrics);
-    }
-
     /**
      * Fitted text scale for the current lines, as a whole percentage. Equals the requested preset
      * unless the used-line block is too tall for the template body; with no visible glyphs it

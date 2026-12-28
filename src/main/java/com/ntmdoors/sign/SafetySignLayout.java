@@ -24,7 +24,6 @@ public final class SafetySignLayout {
     /** Flat printed face height (9.75 model pixels, giving the 4:3 face texture exact proportions). */
     public static final float PANEL_HEIGHT = 9.75F * BLOCK_PIXEL;
 
-    public static final float PLATE_WIDTH = PANEL_WIDTH;
     public static final float PLATE_HEIGHT = PANEL_HEIGHT;
     public static final float PLATE_BOTTOM = 0.5F - PLATE_HEIGHT * 0.5F;
     public static final float PLATE_TOP = 0.5F + PLATE_HEIGHT * 0.5F;

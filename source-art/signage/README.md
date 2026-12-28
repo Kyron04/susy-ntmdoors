@@ -52,9 +52,9 @@ player text underneath. The seven headerless colour signs reuse existing/standar
 BLACK = `#0A0A0A`, RED = PROHIBITED red, WHITE = `#FFFFFF`), with black keyline/borders and dark
 text on YELLOW (`#161616`), ORANGE
 (`#1B1B1B`) and WHITE (`#161616`), and white `#FFFFFF` keyline/borders and matching `#FFFFFF`
-player text on BLUE, GREEN, BLACK and RED. In `SafetySignTemplate` the `headerColor` field holds
-that contrasting keyline colour for headerless templates, and `labelColor` is unused (set to the
-text colour). `ROOM_PLAQUE` reuses the same headerless palette convention with a `#FFFFFF` frame,
+player text on BLUE, GREEN, BLACK and RED. `SafetySignTemplate` stores only each template's body
+fill and player text colour at runtime; the header, keyline and border colours live in
+`build_signage.ps1` with the face artwork. `ROOM_PLAQUE` reuses the same headerless palette convention with a `#FFFFFF` frame,
 `#0A0A0A` interior and `#FFFFFF` text; its plate is 260x112 inside the 260x200 face (transparent
 above and below), with two editable lines and a 150% default text scale. Its seven skins follow
 the headerless palettes exactly: BLACK (default: white frame, `#0A0A0A` interior, white text),

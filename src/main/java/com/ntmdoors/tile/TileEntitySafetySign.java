@@ -55,11 +55,6 @@ public class TileEntitySafetySign extends TileEntitySynced {
         return template;
     }
 
-    /** Returns one stored line, or an empty string for an out-of-range index. */
-    public String getLine(int index) {
-        return index >= 0 && index < lines.length ? lines[index] : "";
-    }
-
     /** Copy of the four current body lines. */
     public String[] getLines() {
         return lines.clone();

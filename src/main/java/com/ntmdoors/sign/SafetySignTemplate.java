@@ -16,48 +16,40 @@ import java.util.Locale;
 public enum SafetySignTemplate implements IStringSerializable {
 
     /** Bright yellow rounded plate, black keyline/header, heavy yellow word, dark body text. */
-    WARNING("warning", "Warning Sign", 0x0A0A0A, 0xFFE600, 0xFFE600, 0x161616,
-            136F, 112F, 4),
-    CAUTION("caution", "Caution Sign", 0x2B2B2B, 0xF3AD1E, 0xF3AD1E, 0x1B1B1B,
-            130F, 124F, 4),
+    WARNING("warning", "Warning Sign", 0xFFE600, 0x161616, 136F, 112F, 4),
+    CAUTION("caution", "Caution Sign", 0xF3AD1E, 0x1B1B1B, 130F, 124F, 4),
     /** White card, black frame/header, white-outlined red oval, bold white word, dark body text. */
-    DANGER("danger", "Danger Sign", 0x0A0A0A, 0xFFFFFF, 0xF2F2F2, 0x1B1B1B,
-            136F, 112F, 4),
+    DANGER("danger", "Danger Sign", 0xF2F2F2, 0x1B1B1B, 136F, 112F, 4),
     /** White framed card with black inner border, MANDATORY-blue header band, heavy white word. */
-    NOTICE("notice", "Notice Sign", 0x215E8F, 0xFFFFFF, 0xFAFAFA, 0x161616,
-            133F, 118F, 4),
-    MANDATORY("mandatory", "Mandatory Sign", 0xEBEEEC, 0x215E8F, 0x215E8F, 0xEBEEEC,
-            130F, 124F, 4),
+    NOTICE("notice", "Notice Sign", 0xFAFAFA, 0x161616, 133F, 118F, 4),
+    MANDATORY("mandatory", "Mandatory Sign", 0x215E8F, 0xEBEEEC, 130F, 124F, 4),
     /** Red plate with white/red caution-stripe border, heavy white EMERGENCY word and white text. */
-    EMERGENCY("emergency", "Emergency Sign", 0xE31B23, 0xFFFFFF, 0xE31B23, 0xFFFFFF,
-            127F, 118F, 4),
-    PROHIBITED("prohibited", "Prohibited Sign", 0x9B2423, 0xEBEEEC, 0xEBEEEC, 0x2B2B2B,
-            130F, 124F, 4),
+    EMERGENCY("emergency", "Emergency Sign", 0xE31B23, 0xFFFFFF, 127F, 118F, 4),
+    PROHIBITED("prohibited", "Prohibited Sign", 0xEBEEEC, 0x2B2B2B, 130F, 124F, 4),
     /** Headerless blue plate with a white border, white text and six body lines. */
-    BLUE("blue", "Blue Sign", 0xFFFFFF, 0xFFFFFF, 0x215E8F, 0xFFFFFF, 100F, 184F, 6),
+    BLUE("blue", "Blue Sign", 0x215E8F, 0xFFFFFF, 100F, 184F, 6),
     /** Headerless yellow plate with a black border and six body lines. */
-    YELLOW("yellow", "Yellow Sign", 0x0A0A0A, 0x161616, 0xFFE600, 0x161616, 100F, 184F, 6),
+    YELLOW("yellow", "Yellow Sign", 0xFFE600, 0x161616, 100F, 184F, 6),
     /** Headerless orange plate with a black border and six body lines. */
-    ORANGE("orange", "Orange Sign", 0x0A0A0A, 0x1B1B1B, 0xF3AD1E, 0x1B1B1B, 100F, 184F, 6),
+    ORANGE("orange", "Orange Sign", 0xF3AD1E, 0x1B1B1B, 100F, 184F, 6),
     /** Headerless green plate with a white border, white text and six body lines. */
-    GREEN("green", "Green Sign", 0xFFFFFF, 0xFFFFFF, 0x31865C, 0xFFFFFF, 100F, 184F, 6),
+    GREEN("green", "Green Sign", 0x31865C, 0xFFFFFF, 100F, 184F, 6),
     /** Headerless black plate with a white border, white text and six body lines. */
-    BLACK("black", "Black Sign", 0xFFFFFF, 0xFFFFFF, 0x0A0A0A, 0xFFFFFF, 100F, 184F, 6),
+    BLACK("black", "Black Sign", 0x0A0A0A, 0xFFFFFF, 100F, 184F, 6),
     /** Headerless red plate with a white border, white text and six body lines. */
-    RED("red", "Red Sign", 0xFFFFFF, 0xFFFFFF, 0x9B2423, 0xFFFFFF, 100F, 184F, 6),
+    RED("red", "Red Sign", 0x9B2423, 0xFFFFFF, 100F, 184F, 6),
     /** Headerless white plate with a black border, dark text and six body lines. */
-    WHITE("white", "White Sign", 0x0A0A0A, 0x161616, 0xFFFFFF, 0x161616, 100F, 184F, 6),
+    WHITE("white", "White Sign", 0xFFFFFF, 0x161616, 100F, 184F, 6),
     /**
      * Two-line slim room plaque: a 260x112 black plate with a white frame centered in the face,
      * white text and a 150% default text scale (body field y=52..148, 96 px tall).
      */
-    ROOM_PLAQUE("room_plaque", "Room Identification Plaque", 0xFFFFFF, 0xFFFFFF, 0x0A0A0A,
-            0xFFFFFF, 100F, 96F, 2);
+    ROOM_PLAQUE("room_plaque", "Room Identification Plaque", 0x0A0A0A, 0xFFFFFF, 100F, 96F, 2);
 
     /**
      * The room plaque's seven skin palettes: the default look (BLACK) followed by the other
-     * headerless colour signs. Each entry supplies its border/keyline, body fill and text colour
-     * through the headerless template's existing colour fields.
+     * headerless colour signs. Each entry supplies its body fill and text colour through the
+     * headerless template's existing colour fields.
      */
     private static final SafetySignTemplate[] ROOM_PLAQUE_SKINS = {
             BLACK, BLUE, YELLOW, ORANGE, GREEN, RED, WHITE
@@ -65,8 +57,6 @@ public enum SafetySignTemplate implements IStringSerializable {
 
     private final String id;
     private final String englishName;
-    private final int headerColor;
-    private final int labelColor;
     private final int bodyColor;
     private final int textColor;
     /** Body-text vertical centre in 260x200 face texture pixels (header heights differ per design). */
@@ -76,13 +66,10 @@ public enum SafetySignTemplate implements IStringSerializable {
     /** Number of editable body lines: 4 for header signs, 6 for headerless colour signs. */
     private final int lineCount;
 
-    SafetySignTemplate(String id, String englishName, int headerColor, int labelColor,
-                       int bodyColor, int textColor, float bodyCenterPixels,
-                       float bodyHeightPixels, int lineCount) {
+    SafetySignTemplate(String id, String englishName, int bodyColor, int textColor,
+                       float bodyCenterPixels, float bodyHeightPixels, int lineCount) {
         this.id = id;
         this.englishName = englishName;
-        this.headerColor = headerColor;
-        this.labelColor = labelColor;
         this.bodyColor = bodyColor;
         this.textColor = textColor;
         this.bodyCenterPixels = bodyCenterPixels;
@@ -95,11 +82,6 @@ public enum SafetySignTemplate implements IStringSerializable {
         return id;
     }
 
-    /** Fixed header word for header-bearing templates; headerless templates never draw it. */
-    public String getLabel() {
-        return name();
-    }
-
     /** Fallback English item name used when no language file is loaded. */
     public String getEnglishName() {
         return englishName;
@@ -108,19 +90,6 @@ public enum SafetySignTemplate implements IStringSerializable {
     /** Translation key for this template's item form, without the trailing {@code .name}. */
     public String getTranslationKey() {
         return "tile.ntmdoors.safety_sign." + id;
-    }
-
-    /**
-     * Header strip/keyline colour as {@code 0xRRGGBB}; on headerless templates this is the
-     * contrasting keyline/border colour around the colour plate.
-     */
-    public int getHeaderColor() {
-        return headerColor;
-    }
-
-    /** Header word colour as {@code 0xRRGGBB}; unused by headerless templates. */
-    public int getLabelColor() {
-        return labelColor;
     }
 
     /** Printed body colour as {@code 0xRRGGBB}. */
