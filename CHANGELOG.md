@@ -46,6 +46,15 @@ iterations (1.0.84 through 1.0.111):
   3x3 footprint with matching collision and 1.425-block slide travel, same wall depth and sounds,
   and default plus white screwdriver skins; normal/locked/security forms appended after the Deco
   Vent.
+- Porthole Window Doors (`ntmdoors:porthole_window_door`, `porthole_window_door_double`,
+  `porthole_window_door_double_3x3`): new 1x2 single, 2x2 double and 3x3 double doors built on the
+  office-door frame, collision, 30-tick swing animations and `door_latch` opening/closing sounds.
+  Each dark grey leaf has a circular steel-ring porthole with six hex bolts per ring and dark glass
+  over a black backing disc, a light grey steel kick plate near the base and two simple outer-edge
+  hinges, with no handle. The leaf geometry and shared 64x128 atlas are generated procedurally in
+  `source-art/porthole-doors/` (with the Blockbench review model); the Frame groups are reused from
+  the matching office-door models. Normal, locked and security forms are appended after the Safety
+  Signs so every earlier block and item ID keeps its position; no crafting recipe.
 - Razor Wire (`ntmdoors:razor_wire`): a static, fence-top razor wire coil block built as a
   continuous four-turn octagonal dark wire helix with 96 bright silver two-sided razor clips and
   Y-shaped end supports. Adjacent same-facing blocks join into one continuous coil and hide the

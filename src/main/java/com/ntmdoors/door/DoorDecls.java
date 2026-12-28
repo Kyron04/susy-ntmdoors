@@ -66,6 +66,13 @@ public final class DoorDecls {
     private static final List<DoorDecl> AFTER_DECO_LIST = new ArrayList<>();
     public static final List<DoorDecl> AFTER_DECO = Collections.unmodifiableList(AFTER_DECO_LIST);
 
+    /**
+     * Porthole Window Doors appended after the safety signs, the latest blocks/items registered,
+     * so every previously saved numeric block and item ID keeps its position.
+     */
+    private static final List<DoorDecl> AFTER_SIGNS_LIST = new ArrayList<>();
+    public static final List<DoorDecl> AFTER_SIGNS = Collections.unmodifiableList(AFTER_SIGNS_LIST);
+
     /*
      * Shroud Gateway activation phases, expressed as the generic door's open fraction. The client
      * renderer and the injector PartAnim steps share these values so the mechanical and energy
@@ -113,6 +120,13 @@ public final class DoorDecls {
     private static DoorDecl regAfterDeco(DoorDecl d) {
         LIST.add(d);
         AFTER_DECO_LIST.add(d);
+        return d;
+    }
+
+    /** Marks a door already added to LIST by the office-door helpers as appended after the signs. */
+    private static DoorDecl regAfterSigns(DoorDecl d) {
+        LATE_LIST.add(d);
+        AFTER_SIGNS_LIST.add(d);
         return d;
     }
 
@@ -1250,6 +1264,37 @@ public final class DoorDecls {
             // 1.5x slide travel of the 2x2 panels.
             .anim("Left", PartAnim.translate(0, 0, 1.425, 0F, 1F))
             .anim("Right", PartAnim.translate(0, 0, -1.425, 0F, 1F)));
+
+    /**
+     * 1x2 Porthole Window Door. A new door built on the office-door frame, swing, collision and
+     * latch-cue behaviour, carrying the kitchen-door porthole leaf: dark grey panel, one circular
+     * steel-ring window with six hex bolts, a light grey kick plate and two outer-edge hinges, with
+     * no handle.
+     */
+    public static final DoorDecl PORTHOLE_WINDOW_DOOR = regAfterSigns(officeDoorSingle(
+            "porthole_window_door", "Porthole Window Door",
+            "models/doors/porthole_window_door.obj",
+            "textures/models/doors/porthole_window_door.png", true));
+
+    /**
+     * 2x2 Porthole Window Door (Double). Two mirrored porthole leaves meet in the middle, each
+     * with its own ring window, kick plate and outer-edge hinges; same frame, swing and sounds as
+     * the double office doors.
+     */
+    public static final DoorDecl PORTHOLE_WINDOW_DOOR_DOUBLE = regAfterSigns(officeDoorDouble(
+            "porthole_window_door_double", "Porthole Window Door (Double)",
+            "models/doors/porthole_window_door_double.obj",
+            "textures/models/doors/porthole_window_door.png", true));
+
+    /**
+     * 3x3 Porthole Window Door (Double 3 by 3). The 2x2 double layout scaled 1.5x to a 3x3
+     * footprint, matching the 3x3 office door frame, swing timing and latch sounds.
+     */
+    public static final DoorDecl PORTHOLE_WINDOW_DOOR_DOUBLE_3X3 = regAfterSigns(officeDoorScaled(
+            "porthole_window_door_double_3x3", "Porthole Window Door (Double 3 by 3)",
+            "models/doors/porthole_window_door_double_3x3.obj",
+            "textures/models/doors/porthole_window_door.png",
+            true, 3, 3, 2, 1.5));
 
     private DoorDecls() {
     }

@@ -11,7 +11,7 @@ material (for example `1.0.102` through `1.0.111` in the changelog, development 
 notes) are from internal development testing and iterations. They are not official CurseForge
 jars; all of their changes are included in this official 1.0.101 release.
 
-## 35 multiblock doors
+## 38 multiblock doors
 
 - **Vault-Tec Blast Door** — 5x5 rolling gear door
 - **Sliding Blast Door** — 7x4 double-panel blast door
@@ -38,6 +38,9 @@ jars; all of their changes are included in this official 1.0.101 release.
 - **Office Door 3** — 1x2 brown wood office door with straight levers
 - **Office Door 1/2/3 (Double)** — 2x2 mirrored-leaf versions of each office door
 - **Office Door 1/2/3 (3x3)** - 3x3 scaled double versions with a two-cell-deep front footprint
+- **Porthole Window Door** - 1x2 handleless dark grey leaf with a circular steel-ring porthole (six hex bolts, dark glass), a light grey lower kick plate and two outer-edge hinges, in the office-door frame
+- **Porthole Window Door (Double)** - 2x2 double version with two mirrored porthole leaves
+- **Porthole Window Door (Double 3 by 3)** - 3x3 scaled double version with a two-cell-deep front footprint
 - **Shroud Tech Artificial Gateway** — 3x3x1 portal gateway with lowering injectors, energy ring activation and Project Stasis transit
 - **Hidden Door** — 1x2x1 hinged frame door whose front halves take on the texture of a placed block
 - **Barred Gate** — 1x2x1 swinging barred gate with a solid side plate, keyhole and hinge barrels
@@ -53,13 +56,13 @@ Every door:
 - has state-dependent collision and selection boxes — walk through when open, click-through gaps
 - responds to redstone from any cell (edge-triggered) and right-click
 - is also registered as a redstone-only `<door>_locked` twin for adventure maps
-- has a `<door>_security` variant (all thirty-five doors, including both silo hatches, the Test Door, the Bank Vault Door, the Shroud Tech Artificial Gateway, the Hidden Door, the Barred Gate, both Chain Link Fence Gates, the Vent, the 3x3 QE Sliding Door and the office-door family) that by default only a keycard scanner or the Creative Keycard can open
+- has a `<door>_security` variant (all thirty-eight doors, including both silo hatches, the Test Door, the Bank Vault Door, the Shroud Tech Artificial Gateway, the Hidden Door, the Barred Gate, both Chain Link Fence Gates, the Vent, the 3x3 QE Sliding Door, the office-door family and the Porthole Window Door family) that by default only a keycard scanner or the Creative Keycard can open
 - security doors record the player who placed them as their owner; the owner can sneak + right-click with the Redstone Monocle to allow redstone and Redstone Gate links. Older security doors without an owner cannot be enabled until replaced
 - security doors take three real hours of continuous mining with any tool and resist explosions; normal and locked doors keep their original break times
 
 ## Crafting
 
-29 of the 35 doors have normal, locked and security recipes (the Hidden Door, Barred Gate, Chain
+29 of the 38 doors have normal, locked and security recipes (the Hidden Door, Barred Gate, Chain
 Link Fence Gate, 3 by 1 Chain Link Fence Gate, Vent, Deco Vent, QE Sliding Door 3x3, Razor Wire and
 Safety Signs have no recipes yet). Locked variants add
 two redstone; security variants add two ID Chips. Office-door variants use full shaped recipes;
@@ -386,7 +389,7 @@ Project credits:
 - HL Blocks, Builder's Choice Concrete Deco Block Port & HL1 Blacks: Neorussia
 - Initial port of the NTM Doors: Yordi111
 
-The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate, Vent, Deco Vent, Razor Wire, Safety Signs, Barred Fence set, Chain Link Fence set, Black Mesa Approved Armor Cage set, Wraith armor set, keycards, scanners, keypads and keypad model, safes, monitors, motion sensors, Emancipation Grill, Security Shroud, Project Stasis and the native security logic are original NTM Doors work. Razor Wire's model and textures and the Safety Sign generator, flat face OBJ, face textures, body glyph atlas/metrics and icons are original procedural assets; Industrial Renewal, the ISO/ANSI safety colour standards and the supplied CAUTION, WARNING, DANGER, NOTICE and EMERGENCY references were visual and palette references only. Safety sign header words, body glyphs and preview captions are rasterized from Open Sans Bold and ExtraBold (Copyright 2020 The Open Sans Project Authors, SIL OFL 1.1); the fonts and license are source-art-only and not packaged in the jar. The office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included. The shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of `sound/ambient/levels/outland/ol12chainlinkopen.wav` from the Portal 2 public sound library (`sourcesounds/portal2`, Valve Corporation; third-party asset, not GPL-3.0). See `CREDITS.md` in the repository for the full ported/original split.
+The Test Door, Blast Shutter, Office Doors, Porthole Window Doors, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate, Vent, Deco Vent, Razor Wire, Safety Signs, Barred Fence set, Chain Link Fence set, Black Mesa Approved Armor Cage set, Wraith armor set, keycards, scanners, keypads and keypad model, safes, monitors, motion sensors, Emancipation Grill, Security Shroud, Project Stasis and the native security logic are original NTM Doors work. Razor Wire's model and textures and the Safety Sign generator, flat face OBJ, face textures, body glyph atlas/metrics and icons are original procedural assets; Industrial Renewal, the ISO/ANSI safety colour standards and the supplied CAUTION, WARNING, DANGER, NOTICE and EMERGENCY references were visual and palette references only. Safety sign header words, body glyphs and preview captions are rasterized from Open Sans Bold and ExtraBold (Copyright 2020 The Open Sans Project Authors, SIL OFL 1.1); the fonts and license are source-art-only and not packaged in the jar. The office-door models and textures are original recreations inspired by the Black Mesa/Half-Life office-door style; no Black Mesa or Half-Life game assets are included. The shared chain-link gate cue (`sounds/doors/door_chain_link_gate.ogg`) is a trim of `sound/ambient/levels/outland/ol12chainlinkopen.wav` from the Portal 2 public sound library (`sourcesounds/portal2`, Valve Corporation; third-party asset, not GPL-3.0). See `CREDITS.md` in the repository for the full ported/original split.
 
 AI tools were used for the new, non-ported doors, signage, fence and armor-cage content, Project Stasis and the native security logic, plus documentation and housekeeping. The HBM-ported doors, NTM CE concrete set and HL Blocks/HL1 assets were not made with AI. Every feature was tested in singleplayer and on dedicated servers, quality assured, and reviewed by the maintainer. See `AI_DISCLOSURE.md` in the repository for the scope and the human review process.
 

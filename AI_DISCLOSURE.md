@@ -18,7 +18,14 @@ HL Blocks assets.
 ### AI-assisted content
 
 - The new, non-ported doors: Test Door, Blast Shutter, Office Doors (single, 2x2 double and 3x3
-  double), Bank Vault Door, Shroud Tech Artificial Gateway, Hidden Door and Barred Gate. This
+  double), Porthole Window Doors (single, 2x2 double and 3x3 double), Bank Vault Door, Shroud Tech
+  Artificial Gateway, Hidden Door and Barred Gate. The Porthole Window Door template was modeled
+  in the standalone preview workspace, transferred to Blockbench for review
+  (`ntmdoors-preview/kitchen-doors-blockbench/`), then converted to runtime assets by
+  `source-art/porthole-doors/build_porthole_doors.ps1`: the three OBJ models reuse the matching
+  office-door Frame groups and add generated porthole leaves, and the shared 64x128 atlas keeps
+  the office-door frame texture regions with generated leaf swatches. The doors reuse the office
+  door collision, 30-tick swing pivots and `door_latch` sounds. This
   covers their block/item code, models, textures and colour variants, animation, collision, recipes
   and registration, including the gateway's client-side ring/field activation effect and
   walk-through Stasis transit. The Hidden Door is a 1x2x1 hinged door with brown body, dark-grey

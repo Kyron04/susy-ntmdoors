@@ -98,6 +98,13 @@ losing the previous values.
 
 - The creative tab is now named `Closedsecurity` (previously `NTM Doors`); the tab id `ntmdoors`
   is unchanged.
+- Added the **Porthole Window Door** family: Porthole Window Door (1x2 single), Porthole Window
+  Door (Double) (2x2 double) and Porthole Window Door (Double 3 by 3) (3x3 double). They reuse the
+  office-door frame, collision, 30-tick swing animations and opening/closing latch sounds, with a
+  dark grey handleless leaf, one circular steel-ring porthole per leaf (six hex bolts per ring,
+  dark glass), a light grey lower kick plate and two outer-edge hinges. Normal, locked and security
+  forms are appended after the Safety Signs so existing block and item IDs keep their positions;
+  no crafting recipe.
 
 ### Project Stasis and Void Doors
 

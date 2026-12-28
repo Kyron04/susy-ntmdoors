@@ -173,6 +173,8 @@ public class ModContent {
     public static final List<BlockDoorGeneric> FINAL_DOORS = new ArrayList<>();
     /** Doors appended after the static Deco Vent; registered last so every existing ID stays put. */
     public static final List<BlockDoorGeneric> FINAL_DECO_DOORS = new ArrayList<>();
+    /** Porthole Window Door forms; registered after the safety signs so earlier IDs stay put. */
+    public static final List<BlockDoorGeneric> FINAL_SIGN_DOORS = new ArrayList<>();
     /** Static 1x2 barred fence pieces; registered after every existing block and item. */
     public static final BlockBarredFence BARRED_FENCE =
             new BlockBarredFence("barred_fence", BlockBarredFence.Kind.STRAIGHT);
@@ -655,7 +657,8 @@ public class ModContent {
         for (BlockDoorGeneric door : DOORS) {
             if (DoorDecls.NEWEST.contains(door.decl) || DoorDecls.LATEST.contains(door.decl)
                     || DoorDecls.AFTER_FENCES.contains(door.decl) || DoorDecls.FINAL.contains(door.decl)
-                    || DoorDecls.AFTER_DECO.contains(door.decl)) {
+                    || DoorDecls.AFTER_DECO.contains(door.decl)
+                    || DoorDecls.AFTER_SIGNS.contains(door.decl)) {
                 // Expanded below per declaration, in normal/locked/security order.
                 continue;
             }
@@ -699,6 +702,12 @@ public class ModContent {
         for (DoorDecl d : DoorDecls.AFTER_DECO) {
             for (BlockDoorGeneric door : DOORS) {
                 if (door.decl == d) FINAL_DECO_DOORS.add(door);
+            }
+        }
+        // Porthole Window Doors follow the safety signs in the registry.
+        for (DoorDecl d : DoorDecls.AFTER_SIGNS) {
+            for (BlockDoorGeneric door : DOORS) {
+                if (door.decl == d) FINAL_SIGN_DOORS.add(door);
             }
         }
     }
@@ -809,6 +818,8 @@ public class ModContent {
         e.getRegistry().register(RAZOR_WIRE);
         // Safety signs follow Razor Wire so every previously saved numeric block ID stays put.
         e.getRegistry().register(SAFETY_SIGN);
+        // Porthole Window Doors follow the safety signs so every earlier block ID keeps its position.
+        for (BlockDoorGeneric b : FINAL_SIGN_DOORS) e.getRegistry().register(b);
     }
 
     @SubscribeEvent
@@ -1059,6 +1070,10 @@ public class ModContent {
         // Safety sign item (fifteen template subtypes) is appended last so saved item IDs stay put.
         e.getRegistry().register(new ItemSafetySign(SAFETY_SIGN)
                 .setRegistryName(SAFETY_SIGN.getRegistryName()));
+        // Porthole Window Door items follow the safety sign item so earlier item IDs stay put.
+        for (BlockDoorGeneric b : FINAL_SIGN_DOORS) {
+            e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
+        }
     }
 
     /** Keeps existing worlds working after registry names moved. */

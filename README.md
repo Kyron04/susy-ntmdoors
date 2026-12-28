@@ -23,7 +23,7 @@ to the CurseForge release and the SHA-256 recorded in `CURSEFORGE-CHANGELOG-1.0.
 
 ## Overview
 
-NTM Doors adds 35 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
+NTM Doors adds 38 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
 motion sensors, speakers, the Emancipation Grill, the concrete and HL Blocks building sets and the
 configurable Security Shroud armor set. It is a standalone port: no NTM installation is required, and
 every model, texture and sound is bundled.
@@ -146,9 +146,9 @@ file on first launch and removed; their values are preserved. The derived
   security door records the player who placed it as its owner; that owner can sneak + right-click
   it with the Redstone Monocle to opt it in to redstone and Redstone Gate links. Security doors
   placed before this owner tracking was added have no recorded owner and cannot be enabled until
-  they are replaced. All 35 doors, including both silo hatches, the office-door family, the
-  Test Door, the Hidden Door, the Barred Gate, the Chain Link Fence Gates, the Vent and the 3x3 QE
-  Sliding Door, now have normal, locked and security forms.
+  they are replaced. All 38 doors, including both silo hatches, the office-door family, the
+  Porthole Window Door family, the Test Door, the Hidden Door, the Barred Gate, the Chain Link
+  Fence Gates, the Vent and the 3x3 QE Sliding Door, now have normal, locked and security forms.
   Security doors take three real hours to mine with any tool, and keypads may bind and drive locked
   doors exactly like normal ones; security doors are off limits to keypads.
 * Hidden Door (`ntmdoors:hidden_door`): a 1x2x1 hinged door with a thin, 1-block-deep brown frame,
@@ -203,6 +203,17 @@ file on first launch and removed; their values are preserved. The derived
   sounds and default grey-green plus white screwdriver skins. It has normal, locked and security
   forms, is registered after the Deco Vent so every existing block and item ID keeps its position,
   and has no crafting recipe yet.
+* Porthole Window Doors (`ntmdoors:porthole_window_door`, `porthole_window_door_double`,
+  `porthole_window_door_double_3x3`): the Porthole Window Door (1x2 single), Porthole Window Door
+  (Double) (2x2 double) and Porthole Window Door (Double 3 by 3) (3x3 double) are new doors that
+  reuse the office-door frame geometry, collision, 30-tick swing animation and `door_latch` opening
+  and closing sounds. Each dark grey leaf has a circular steel-ring porthole with six hex bolts
+  around the ring, dark glass over a black backing disc, a light grey steel kick plate near the
+  base and two simple outer-edge hinges, with no handle. The single is hinged on the right jamb,
+  the double pair hinges on the two outer jambs, and the 3x3 is the 2x2 double scaled 1.5x. Models
+  and the shared 64x128 atlas are generated procedurally by `source-art/porthole-doors/`; all
+  three have normal, locked and security forms appended after the Safety Signs so every earlier
+  block and item ID keeps its position, and have no crafting recipes yet.
 * Razor Wire (`ntmdoors:razor_wire`): a static, fence-top razor wire coil block built as a
   continuous four-turn octagonal dark wire helix wound with bright silver two-sided razor clips
   and held by Y-shaped end supports. Adjacent same-facing blocks join into one continuous coil and
@@ -394,10 +405,11 @@ file on first launch and removed; their values are preserved. The derived
   (walk through when open, click-through gaps)
 * OBJ renderer (TESR) with per-group translate/rotate animations, X/Y/Z clipping and sounds
 * 3D door item rendering (inventory, hand, ground) from the same OBJ model, matching HBM's door item renderer
-* 35 multiblock OBJ doors: 16 HBM-ported classic doors, the 3x3 scaled QE Sliding Door, the
+* 38 multiblock OBJ doors: 16 HBM-ported classic doors, the 3x3 scaled QE Sliding Door, the
   original `test_door` 3x3 containment door, the original Blast Shutter, Bank Vault Door, Shroud
   Tech Artificial Gateway, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
-  Fence Gate and Vent, and Office Doors 1-3 in single, 2x2 double and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
+  Fence Gate, Vent and Porthole Window Doors (single, 2x2 double and 3x3 double), and Office Doors
+  1-3 in single, 2x2 double and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
   [Included door assets](#included-door-assets) for the full door list, the ported/original split
   and animated groups.
 * Screwdriver: sneak + right click on a door with alternate skins cycles through them, and sneak +
@@ -1124,16 +1136,17 @@ All HUD and minimap changes are gated on dimension `1000`, so the overworld disp
 
 Most content has a crafting recipe, registered in `ModRecipes`: the six components, craftable
 keycards, craftable utility keys, Keycard Holder, Documents Folder, security machines, monitor
-desks, decorative desks, monitor-only blocks and 29 of the 35 doors. Office doors use framed vanilla
+desks, decorative desks, monitor-only blocks and 29 of the 38 doors. Office doors use framed vanilla
 doors; the other doors use iron doors, iron bars, ingots, glass, iron blocks and pistons. Both
 Silo Hatches replace the iron-door core with iron blocks and an empty center (the smaller hatch
 also uses iron bars), and the Fire Door uses iron ingots instead of glass.
 Locked and security door variants are upgrades from the normal door using two redstone or two
 ID Chips; office-door variants use full shaped recipes, while industrial and large-door upgrades
 are shapeless. The Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate,
-Vent, Deco Vent, QE Sliding Door (3x3), Razor Wire and Safety Signs have no crafting or upgrade
-recipes yet, and the three Barred Fence blocks and twenty-seven Chain Link Fence blocks (including
-the junction pieces) also have no crafting recipes yet.
+Vent, Deco Vent, QE Sliding Door (3x3), Porthole Window Doors (single, double and 3x3 double),
+Razor Wire and Safety Signs have no crafting or upgrade recipes yet, and the three Barred Fence
+blocks and twenty-seven Chain Link Fence blocks (including the junction pieces) also have no
+crafting recipes yet.
 The Relay, Biometric Relay, Redstone, Energy, Motion, Terminal, Weapons, Breaker and Emancipation
 Relay Keys, programmer-made RFID card colours, the Creative Keycard, Developer Keycard, Energy
 Monocle and Energy Gate, and Spatial Disrupter are recipe-free. The Emancipation Grill and its
@@ -1471,6 +1484,9 @@ icon while its placed block is a 3D model.
 | `office_door_1_double_3x3` | `DoorLeft`, `DoorRight`, `HandleLeft`, `HandleRight` | 3x3 scaled white double office door; two-cell front footprint for the open leaves |
 | `office_door_2_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled red double office door; two-cell front footprint for the open leaves |
 | `office_door_3_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled brown double office door; two-cell front footprint for the open leaves |
+| `porthole_window_door` | `Door` | 1x2 Porthole Window Door: dark grey panel, circular steel-ring porthole with six hex bolts and dark glass, light grey lower kick plate, two outer-edge hinges, no handle; office-door frame, swing, collision and latch cues; normal/locked/security forms appended after the safety signs; no crafting recipe |
+| `porthole_window_door_double` | `DoorLeft`, `DoorRight` | 2x2 Porthole Window Door (Double): two mirrored handleless porthole leaves in the office-door frame, one circular window and kick plate per leaf; office-door swing, collision and latch cues; normal/locked/security forms appended after the safety signs; no crafting recipe |
+| `porthole_window_door_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 Porthole Window Door (Double 3 by 3): the 2x2 porthole double scaled 1.5x with a two-cell front footprint for the open leaves; normal/locked/security forms appended after the safety signs; no crafting recipe |
 | `shroud_gateway` | `Frame`, `Hazard`, `Steel`, `SteelDark`, `Glass`, `InjectorLeftBody/Panel/Core/Cap`, `InjectorRightBody/Panel/Core/Cap`, `EnergyRight/Left0…23`, `Field` | 3x3 Shroud Tech artificial gateway with a clear 1x2 centre; normal, locked and security forms; right-click runs the ring energy fill, injector seat, top-down doorway field and the beep/charge/bass-drop/portal/hum audio sequence; stepping into the fully open portal sends the player to their Stasis plot with the Void Door fade, and the white Void Exit Door returns them outside the gateway; ring energy is segmented model geometry behind the glass and the portal is an opaque black plane with a pure white outline |
 | `hidden_door` | `Door`, `DoorHinges`, `DoorFrontTop`, `DoorFrontBottom` | 1x2x1 hinged door with a thin 1-block-deep brown frame, dark-grey subtle-noise front faces and flush door leaf, and silver rear hinges; normal, locked and security forms; leaf, hinges and front overlay swing 90 degrees inward around the left-side hinge axis; sneak + right-clicking the closed front face with a block item camouflages the clicked top/bottom half with that block's texture (saved in NBT and synced); frame front strips stay static and the moving leaf front rotates with the leaf; no crafting recipe yet |
 | `barred_gate` | `Leaf`, `Keyhole` | 1x2x1 swinging barred gate with a thin near-black leaf: 1 px perimeter frame, 4x4 lattice of intersecting bars, solid right-side plate with four bolts and a small recessed keyhole, and two left-side hinge barrels; normal, locked and security forms registered after the Hidden Door so existing numeric IDs stay put; the whole leaf swings 90 degrees inward around the left hinge axis with its dedicated `door_barred_gate` open/close cue; the recessed keyhole uses its own solid near-black texture via `partTexture`; no crafting recipe yet |
@@ -1788,7 +1804,8 @@ set; its `LICENSE` is also GPL-3.0. Builder's Choice is part of the HBM/NTM conc
 separate mod. The HL Blocks assets and original block definitions come from Neorussia's HL Blocks
 project and are used under LGPL-3.0.
 
-The Test Door, Blast Shutter, Office Doors, Bank Vault Door, Shroud Tech Artificial Gateway, Hidden
+The Test Door, Blast Shutter, Office Doors, Porthole Window Doors, Bank Vault Door, Shroud Tech
+Artificial Gateway, Hidden
 Door, Barred Gate, Chain Link Fence Gate, Barred Fence set, Chain Link Fence set, Razor Wire,
 Safety Signs, keycards, scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
