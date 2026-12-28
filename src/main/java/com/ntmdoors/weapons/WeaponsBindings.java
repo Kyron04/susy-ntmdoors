@@ -61,7 +61,11 @@ public class WeaponsBindings extends WorldSavedData {
         if (world == null || world.isRemote) return null;
         World overworld = world.getMinecraftServer() == null
                 ? world : world.getMinecraftServer().getWorld(0);
+        if (overworld == null) return null;
         MapStorage storage = overworld.getMapStorage();
+        // Preview worlds such as GregTech's DummyWorld are not remote but have no storage, so
+        // they cannot hold bindings.
+        if (storage == null) return null;
         WeaponsBindings data = (WeaponsBindings) storage.getOrLoadData(
                 WeaponsBindings.class, DATA_NAME);
         if (data == null) {
