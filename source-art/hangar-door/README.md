@@ -92,14 +92,20 @@ The Hangar Door is the only door family that opts into per-cell world light occl
 half of its width is covered and clears once at least half is uncovered. `TileEntityDoorGeneric`
 reconciles the `BlockDoorGeneric.OCCLUDES_LIGHT` block state (metadata bit 8) as the leaves slide
 through the block grid and `DoorLightRelighter` performs a bounded local relight around the
-opening when the door closes or loads closed, removing vanilla ghost-light plateaus while keeping
-real light sources inside the rooms.
+opening whenever closing leaves cover a new block column (and when a door loads closed), removing
+vanilla ghost-light plateaus while keeping real light sources inside the rooms. This makes the
+room dim column by column while closing instead of snapping dark only at the end.
 
 In the client renderer (`HangarDoorRenderer`), the Hangar faces are subdivided onto the block grid
 and emitted with per-vertex world lightmap values and per-group textures: front faces sample the
-air cell in front of the door, back faces sample the air cell behind it, and thin edge faces use
-the brighter adjacent side. This keeps a bright room from washing over the dark face and lets
-light vary across the full 27 x 14 plane as opening columns pass light.
+air cell in front of the door, back faces sample the air cell behind it, and thin edge faces
+sample the adjacent cell in their normal direction (for the three stacked leaves parked at each
+open end, the exposed edge looks into the open doorway and takes that cell's light). Edge faces
+fall back to the brighter front/back side only when buried against another opaque door cell. This
+keeps a bright room from washing over the dark face and lets light vary across the full 27 x 14
+plane as opening columns pass light. The Hardcore Darkness mod only transforms the client
+lightmap luminance table and fog colour; the renderer feeds standard world lightmap coordinates
+through it, so its darker low-light ramp is respected automatically.
 
 ## Textures and UVs
 

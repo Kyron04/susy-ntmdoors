@@ -121,17 +121,15 @@ final class HangarDoorRenderer {
             for (GroupMesh group : batch.getValue()) {
                 double dx = group.leafIndex >= 0 ? leafDx[group.leafIndex] : 0D;
                 for (Patch patch : group.patches) {
-                    int cx = (int) Math.floor(patch.sampleX + dx + 0.5D + EPS);
-                    int cy = (int) Math.floor(patch.sampleY + EPS);
+                    int cx = (int) Math.floor(patch.centerX + dx + 0.5D + EPS);
+                    int cy = (int) Math.floor(patch.centerY + EPS);
                     int combined;
                     if (patch.side == SIDE_FRONT) {
                         combined = frontLight(world, core, facing, cx, cy);
                     } else if (patch.side == SIDE_BACK) {
                         combined = backLight(world, core, facing, cx, cy);
                     } else {
-                        combined = combineMax(
-                                frontLight(world, core, facing, cx, cy),
-                                backLight(world, core, facing, cx, cy));
+                        combined = edgeLight(world, core, facing, patch, dx, cx, cy);
                     }
                     int lightU = combined & 0xFFFF;
                     int lightV = (combined >>> 16) & 0xFFFF;
@@ -194,6 +192,35 @@ final class HangarDoorRenderer {
         int block = Math.max(a & 0xFFFF, b & 0xFFFF);
         int sky = Math.max((a >>> 16) & 0xFFFF, (b >>> 16) & 0xFFFF);
         return (sky << 16) | block;
+    }
+
+    /**
+     * Thin edge faces (leaf/mullion sides, trim edges, exposed outer frame edges) normally sample
+     * the cell just outside that face in its normal direction. For the stacked leaves parked at an
+     * end, the face looking into the open doorway therefore takes the light in that opening cell
+     * rather than always borrowing the brighter front/back side. Only edge faces buried against
+     * another opaque door cell fall back to the brighter adjacent side.
+     */
+    private static int edgeLight(World world, BlockPos core, EnumFacing facing, Patch patch,
+                                 double dx, int fallbackCx, int fallbackCy) {
+        if (patch.useNeighbor) {
+            int ex = (int) Math.floor(patch.neighborX + dx + 0.5D + EPS);
+            int ey = (int) Math.floor(patch.neighborY + EPS);
+            int ez = (int) Math.floor(patch.neighborZ + 0.5D + EPS);
+            int wy = core.getY() + ey;
+            if (wy >= 0 && wy <= 255) {
+                int wx = core.getX() + (int) Math.round(Facings.worldX(ex, ez, facing));
+                int wz = core.getZ() + (int) Math.round(Facings.worldZ(ex, ez, facing));
+                BlockPos sp = new BlockPos(wx, wy, wz);
+                IBlockState state = world.getBlockState(sp);
+                boolean opaqueDoor = state.getBlock() instanceof BlockDoorGeneric
+                        && state.getValue(BlockDoorGeneric.OCCLUDES_LIGHT);
+                if (!opaqueDoor) return world.getCombinedLight(sp, 0);
+            }
+        }
+        return combineMax(
+                frontLight(world, core, facing, fallbackCx, fallbackCy),
+                backLight(world, core, facing, fallbackCx, fallbackCy));
     }
 
     // ------------------------------------------------------------ mesh construction
@@ -315,15 +342,16 @@ final class HangarDoorRenderer {
                     uv[c * 2 + 1] = interpolated[1];
                 }
                 float uc = (u0 + u1) * 0.5F, vc = (v0 + v1) * 0.5F;
-                float sampleX, sampleY;
+                float centerX, centerY, centerZ;
                 if (axis == 3) {
-                    sampleX = uc; sampleY = vc;
+                    centerX = uc; centerY = vc; centerZ = plane;
                 } else if (axis == 1) {
-                    sampleX = plane; sampleY = vc;
+                    centerX = plane; centerY = vc; centerZ = uc;
                 } else {
-                    sampleX = uc; sampleY = plane;
+                    centerX = uc; centerY = plane; centerZ = vc;
                 }
-                out.add(new Patch(xyz, uv, sampleX, sampleY, shade, side));
+                out.add(new Patch(xyz, uv, centerX, centerY, centerZ,
+                        axis != 3, nx, ny, nz, shade, side));
             }
         }
     }
@@ -406,7 +434,7 @@ final class HangarDoorRenderer {
             else if (nz > 0.999F) side = SIDE_BACK;
         }
         float shade = shadeForNormal(flat ? nx : avgNx, flat ? ny : avgNy, flat ? nz : avgNz);
-        out.add(new Patch(xyz, uv, avgX, avgY, shade, side));
+        out.add(new Patch(xyz, uv, avgX, avgY, avgZ, false, 0F, 0F, 0F, shade, side));
     }
 
     /** Vanilla-style directional face shade for the fixed-function replacement path. */
@@ -444,15 +472,30 @@ final class HangarDoorRenderer {
     private static final class Patch {
         final float[] xyz;          // 4 corners x 3
         final float[] uv;           // 4 corners x 2 (already V-flipped like ObjModel)
-        final float sampleX, sampleY;
+        final float centerX, centerY, centerZ;
+        /** Edge faces: sample point just outside the face along its normal; cell derived at render. */
+        final boolean useNeighbor;
+        final float neighborX, neighborY, neighborZ;
         final float shade;
         final int side;
 
-        Patch(float[] xyz, float[] uv, float sampleX, float sampleY, float shade, int side) {
+        Patch(float[] xyz, float[] uv, float centerX, float centerY, float centerZ,
+              boolean useNeighbor, float nx, float ny, float nz, float shade, int side) {
             this.xyz = xyz;
             this.uv = uv;
-            this.sampleX = sampleX;
-            this.sampleY = sampleY;
+            this.centerX = centerX;
+            this.centerY = centerY;
+            this.centerZ = centerZ;
+            this.useNeighbor = useNeighbor;
+            if (useNeighbor) {
+                this.neighborX = centerX + nx * 0.08F;
+                this.neighborY = centerY + ny * 0.08F;
+                this.neighborZ = centerZ + nz * 0.08F;
+            } else {
+                this.neighborX = centerX;
+                this.neighborY = centerY;
+                this.neighborZ = centerZ;
+            }
             this.shade = shade;
             this.side = side;
         }

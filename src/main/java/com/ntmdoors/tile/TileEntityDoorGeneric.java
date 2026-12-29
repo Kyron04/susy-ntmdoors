@@ -116,9 +116,11 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     private boolean lightOcclusionPending = true;
     private boolean[] lightOcclusionMask;
     private int lightOcclusionFacing = -1;
-    /** Both sides: run a bounded ghost-light cleanup after a close or on a loaded closed door. */
+    /** Both sides: run a bounded ghost-light cleanup when closing cells or on a closed door. */
     private boolean lightCleanupPending = true;
     private int lightCleanupDelay = 2;
+    /** Client-side copy of the target light-cell mask while the leaves are moving. */
+    private boolean[] clientLightTargetMask;
 
     /*
      * Client-side movement loops. The server plays the one-shot start/end sounds and timed cues,
@@ -353,6 +355,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
             // The loop may still be running on the first tick after the server reports the final
             // state, so stop it here rather than waiting for the next movement.
             if (client) {
+                if (clientLightTargetMask == null) trackClientLightTransitions();
                 updateClientSounds();
                 updateClientHum();
                 tickLightCleanup(true);
@@ -374,6 +377,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         // Run after the movement so a loop starts on the first moving tick and stops on the same
         // tick that the animation finishes, keeping the audio exactly as long as the door travel.
         if (client) {
+            trackClientLightTransitions();
             updateClientSounds();
             updateClientHum();
             tickLightCleanup(true);
@@ -410,8 +414,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         if (opening) {
             lightCleanupPending = false;
         } else {
-            // Closing a wide wall of light cells in one movement can leave vanilla ghost-light
-            // plateaus; rebuild the bounded light volume once the door is fully closed.
+            // Closing a wide wall of light cells can leave vanilla ghost-light plateaus; rebuild
+            // the bounded light volume after the final column closes too.
             lightCleanupPending = true;
             lightCleanupDelay = world.isRemote ? 2 : 0;
         }
@@ -1151,6 +1155,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         lightOcclusionFacing = -1;
         lightCleanupPending = world != null;
         lightCleanupDelay = world != null && world.isRemote ? 2 : 0;
+        clientLightTargetMask = null;
         security.onLoad(world);
     }
 
@@ -1222,6 +1227,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         float open = breachedNow ? 1F : getOpenFraction(1F);
         boolean includeMovers = !breachedNow;
         boolean retry = false;
+        boolean newlyBlocked = false;
         for (int y = map.minY; y <= map.maxY; y++) {
             for (int x = map.minX; x <= map.maxX; x++) {
                 int idx = map.index(x, y);
@@ -1238,6 +1244,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
                 IBlockState state = world.getBlockState(cell);
                 if (state.getBlock() != block) continue;
                 if (fullCheck || lightOcclusionMask[idx] != blocked) {
+                    if (blocked && !fullCheck && !lightOcclusionMask[idx]) newlyBlocked = true;
                     if (state.getValue(BlockDoorGeneric.OCCLUDES_LIGHT) != blocked) {
                         world.setBlockState(cell,
                                 state.withProperty(BlockDoorGeneric.OCCLUDES_LIGHT, blocked), 2);
@@ -1247,16 +1254,60 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
             }
         }
         if (retry) lightOcclusionPending = true;
+        if (newlyBlocked) {
+            // A closing leaf just covered one or more new cells: clean the local light field the
+            // same tick so the room dims at this column boundary rather than only at full close.
+            lightCleanupPending = true;
+            lightCleanupDelay = 0;
+        }
     }
 
     /**
-     * Runs the bounded ghost-light cleanup once a closing door has fully shut (and on the first
-     * ticks of a loaded closed door). Both logical sides run this independently: vanilla clients
-     * relight block changes locally, so the server relight alone would not fix client rendering.
+     * Client side: mirrors the server's half-cell coverage transitions from the synced door
+     * state and requests the same bounded cleanup whenever a column becomes light-blocking.
+     * Block-state updates are sent alongside the state update, so a short delay lets them arrive
+     * before the cleanup reads the world.
+     */
+    @SideOnly(Side.CLIENT)
+    private void trackClientLightTransitions() {
+        if (world == null || !world.isRemote || breached) return;
+        DoorDecl d = getDecl();
+        if (d == null || d.lightOcclusion == null) return;
+        DoorLightMap map = d.lightOcclusion;
+        float open = getOpenFraction(1F);
+        if (clientLightTargetMask == null || clientLightTargetMask.length != map.cellCount()) {
+            clientLightTargetMask = new boolean[map.cellCount()];
+            for (int y = map.minY; y <= map.maxY; y++) {
+                for (int x = map.minX; x <= map.maxX; x++) {
+                    clientLightTargetMask[map.index(x, y)] = map.isBlocked(x, y, open, true);
+                }
+            }
+            return;
+        }
+        boolean newlyBlocked = false;
+        for (int y = map.minY; y <= map.maxY; y++) {
+            for (int x = map.minX; x <= map.maxX; x++) {
+                int idx = map.index(x, y);
+                boolean blocked = map.isBlocked(x, y, open, true);
+                if (blocked && !clientLightTargetMask[idx]) newlyBlocked = true;
+                clientLightTargetMask[idx] = blocked;
+            }
+        }
+        if (newlyBlocked) {
+            lightCleanupPending = true;
+            if (lightCleanupDelay < 2) lightCleanupDelay = 2;
+        }
+    }
+
+    /**
+     * Runs the bounded ghost-light cleanup while a closing door covers new column(s), once fully
+     * closed, and on the first ticks of a loaded closed door. Both logical sides run this
+     * independently: vanilla clients relight block changes locally, so the server relight alone
+     * would not fix client rendering.
      */
     private void tickLightCleanup(boolean client) {
         if (!lightCleanupPending || world == null) return;
-        if (breached || state != DoorState.CLOSED) {
+        if (breached || (state != DoorState.CLOSED && state != DoorState.CLOSING)) {
             lightCleanupPending = false;
             return;
         }

@@ -240,13 +240,16 @@ HL Blocks assets.
   moving cells that block vanilla skylight/block light while covered and clear at half-cell
   coverage), the `BlockDoorGeneric.OCCLUDES_LIGHT` state flag stored in metadata bit 8 and driven
   per tick by `TileEntityDoorGeneric`, `DoorLightRelighter` (a bounded local relight on both
-  logical sides when a closing door fully shuts, preventing vanilla ghost-light plateaus while
-  preserving real light sources), and `HangarDoorRenderer` (block-grid face subdivision with
-  per-vertex front/back world-light sampling instead of the single core-cell TESR lightmap; front
-  faces sample the air in front, back faces the air behind, and edge faces the brighter side).
+  logical sides whenever closing leaves cover a new block column and on a loaded closed door,
+  preventing vanilla ghost-light plateaus while preserving real light sources), and
+  `HangarDoorRenderer` (block-grid face subdivision with per-vertex front/back world-light
+  sampling instead of the single core-cell TESR lightmap; front faces sample the air in front,
+  back faces the air behind, and exposed edge faces sample the adjacent cell in their normal
+  direction, such as the open doorway for the stacked leaves parked at each end, with a
+  brighter-side fallback only for edges buried against another opaque door cell).
   A dev-server probe checked the light-map thresholds, closed/half-open/open/breached light
-  values, ghost-light cleanup, interior-source preservation, metadata round-trip and rotation; the
-  change was also viewed in a dev client. The shared HBM-derived garage movement loop and stop
+  values, clean relight results at successive closing columns, interior-source preservation,
+  metadata round-trip and rotation; the change was also viewed in a dev client. The shared HBM-derived garage movement loop and stop
   cues are used as placeholders; no dedicated hangar control logic, custom audio or crafting recipe
   is added yet.
 - The Razor Wire (`razor_wire`): an original procedural continuous 4-turn octagonal helix /
