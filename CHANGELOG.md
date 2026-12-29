@@ -55,6 +55,21 @@ iterations (1.0.84 through 1.0.111):
   `source-art/porthole-doors/` (with the Blockbench review model); the Frame groups are reused from
   the matching office-door models. Normal, locked and security forms are appended after the Safety
   Signs so every earlier block and item ID keeps its position; no crafting recipe.
+- Hangar Door (`ntmdoors:hangar_door`): a 27-wide by 14-tall telescoping hangar door with a grey
+  steel portal frame (1-block border around a 25x12 opening), raised darker top and side trim (no
+  bottom trim), and fixed overhead and floor tracks on three depth layers. Six light warm-grey
+  ribbed leaves (three per side, each with a 2x2 grid, matching inner frames, top hangers, rollers
+  and axles) ride the tracks. The outer pair stays fixed at the ends, the middle pair slides one
+  leaf width outward behind it, and the centre pair slides two leaf widths outward behind the
+  middle pair. Opening moves the centre pair first (0-0.5) and the middle pair second (0.5-1) over
+  120 ticks; closing reverses the same timeline. Every parked leaf stays inside the frame on its
+  own depth layer. Collision and selection keep the frame and outer leaves static while four boxes
+  follow the moving leaves. The 27-group OBJ and seven per-group textures (16x16 frame, trim, leaf
+  frame, track, roller and axle tiles plus a 64x64 ribbed leaf sheet) are generated procedurally
+  by `source-art/hangar-door/build_hangar_door.ps1`. Normal, locked and security forms are
+  appended after the Porthole Window Doors so every earlier block and item ID keeps its position.
+  It reuses the shared HBM-derived garage movement loop and stop cues as placeholders; dedicated
+  hangar control logic, custom audio and a crafting recipe are not added yet.
 - Razor Wire (`ntmdoors:razor_wire`): a static, fence-top razor wire coil block built as a
   continuous four-turn octagonal dark wire helix with 96 bright silver two-sided razor clips and
   Y-shaped end supports. Adjacent same-facing blocks join into one continuous coil and hide the

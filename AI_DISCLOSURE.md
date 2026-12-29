@@ -18,8 +18,8 @@ HL Blocks assets.
 ### AI-assisted content
 
 - The new, non-ported doors: Test Door, Blast Shutter, Office Doors (single, 2x2 double and 3x3
-  double), Porthole Window Doors (single, 2x2 double and 3x3 double), Bank Vault Door, Shroud Tech
-  Artificial Gateway, Hidden Door and Barred Gate. The Porthole Window Door template was modeled
+  double), Porthole Window Doors (single, 2x2 double and 3x3 double), Hangar Door, Bank Vault
+  Door, Shroud Tech Artificial Gateway, Hidden Door and Barred Gate. The Porthole Window Door template was modeled
   in the standalone preview workspace, transferred to Blockbench for review
   (`ntmdoors-preview/kitchen-doors-blockbench/`), then converted to runtime assets by
   `source-art/porthole-doors/build_porthole_doors.ps1`: the three OBJ models reuse the matching
@@ -226,6 +226,18 @@ HL Blocks assets.
   QE door textures (default and white). Its declaration scales the footprint, collision, model
   offset and panel travel to 3x3 and registers the normal, locked and security forms after the Deco
   Vent; no new third-party asset was added.
+- The Hangar Door (`hangar_door`): the approved 27x14 telescoping hangar template from the
+  standalone preview workspace converted to a 27-group runtime OBJ and seven per-group textures by
+  `source-art/hangar-door/build_hangar_door.ps1` (16x16 frame, trim, leaf frame, track, roller and
+  axle tiles plus a 64x64 ribbed leaf sheet). The grey portal frame has a 25x12 opening, raised
+  darker top/side trim and three depth tracks; six light warm-grey 2x2-grid leaves sit three per
+  side, with the outer pair fixed, the middle pair sliding one leaf width and the centre pair two
+  leaf widths inside the frame. The centre pair moves first (open fraction 0-0.5) and the middle
+  pair second (0.5-1) over 120 ticks, and closing reverses the timeline. Static frame/outer-leaf
+  collision and selection boxes plus four moving boxes follow the animation. Normal, locked and
+  security forms are appended after the Porthole Window Doors through `DoorDecls.AFTER_SIGNS`.
+  The shared HBM-derived garage movement loop and stop cues are used as placeholders; no dedicated
+  hangar control logic, custom audio or crafting recipe is added yet.
 - The Razor Wire (`razor_wire`): an original procedural continuous 4-turn octagonal helix /
   96-flat-clip / 2-Y-frame model and two generated 16x16 textures (`source-art/razor-wire/`), the
   runtime three-group OBJ conversion (`Coil_Loops` dark helical wire, `Razor_Detail` steel clips

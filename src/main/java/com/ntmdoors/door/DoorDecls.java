@@ -123,8 +123,9 @@ public final class DoorDecls {
         return d;
     }
 
-    /** Marks a door already added to LIST by the office-door helpers as appended after the signs. */
+    /** Registers a door in the appended-after-signs list (office helpers may already have added it to LIST). */
     private static DoorDecl regAfterSigns(DoorDecl d) {
+        if (!LIST.contains(d)) LIST.add(d);
         LATE_LIST.add(d);
         AFTER_SIGNS_LIST.add(d);
         return d;
@@ -1295,6 +1296,62 @@ public final class DoorDecls {
             "models/doors/porthole_window_door_double_3x3.obj",
             "textures/models/doors/porthole_window_door.png",
             true, 3, 3, 2, 1.5));
+
+    /**
+     * 27x14 military telescoping hangar door. A grey portal frame with a 25x12 opening surrounds
+     * six leaves (three per side); the outer pair stays fixed at the ends, the middle pair slides
+     * one leaf width outward behind it, and the centre pair slides two leaf widths outward behind
+     * the others. Each side's three leaves stack inside the frame on staggered depth tracks, so
+     * nothing clips through or slides out of the frame. The door uses the existing garage movement
+     * loop and stop cues for now; dedicated control logic and sounds can follow separately.
+     */
+    public static final DoorDecl HANGAR_DOOR = regAfterSigns(hangarDoor());
+
+    private static DoorDecl hangarDoor() {
+        final double leafW = 25.0 / 6.0;
+        DoorDecl d = new DoorDecl("hangar_door")
+                .displayName("Hangar Door")
+                .footprint(-13, 13, 0, 13, 0, 0).times(120, 120).strength(15F, 3000F)
+                // Static portal frame: two jambs, header and sill, 1 block deep.
+                .open(box(-13.5, 0, -0.5, -12.5, 14, 0.5),
+                        box(12.5, 0, -0.5, 13.5, 14, 0.5),
+                        box(-12.5, 13, -0.5, 12.5, 14, 0.5),
+                        box(-12.5, 0, -0.5, 12.5, 1, 0.5),
+                        // Outer pair stays fixed at both ends on the front depth layer.
+                        box(-12.5, 1.05, -0.31, -2.5 * leafW, 12.75, -0.09),
+                        box(2.5 * leafW, 1.05, -0.31, 12.5, 12.75, -0.09))
+                // Moving leaves (centre pair deepest, middle pair between the outer pair and centre).
+                .movingBox("Leaf_L_Center_Sheet", box(-leafW, 1.05, 0.21, 0.0, 12.75, 0.43))
+                .movingBox("Leaf_R_Center_Sheet", box(0.0, 1.05, 0.21, leafW, 12.75, 0.43))
+                .movingBox("Leaf_L_Mid_Sheet", box(-2 * leafW, 1.05, -0.05, -leafW, 12.75, 0.17))
+                .movingBox("Leaf_R_Mid_Sheet", box(leafW, 1.05, -0.05, 2 * leafW, 12.75, 0.17))
+                .modelPath("models/doors/hangar_door.obj", "textures/models/doors/hangar_frame.png")
+                .modelOffset(0, 0, 0)
+                .modelYaw(0F)
+                .renderRadius(24.0)
+                .soundVolume(1.0F)
+                .sounds(null, SND_GARAGE_MOVE, SND_GARAGE_STOP);
+        configureHangarLeaf(d, "L_Outer", 0.0, 0F, 0F);
+        configureHangarLeaf(d, "L_Mid", -leafW, 0.5F, 1F);
+        configureHangarLeaf(d, "L_Center", -2 * leafW, 0F, 0.5F);
+        configureHangarLeaf(d, "R_Center", 2 * leafW, 0F, 0.5F);
+        configureHangarLeaf(d, "R_Mid", leafW, 0.5F, 1F);
+        configureHangarLeaf(d, "R_Outer", 0.0, 0F, 0F);
+        d.partTexture("FrameTrim", "textures/models/doors/hangar_frame_trim.png");
+        d.partTexture("Track", "textures/models/doors/hangar_track.png");
+        return d;
+    }
+
+    private static void configureHangarLeaf(DoorDecl d, String leaf, double dx, float start, float end) {
+        d.partTexture("Leaf_" + leaf + "_Sheet", "textures/models/doors/hangar_leaf_sheet.png");
+        d.partTexture("Leaf_" + leaf + "_Frame", "textures/models/doors/hangar_leaf_frame.png");
+        d.partTexture("Leaf_" + leaf + "_Hardware", "textures/models/doors/hangar_roller.png");
+        d.partTexture("Leaf_" + leaf + "_Axles", "textures/models/doors/hangar_bolt.png");
+        if (dx == 0.0) return;
+        for (String part : new String[]{"Sheet", "Frame", "Hardware", "Axles"}) {
+            d.anim("Leaf_" + leaf + "_" + part, PartAnim.translate(dx, 0, 0, start, end));
+        }
+    }
 
     private DoorDecls() {
     }
