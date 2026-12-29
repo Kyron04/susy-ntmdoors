@@ -443,7 +443,6 @@ public class ClientProxy extends CommonProxy {
         ((IReloadableResourceManager) Minecraft.getMinecraft().getResourceManager())
                 .registerReloadListener(resourceManager -> {
                     ObjModel.clear();
-                    RenderDoor.clearCaches();
                     KeyframeAnimation.clear();
                     ObjBounds.clear();
                     RenderDoorItem.clearCache();

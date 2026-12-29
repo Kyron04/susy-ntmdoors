@@ -103,9 +103,6 @@ public class DoorDecl {
     public double clipMinZ = Double.NEGATIVE_INFINITY, clipMaxZ = Double.POSITIVE_INFINITY;
     /** Extra render-culling margin for doors whose moving parts leave their nominal footprint. */
     public double renderRadius;
-    /** Optional block-grid light occlusion (null means the door cells let light pass through). */
-    @Nullable
-    public DoorLightMap lightOcclusion;
 
     /** When open, the central cells report air so falling blocks and entities can pass through. */
     public boolean passFallingWhenOpen;
@@ -276,16 +273,6 @@ public class DoorDecl {
      */
     public DoorDecl mirrorLinkedHinges() {
         this.mirrorLinkedHinges = true;
-        return this;
-    }
-
-    /**
-     * Makes the door's covered cells block vanilla skylight and block light. The server updates
-     * cells whose coverage changes as the door moves and both sides run a bounded close-time
-     * relight; other doors stay fully light-transparent.
-     */
-    public DoorDecl lightOcclusion(DoorLightMap lightOcclusion) {
-        this.lightOcclusion = lightOcclusion;
         return this;
     }
 

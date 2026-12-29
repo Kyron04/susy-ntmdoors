@@ -19,7 +19,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -40,8 +39,6 @@ public class ObjModel {
     private final Map<String, float[]> data = new LinkedHashMap<>();   // 8 floats per vertex: x y z u v nx ny nz
     private final Map<String, float[]> bounds = new HashMap<>();       // per group: minX minY minZ maxX maxY maxZ
     private final Map<String, Integer> lists = new HashMap<>();
-    /** Original polygons per group (each corner: x y z u v nx ny nz), before fan triangulation. */
-    private final Map<String, List<float[][]>> rawPolygons = new LinkedHashMap<>();
 
     private float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY, minZ = Float.POSITIVE_INFINITY;
     private float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY, maxZ = Float.NEGATIVE_INFINITY;
@@ -76,12 +73,6 @@ public class ObjModel {
 
     public Set<String> groups() {
         return data.keySet();
-    }
-
-    /** Raw OBJ polygons of one group, kept so specialized renderers can subdivide faces. */
-    public List<float[][]> polygons(String group) {
-        List<float[][]> list = rawPolygons.get(group);
-        return list == null ? Collections.emptyList() : list;
     }
 
     public float minX() { return minX; }
@@ -136,7 +127,6 @@ public class ObjModel {
     private static ObjModel parse(InputStream in) throws IOException {
         List<float[]> v = new ArrayList<>(), vt = new ArrayList<>(), vn = new ArrayList<>();
         Map<String, List<float[]>> groups = new LinkedHashMap<>();
-        Map<String, List<float[][]>> polygons = new LinkedHashMap<>();
         String cur = "default";
 
         BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
@@ -160,15 +150,7 @@ public class ObjModel {
                     cur = t.length > 1 ? t[1] : "default";
                     break;
                 case "f":
-                    float[][] poly = parseFace(t, v, vt, vn);
-                    if (poly == null) break;
-                    polygons.computeIfAbsent(cur, k -> new ArrayList<>()).add(poly);
-                    List<float[]> out = groups.computeIfAbsent(cur, k -> new ArrayList<>());
-                    for (int i = 1; i < poly.length - 1; i++) {
-                        out.add(poly[0]);
-                        out.add(poly[i]);
-                        out.add(poly[i + 1]);
-                    }
+                    addFace(t, v, vt, vn, groups.computeIfAbsent(cur, k -> new ArrayList<>()));
                     break;
                 default:
                     break;
@@ -176,7 +158,6 @@ public class ObjModel {
         }
 
         ObjModel m = new ObjModel();
-        m.rawPolygons.putAll(polygons);
         for (Map.Entry<String, List<float[]>> e : groups.entrySet()) {
             List<float[]> verts = e.getValue();
             float[] flat = new float[verts.size() * 8];
@@ -209,9 +190,9 @@ public class ObjModel {
         return i < 0 ? size + i : i - 1;
     }
 
-    private static float[][] parseFace(String[] t, List<float[]> v, List<float[]> vt, List<float[]> vn) {
+    private static void addFace(String[] t, List<float[]> v, List<float[]> vt, List<float[]> vn, List<float[]> out) {
         int n = t.length - 1;
-        if (n < 3) return null;
+        if (n < 3) return;
         float[][] fv = new float[n][8];
         boolean missingNormal = false;
         for (int i = 0; i < n; i++) {
@@ -238,6 +219,10 @@ public class ObjModel {
             if (len > 0F) { nx /= len; ny /= len; nz /= len; }
             for (float[] vert : fv) { vert[5] = nx; vert[6] = ny; vert[7] = nz; }
         }
-        return fv;
+        for (int i = 1; i < n - 1; i++) {   // triangle fan
+            out.add(fv[0]);
+            out.add(fv[i]);
+            out.add(fv[i + 1]);
+        }
     }
 }

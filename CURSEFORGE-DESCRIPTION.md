@@ -41,7 +41,7 @@ jars; all of their changes are included in this official 1.0.101 release.
 - **Porthole Window Door** - 1x2 handleless dark grey leaf with a circular steel-ring porthole (six hex bolts, dark glass), a light grey lower kick plate and two outer-edge hinges, in the office-door frame
 - **Porthole Window Door (Double)** - 2x2 double version with two mirrored porthole leaves
 - **Porthole Window Door (Double 3 by 3)** - 3x3 scaled double version with a two-cell-deep front footprint
-- **Hangar Door** - 27x14 grey portal-frame hangar with a 25x12 opening and six light warm-grey ribbed leaves (three per side, 2x2 grid each): fixed outer pair, middle pair sliding one leaf width and centre pair two leaf widths inside the frame on three depth tracks, centre pair first then middle pair (reversed on close); blocks skylight and block light per block cell as the leaves slide (closing dims the room column by column; opening columns pass light), with independent per-cell front/back face and exposed-edge lighting; normal/locked/security forms, no recipe yet
+- **Hangar Door** - 27x14 grey portal-frame hangar with a 25x12 opening and six light warm-grey ribbed leaves (three per side, 2x2 grid each): fixed outer pair, middle pair sliding one leaf width and centre pair two leaf widths inside the frame on three depth tracks, centre pair first then middle pair (reversed on close); normal/locked/security forms, no recipe yet
 - **Shroud Tech Artificial Gateway** — 3x3x1 portal gateway with lowering injectors, energy ring activation and Project Stasis transit
 - **Hidden Door** — 1x2x1 hinged frame door whose front halves take on the texture of a placed block
 - **Barred Gate** — 1x2x1 swinging barred gate with a solid side plate, keyhole and hinge barrels

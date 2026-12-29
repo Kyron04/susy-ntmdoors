@@ -42,7 +42,7 @@ public class BlockVentDoor extends BlockDoorGeneric {
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING, PART, PASS, OCCLUDES_LIGHT, MOUNT);
+        return new BlockStateContainer(this, FACING, PART, PASS, MOUNT);
     }
 
     @Override
@@ -53,7 +53,6 @@ public class BlockVentDoor extends BlockDoorGeneric {
                 .withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3))
                 .withProperty(PART, Part.CORE)
                 .withProperty(PASS, false)
-                .withProperty(OCCLUDES_LIGHT, false)
                 .withProperty(MOUNT, mount);
     }
 

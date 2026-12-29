@@ -64,22 +64,9 @@ iterations (1.0.84 through 1.0.111):
   middle pair. Opening moves the centre pair first (0-0.5) and the middle pair second (0.5-1) over
   120 ticks; closing reverses the same timeline. Every parked leaf stays inside the frame on its
   own depth layer. Collision and selection keep the frame and outer leaves static while four boxes
-  follow the moving leaves. World light now respects the door per block cell: the frame border and
-  stationary outer leaves are always opaque, while the 204 dynamic opening cells block skylight
-  and block light while moving leaves cover them and clear when at least half of a cell is
-  uncovered. Each column opens or closes as the leaves slide past the block grid, so closed areas
-  block light and opening columns let it through. Whenever closing leaves cover a new block
-  column, a bounded corrective relight removes vanilla ghost skylight/block-light plateaus while
-  keeping real light sources inside the rooms, so closing dims the room column by column and ends
-  fully dark. The Hangar renderer subdivides faces onto the block grid and emits per-vertex world
-  lightmap values: front faces use the air cell in front, back faces use the air cell behind, and
-  thin edge faces sample the adjacent cell in their normal direction (such as the open doorway for
-  the three stacked leaves parked at each end), falling back to the brighter side only when the
-  edge is buried against an opaque door cell. Both sides of the door keep their own light level
-  and gradients across the 27x14 plane instead of one core-cell sample. The 27-group
-  OBJ and seven per-group textures (16x16 frame, trim, leaf frame, track, roller and axle tiles plus
-  a 64x64 ribbed leaf sheet) are generated procedurally by
-  `source-art/hangar-door/build_hangar_door.ps1`. Normal, locked and security forms are
+  follow the moving leaves. The 27-group OBJ and seven per-group textures (16x16 frame, trim, leaf
+  frame, track, roller and axle tiles plus a 64x64 ribbed leaf sheet) are generated procedurally
+  by `source-art/hangar-door/build_hangar_door.ps1`. Normal, locked and security forms are
   appended after the Porthole Window Doors so every earlier block and item ID keeps its position.
   It reuses the shared HBM-derived garage movement loop and stop cues as placeholders; dedicated
   hangar control logic, custom audio and a crafting recipe are not added yet.

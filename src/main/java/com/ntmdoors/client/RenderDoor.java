@@ -49,11 +49,6 @@ import javax.annotation.Nullable;
 @SideOnly(Side.CLIENT)
 public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
 
-    /** Drops per-renderer mesh caches on a resource reload. */
-    public static void clearCaches() {
-        HangarDoorRenderer.clear();
-    }
-
     private static final DoubleBuffer CLIP_BUFFER = BufferUtils.createDoubleBuffer(4);
     private static final ClipPlane[] NO_PLANES = new ClipPlane[0];
     private static final Map<DoorDecl, ClipPlane[]> CLIP_PLANES = new IdentityHashMap<>();
@@ -142,10 +137,6 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
                 RenderShroudGateway.drawField(te, model, partialTicks);
                 drawParts(d, model, open, RenderShroudGateway.GLASS_GROUPS, true,
                         te.getSkinIndex(), te.isBreached(), mirrored);
-            } else if (d == DoorDecls.HANGAR_DOOR) {
-                // Per-cell front/back world lighting so both faces of the wide sliding leaves
-                // sample the light on their own side instead of one TESR lightmap at the core.
-                HangarDoorRenderer.render(te, d, model, open, te.isBreached());
             } else {
                 drawParts(d, model, open, null, true, te.getSkinIndex(), te.isBreached(), mirrored);
             }
