@@ -1302,13 +1302,30 @@ public final class DoorDecls {
      * six leaves (three per side); the outer pair stays fixed at the ends, the middle pair slides
      * one leaf width outward behind it, and the centre pair slides two leaf widths outward behind
      * the others. Each side's three leaves stack inside the frame on staggered depth tracks, so
-     * nothing clips through or slides out of the frame. The door uses the existing garage movement
-     * loop and stop cues for now; dedicated control logic and sounds can follow separately.
+     * nothing clips through or slides out of the frame. World light is blocked per block cell
+     * (always-opaque frame/outer leaves plus moving opening cells), and the Hangar renderer lights
+     * front/back faces per cell from their own side of the door. The door uses the existing garage
+     * movement loop and stop cues for now; dedicated control logic and sounds can follow
+     * separately.
      */
     public static final DoorDecl HANGAR_DOOR = regAfterSigns(hangarDoor());
 
     private static DoorDecl hangarDoor() {
         final double leafW = 25.0 / 6.0;
+        // Per-cell light blocker grid: frame border (78 cells) and stationary outer leaves
+        // (2 x 48 cells) are always opaque; the 17 x 12 dynamic opening cells follow the four
+        // moving leaves. A cell clears once at least half of its width is uncovered.
+        DoorLightMap light = new DoorLightMap(-13, 13, 0, 13)
+                .fixedRect(-13, -13, 0, 13)
+                .fixedRect(13, 13, 0, 13)
+                .fixedRect(-12, 12, 13, 13)
+                .fixedRect(-12, 12, 0, 0)
+                .fixedRect(-12, -9, 1, 12)
+                .fixedRect(9, 12, 1, 12)
+                .movingRect(-leafW, 0.0, -2 * leafW, 0F, 0.5F, 1, 12)
+                .movingRect(0.0, leafW, 2 * leafW, 0F, 0.5F, 1, 12)
+                .movingRect(-2 * leafW, -leafW, -leafW, 0.5F, 1F, 1, 12)
+                .movingRect(leafW, 2 * leafW, leafW, 0.5F, 1F, 1, 12);
         DoorDecl d = new DoorDecl("hangar_door")
                 .displayName("Hangar Door")
                 .footprint(-13, 13, 0, 13, 0, 0).times(120, 120).strength(15F, 3000F)
@@ -1329,6 +1346,7 @@ public final class DoorDecls {
                 .modelOffset(0, 0, 0)
                 .modelYaw(0F)
                 .renderRadius(24.0)
+                .lightOcclusion(light)
                 .soundVolume(1.0F)
                 .sounds(null, SND_GARAGE_MOVE, SND_GARAGE_STOP);
         configureHangarLeaf(d, "L_Outer", 0.0, 0F, 0F);

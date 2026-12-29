@@ -67,6 +67,12 @@ public class BlockDoorGeneric extends Block {
      * while still keeping the door block itself in place.
      */
     public static final PropertyBool PASS = PropertyBool.create("pass");
+    /**
+     * True while this cell should block vanilla light. Encoded in metadata bit 3 (value 8) so it
+     * persists through chunk save/load; only doors with a {@link DoorDecl#lightOcclusion} grid use
+     * it, every other door keeps the bit clear and stays fully light-transparent.
+     */
+    public static final PropertyBool OCCLUDES_LIGHT = PropertyBool.create("occludes_light");
 
     public enum Part implements IStringSerializable {
         CORE, DUMMY;
@@ -122,7 +128,8 @@ public class BlockDoorGeneric extends Block {
         setSoundType(SoundType.METAL);
         setHarvestLevel("pickaxe", 0);
         setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH)
-                .withProperty(PART, Part.CORE).withProperty(PASS, false));
+                .withProperty(PART, Part.CORE).withProperty(PASS, false)
+                .withProperty(OCCLUDES_LIGHT, false));
     }
 
     /** Security doors take three real hours to break; normal and locked doors keep their old speed. */
@@ -136,7 +143,7 @@ public class BlockDoorGeneric extends Block {
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING, PART, PASS);
+        return new BlockStateContainer(this, FACING, PART, PASS, OCCLUDES_LIGHT);
     }
 
     @Override
@@ -144,12 +151,15 @@ public class BlockDoorGeneric extends Block {
         return getDefaultState()
                 .withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3))
                 .withProperty(PART, (meta & 4) != 0 ? Part.DUMMY : Part.CORE)
-                .withProperty(PASS, false);
+                .withProperty(PASS, false)
+                .withProperty(OCCLUDES_LIGHT, (meta & 8) != 0);
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getHorizontalIndex() | (state.getValue(PART) == Part.DUMMY ? 4 : 0);
+        return state.getValue(FACING).getHorizontalIndex()
+                | (state.getValue(PART) == Part.DUMMY ? 4 : 0)
+                | (state.getValue(OCCLUDES_LIGHT) ? 8 : 0);
     }
 
     // ------------------------------------------------------------ tile entities
@@ -506,6 +516,26 @@ public class BlockDoorGeneric extends Block {
     @Override
     public boolean isFullCube(IBlockState state) {
         return false;
+    }
+
+    /**
+     * Covered cells of doors with a light-occlusion grid block vanilla skylight and block light
+     * exactly like a solid block. Vanilla calls the world-aware overload through
+     * {@code IBlockState.getLightOpacity(IBlockAccess, BlockPos)} when relighting.
+     */
+    @Override
+    public int getLightOpacity(IBlockState state) {
+        return state.getValue(OCCLUDES_LIGHT) ? 255 : 0;
+    }
+
+    @Override
+    public int getLightOpacity(IBlockState state, IBlockAccess world, BlockPos pos) {
+        return state.getValue(OCCLUDES_LIGHT) ? 255 : 0;
+    }
+
+    @Override
+    public float getAmbientOcclusionLightValue(IBlockState state) {
+        return state.getValue(OCCLUDES_LIGHT) ? 0.2F : 1.0F;
     }
 
     @Override

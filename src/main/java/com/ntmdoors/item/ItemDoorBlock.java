@@ -4,8 +4,10 @@ package com.ntmdoors.item;
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockVentDoor;
 import com.ntmdoors.door.DoorDecls;
+import com.ntmdoors.door.DoorLightMap;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorPart;
+import com.ntmdoors.util.Facings;
 import com.ntmdoors.util.Names;
 
 import net.minecraft.block.SoundType;
@@ -109,12 +111,23 @@ public class ItemDoorBlock extends ItemBlock {
             core = core.withProperty(BlockVentDoor.MOUNT, ventMount);
         }
 
+        DoorLightMap lightMap = door.decl.lightOcclusion;
         for (BlockPos off : cells) {
             if (BlockPos.ORIGIN.equals(off)) continue;
             BlockPos p = origin.add(off);
-            world.setBlockState(p, dummy, 2);
+            IBlockState state = dummy;
+            if (lightMap != null) {
+                int localX = (int) Math.round(Facings.localX(off.getX(), off.getZ(), facing));
+                state = state.withProperty(BlockDoorGeneric.OCCLUDES_LIGHT,
+                        lightMap.isBlocked(localX, off.getY(), 0F, true));
+            }
+            world.setBlockState(p, state, 2);
             TileEntity te = world.getTileEntity(p);
             if (te instanceof TileEntityDoorPart) ((TileEntityDoorPart) te).setCorePos(origin);
+        }
+        if (lightMap != null) {
+            core = core.withProperty(BlockDoorGeneric.OCCLUDES_LIGHT,
+                    lightMap.isBlocked(0, 0, 0F, true));
         }
         world.setBlockState(origin, core, 2);
 

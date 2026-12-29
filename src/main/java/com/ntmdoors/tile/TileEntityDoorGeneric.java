@@ -7,10 +7,13 @@ import com.ntmdoors.client.DoorLoopSound;
 import com.ntmdoors.client.ShroudGatewayHumSound;
 import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.door.DoorDecls;
+import com.ntmdoors.door.DoorLightMap;
+import com.ntmdoors.door.DoorLightRelighter;
 import com.ntmdoors.door.DoorState;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.monitor.SecurityEvents;
 import com.ntmdoors.util.BlockPositions;
+import com.ntmdoors.util.Facings;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -109,6 +112,14 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     private boolean boxCacheMirrored;
     private AxisAlignedBB[] boxCache = EMPTY_BOXES;
 
+    /** Server-only per-cell light-blocking state for doors with a DoorLightMap. */
+    private boolean lightOcclusionPending = true;
+    private boolean[] lightOcclusionMask;
+    private int lightOcclusionFacing = -1;
+    /** Both sides: run a bounded ghost-light cleanup after a close or on a loaded closed door. */
+    private boolean lightCleanupPending = true;
+    private int lightCleanupDelay = 2;
+
     /*
      * Client-side movement loops. The server plays the one-shot start/end sounds and timed cues,
      * but a one-shot cannot be stretched to the animation length. These looping sounds start and
@@ -198,6 +209,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         security.clear();
         thermiteCharges.clear();
         boxCacheTimer = Integer.MIN_VALUE;
+        lightOcclusionPending = true;
+        lightCleanupPending = false;
         sync();
     }
 
@@ -315,7 +328,13 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
             }
         }
         if (breached) {
-            if (client) stopClientSounds();
+            lightCleanupPending = false;
+            if (client) {
+                stopClientSounds();
+            } else if (lightOcclusionPending) {
+                lightOcclusionPending = false;
+                updateLightOcclusion(true);
+            }
             return;
         }
         if (!client) security.tick(world);
@@ -336,6 +355,13 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
             if (client) {
                 updateClientSounds();
                 updateClientHum();
+                tickLightCleanup(true);
+            } else {
+                if (lightOcclusionPending) {
+                    lightOcclusionPending = false;
+                    updateLightOcclusion(false);
+                }
+                tickLightCleanup(false);
             }
             return;
         }
@@ -350,6 +376,13 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         if (client) {
             updateClientSounds();
             updateClientHum();
+            tickLightCleanup(true);
+        } else {
+            if (lightOcclusionPending || state.isMoving()) {
+                lightOcclusionPending = false;
+                updateLightOcclusion(false);
+            }
+            tickLightCleanup(false);
         }
     }
 
@@ -374,7 +407,16 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         boolean opening = state == DoorState.OPENING;
         state = opening ? DoorState.OPEN : DoorState.CLOSED;
         timer = 0;
+        if (opening) {
+            lightCleanupPending = false;
+        } else {
+            // Closing a wide wall of light cells in one movement can leave vanilla ghost-light
+            // plateaus; rebuild the bounded light volume once the door is fully closed.
+            lightCleanupPending = true;
+            lightCleanupDelay = world.isRemote ? 2 : 0;
+        }
         if (world.isRemote) return;
+        lightOcclusionPending = true;
         // The hatch only becomes passable once it is fully open, so ordinary falling blocks
         // still land on the closed lid while it is moving.
         updatePassState(opening);
@@ -391,6 +433,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         boolean opening = moving == DoorState.OPENING;
         state = moving;
         timer = 0;
+        lightCleanupPending = false;
         if (!world.isRemote) updatePassState(false);
         if (d != null) {
             SoundEvent start = d.soundSet(opening).start;
@@ -1103,6 +1146,11 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         super.onLoad();
         passUpdatePending = world != null && !world.isRemote;
         partsUpdatePending = world != null && !world.isRemote;
+        lightOcclusionPending = world != null && !world.isRemote;
+        lightOcclusionMask = null;
+        lightOcclusionFacing = -1;
+        lightCleanupPending = world != null;
+        lightCleanupDelay = world != null && world.isRemote ? 2 : 0;
         security.onLoad(world);
     }
 
@@ -1144,6 +1192,93 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
                 continue;
             }
             part.setCorePos(pos.toImmutable());
+        }
+    }
+
+    /**
+     * Server side: reconciles the block-state light flags of a DoorLightMap door against its
+     * current open fraction. Only cells whose blocked/unblocked bit changes touch the world; the
+     * block-state change itself drives vanilla skylight/block-light relighting and client sync.
+     */
+    private void updateLightOcclusion(boolean breachedNow) {
+        DoorDecl d = getDecl();
+        if (world == null || world.isRemote || d == null) return;
+        DoorLightMap map = d.lightOcclusion;
+        if (map == null) return;
+        IBlockState coreState = world.getBlockState(pos);
+        if (!(coreState.getBlock() instanceof BlockDoorGeneric)) return;
+        BlockDoorGeneric block = (BlockDoorGeneric) coreState.getBlock();
+        if (block.decl != d) return;
+        EnumFacing facing = coreState.getValue(BlockDoorGeneric.FACING);
+        int facingIndex = facing.getHorizontalIndex();
+
+        boolean fullCheck = lightOcclusionMask == null || lightOcclusionMask.length != map.cellCount()
+                || lightOcclusionFacing != facingIndex;
+        if (lightOcclusionMask == null || lightOcclusionMask.length != map.cellCount()) {
+            lightOcclusionMask = new boolean[map.cellCount()];
+        }
+        lightOcclusionFacing = facingIndex;
+
+        float open = breachedNow ? 1F : getOpenFraction(1F);
+        boolean includeMovers = !breachedNow;
+        boolean retry = false;
+        for (int y = map.minY; y <= map.maxY; y++) {
+            for (int x = map.minX; x <= map.maxX; x++) {
+                int idx = map.index(x, y);
+                boolean blocked = map.isBlocked(x, y, open, includeMovers);
+                int wx = (int) Math.round(Facings.worldX(x, 0, facing));
+                int wz = (int) Math.round(Facings.worldZ(x, 0, facing));
+                BlockPos cell = pos.add(wx, y, wz);
+                if (!world.isBlockLoaded(cell)) {
+                    // A footprint cell in an unloaded chunk: retry next tick without caching a
+                    // value that was never applied.
+                    retry = true;
+                    continue;
+                }
+                IBlockState state = world.getBlockState(cell);
+                if (state.getBlock() != block) continue;
+                if (fullCheck || lightOcclusionMask[idx] != blocked) {
+                    if (state.getValue(BlockDoorGeneric.OCCLUDES_LIGHT) != blocked) {
+                        world.setBlockState(cell,
+                                state.withProperty(BlockDoorGeneric.OCCLUDES_LIGHT, blocked), 2);
+                    }
+                    lightOcclusionMask[idx] = blocked;
+                }
+            }
+        }
+        if (retry) lightOcclusionPending = true;
+    }
+
+    /**
+     * Runs the bounded ghost-light cleanup once a closing door has fully shut (and on the first
+     * ticks of a loaded closed door). Both logical sides run this independently: vanilla clients
+     * relight block changes locally, so the server relight alone would not fix client rendering.
+     */
+    private void tickLightCleanup(boolean client) {
+        if (!lightCleanupPending || world == null) return;
+        if (breached || state != DoorState.CLOSED) {
+            lightCleanupPending = false;
+            return;
+        }
+        if (client && lightCleanupDelay > 0) {
+            lightCleanupDelay--;
+            return;
+        }
+        DoorDecl d = getDecl();
+        if (d == null || d.lightOcclusion == null) {
+            lightCleanupPending = false;
+            return;
+        }
+        IBlockState coreState = world.getBlockState(pos);
+        if (!(coreState.getBlock() instanceof BlockDoorGeneric)) {
+            lightCleanupPending = false;
+            return;
+        }
+        EnumFacing facing = coreState.getValue(BlockDoorGeneric.FACING);
+        // Opening cells span local X -12..12 and Y 1..12; light that passed through them can
+        // reach at most 15 blocks away from the plane.
+        if (DoorLightRelighter.relightOpening(world, pos, facing, -12, 12, 1, 12, 15)) {
+            lightCleanupPending = false;
         }
     }
 

@@ -236,8 +236,19 @@ HL Blocks assets.
   pair second (0.5-1) over 120 ticks, and closing reverses the timeline. Static frame/outer-leaf
   collision and selection boxes plus four moving boxes follow the animation. Normal, locked and
   security forms are appended after the Porthole Window Doors through `DoorDecls.AFTER_SIGNS`.
-  The shared HBM-derived garage movement loop and stop cues are used as placeholders; no dedicated
-  hangar control logic, custom audio or crafting recipe is added yet.
+  Its dynamic lighting consists of `DoorLightMap` (174 fixed frame/outer-leaf cells plus 204
+  moving cells that block vanilla skylight/block light while covered and clear at half-cell
+  coverage), the `BlockDoorGeneric.OCCLUDES_LIGHT` state flag stored in metadata bit 8 and driven
+  per tick by `TileEntityDoorGeneric`, `DoorLightRelighter` (a bounded local relight on both
+  logical sides when a closing door fully shuts, preventing vanilla ghost-light plateaus while
+  preserving real light sources), and `HangarDoorRenderer` (block-grid face subdivision with
+  per-vertex front/back world-light sampling instead of the single core-cell TESR lightmap; front
+  faces sample the air in front, back faces the air behind, and edge faces the brighter side).
+  A dev-server probe checked the light-map thresholds, closed/half-open/open/breached light
+  values, ghost-light cleanup, interior-source preservation, metadata round-trip and rotation; the
+  change was also viewed in a dev client. The shared HBM-derived garage movement loop and stop
+  cues are used as placeholders; no dedicated hangar control logic, custom audio or crafting recipe
+  is added yet.
 - The Razor Wire (`razor_wire`): an original procedural continuous 4-turn octagonal helix /
   96-flat-clip / 2-Y-frame model and two generated 16x16 textures (`source-art/razor-wire/`), the
   runtime three-group OBJ conversion (`Coil_Loops` dark helical wire, `Razor_Detail` steel clips
