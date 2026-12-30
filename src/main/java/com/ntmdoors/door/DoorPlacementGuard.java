@@ -58,13 +58,13 @@ public final class DoorPlacementGuard {
 
             if (core.getDecl() == null) continue;
             BlockDoorGeneric door = (BlockDoorGeneric) state.getBlock();
-            if (intersectsMovingPanel(door, state, corePos, block, core.isMirroredLeaf())) return true;
+            if (intersectsMovingPanel(door, core, state, corePos, block, core.isMirroredLeaf())) return true;
         }
         return false;
     }
 
-    private static boolean intersectsMovingPanel(BlockDoorGeneric door, IBlockState state,
-                                                 BlockPos corePos, AxisAlignedBB target,
+    private static boolean intersectsMovingPanel(BlockDoorGeneric door, TileEntityDoorGeneric core,
+                                                 IBlockState state, BlockPos corePos, AxisAlignedBB target,
                                                  boolean mirrored) {
         double ox = corePos.getX() + 0.5D;
         double oy = corePos.getY();
@@ -74,7 +74,7 @@ public final class DoorPlacementGuard {
         // doors this covers the parked position and the path the panel currently occupies.
         for (float fraction : OPEN_FRACTIONS) {
             for (boolean collision : new boolean[]{true, false}) {
-                for (AxisAlignedBB box : door.getMountedBoxes(state, fraction, collision, false, true,
+                for (AxisAlignedBB box : door.getMountedBoxes(state, core, fraction, collision, false, true,
                         mirrored)) {
                     if (target.intersects(box.offset(ox, oy, oz))) return true;
                 }

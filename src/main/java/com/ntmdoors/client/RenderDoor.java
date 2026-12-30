@@ -93,8 +93,8 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
     @Override
     protected void renderDevice(TileEntityDoorGeneric te, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
         DoorDecl d = te.getDecl();
-        if (d == null || d.model == null) return;
-        ObjModel model = ObjModel.get(d.model);
+        if (d == null) return;
+        ObjModel model = doorModel(d);
         if (model == null) return;
 
         IBlockState state = te.getWorld().getBlockState(te.getPos());
@@ -148,6 +148,14 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
         GlStateManager.disableBlend();
         GlStateManager.disableRescaleNormal();
         GlStateManager.depthMask(oldDepthMask);
+    }
+
+    /** OBJ model for a declaration; Roller Curtin sizes are generated from their footprint. */
+    static ObjModel doorModel(DoorDecl d) {
+        if (d.runtimeModel) {
+            return ObjModel.getRollerCurtin(d.maxX - d.minX + 1, d.maxY - d.minY + 1);
+        }
+        return d.model == null ? null : ObjModel.get(d.model);
     }
 
     /** Pushes the model-space transform shared by the OBJ door groups. */

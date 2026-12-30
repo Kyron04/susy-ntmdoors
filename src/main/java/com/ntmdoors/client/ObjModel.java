@@ -2,6 +2,7 @@
 package com.ntmdoors.client;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.door.RollerCurtinGeometry;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GLAllocation;
@@ -13,6 +14,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -58,6 +60,28 @@ public class ObjModel {
             }
         }
         CACHE.put(loc, m);
+        return m;
+    }
+
+    /**
+     * Returns the Roller Curtin mesh for a width and height (blocks). These models are generated
+     * from {@link RollerCurtinGeometry} instead of an OBJ file and cached under the same keys as
+     * loaded models, so a resource reload clears their display lists too.
+     */
+    public static ObjModel getRollerCurtin(int width, int height) {
+        ResourceLocation key = new ResourceLocation(NTMDoors.MODID,
+                "generated/roller_curtin_" + width + "x" + height);
+        if (CACHE.containsKey(key)) return CACHE.get(key);
+        ObjModel m = null;
+        try {
+            byte[] obj = RollerCurtinGeometry.buildObj(width, height).getBytes(StandardCharsets.UTF_8);
+            m = parse(new ByteArrayInputStream(obj));
+        } catch (Exception ex) {
+            if (WARNED.add(key)) {
+                NTMDoors.LOGGER.warn("Could not build generated model {} ({})", key, ex.toString());
+            }
+        }
+        CACHE.put(key, m);
         return m;
     }
 

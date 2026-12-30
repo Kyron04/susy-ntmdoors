@@ -8,9 +8,11 @@ import com.ntmdoors.client.ShroudGatewayHumSound;
 import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.door.DoorState;
+import com.ntmdoors.door.RollerCurtinGeometry;
 import com.ntmdoors.item.ItemCreativeKeycard;
 import com.ntmdoors.monitor.SecurityEvents;
 import com.ntmdoors.util.BlockPositions;
+import com.ntmdoors.util.Facings;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -18,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -101,6 +104,13 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     /** Charges currently burning on this door; server-only. */
     private final Set<BlockPos> thermiteCharges = new HashSet<>();
 
+    /**
+     * Roller Curtin tile-door size in blocks (width, height). The base door is 3x3 and the door
+     * can grow by one column or row at a time; other doors ignore these and use their static decl.
+     */
+    private int curtainWidth = RollerCurtinGeometry.MIN_SIZE;
+    private int curtainHeight = RollerCurtinGeometry.MIN_SIZE;
+
     /** Cached collision geometry for the current tick, in door-local space. */
     private int boxCacheTimer = Integer.MIN_VALUE;
     private DoorState boxCacheState;
@@ -127,7 +137,86 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     @Nullable
     public DoorDecl getDecl() {
         Block b = getBlockType();
-        return b instanceof BlockDoorGeneric ? ((BlockDoorGeneric) b).decl : null;
+        if (!(b instanceof BlockDoorGeneric)) return null;
+        DoorDecl base = ((BlockDoorGeneric) b).decl;
+        if (base == DoorDecls.ROLLER_CURTIN) {
+            return DoorDecls.rollerCurtin(curtainWidth, curtainHeight);
+        }
+        return base;
+    }
+
+    /** Roller Curtin width in blocks (3 for every other door). */
+    public int getCurtainWidth() {
+        return curtainWidth;
+    }
+
+    /** Roller Curtin height in blocks (3 for every other door). */
+    public int getCurtainHeight() {
+        return curtainHeight;
+    }
+
+    /**
+     * Server side: grows a Roller Curtin by one column or row. {@code dir} is 1 for the left edge
+     * (local -X), 2 for the right edge (local +X) and 3 for the top edge. The new cells must be
+     * replaceable and editable; the new size is capped at the supported maximum.
+     */
+    public boolean extendCurtain(int dir, @Nullable EntityPlayer player, @Nullable ItemStack stack) {
+        if (world == null || world.isRemote || breached) return false;
+        Block b = getBlockType();
+        if (!(b instanceof BlockDoorGeneric) || ((BlockDoorGeneric) b).decl != DoorDecls.ROLLER_CURTIN) {
+            return false;
+        }
+        IBlockState state = world.getBlockState(pos);
+        if (state.getBlock() != b || state.getValue(BlockDoorGeneric.PART) != BlockDoorGeneric.Part.CORE) {
+            return false;
+        }
+        DoorDecl d = getDecl();
+        if (d == null) return false;
+        int newMinX = d.minX;
+        int newMaxX = d.maxX;
+        int newMaxY = d.maxY;
+        if (dir == 1) newMinX--;
+        else if (dir == 2) newMaxX++;
+        else if (dir == 3) newMaxY++;
+        else return false;
+        int newWidth = newMaxX - newMinX + 1;
+        int newHeight = newMaxY + 1;
+        if (newWidth > DoorDecls.ROLLER_CURTIN_MAX_WIDTH
+                || newHeight > DoorDecls.ROLLER_CURTIN_MAX_HEIGHT) {
+            return false;
+        }
+        EnumFacing facing = state.getValue(BlockDoorGeneric.FACING);
+        List<BlockPos> added = new ArrayList<>();
+        for (int lx = newMinX; lx <= newMaxX; lx++) {
+            for (int ly = 0; ly <= newMaxY; ly++) {
+                if (lx >= d.minX && lx <= d.maxX && ly >= d.minY && ly <= d.maxY) continue;
+                BlockPos p = pos.add(localOffset(lx, ly, facing));
+                if (p.equals(pos) || !world.isBlockLoaded(p) || world.isOutsideBuildHeight(p)) return false;
+                if (!world.getBlockState(p).getBlock().isReplaceable(world, p)) return false;
+                if (player != null && !player.canPlayerEdit(p, EnumFacing.UP, stack)) return false;
+                added.add(p);
+            }
+        }
+        if (added.isEmpty()) return false;
+
+        IBlockState dummy = state.withProperty(BlockDoorGeneric.PART, BlockDoorGeneric.Part.DUMMY)
+                .withProperty(BlockDoorGeneric.PASS, false);
+        for (BlockPos p : added) {
+            world.setBlockState(p, dummy, 2);
+            TileEntity te = world.getTileEntity(p);
+            if (te instanceof TileEntityDoorPart) ((TileEntityDoorPart) te).setCorePos(pos.toImmutable());
+        }
+        curtainWidth = newWidth;
+        curtainHeight = newHeight;
+        boxCacheTimer = Integer.MIN_VALUE;
+        sync();
+        for (BlockPos p : added) world.notifyNeighborsOfStateChange(p, b, true);
+        return true;
+    }
+
+    private static BlockPos localOffset(int localX, int localY, EnumFacing facing) {
+        return new BlockPos((int) Math.round(Facings.worldX(localX, 0, facing)), localY,
+                (int) Math.round(Facings.worldZ(localX, 0, facing)));
     }
 
     public DoorState getState() {
@@ -1039,6 +1128,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         tag.setInteger("autoClose", autoCloseTicks);
         tag.setBoolean("breached", breached);
         tag.setString("thermiteCharges", BlockPositions.encodeList(thermiteCharges));
+        tag.setInteger("curtainW", curtainWidth);
+        tag.setInteger("curtainH", curtainHeight);
         security.writeToNBT(tag, isSecurityDoor());
         return tag;
     }
@@ -1091,6 +1182,13 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         breached = tag.getBoolean("breached");
         thermiteCharges.clear();
         thermiteCharges.addAll(BlockPositions.decodeList(tag.getString("thermiteCharges")));
+        curtainWidth = tag.hasKey("curtainW")
+                ? RollerCurtinGeometry.clampWidth(tag.getInteger("curtainW"))
+                : RollerCurtinGeometry.MIN_SIZE;
+        curtainHeight = tag.hasKey("curtainH")
+                ? RollerCurtinGeometry.clampHeight(tag.getInteger("curtainH"))
+                : RollerCurtinGeometry.MIN_SIZE;
+        boxCacheTimer = Integer.MIN_VALUE;
         security.readFromNBT(tag, world, breached);
     }
 
@@ -1130,7 +1228,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
             IBlockState partState = world.getBlockState(p);
             if (!(partState.getBlock() instanceof BlockDoorGeneric)) continue;
             BlockDoorGeneric partBlock = (BlockDoorGeneric) partState.getBlock();
-            if (partBlock.decl != d
+            // sameFamily also matches the grown Roller Curtin sizes, whose decl is derived per footprint.
+            if (!partBlock.decl.sameFamily(d)
                     || partState.getValue(BlockDoorGeneric.PART) != BlockDoorGeneric.Part.DUMMY) {
                 continue;
             }

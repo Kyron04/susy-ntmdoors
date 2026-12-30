@@ -42,9 +42,9 @@ public class RenderDoorItem extends TileEntityItemStackRenderer {
         if (!(block instanceof BlockDoorGeneric)) return;
 
         DoorDecl d = ((BlockDoorGeneric) block).decl;
-        if (d == null || d.model == null) return;
+        if (d == null) return;
 
-        ObjModel model = ObjModel.get(d.model);
+        ObjModel model = RenderDoor.doorModel(d);
         if (model == null) return;
 
         Collection<String> groups = d.itemGroups.isEmpty() ? model.groups() : d.itemGroups;

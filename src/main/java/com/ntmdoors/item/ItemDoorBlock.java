@@ -3,9 +3,11 @@ package com.ntmdoors.item;
 
 import com.ntmdoors.block.BlockDoorGeneric;
 import com.ntmdoors.block.BlockVentDoor;
+import com.ntmdoors.door.DoorDecl;
 import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorPart;
+import com.ntmdoors.util.Facings;
 import com.ntmdoors.util.Names;
 
 import net.minecraft.block.SoundType;
@@ -64,6 +66,13 @@ public class ItemDoorBlock extends ItemBlock {
                     "a texture to the front panel");
         } else if (door.decl == DoorDecls.VENT) {
             Names.addDescription(tooltip, "Pretty sus");
+        } else if (door.decl == DoorDecls.ROLLER_CURTIN) {
+            Names.addDescription(tooltip,
+                    "3x3 tile door that rolls up into its header.",
+                    "Use another Roller Curtin on the outer half-block",
+                    "of the left, right or top edge to grow it by one block.",
+                    "The handle and slats re-centre and rescale for the new size.",
+                    "Screwdriver cycles seven finishes.");
         }
     }
 
@@ -74,6 +83,12 @@ public class ItemDoorBlock extends ItemBlock {
         if (stack.isEmpty()) return EnumActionResult.FAIL;
 
         IBlockState clicked = world.getBlockState(pos);
+        // Using a Roller Curtin item on an existing Roller Curtin edge grows that door by one block.
+        if (door.decl == DoorDecls.ROLLER_CURTIN && clicked.getBlock() instanceof BlockDoorGeneric
+                && ((BlockDoorGeneric) clicked.getBlock()).decl == DoorDecls.ROLLER_CURTIN) {
+            EnumActionResult grown = tryExtendRollerCurtin(player, world, pos, clicked, hitX, hitY, hitZ, stack);
+            if (grown != null) return grown;
+        }
         BlockPos origin = clicked.getBlock().isReplaceable(world, pos) ? pos : pos.offset(side);
         EnumFacing facing = player.getHorizontalFacing().getOpposite();
         BlockVentDoor.Mount ventMount = null;
@@ -129,6 +144,58 @@ public class ItemDoorBlock extends ItemBlock {
 
         SoundType st = door.getSoundType(door.getDefaultState(), world, origin, player);
         world.playSound(null, origin, st.getPlaceSound(), SoundCategory.BLOCKS, (st.getVolume() + 1F) / 2F, st.getPitch() * 0.8F);
+        if (!player.capabilities.isCreativeMode) stack.shrink(1);
+        return EnumActionResult.SUCCESS;
+    }
+
+    /**
+     * Using a Roller Curtin item on an existing Roller Curtin door grows that door by one block.
+     * The outer half-block bands along the left, right and top edges add a column or row on that
+     * side; clicks anywhere else return null so the normal door click (toggle) runs. The frame
+     * extends modularly, the pull handle re-centres on the new width and the slats rescale to the
+     * new height.
+     */
+    @Nullable
+    private static EnumActionResult tryExtendRollerCurtin(EntityPlayer player, World world, BlockPos pos,
+                                                          IBlockState clicked, float hitX, float hitY,
+                                                          float hitZ, ItemStack stack) {
+        BlockDoorGeneric clickedDoor = (BlockDoorGeneric) clicked.getBlock();
+        TileEntityDoorGeneric core = world.isRemote
+                ? clickedDoor.getCore(world, pos, clicked)
+                : clickedDoor.getOwningCore(world, pos, clicked);
+        if (core == null) return null;
+        DoorDecl d = core.getDecl();
+        if (d == null) return null;
+        EnumFacing facing = clicked.getValue(BlockDoorGeneric.FACING);
+        double rx = pos.getX() + hitX - (core.getPos().getX() + 0.5D);
+        double ry = pos.getY() + hitY - core.getPos().getY();
+        double rz = pos.getZ() + hitZ - (core.getPos().getZ() + 0.5D);
+        EnumFacing inverse = Facings.inverse(facing);
+        double lx = Facings.worldX(rx, rz, inverse);
+        double left = d.minX - 0.5D;
+        double right = d.maxX + 0.5D;
+        double top = d.maxY + 1.0D;
+        double edge = 0.5D;
+        int dir = 0;
+        double best = edge + 1.0E-6D;
+        if (lx - left < best) {
+            best = lx - left;
+            dir = 1;
+        }
+        if (right - lx < best) {
+            best = right - lx;
+            dir = 2;
+        }
+        if (top - ry < best) {
+            best = top - ry;
+            dir = 3;
+        }
+        if (dir == 0) return null;
+        if (world.isRemote) return EnumActionResult.SUCCESS;
+        if (!core.extendCurtain(dir, player, stack)) return EnumActionResult.SUCCESS;
+        SoundType st = clickedDoor.getSoundType(clicked, world, pos, player);
+        world.playSound(null, pos, st.getPlaceSound(), SoundCategory.BLOCKS,
+                (st.getVolume() + 1F) / 2F, st.getPitch() * 0.8F);
         if (!player.capabilities.isCreativeMode) stack.shrink(1);
         return EnumActionResult.SUCCESS;
     }

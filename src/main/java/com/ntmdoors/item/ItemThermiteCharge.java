@@ -116,7 +116,7 @@ public class ItemThermiteCharge extends ItemBlock {
         if (!(state.getBlock() instanceof BlockDoorGeneric)) return false;
         if (state.getValue(BlockDoorGeneric.PART) != BlockDoorGeneric.Part.DUMMY) return false;
         BlockDoorGeneric part = (BlockDoorGeneric) state.getBlock();
-        if (part.decl != core.getDecl()) return false;
+        if (!part.decl.sameFamily(core.getDecl())) return false;
         TileEntityDoorGeneric partCore = part.getCore(world, pos, state);
         return partCore != null && partCore.getPos().equals(core.getPos());
     }

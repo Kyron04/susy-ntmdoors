@@ -8,7 +8,9 @@ import net.minecraft.util.math.AxisAlignedBB;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * All door types. Adding a door = adding one more entry here (plus a lang line and assets).
@@ -1351,6 +1353,91 @@ public final class DoorDecls {
         for (String part : new String[]{"Sheet", "Frame", "Hardware", "Axles"}) {
             d.anim("Leaf_" + leaf + "_" + part, PartAnim.translate(dx, 0, 0, start, end));
         }
+    }
+
+    private static final Map<Integer, DoorDecl> ROLLER_CURTIN_SIZES = new HashMap<>();
+
+    /**
+     * Roller Curtin tile door: a 3x3 roller curtain that extends by one block across and above
+     * (up to 12x12). The model is generated for the current footprint by
+     * {@link RollerCurtinGeometry}; the pull handle stays centred on the door and the curtain rolls
+     * up into the header.
+     */
+    public static final DoorDecl ROLLER_CURTIN = regAfterSigns(rollerCurtin(3, 3));
+
+    /** Largest supported Roller Curtin width and height in blocks. */
+    public static final int ROLLER_CURTIN_MAX_WIDTH = RollerCurtinGeometry.MAX_WIDTH;
+    public static final int ROLLER_CURTIN_MAX_HEIGHT = RollerCurtinGeometry.MAX_HEIGHT;
+
+    /**
+     * The Roller Curtin declaration for a width and height in blocks. Sizes are clamped to 3..12
+     * and cached, so the base 3x3 entry and every grown door share the same instances.
+     */
+    public static DoorDecl rollerCurtin(int width, int height) {
+        int w = RollerCurtinGeometry.clampWidth(width);
+        int h = RollerCurtinGeometry.clampHeight(height);
+        int key = (w << 8) | h;
+        synchronized (ROLLER_CURTIN_SIZES) {
+            DoorDecl d = ROLLER_CURTIN_SIZES.get(key);
+            if (d == null) {
+                d = buildRollerCurtin(w, h);
+                ROLLER_CURTIN_SIZES.put(key, d);
+            }
+            return d;
+        }
+    }
+
+    private static DoorDecl buildRollerCurtin(int width, int height) {
+        int minX = RollerCurtinGeometry.minX(width);
+        int maxX = RollerCurtinGeometry.maxX(width);
+        double halfW = width / 2.0;
+        double cx = (minX + maxX) / 2.0;
+        double top = height;
+        DoorDecl d = new DoorDecl("roller_curtin")
+                .displayName("Roller Curtin")
+                .footprint(minX, maxX, 0, height - 1, 0, 0)
+                .times(70, 70)
+                .strength(10F, 600F)
+                // Residual frame: slim header bar and the two 1 px guide channels.
+                .open(box(cx - halfW, top - 0.16, -0.36, cx + halfW, top, -0.15),
+                        box(cx - halfW, 0, -0.345, cx - halfW + 0.0625, top - 0.16, -0.15),
+                        box(cx + halfW - 0.0625, 0, -0.345, cx + halfW, top - 0.16, -0.15))
+                // The whole curtain recedes upward; clipping at the door top shortens the box as it rises.
+                .movingBox("Curtain_Slats", box(cx - halfW, 0, -0.405, cx + halfW, top, -0.12))
+                .modelPath("models/doors/roller_curtin.obj", "textures/models/doors/roller_curtin_frame.png")
+                // Clip at the header underside: slats roll up behind the header and the rail rests there.
+                .clipY(Double.NEGATIVE_INFINITY, RollerCurtinGeometry.clipTop(height))
+                .soundVolume(1.0F)
+                .sounds(null, SND_GARAGE_MOVE, SND_GARAGE_STOP);
+        // The mesh is generated per footprint (RollerCurtinGeometry) rather than read from an OBJ file.
+        d.model = null;
+        d.runtimeModel = true;
+        PartAnim rollUp = PartAnim.translate(0, RollerCurtinGeometry.travel(height), 0, 0F, 1F);
+        for (String group : RollerCurtinGeometry.MOVING_GROUPS) d.anim(group, rollUp);
+        // Screwdriver skins: default grey-blue plus red, yellow, blue, green, black and orange.
+        // The painted parts (slats, lips, frame/rail and fascia) swap texture; the dark gasket and
+        // the bare metal handle stay the same on every skin.
+        String[] skinSuffix = {"", "_red", "_yellow", "_blue", "_green", "_black", "_orange"};
+        String[] bodies = new String[skinSuffix.length];
+        String[] lips = new String[skinSuffix.length];
+        String[] frames = new String[skinSuffix.length];
+        String[] fascias = new String[skinSuffix.length];
+        for (int i = 0; i < skinSuffix.length; i++) {
+            String base = "textures/models/doors/roller_curtin" + skinSuffix[i];
+            bodies[i] = base + "_body.png";
+            lips[i] = base + "_lip.png";
+            frames[i] = base + "_frame.png";
+            fascias[i] = base + "_fascia.png";
+        }
+        d.partSkin("Curtain_Slats", bodies);
+        d.partSkin("Curtain_Lips", lips);
+        d.partSkin("Frame", frames);
+        d.partSkin("Curtain_Rail", frames);
+        d.partSkin("Fascia", fascias);
+        d.partTexture("Seal", "textures/models/doors/roller_curtin_gasket.png");
+        d.partTexture("Curtain_Core", "textures/models/doors/roller_curtin_gasket.png");
+        d.partTexture("Curtain_Handle", "textures/models/doors/roller_curtin_handle.png");
+        return d;
     }
 
     private DoorDecls() {

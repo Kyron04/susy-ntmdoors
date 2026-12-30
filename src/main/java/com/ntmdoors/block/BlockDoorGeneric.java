@@ -3,6 +3,7 @@ package com.ntmdoors.block;
 
 import com.ntmdoors.NTMDoors;
 import com.ntmdoors.door.DoorDecl;
+import com.ntmdoors.door.DoorDecls;
 import com.ntmdoors.tile.TileEntityDoorGeneric;
 import com.ntmdoors.tile.TileEntityDoorPart;
 import com.ntmdoors.util.Facings;
@@ -185,7 +186,7 @@ public class BlockDoorGeneric extends Block {
         super.onBlockAdded(world, pos, state);
         if (world.isRemote || state.getValue(PART) != Part.CORE) return;
         EnumFacing facing = state.getValue(FACING);
-        for (BlockPos off : decl.getCells(facing)) {
+        for (BlockPos off : activeCells(world, pos)) {
             if (off.equals(BlockPos.ORIGIN)) continue;
             BlockPos cell = pos.add(off);
             IBlockState cellState = world.getBlockState(cell);
@@ -231,7 +232,28 @@ public class BlockDoorGeneric extends Block {
         int relZ = cellPos.getZ() - corePos.getZ();
         int localX = (int) Math.round(Facings.worldX(relX, relZ, inverse));
         int localZ = (int) Math.round(Facings.worldZ(relX, relZ, inverse));
-        return decl.containsCell(localX, relY, localZ);
+        // A grown Roller Curtin owns more cells than the base 3x3 declaration; ask the core's
+        // tile entity for the size it currently has.
+        return decl.containsCell(localX, relY, localZ)
+                || (decl == DoorDecls.ROLLER_CURTIN && activeDecl(world, corePos).containsCell(localX, relY, localZ));
+    }
+
+    /** The declaration of the core at {@code corePos}: its current Roller Curtin size, or this block's decl. */
+    private DoorDecl activeDecl(IBlockAccess world, BlockPos corePos) {
+        if (decl == DoorDecls.ROLLER_CURTIN) {
+            TileEntity te = world.getTileEntity(corePos);
+            if (te instanceof TileEntityDoorGeneric) {
+                DoorDecl d = ((TileEntityDoorGeneric) te).getDecl();
+                if (d != null) return d;
+            }
+        }
+        return decl;
+    }
+
+    /** Cell offsets of the core at {@code corePos}, including grown Roller Curtin sizes. */
+    private BlockPos[] activeCells(IBlockAccess world, BlockPos corePos) {
+        EnumFacing facing = world.getBlockState(corePos).getValue(FACING);
+        return activeDecl(world, corePos).getCells(facing);
     }
 
     /**
@@ -241,10 +263,24 @@ public class BlockDoorGeneric extends Block {
     @Nullable
     public BlockPos findCore(IBlockAccess world, BlockPos pos, IBlockState state) {
         if (state.getValue(PART) != Part.DUMMY) return pos;
-        for (BlockPos off : decl.getCells(state.getValue(FACING))) {
+        EnumFacing facing = state.getValue(FACING);
+        for (BlockPos off : decl.getCells(facing)) {
             BlockPos candidate = pos.subtract(off);
             if (world instanceof World && !((World) world).isBlockLoaded(candidate)) continue;
             if (claimsCell(world, candidate, pos)) return candidate;
+        }
+        if (decl != DoorDecls.ROLLER_CURTIN) return null;
+        // A grown Roller Curtin's core may sit up to the maximum size away along the width axis
+        // and below this cell; check those possible core cells when the stored link is stale.
+        for (int lx = -(DoorDecls.ROLLER_CURTIN_MAX_WIDTH - 1); lx <= DoorDecls.ROLLER_CURTIN_MAX_WIDTH - 1; lx++) {
+            for (int ly = 0; ly < DoorDecls.ROLLER_CURTIN_MAX_HEIGHT; ly++) {
+                int dx = (int) Math.round(Facings.worldX(lx, 0, facing));
+                int dz = (int) Math.round(Facings.worldZ(lx, 0, facing));
+                BlockPos candidate = pos.add(dx, -ly, dz);
+                if (candidate.equals(pos)) continue;
+                if (world instanceof World && !((World) world).isBlockLoaded(candidate)) continue;
+                if (claimsCell(world, candidate, pos)) return candidate;
+            }
         }
         return null;
     }
@@ -331,6 +367,20 @@ public class BlockDoorGeneric extends Block {
                 mirrored);
     }
 
+    /** Mount-aware boxes for the given core, using its current Roller Curtin size when it has grown. */
+    public AxisAlignedBB[] getMountedBoxes(IBlockState state, @Nullable TileEntityDoorGeneric core,
+                                           float open, boolean collision, boolean includeStatic,
+                                           boolean includeMoving, boolean mirrored) {
+        if (core != null && decl == DoorDecls.ROLLER_CURTIN) {
+            DoorDecl active = core.getDecl();
+            if (active != null) {
+                return active.getBoxes(state.getValue(FACING), open, collision, includeStatic,
+                        includeMoving, mirrored);
+            }
+        }
+        return getMountedBoxes(state, open, collision, includeStatic, includeMoving, mirrored);
+    }
+
     /** Collision boxes in core-cell local space for the current state. Overridden by surface-mounted doors. */
     protected AxisAlignedBB[] getDoorCollisionBoxes(IBlockState state, TileEntityDoorGeneric core,
                                                      EnumFacing facing) {
@@ -341,7 +391,8 @@ public class BlockDoorGeneric extends Block {
     protected AxisAlignedBB[] getDoorSelectionBoxes(IBlockState state, TileEntityDoorGeneric core,
                                                      EnumFacing facing, float open, boolean includeMoving,
                                                      boolean mirrored) {
-        return decl.getBoxes(facing, open, false, includeMoving, mirrored);
+        DoorDecl active = core == null ? null : core.getDecl();
+        return (active == null ? decl : active).getBoxes(facing, open, false, includeMoving, mirrored);
     }
 
     @Override
@@ -566,7 +617,8 @@ public class BlockDoorGeneric extends Block {
             if (core != null && core.beginDismantle()) {
                 core.unbindFromControllers();
                 BlockPos corePos = core.getPos();
-                for (BlockPos off : decl.getCells(state.getValue(FACING))) {
+                DoorDecl active = core.getDecl();
+                for (BlockPos off : (active == null ? decl : active).getCells(state.getValue(FACING))) {
                     BlockPos p = corePos.add(off);
                     if (!p.equals(pos) && world.getBlockState(p).getBlock() == this) {
                         world.setBlockState(p, Blocks.AIR.getDefaultState(), 2);

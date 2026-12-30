@@ -13,6 +13,7 @@ import net.minecraft.util.math.BlockPos;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -92,6 +93,11 @@ public class DoorDecl {
 
     public ResourceLocation model;
     public ResourceLocation texture;
+    /**
+     * True for doors whose mesh is generated from the current footprint instead of an OBJ file
+     * (the Roller Curtin tile door). {@link #model} is then null and the renderer builds the model.
+     */
+    public boolean runtimeModel;
     /** Optional client-side keyframe animation for models baked from an animated Collada scene. */
     public ResourceLocation keyframeAnim;
     public double modelX, modelY, modelZ;
@@ -370,12 +376,17 @@ public class DoorDecl {
      */
     public synchronized void prepareGeometry() {
         if (movingDefs.isEmpty()) return;
-        if (modelBounds == null) modelBounds = ObjBounds.get(model);
+        if (modelBounds == null) modelBounds = model == null ? Collections.emptyMap() : ObjBounds.get(model);
         for (BoxDef b : movingDefs) {
             if (b.box == null && !modelBounds.containsKey(b.group)) {
                 NTMDoors.LOGGER.warn("Door {} has no OBJ group '{}' for its moving collision", name, b.group);
             }
         }
+    }
+
+    /** True when both declarations describe the same door type (including per-size Roller Curtin variants). */
+    public boolean sameFamily(@Nullable DoorDecl other) {
+        return other != null && name.equals(other.name);
     }
 
     private void addBox(AxisAlignedBB box, float start, float end, boolean collision, boolean selection) {
@@ -688,7 +699,7 @@ public class DoorDecl {
         }
 
         if (includeMoving && !movingDefs.isEmpty()) {
-            if (modelBounds == null) modelBounds = ObjBounds.get(model);
+            if (modelBounds == null) modelBounds = model == null ? Collections.emptyMap() : ObjBounds.get(model);
             float yaw = Facings.yaw(f) + modelYaw;
             AxisAlignedBB clip = clipVolume();
             for (BoxDef b : movingDefs) {
