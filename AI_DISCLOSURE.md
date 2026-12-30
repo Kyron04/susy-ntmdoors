@@ -193,10 +193,13 @@ HL Blocks assets.
   helmet cube model was authored in the standalone preview workshop and converted to Blockbench
   before this pass.
 - The Wraith Chestplate: plain armor scaffold item sharing the Security Shroud material's configured
-  durability and chestplate protection, registration, creative-tab wiring, and the temporary
-  default-model worn placeholder layer built from the supplied 16x16 item sprite by
-  `source-art/wraith-chestplate/generate_placeholder_layer.ps1`. A custom chestplate model is not
-  made yet; the 16x16 item sprite was supplied by the repository owner.
+  durability and chestplate protection, registration, creative-tab wiring, shared chestplate-model
+  renderer reuse, Blockbench-to-OBJ conversion script, and armor-layer atlas baked from the
+  Blockbench model's six embedded 128x128 textures by
+  `source-art/wraith-chestplate/bbmodel_to_mod_obj.ps1`. The 16x16 item sprite was supplied by the
+  repository owner. The blocky chestplate cube model was authored in the standalone preview
+  workshop, adjusted in Blockbench by the repository owner, and converted to the runtime OBJ
+  before this pass; no gameplay logic is added.
 - The Wraith Leggings: plain armor scaffold item sharing the Security Shroud material's configured
   durability and leggings protection, registration, creative-tab wiring, and the temporary
   default-model worn placeholder layer built from the supplied 16x16 item sprite by
@@ -419,9 +422,10 @@ HL Blocks assets.
   `source-art/wraith-helmet/generate_placeholder_textures.ps1`
   built from the three baked textures embedded in its Blockbench model, and its runtime OBJ is
   converted from the Blockbench cube source by
-  `source-art/wraith-helmet/bbmodel_to_mod_obj.ps1`. The Wraith Chestplate's placeholder armor
-  layer is a deterministic tiling of its supplied item sprite by
-  `source-art/wraith-chestplate/generate_placeholder_layer.ps1`; the Wraith Leggings placeholder
+  `source-art/wraith-helmet/bbmodel_to_mod_obj.ps1`. The Wraith Chestplate's runtime OBJ and
+  512x256 armor-layer atlas are deterministic outputs of
+  `source-art/wraith-chestplate/bbmodel_to_mod_obj.ps1` built from the cube elements and six
+  embedded textures in its Blockbench model; the Wraith Leggings placeholder
   armor layer is a deterministic tiling of its supplied item sprite by
   `source-art/wraith-leggings/generate_placeholder_layer.ps1`; the Wraith Boots placeholder armor
   layer is a deterministic tiling of their supplied item sprite by

@@ -613,9 +613,10 @@ FEATURES
 - Added the Wraith Chestplate (`ntmdoors:wraith_chestplate`) using the supplied 16x16 orange-and-dark
   sprite. It follows the Security Shroud material for configured durability and chestplate
   protection (2500 durability and 8 armor points by default) and rare rarity, with no Security
-  Shroud tooltips, item-list enrollment, or unique behavior yet. Its worn model is the default
-  vanilla chestplate with a placeholder layer texture until a custom chestplate model is made, and
-  it has no crafting recipe.
+  Shroud tooltips, item-list enrollment, or unique behavior yet. Its worn model is its own blocky
+  OBJ (body and both arm shells; 126 cubes, 756 faces) rendered with a 512x256 armor-layer atlas
+  baked from the Blockbench source textures, replacing the earlier default vanilla placeholder
+  layer. It has no crafting recipe.
 - Added the Wraith Leggings (`ntmdoors:wraith_leggings`) using the supplied 16x16 orange-and-dark
   sprite. They follow the Security Shroud material for configured durability and leggings
   protection (2500 durability and 6 armor points by default) and rare rarity, with no Security

@@ -92,7 +92,8 @@ Gate, relay key, Emancipation Grill, Keycard Reverse Engineering Station,
 Security Shroud, Thermite Charge, Documents Folder and Notepad systems are
 original NTM Doors work, including their assets and logic. The Wraith Helmet
 model, Blockbench source, conversion scripts and generated placeholder
-armor-layer atlas, plus the Wraith Chestplate, Wraith Leggings and Wraith Boots
+armor-layer atlas, the Wraith Chestplate model, Blockbench source, conversion
+script and baked armor-layer atlas, plus the Wraith Leggings and Wraith Boots
 items and their generated placeholder armor layers, are original NTM Doors work
 as well. The Barred Gate Blockbench source, closed-pose workshop export, conversion
 script, runtime model and two 16x16 textures (`source-art/barred-gate/`) are

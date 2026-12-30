@@ -143,7 +143,8 @@ Original NTM Doors material:
   * The screwdriver's door-binding logic and keypad integration.
   * The Wraith Helmet item, Blockbench source and conversion, runtime OBJ, and generated
     placeholder armor-layer atlas built from the model's baked maps.
-  * The Wraith Chestplate item and its generated tiled placeholder armor layer.
+  * The Wraith Chestplate item, Blockbench source and conversion, runtime OBJ, and baked
+    armor-layer atlas built from the model's embedded material maps.
   * The Wraith Leggings item and their generated tiled placeholder armor layer.
   * The Wraith Boots item and their generated tiled placeholder armor layer.
   * All other code and assets not listed as third-party below.

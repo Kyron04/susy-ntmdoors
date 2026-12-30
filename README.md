@@ -120,11 +120,13 @@ file on first launch and removed; their values are preserved. The derived
   orange top crest connected to the ring's rear bar. It shares the Security Shroud material's
   configured durability and helmet protection but has no Security Shroud tooltips, item-list
   enrollment, or effects yet, and has no crafting recipe.
-* Wraith Chestplate (`ntmdoors:wraith_chestplate`): a creative-only chestplate using the supplied
-  orange-and-dark 16x16 item icon. It shares the Security Shroud material's configured durability
-  and chestplate protection but has no Security Shroud tooltips, item-list enrollment, or effects
-  yet, and wears the default vanilla armor model with a placeholder layer texture until a custom
-  chestplate model is made. It has no crafting recipe.
+* Wraith Chestplate (`ntmdoors:wraith_chestplate`): a creative-only chestplate rendered from its own
+  blocky OBJ model with a supplied orange-and-dark 16x16 item icon and a baked armor-layer atlas.
+  The model is a 1 px charcoal/orange shell with raised black torso panels (including a front
+  staircase flanking the flush amber/gold chest core), a fully raised black back, raised
+  shoulder-front caps, charcoal belt tabs and burnt-orange arm panels. It shares the Security
+  Shroud material's configured durability and chestplate protection but has no Security Shroud
+  tooltips, item-list enrollment, or effects yet, and has no crafting recipe.
 * Wraith Leggings (`ntmdoors:wraith_leggings`): creative-only leggings using the supplied
   orange-and-dark 16x16 item icon. They share the Security Shroud material's configured durability
   and leggings protection but have no Security Shroud tooltips, item-list enrollment, effects, or
@@ -926,9 +928,9 @@ orange-and-dark Shroud-style sprite; source art and conversion scripts are in
 The Wraith Chestplate is a separate creative-only chestplate that is not part of the Security Shroud
 set. It uses the Security Shroud material's configured durability and chestplate protection values
 and rare rarity, but has no Shroud tooltips, is not listed in `ChestplateItems`, and has no unique
-behavior yet. Its 16x16 item icon is the supplied orange-and-dark sprite; wearing it currently
-renders the default vanilla chestplate model with a tiled placeholder layer texture until a custom
-chestplate model is made. Source art is in `source-art/wraith-chestplate/`.
+behavior yet. Its worn model is its own blocky OBJ (body plus both arm shells) with a 512x256
+armor-layer atlas baked from the Blockbench source textures; its 16x16 item icon is the supplied
+orange-and-dark sprite. Source art and conversion scripts are in `source-art/wraith-chestplate/`.
 
 The Wraith Leggings are a separate creative-only leg piece that is not part of the Security Shroud
 set. They use the Security Shroud material's configured durability and leggings protection values
@@ -944,7 +946,8 @@ behavior or lethal-fall protection yet. Their 16x16 item icon is the supplied or
 sprite; wearing them currently renders the default vanilla boots model with a tiled placeholder
 layer texture until a custom boots model is made. Source art is in `source-art/wraith-boots/`. With
 the Wraith Helmet, Wraith Chestplate and Wraith Leggings, this completes the four Wraith armor item
-icons and items; only the helmet has its custom OBJ model so far.
+icons and items; the helmet and chestplate have their custom OBJ models so far, while the leggings
+and boots still use the default vanilla armor models with placeholder layer textures.
 
 ## Emancipation Grill
 

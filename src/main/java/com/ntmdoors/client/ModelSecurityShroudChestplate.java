@@ -18,21 +18,29 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 /**
- * Renders the Security Shroud chestplate OBJ on the body and both arms. The OBJ is baked into the
- * biped's Y-down space; each part is rotated around its biped pivot.
+ * Renders the Security Shroud chestplate OBJ, and other chestplate OBJs, on the body and both arms.
+ * The OBJ is baked into the biped's Y-down space with "body", "left_arm" and "right_arm" groups;
+ * each part is rotated around its biped pivot.
  */
 @SideOnly(Side.CLIENT)
-public final class ModelSecurityShroudChestplate extends ModelBiped {
+public class ModelSecurityShroudChestplate extends ModelBiped {
 
-    private static final ResourceLocation MODEL = new ResourceLocation(
+    private static final ResourceLocation SECURITY_SHROUD_MODEL = new ResourceLocation(
             NTMDoors.MODID, "models/armor/security_shroud_chestplate.obj");
     private static final float DEG_TO_RAD = 0.017453292F;
 
     public static final ModelSecurityShroudChestplate INSTANCE =
             new ModelSecurityShroudChestplate();
 
+    private final ResourceLocation modelLocation;
+
     private ModelSecurityShroudChestplate() {
+        this(SECURITY_SHROUD_MODEL);
+    }
+
+    protected ModelSecurityShroudChestplate(ResourceLocation modelLocation) {
         super(0.0F, 0.0F, 64, 64);
+        this.modelLocation = modelLocation;
     }
 
     @Override
@@ -51,7 +59,7 @@ public final class ModelSecurityShroudChestplate extends ModelBiped {
                     scale, entity);
         }
 
-        ObjModel model = ObjModel.get(MODEL);
+        ObjModel model = ObjModel.get(this.modelLocation);
         if (model == null) return;
 
         boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);

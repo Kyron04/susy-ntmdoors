@@ -2,19 +2,23 @@
 package com.ntmdoors.item;
 
 import com.ntmdoors.NTMDoors;
+import com.ntmdoors.client.ModelWraithChestplate;
 import com.ntmdoors.config.SecurityShroudConfig;
 
+import net.minecraft.client.model.ModelBiped;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
  * The Wraith Chestplate. It shares the Security Shroud's configured durability and chestplate
  * protection as a plain armor scaffold, without Security Shroud tooltips, item-list enrollment,
- * or effects. Its worn model is the default armor placeholder until a custom chestplate model is
- * added.
+ * or effects. Its worn model is the custom Wraith Chestplate OBJ.
  */
 public class ItemWraithChestplate extends ItemArmor {
 
@@ -36,5 +40,12 @@ public class ItemWraithChestplate extends ItemArmor {
         return type == null
                 ? NTMDoors.MODID + ":textures/models/armor/wraith_chestplate_layer_1.png"
                 : null;
+    }
+
+    @SideOnly(Side.CLIENT)
+    @Override
+    public ModelBiped getArmorModel(EntityLivingBase entityLiving, ItemStack itemStack,
+                                    EntityEquipmentSlot armorSlot, ModelBiped defaultModel) {
+        return ModelWraithChestplate.INSTANCE;
     }
 }

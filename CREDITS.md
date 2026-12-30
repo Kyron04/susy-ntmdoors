@@ -110,8 +110,9 @@ the audit note.
   safes, monitors and terminals, motion sensors, Redstone Gates, relay keys,
   the Emancipation Grill, the Security Shroud, the Thermite Charge, the
   Documents Folder and the Notepad. The Wraith Helmet model, Blockbench source,
-  conversion scripts and generated placeholder armor-layer atlas, plus the
-  Wraith Chestplate, Wraith Leggings and Wraith Boots items and their generated
+  conversion scripts and generated placeholder armor-layer atlas, the Wraith
+  Chestplate model, Blockbench source, conversion script and baked armor-layer
+  atlas, plus the Wraith Leggings and Wraith Boots items and their generated
   placeholder armor layers, are original NTM Doors work as well.
 - The keycard, scanner, biometric, keypad, safe, monitor and security logic.
 - The screwdriver's door-binding logic and keypad integration.
