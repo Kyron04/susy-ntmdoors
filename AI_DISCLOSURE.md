@@ -19,7 +19,7 @@ HL Blocks assets.
 
 - The new, non-ported doors: Test Door, Blast Shutter, Office Doors (single, 2x2 double and 3x3
   double), Porthole Window Doors (single, 2x2 double and 3x3 double), Hangar Door, Roller Curtin,
-  Bank Vault
+  Security Door, Bank Vault
   Door, Shroud Tech Artificial Gateway, Hidden Door and Barred Gate. The Porthole Window Door template was modeled
   in the standalone preview workspace, transferred to Blockbench for review
   (`ntmdoors-preview/kitchen-doors-blockbench/`), then converted to runtime assets by
@@ -259,6 +259,39 @@ HL Blocks assets.
   hooks, the modular frame, re-centred handle, uniformly rescaled slats and the screwdriver skin
   cycling are original NTM Doors code. Normal, locked and security forms are appended after the
   Hangar Door through `DoorDecls.AFTER_SIGNS`; no dedicated audio or crafting recipe is added yet.
+- The Security Door family (`security_door`, `security_door_double`,
+  `security_door_double_3x3`): the approved Black Mesa-style SECURITY sliding-door template from
+  the standalone preview workspace ported to the mod and extended to double doors.
+  `source-art/security-door/build_security_door.ps1` generates the 12-group single runtime OBJ
+  (nine frame boxes, the leaf rim and two textured leaf faces: 60 quads / 120 triangles), the two
+  15-group double runtime OBJs (each adds a second leaf, two extra textured faces and four rim
+  quads: 66 quads / 132 triangles) and four 16x16 noise tiles, rotating the preview 180 degrees
+  about Y into door-local space. The single footprint is just `footprint(0, 0, 0, 1, 0, 0)` and
+  the leaf slides 0.83 blocks to the viewer's right (local -X) over 30 ticks, clipped at
+  x = -0.415, with three static casing boxes and one clipped moving box; there is no dummy pocket
+  cell, so blocks can be placed directly on the right. The 2x2 double uses
+  `footprint(0, 1, 0, 1, 0, 0)`: two leaves meet at the centre and slide apart 0.915 blocks each
+  (left leaf +X, right leaf -X) with one moving box each and `.clipX(-0.415, 1.415)`. The 3x3
+  double is the 2x2 layout scaled 1.5x and shifted +0.25 in x (`footprint(0, 2, 0, 2, 0, 0)`,
+  outward travel 1.3725, `.clipX(-0.3725, 2.3725)`). `DoorDecl.partTextureOpen(...)` /
+  `openPartTextures` and the `RenderDoor.drawParts` state check swap the keypad leaf (the left
+  leaf's front and back faces) to its green-LED faces once opening; the right leaf has no keypad
+  and keeps its plain faces in both states, and `ClientProxy.logMissingAssets` checks the open
+  textures. The double doors keep only one keypad per face: the viewer's left leaf carries it on
+  both sides, while the right leaf uses plain no-keypad copies. All double faces have the six
+  inner-edge bolts painted out with clean metal patches, and the left leaf's back plus the
+  right leaf's front use mirrored copies with the wordmark band kept readable. The script writes
+  the `security_door_face_double*.png` (keypad left, right-edge bolts removed),
+  `security_door_face_double_mirror*.png` (mirrored, keypad right),
+  `security_door_face_double_plain.png` (keypad removed, original orientation) and
+  `security_door_face_double_mirror_plain.png` (keypad removed, mirrored) files. Normal, locked
+  and security forms are appended after Roller Curtin through `DoorDecls.AFTER_SIGNS` in single,
+  double, 3x3 order; shared sliding-door cues are placeholders and no crafting recipe is added.
+  The closed and open 256x512 door-face textures are decoded Black Mesa game textures
+  (`metal/metal_security_doorb.vtf` and `metal/metal_security_doorb_open.vtf`) and their six
+  double/mirror/plain derivations are third-party assets documented in `NOTICE`, `CREDITS.md`
+  and `docs/licensing.md`, not original GPL-3.0 assets. The Blockbench review project in
+  `ntmdoors-preview/security-door-blockbench/` covers the single 1x2 template.
 - The Razor Wire (`razor_wire`): an original procedural continuous 4-turn octagonal helix /
   96-flat-clip / 2-Y-frame model and two generated 16x16 textures (`source-art/razor-wire/`), the
   runtime three-group OBJ conversion (`Coil_Loops` dark helical wire, `Razor_Detail` steel clips
@@ -435,7 +468,19 @@ HL Blocks assets.
   workshop (`source-art/chain-link-fence/workshop_model_chain_link_fences.js`); their runtime
   OBJs are produced by `source-art/chain-link-fence/workshop_objs_to_mod_objs.ps1` and share the
   same dark silver noise texture. The 3-tall x 1-wide 3 by 1 panels are also deterministic
-  preview-workshop geometry in the same source and converter. The Wraith Helmet's
+  preview-workshop geometry in the same source and converter. The Security Door family's three
+  runtime OBJs (single 12-group, 2x2 and 3x3 doubles 15-group) are deterministic geometry produced
+  by `source-art/security-door/build_security_door.ps1`, and its four 16x16 casing, lip, reveal
+  and leaf-rim noise tiles plus the six seam-cleaned double face images
+  (`security_door_face_double.png`, `security_door_face_double_open.png`,
+  `security_door_face_double_mirror.png`, `security_door_face_double_mirror_open.png`,
+  `security_door_face_double_plain.png`, `security_door_face_double_mirror_plain.png`, built by
+  patching clean metal over the six right-edge bolts, removing the keypad recess for the plain
+  right-leaf copies, then flipping horizontally with the wordmark band kept readable) are
+  deterministic outputs of the same script; the two 256x512 door-face textures
+  (`security_door_face.png`, `security_door_face_open.png`) are decoded Black Mesa game textures
+  (third-party assets, not AI-generated). The single door's Blockbench review project is
+  `ntmdoors-preview/security-door-blockbench/security_door.bbmodel`. The Wraith Helmet's
   placeholder armor-layer atlas is a deterministic output of
   `source-art/wraith-helmet/generate_placeholder_textures.ps1`
   built from the three baked textures embedded in its Blockbench model, and its runtime OBJ is

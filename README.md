@@ -23,7 +23,7 @@ to the CurseForge release and the SHA-256 recorded in `CURSEFORGE-CHANGELOG-1.0.
 
 ## Overview
 
-NTM Doors adds 40 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
+NTM Doors adds 43 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
 motion sensors, speakers, the Emancipation Grill, the concrete and HL Blocks building sets and the
 configurable Security Shroud armor set. It is a standalone port: no NTM installation is required, and
 every model, texture and sound is bundled.
@@ -33,7 +33,7 @@ The project is a port of the door system, security equipment and concrete buildi
 **HBM's Nuclear Tech Mod Community Edition (NTM CE)** by Warfactory-Official and contributors. HBM
 and NTM CE both ship a GPL-3.0 `LICENSE`; NTM Doors therefore treats their material under GPL-3.0
 and the project as a whole is licensed **GPL-3.0-only**. The HL Blocks assets remain available under
-LGPL-3.0. The GPL-3.0-only grant covers the original code and original assets; the third-party audio
+LGPL-3.0. The GPL-3.0-only grant covers the original code and original assets; the third-party asset
 exceptions are listed in [NOTICE](NOTICE) and [docs/licensing.md](docs/licensing.md). See
 [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md) for the license text, attribution and the
 ported/original breakdown.
@@ -148,10 +148,10 @@ file on first launch and removed; their values are preserved. The derived
   security door records the player who placed it as its owner; that owner can sneak + right-click
   it with the Redstone Monocle to opt it in to redstone and Redstone Gate links. Security doors
   placed before this owner tracking was added have no recorded owner and cannot be enabled until
-  they are replaced. All 40 doors, including both silo hatches, the office-door family, the
-  Porthole Window Door family, the Hangar Door, the Roller Curtin, the Test Door, the Hidden Door,
-  the Barred Gate, the Chain Link Fence Gates, the Vent and the 3x3 QE Sliding Door, now have
-  normal, locked and security forms.
+  they are replaced. All 43 doors, including both silo hatches, the office-door family, the
+  Porthole Window Door family, the Hangar Door, the Roller Curtin, the Security Door family
+  (single, double and 3 by 3), the Test Door, the Hidden Door, the Barred Gate, the Chain Link
+  Fence Gates, the Vent and the 3x3 QE Sliding Door, now have normal, locked and security forms.
   Security doors take three real hours to mine with any tool, and keypads may bind and drive locked
   doors exactly like normal ones; security doors are off limits to keypads.
 * Hidden Door (`ntmdoors:hidden_door`): a 1x2x1 hinged door with a thin, 1-block-deep brown frame,
@@ -251,6 +251,28 @@ file on first launch and removed; their values are preserved. The derived
   and bare metal handle stay the same).
   Normal, locked and security forms are appended after the Hangar Door so every earlier block and
   item ID keeps its position. It reuses the shared garage movement loop and stop cues and has no
+  crafting recipe yet.
+* Security Door family (`ntmdoors:security_door`, `security_door_double`,
+  `security_door_double_3x3`): sliding doors styled after the Black Mesa SECURITY door, with flat
+  black steel casings, thin inner lips and dark reveal strips around leaves whose 256x512 SECURITY
+  faces (keypad, flat bolts, flat bottom louver) are decoded Black Mesa textures (third-party; see
+  [NOTICE](NOTICE)). There are no hinges and no modelled relief. The 1x2 single leaf slides 0.83
+  blocks to the viewer's right (local -X) over 30 ticks and is clipped at the inner right casing
+  edge; its footprint is only the 1x2 doorway, so blocks can be placed directly on the right. The
+  2x2 double has two mirrored leaves that meet at the centre and slide apart 0.915 blocks each
+  into the outer casings, and the 3x3 double is the same layout scaled 1.5x with 1.3725-block
+  travel; neither double has pocket cells either. Only the viewer's left leaf carries a keypad,
+  on its left edge from the front and its right edge from behind, so each face has a single
+  keypad; the right leaf uses plain no-keypad faces. Their double face copies paint out the bolts
+  along the inner edges where the leaves meet, and the mirrored left-leaf back keeps the SECURITY
+  wordmark readable. Opening swaps the keypad leaf from the red-LED closed face to the green-LED
+  open face; the plain right-leaf faces do not change. The OBJs (12 groups / 60 quads single, 15
+  groups / 66 quads per double), four generated 16x16 noise tiles and six seam-cleaned double face
+  derivations (four keypad copies plus two plain copies) are produced by
+  `source-art/security-door/build_security_door.ps1`;
+  the single template and Blockbench review project live in `ntmdoors-preview/`. Normal, locked
+  and security forms are appended after Roller Curtin (single, double, 3x3 order) so every earlier
+  block and item ID keeps its position; they reuse the shared sliding-door sound cues and have no
   crafting recipe yet.
 * Razor Wire (`ntmdoors:razor_wire`): a static, fence-top razor wire coil block built as a
   continuous four-turn octagonal dark wire helix wound with bright silver two-sided razor clips
@@ -443,10 +465,11 @@ file on first launch and removed; their values are preserved. The derived
   (walk through when open, click-through gaps)
 * OBJ renderer (TESR) with per-group translate/rotate animations, X/Y/Z clipping and sounds
 * 3D door item rendering (inventory, hand, ground) from the same OBJ model, matching HBM's door item renderer
-* 40 multiblock OBJ doors: 16 HBM-ported classic doors, the 3x3 scaled QE Sliding Door, the
+* 43 multiblock OBJ doors: 16 HBM-ported classic doors, the 3x3 scaled QE Sliding Door, the
   original `test_door` 3x3 containment door, the original Blast Shutter, Bank Vault Door, Shroud
   Tech Artificial Gateway, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
-  Fence Gate, Vent, Porthole Window Doors (single, 2x2 double and 3x3 double), Hangar Door and the
+  Fence Gate, Vent, Porthole Window Doors (single, 2x2 double and 3x3 double), Hangar Door,
+  Security Door and the
   runtime-generated Roller Curtin tile door, and
   Office Doors 1-3 in single, 2x2 double and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
   [Included door assets](#included-door-assets) for the full door list, the ported/original split
@@ -1176,7 +1199,7 @@ All HUD and minimap changes are gated on dimension `1000`, so the overworld disp
 
 Most content has a crafting recipe, registered in `ModRecipes`: the six components, craftable
 keycards, craftable utility keys, Keycard Holder, Documents Folder, security machines, monitor
-desks, decorative desks, monitor-only blocks and 29 of the 40 doors. Office doors use framed vanilla
+desks, decorative desks, monitor-only blocks and 29 of the 43 doors. Office doors use framed vanilla
 doors; the other doors use iron doors, iron bars, ingots, glass, iron blocks and pistons. Both
 Silo Hatches replace the iron-door core with iron blocks and an empty center (the smaller hatch
 also uses iron bars), and the Fire Door uses iron ingots instead of glass.
@@ -1184,7 +1207,7 @@ Locked and security door variants are upgrades from the normal door using two re
 ID Chips; office-door variants use full shaped recipes, while industrial and large-door upgrades
 are shapeless. The Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate,
 Vent, Deco Vent, QE Sliding Door (3x3), Porthole Window Doors (single, double and 3x3 double),
-Hangar Door, Roller Curtin, Razor Wire and Safety Signs have no crafting or upgrade recipes yet, and the three
+Hangar Door, Roller Curtin, Security Door, Razor Wire and Safety Signs have no crafting or upgrade recipes yet, and the three
 Barred Fence blocks and twenty-seven Chain Link Fence blocks (including the junction pieces) also
 have no crafting recipes yet.
 The Relay, Biometric Relay, Redstone, Energy, Motion, Terminal, Weapons, Breaker and Emancipation
@@ -1529,6 +1552,9 @@ icon while its placed block is a 3D model.
 | `porthole_window_door_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 Porthole Window Door (Double 3 by 3): the 2x2 porthole double scaled 1.5x with a two-cell front footprint for the open leaves; normal/locked/security forms appended after the safety signs; no crafting recipe |
 | `hangar_door` | `Leaf_L_Center_*`, `Leaf_R_Center_*`, `Leaf_L_Mid_*`, `Leaf_R_Mid_*` (16 groups: `Sheet`, `Frame`, `Hardware`, `Axles` per moving leaf) | 27x14x1 telescoping Hangar Door: grey steel portal frame with raised darker top/side trim (no bottom trim) around a 25x12 opening, fixed overhead and floor tracks, and six light warm-grey ribbed leaves with 2x2 grids (three per side on three depth tracks); outer pair stationary, middle pair slides one leaf width and centre pair two leaf widths, centre pair opening first then middle pair (reversed on close) over 120 ticks with every parked leaf inside the frame; static frame/outer-leaf boxes plus four moving-leaf boxes, per-group textures from `source-art/hangar-door/build_hangar_door.ps1`, placeholder shared garage move/stop cues; normal/locked/security forms appended after the Porthole Window Doors; no extra hangar control logic, custom audio or crafting recipe yet |
 | `roller_curtin` | `Frame`, `Fascia`, `Seal`, `Curtain_Core`, `Curtain_Slats`, `Curtain_Lips`, `Curtain_Rail`, `Curtain_Handle` | 3x3 Roller Curtin tile door (0x85949E grey-blue): slim header with inset trim, two-sided slats with rolled lips, dark gap core, bent bottom rail with a centred pull handle and 1 px guide channels with dark seals; extends by one block across and above up to 12x12 by using another Roller Curtin on the outer half-block band of the left, right or top edge, with a modular frame, re-centred handle (middle block for odd widths, block seam for even widths) and uniform rescaled slats (model generated per footprint by `RollerCurtinGeometry`); the curtain rolls up into the header over 70 ticks and stops with the bottom rail and pull handle directly under the header (clipped at the header underside); static frame boxes plus one moving curtain box; generated 16x16 saddle-noise textures from `source-art/roller-curtin/build_roller_curtin.ps1` with screwdriver skins default grey-blue, red, yellow, blue, green, black and orange, placeholder shared garage move/stop cues; normal/locked/security forms appended after the Hangar Door; no crafting recipe yet |
+| `security_door` | `Leaf_Core`, `Leaf_Front`, `Leaf_Back` | 1x2 single-leaf sliding Security Door: flat black steel casing with thin inner lips and dark reveal strips around a leaf carrying the 256x512 Black Mesa SECURITY face (flat keypad on the viewer's left, flat bolts, flat bottom louver; no hinges or modelled relief); the leaf slides 0.83 blocks to the viewer's right (local -X) over 30 ticks, clipped at the inner right casing edge, with three static casing boxes and one moving clipped leaf box; the footprint is only the 1x2 doorway (no pocket cells), so blocks can be placed directly on the right; generated 16x16 casing, lip, reveal and leaf-rim noise tiles plus decoded Black Mesa closed/open door-face textures (`partTextures` per group; the green-LED open face swaps in through `openPartTextures` once opening); placeholder shared sliding-door cues; normal/locked/security forms appended after Roller Curtin so earlier IDs stay put; no crafting recipe yet |
+| `security_door_double` | `Leaf_Left_Core`, `Leaf_Left_Front`, `Leaf_Left_Back`, `Leaf_Right_Core`, `Leaf_Right_Front`, `Leaf_Right_Back` | 2x2 double sliding Security Door: the same flat black steel casing with outer lips and reveals around two mirrored leaves that meet at the centre and slide apart 0.915 blocks each into the outer casings over 30 ticks (clipped at both outer casing inner edges), with three static casing boxes and one moving clipped box per leaf; no pocket cells, so blocks can be placed beside both jambs; only the viewer's left leaf carries a keypad, on its outer left edge from the front and outer right edge from behind, so each face has a single keypad, while the right leaf uses plain no-keypad copies; the inner-edge bolts along the centre seam are painted out and the mirrored copies keep the SECURITY wordmark readable; shared generated noise tiles plus decoded Black Mesa closed/open faces and their seam-cleaned keypad/plain/mirror derivatives, with red-to-green LED swaps on the keypad leaf through `openPartTextures`; placeholder shared sliding-door cues; normal/locked/security forms appended after the single door; no crafting recipe yet |
+| `security_door_double_3x3` | `Leaf_Left_Core`, `Leaf_Left_Front`, `Leaf_Left_Back`, `Leaf_Right_Core`, `Leaf_Right_Front`, `Leaf_Right_Back` | 3x3 double sliding Security Door: the 2x2 double layout scaled 1.5x to a three-wide, three-high footprint, with 1.3725-block outward leaf travel over 30 ticks, scaled outer casing boxes and clipping, one moving clipped box per leaf, the left-leaf-only keypad and the same seam-cleaned closed/open double face pairs with plain no-keypad right-leaf copies; no pocket cells; normal/locked/security forms appended after the 2x2 double; no crafting recipe yet |
 | `shroud_gateway` | `Frame`, `Hazard`, `Steel`, `SteelDark`, `Glass`, `InjectorLeftBody/Panel/Core/Cap`, `InjectorRightBody/Panel/Core/Cap`, `EnergyRight/Left0…23`, `Field` | 3x3 Shroud Tech artificial gateway with a clear 1x2 centre; normal, locked and security forms; right-click runs the ring energy fill, injector seat, top-down doorway field and the beep/charge/bass-drop/portal/hum audio sequence; stepping into the fully open portal sends the player to their Stasis plot with the Void Door fade, and the white Void Exit Door returns them outside the gateway; ring energy is segmented model geometry behind the glass and the portal is an opaque black plane with a pure white outline |
 | `hidden_door` | `Door`, `DoorHinges`, `DoorFrontTop`, `DoorFrontBottom` | 1x2x1 hinged door with a thin 1-block-deep brown frame, dark-grey subtle-noise front faces and flush door leaf, and silver rear hinges; normal, locked and security forms; leaf, hinges and front overlay swing 90 degrees inward around the left-side hinge axis; sneak + right-clicking the closed front face with a block item camouflages the clicked top/bottom half with that block's texture (saved in NBT and synced); frame front strips stay static and the moving leaf front rotates with the leaf; no crafting recipe yet |
 | `barred_gate` | `Leaf`, `Keyhole` | 1x2x1 swinging barred gate with a thin near-black leaf: 1 px perimeter frame, 4x4 lattice of intersecting bars, solid right-side plate with four bolts and a small recessed keyhole, and two left-side hinge barrels; normal, locked and security forms registered after the Hidden Door so existing numeric IDs stay put; the whole leaf swings 90 degrees inward around the left hinge axis with its dedicated `door_barred_gate` open/close cue; the recessed keyhole uses its own solid near-black texture via `partTexture`; no crafting recipe yet |
@@ -1546,11 +1572,15 @@ used by every door, including the original doors; `door_latch.ogg` is project-su
 **Original to NTM Doors:** `test_door`, `blast_shutter`, `office_door_1/2/3` and their double and
 3x3 variants, `porthole_window_door`, `porthole_window_door_double`,
 `porthole_window_door_double_3x3`, `hangar_door`, `roller_curtin` (the Roller Curtin tile door),
+`security_door`, `security_door_double`, `security_door_double_3x3` (the Security Door family:
+original models and generated noise tiles; their decoded Black Mesa door-face textures and the
+six seam-cleaned double/mirror/plain derivations are listed under third-party exceptions below),
 `shroud_gateway`, `circular_vault_door`
 (the Bank Vault Door), `hidden_door`
 (the Hidden Door), `barred_gate` (the Barred Gate), `chain_link_fence_gate` (the Chain Link Fence
-Gate), `chain_link_fence_gate_3x1` (the 3 by 1 Chain Link Fence Gate) and `vent` (the Vent). Their
-models and textures are original recreations. The keycard, scanner, keypad,
+Gate), `chain_link_fence_gate_3x1` (the 3 by 1 Chain Link Fence Gate) and `vent` (the Vent). Apart
+from the Security Door's decoded Black Mesa face textures, their models and textures are original
+recreations. The keycard, scanner, keypad,
 safe, monitor, motion-sensor, Emancipation Grill and Security Shroud systems are also original NTM
 Doors work.
 
@@ -1850,12 +1880,16 @@ separate mod. The HL Blocks assets and original block definitions come from Neor
 project and are used under LGPL-3.0.
 
 The Test Door, Blast Shutter, Office Doors, Porthole Window Doors, Hangar Door, Roller Curtin,
-Bank Vault Door,
+Security Door (single, double and double 3 by 3), Bank Vault Door,
 Shroud Tech Artificial Gateway, Hidden
 Door, Barred Gate, Chain Link Fence Gate, Barred Fence set, Chain Link Fence set, Razor Wire,
 Safety Signs, keycards, scanners, keypads and keypad
 model, safes, monitors, motion sensors, Emancipation Grill and Security Shroud are original NTM
-Doors work. Razor Wire's model and textures and the Safety Sign generator, flat face OBJ, face
+Doors work. The Security Door family's models and four generated 16x16 noise tiles are original;
+its two door-face textures are decoded from Black Mesa (`metal/metal_security_doorb.vtf` and
+`metal_security_doorb_open.vtf`) and the six seam-cleaned double/mirror/plain face textures are
+derived from them (Crowbar Collective / Valve Corporation; third-party assets, not GPL-3.0). Razor Wire's
+model and textures and the Safety Sign generator, flat face OBJ, face
 textures, body glyph atlas/metrics and icons are original procedural assets; Industrial Renewal,
 the ISO/ANSI safety colour standards and the supplied CAUTION, WARNING, DANGER, NOTICE and
 EMERGENCY references were visual and palette references only. Safety sign header words, body glyphs

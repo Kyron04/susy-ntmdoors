@@ -214,7 +214,10 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
             List<PartAnim> steps = d.anims.get(group);
             KeyframeAnimation keyframe = keyframes.get(group);
             if (hideAnimated && (steps != null || keyframe != null)) continue;
-            ResourceLocation texture = d.textureForPart(skin, group);
+            // State-dependent part textures (for example the security door's keypad LED) replace
+            // the closed texture once the opening animation has started.
+            ResourceLocation openTexture = open > 0.02F ? d.openPartTextures.get(group) : null;
+            ResourceLocation texture = openTexture != null ? openTexture : d.textureForPart(skin, group);
             if (!texture.equals(boundTexture)) {
                 Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
                 boundTexture = texture;

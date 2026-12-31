@@ -1365,6 +1365,161 @@ public final class DoorDecls {
      */
     public static final DoorDecl ROLLER_CURTIN = regAfterSigns(rollerCurtin(3, 3));
 
+    /**
+     * 1x2 single-leaf sliding Security Door. A black steel casing with dark reveal strips frames a
+     * leaf carrying the Black Mesa SECURITY face (keypad on the viewer's left, flat bolts, flat
+     * bottom louver). The leaf slides one block towards local -X (the viewer's right when facing
+     * the front) and is clipped at the inner right casing edge; the keypad LED texture swaps from
+     * red to green once the door starts opening. The footprint is only the 1x2 doorway, so blocks
+     * can be placed directly beside the jamb the leaf retracts behind. Registered after Roller
+     * Curtin so every earlier block and item ID keeps its position.
+     */
+    public static final DoorDecl SECURITY_DOOR = regAfterSigns(new DoorDecl("security_door")
+            .displayName("Security Door")
+            // Just the 1x2 doorway: the retraction pocket is visual clipping, not a dummy cell.
+            .footprint(0, 0, 0, 1, 0, 0).times(30, 30).strength(8F, 1200F)
+            // Static casing jambs and head. The leaf itself follows its model translation.
+            .open(box(-0.5, 0, -0.212, -0.395, 2, 0.10),
+                    box(0.395, 0, -0.212, 0.5, 2, 0.10),
+                    box(-0.395, 1.89, -0.212, 0.395, 2, 0.10))
+            // Model-space leaf bounds; the outline follows the leaf as it retracts and is clipped.
+            .movingBox("Leaf_Front", box(-0.395, 0.01, -0.102, 0.395, 1.89, -0.028))
+            .modelPath("models/doors/security_door.obj",
+                    "textures/models/doors/security_door_face.png")
+            // Leaf slides 0.83 blocks to local -X and disappears behind the right casing.
+            .clipX(-0.415, Double.POSITIVE_INFINITY)
+            .partTexture("Casing_Left", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Right", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Head", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Lip_Left", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Casing_Lip_Right", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Casing_Lip_Head", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Reveal_Left", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Reveal_Right", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Reveal_Head", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Leaf_Core", "textures/models/doors/security_door_leaf_edge.png")
+            .partTexture("Leaf_Front", "textures/models/doors/security_door_face.png")
+            .partTexture("Leaf_Back", "textures/models/doors/security_door_face.png")
+            // Keypad LED: red while closed, green while the door is open.
+            .partTextureOpen("Leaf_Front", "textures/models/doors/security_door_face_open.png")
+            .partTextureOpen("Leaf_Back", "textures/models/doors/security_door_face_open.png")
+            // Shared sliding-door sounds as a placeholder until dedicated cues exist.
+            .soundsOpen(null, SND_SLIDING_OPENING, SND_SLIDING_OPENED)
+            .soundsClose(null, SND_SLIDING_OPENING, SND_SLIDING_SHUT)
+            .anim("Leaf_Core", PartAnim.translate(-0.83, 0, 0, 0F, 1F))
+            .anim("Leaf_Front", PartAnim.translate(-0.83, 0, 0, 0F, 1F))
+            .anim("Leaf_Back", PartAnim.translate(-0.83, 0, 0, 0F, 1F)));
+
+    /**
+     * 2x2 double sliding Security Door with two mirrored leaves that meet in the middle and slide
+     * apart into the outer casings. The viewer's left leaf slides towards local +X and the viewer's
+     * right leaf towards local -X, each 0.915 blocks (half the inner casing opening), clipped at the
+     * outer casing inner edges. Only the viewer's left leaf carries a keypad (on its left edge from
+     * the front and its right edge from behind); the right leaf uses plain no-keypad face copies,
+     * so each face has a single keypad. The double faces paint out the bolts along the central
+     * meeting edges, keep the wordmark readable on the mirrored copies, and swap the keypad leaf
+     * from red to green LEDs when opening. No dummy pocket cells are part of the footprint.
+     * Registered after the single door so every earlier block and item ID keeps its position.
+     */
+    public static final DoorDecl SECURITY_DOOR_DOUBLE = regAfterSigns(new DoorDecl("security_door_double")
+            .displayName("Security Door (Double)")
+            // 2x2 doorway: core cell is the viewer's right column, the second column is +X.
+            .footprint(0, 1, 0, 1, 0, 0).times(30, 30).strength(8F, 1200F)
+            // Static outer casing jambs and head; there is no centre mullion.
+            .open(box(-0.5, 0, -0.212, -0.395, 2, 0.10),
+                    box(1.395, 0, -0.212, 1.5, 2, 0.10),
+                    box(-0.395, 1.89, -0.212, 1.395, 2, 0.10))
+            // One collision box per leaf; each follows its own outward slide and clip.
+            .movingBox("Leaf_Right_Front", box(-0.395, 0.01, -0.102, 0.5, 1.89, -0.028))
+            .movingBox("Leaf_Left_Front", box(0.5, 0.01, -0.102, 1.395, 1.89, -0.028))
+            .modelPath("models/doors/security_door_double.obj",
+                    "textures/models/doors/security_door_face.png")
+            // Leaves slide outwards and disappear behind both outer casings.
+            .clipX(-0.415, 1.415)
+            .partTexture("Casing_Left", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Right", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Head", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Lip_Left", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Casing_Lip_Right", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Casing_Lip_Head", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Reveal_Left", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Reveal_Right", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Reveal_Head", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Leaf_Left_Core", "textures/models/doors/security_door_leaf_edge.png")
+            .partTexture("Leaf_Right_Core", "textures/models/doors/security_door_leaf_edge.png")
+            // Only the viewer's left leaf keeps a keypad, on both its front (left edge) and back
+            // (right edge from behind). The right leaf uses plain no-keypad copies. All double
+            // faces have the inner-edge bolts painted out along the centre seam.
+            .partTexture("Leaf_Left_Front", "textures/models/doors/security_door_face_double.png")
+            .partTexture("Leaf_Left_Back", "textures/models/doors/security_door_face_double_mirror.png")
+            .partTexture("Leaf_Right_Front", "textures/models/doors/security_door_face_double_mirror_plain.png")
+            .partTexture("Leaf_Right_Back", "textures/models/doors/security_door_face_double_plain.png")
+            // Keypad LED: red while closed, green while the door is open. The right leaf has no
+            // keypad, so its plain face stays the same in both states.
+            .partTextureOpen("Leaf_Left_Front", "textures/models/doors/security_door_face_double_open.png")
+            .partTextureOpen("Leaf_Left_Back", "textures/models/doors/security_door_face_double_mirror_open.png")
+            // Shared sliding-door sounds as a placeholder until dedicated cues exist.
+            .soundsOpen(null, SND_SLIDING_OPENING, SND_SLIDING_OPENED)
+            .soundsClose(null, SND_SLIDING_OPENING, SND_SLIDING_SHUT)
+            .anim("Leaf_Left_Core", PartAnim.translate(0.915, 0, 0, 0F, 1F))
+            .anim("Leaf_Left_Front", PartAnim.translate(0.915, 0, 0, 0F, 1F))
+            .anim("Leaf_Left_Back", PartAnim.translate(0.915, 0, 0, 0F, 1F))
+            .anim("Leaf_Right_Core", PartAnim.translate(-0.915, 0, 0, 0F, 1F))
+            .anim("Leaf_Right_Front", PartAnim.translate(-0.915, 0, 0, 0F, 1F))
+            .anim("Leaf_Right_Back", PartAnim.translate(-0.915, 0, 0, 0F, 1F)));
+
+    /**
+     * 3x3 double sliding Security Door: the 2x2 double layout scaled 1.5x to a three-wide,
+     * three-high footprint with matching casing, leaves, 1.3725-block outward travel, clipping
+     * and collision. Only the viewer's left leaf keeps the keypad, using the same seam-cleaned
+     * double faces with plain no-keypad copies on the right leaf and the red/green LED swap on the
+     * keypad leaf. Registered after the 2x2 double so every earlier block and item ID keeps its
+     * position.
+     */
+    public static final DoorDecl SECURITY_DOOR_DOUBLE_3X3 = regAfterSigns(new DoorDecl("security_door_double_3x3")
+            .displayName("Security Door (Double 3 by 3)")
+            // 3x3 doorway: core cell is the viewer's right column, columns +1 and +2 continue left.
+            .footprint(0, 2, 0, 2, 0, 0).times(30, 30).strength(8F, 1200F)
+            // Scaled outer casing jambs and head; there is no centre mullion.
+            .open(box(-0.5, 0, -0.318, -0.3425, 3, 0.15),
+                    box(2.3425, 0, -0.318, 2.5, 3, 0.15),
+                    box(-0.3425, 2.835, -0.318, 2.3425, 3, 0.15))
+            // Scaled one-box-per-leaf collision; each follows its own slide and outward clip.
+            .movingBox("Leaf_Right_Front", box(-0.3425, 0.015, -0.153, 1.0, 2.835, -0.042))
+            .movingBox("Leaf_Left_Front", box(1.0, 0.015, -0.153, 2.3425, 2.835, -0.042))
+            .modelPath("models/doors/security_door_double_3x3.obj",
+                    "textures/models/doors/security_door_face.png")
+            // Leaves slide 1.3725 blocks outwards and disappear behind both outer casings.
+            .clipX(-0.3725, 2.3725)
+            .partTexture("Casing_Left", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Right", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Head", "textures/models/doors/security_door_casing.png")
+            .partTexture("Casing_Lip_Left", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Casing_Lip_Right", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Casing_Lip_Head", "textures/models/doors/security_door_casing_edge.png")
+            .partTexture("Reveal_Left", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Reveal_Right", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Reveal_Head", "textures/models/doors/security_door_reveal.png")
+            .partTexture("Leaf_Left_Core", "textures/models/doors/security_door_leaf_edge.png")
+            .partTexture("Leaf_Right_Core", "textures/models/doors/security_door_leaf_edge.png")
+            // Seam-cleaned double faces: keypad on the left leaf only, plain copies on the right.
+            .partTexture("Leaf_Left_Front", "textures/models/doors/security_door_face_double.png")
+            .partTexture("Leaf_Left_Back", "textures/models/doors/security_door_face_double_mirror.png")
+            .partTexture("Leaf_Right_Front", "textures/models/doors/security_door_face_double_mirror_plain.png")
+            .partTexture("Leaf_Right_Back", "textures/models/doors/security_door_face_double_plain.png")
+            // Keypad LED: red while closed, green while the door is open (left leaf only).
+            .partTextureOpen("Leaf_Left_Front", "textures/models/doors/security_door_face_double_open.png")
+            .partTextureOpen("Leaf_Left_Back", "textures/models/doors/security_door_face_double_mirror_open.png")
+            // Shared sliding-door sounds as a placeholder until dedicated cues exist.
+            .soundsOpen(null, SND_SLIDING_OPENING, SND_SLIDING_OPENED)
+            .soundsClose(null, SND_SLIDING_OPENING, SND_SLIDING_SHUT)
+            .anim("Leaf_Left_Core", PartAnim.translate(1.3725, 0, 0, 0F, 1F))
+            .anim("Leaf_Left_Front", PartAnim.translate(1.3725, 0, 0, 0F, 1F))
+            .anim("Leaf_Left_Back", PartAnim.translate(1.3725, 0, 0, 0F, 1F))
+            .anim("Leaf_Right_Core", PartAnim.translate(-1.3725, 0, 0, 0F, 1F))
+            .anim("Leaf_Right_Front", PartAnim.translate(-1.3725, 0, 0, 0F, 1F))
+            .anim("Leaf_Right_Back", PartAnim.translate(-1.3725, 0, 0, 0F, 1F)));
+
     /** Largest supported Roller Curtin width and height in blocks. */
     public static final int ROLLER_CURTIN_MAX_WIDTH = RollerCurtinGeometry.MAX_WIDTH;
     public static final int ROLLER_CURTIN_MAX_HEIGHT = RollerCurtinGeometry.MAX_HEIGHT;

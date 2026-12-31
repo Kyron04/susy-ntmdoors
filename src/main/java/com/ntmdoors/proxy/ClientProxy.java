@@ -468,6 +468,9 @@ public class ClientProxy extends CommonProxy {
             for (ResourceLocation partTexture : d.partTextures.values()) {
                 check(resources, partTexture, "part texture", owner);
             }
+            for (ResourceLocation openPartTexture : d.openPartTextures.values()) {
+                check(resources, openPartTexture, "open part texture", owner);
+            }
             for (List<ResourceLocation> skins : d.partSkins.values()) {
                 for (ResourceLocation skin : skins) check(resources, skin, "part skin", owner);
             }

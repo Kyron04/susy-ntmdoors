@@ -134,6 +134,8 @@ public class DoorDecl {
     public final Map<String, List<ResourceLocation>> partSkins = new LinkedHashMap<>();
     /** Optional per-group texture overrides used when a door has no skins at all. */
     public final Map<String, ResourceLocation> partTextures = new LinkedHashMap<>();
+    /** Per-group texture overrides used while the door is open (for example state-lit panels). */
+    public final Map<String, ResourceLocation> openPartTextures = new LinkedHashMap<>();
     /** Groups shown in the inventory/hand renderer. Empty means all groups. */
     public final List<String> itemGroups = new ArrayList<>();
     /** Groups actually drawn in the world. Empty means all groups. */
@@ -546,6 +548,12 @@ public class DoorDecl {
 
     public DoorDecl partTexture(String part, String texturePath) {
         this.partTextures.put(part, new ResourceLocation(NTMDoors.MODID, texturePath));
+        return this;
+    }
+
+    /** Per-group texture shown instead of its closed texture while the door is open. */
+    public DoorDecl partTextureOpen(String part, String texturePath) {
+        this.openPartTextures.put(part, new ResourceLocation(NTMDoors.MODID, texturePath));
         return this;
     }
 

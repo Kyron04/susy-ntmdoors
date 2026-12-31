@@ -25,7 +25,7 @@ remaining third-party asset exceptions.
 | **HL Blocks** — Neorussia | LGPL-3.0 | HL block textures, models, block definitions, crate stacking and shift-scroll cycling. |
 | **aquinn** | CC0 1.0 | `sounds/speaker/facility.ogg`, derived from "Sirens and Alarm Noise". |
 | **Valve Corporation / Portal 2** | Third-party; see `NOTICE` | `sounds/emancipation/fizzler_*.ogg`, `disintegrate.ogg` and `sounds/doors/door_chain_link_gate.ogg`, converted from Portal 2 assets obtained from the public `sourcesounds/portal2` library. |
-| **Valve Corporation / Crowbar Collective** | Third-party; see `NOTICE` | Shroud Gateway charge, thunder and portal cues, converted from Black Mesa and Portal 2 sources under `sounds/doors/door_shroud_*.ogg`. The portal hum and bass drop are original project audio. |
+| **Valve Corporation / Crowbar Collective** | Third-party; see `NOTICE` | Shroud Gateway charge, thunder and portal cues, converted from Black Mesa and Portal 2 sources under `sounds/doors/door_shroud_*.ogg` (the portal hum and bass drop are original project audio); Security Door closed/open face textures decoded from Black Mesa `metal/metal_security_doorb.vtf` and `metal/metal_security_doorb_open.vtf` (`textures/models/doors/security_door_face.png`, `security_door_face_open.png`) and their six double-door derivations (`security_door_face_double.png`, `security_door_face_double_open.png`, `security_door_face_double_mirror.png`, `security_door_face_double_mirror_open.png`, `security_door_face_double_plain.png`, `security_door_face_double_mirror_plain.png`), which paint out the inner-seam bolts, remove the keypad on the plain right-leaf copies and mirror the left-leaf back. |
 | **jeremayjimenez** and **8footdino_on_scratch** | Third-party; see `NOTICE` | Speaker alarm source audio supplied to the project (`air_raid.ogg`, `industrial.ogg`, `eas.ogg`). |
 | **Supplied Barred Gate audio** (`steal-bar-door-close.mp3`) | Third-party; see `NOTICE` | Barred Gate open/close cue supplied to the project, converted to `sounds/doors/door_barred_gate.ogg`; no separate license or creator credit recorded. |
 
@@ -65,7 +65,8 @@ the audit note.
 ### Original to NTM Doors
 
 - The Test Door, Blast Shutter, Office Doors (including the double and 3x3
-  variants), Porthole Window Doors (single, double and 3x3 double), Hangar Door, Bank Vault Door,
+  variants), Porthole Window Doors (single, double and 3x3 double), Hangar Door, Roller Curtin,
+  Security Door, Bank Vault Door,
   Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
   Fence Gate, Barred Fence set, Chain Link Fence set (including the T junctions and four-way
   junctions), Razor Wire, Safety Signs and Shroud Tech Artificial Gateway models and
@@ -86,6 +87,12 @@ the audit note.
   preview source, conversion script and verification script in `source-art/armor-cage/`.
   `door_armor_cage_open.ogg` and `door_armor_cage_close.ogg` are edited 3.0 s derivatives of the
   HBM-derived sliding door movement sounds, built by `source-art/armor-cage/audio/`.
+  The Roller Curtin tile-door runtime mesh and generated saddle-noise textures are original NTM
+  Doors work (`source-art/roller-curtin/`). The Security Door family's single, double 2x2 and
+  double 3x3 models, preview template, Blockbench review source, conversion script and four
+  generated 16x16 noise tiles are original NTM Doors work (`source-art/security-door/`); its two
+  decoded Black Mesa door-face textures and the six double-door derivations of them are
+  third-party and documented below.
   The Razor Wire model, Blockbench project, two 16x16 textures, preview image and conversion
   script in `source-art/razor-wire/` are original procedural NTM Doors work; Industrial Renewal
   was visual reference only and no Industrial Renewal files, geometry or textures are included.
@@ -126,6 +133,21 @@ original project assets inspired by Portal, Half-Life and Black Mesa. They are
 not extracted game assets. Portal 2, Half-Life, Black Mesa and Aperture Science
 are properties of Valve Corporation and their respective owners; no
 endorsement is implied.
+
+The Security Door's two 256x512 face textures (`security_door_face.png` and
+`security_door_face_open.png`) are decoded Black Mesa game textures from
+`metal/metal_security_doorb.vtf` and `metal/metal_security_doorb_open.vtf`
+(Crowbar Collective / Valve Corporation). The six double-door copies
+(`security_door_face_double.png`, `security_door_face_double_open.png`,
+`security_door_face_double_mirror.png`, `security_door_face_double_mirror_open.png`,
+`security_door_face_double_plain.png` and `security_door_face_double_mirror_plain.png`)
+are derived from those decoded textures by the build script: the `_double` copies
+paint metal over the bolts along the inner meeting edge, the `_plain` copies also
+paint out the keypad for the no-keypad right leaf, and the `_double_mirror` copies
+flip the cleaned images horizontally (keeping the wordmark readable) so the left
+leaf's keypad and bolts sit on its outer edges. They are not original project
+assets and are excluded from the GPL-3.0-only grant; the door models and their
+four generated 16x16 noise tiles are original. See `NOTICE`.
 
 The Portal 2 sounds (fizzlers, disintegration and the chain-link gate cue) and the two credited
 speaker-alarm sources are third-party material and are not claimed under the project's
