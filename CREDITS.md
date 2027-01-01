@@ -92,7 +92,13 @@ the audit note.
   double 3x3 models, preview template, Blockbench review source, conversion script and four
   generated 16x16 noise tiles are original NTM Doors work (`source-art/security-door/`); its two
   decoded Black Mesa door-face textures and the six double-door derivations of them are
-  third-party and documented below.
+  third-party and documented below. The Reinforced Glass (legacy registry name
+  `bulletproof_glass`) and Reinforced Glass Slab block models, runtime dynamic
+  `BulletproofGlassModel` / `ReinforcedGlassSlabModel`, blockstates and item models, generated
+  64x64 wire-grid glass and 16x16 frame textures are original NTM Doors work
+  (`source-art/bulletproof-glass/`); GregTech's tempered-glass culling/CTM
+  approach and Black Mesa's `glass/unbreakable` security-window texture were visual and
+  implementation references only, and no GregTech or Black Mesa files are included.
   The Razor Wire model, Blockbench project, two 16x16 textures, preview image and conversion
   script in `source-art/razor-wire/` are original procedural NTM Doors work; Industrial Renewal
   was visual reference only and no Industrial Renewal files, geometry or textures are included.

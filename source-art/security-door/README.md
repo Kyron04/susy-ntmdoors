@@ -90,6 +90,16 @@ and +1 (plus +2 for the 3x3); the core cell is the viewer's right column.
 Winding was checked against every vertex normal: 60 quads on the single, 66 on each double, all
 outward-facing.
 
+### Placement against the clicked face
+
+The raw OBJ bounds above are model space. All three security doors use `DoorDecl.modelOffset(0, 0, z)`
+so the front of the casing (raw `minZ`) sits on the `-0.5` cell boundary, the side of the block
+nearest the player, like a vanilla door: z = -0.288 for the single and 2x2 double (raw min -0.212
+to -0.500) and z = -0.182 for the 3x3 (raw min -0.318 to -0.500). The static casing `.open(...)`
+boxes in `DoorDecls` are authored shifted by the same amount; the moving-leaf boxes stay in raw
+model space and follow `modelOffset` when `DoorGeometry` transforms them, so rendering, collision
+and selection all sit on the player's side of the block.
+
 ## Textures
 
 All runtime textures live in

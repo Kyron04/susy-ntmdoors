@@ -667,3 +667,5 @@ tile.ntmdoors.safety_sign.black.name=Black Sign
 tile.ntmdoors.safety_sign.red.name=Red Sign
 tile.ntmdoors.safety_sign.white.name=White Sign
 tile.ntmdoors.safety_sign.room_plaque.name=Room Identification Plaque
+tile.ntmdoors.bulletproof_glass.name=Reinforced Glass
+tile.ntmdoors.reinforced_glass_slab.name=Reinforced Glass Slab

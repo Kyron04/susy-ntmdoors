@@ -194,6 +194,10 @@ public class NTMDoors {
             for (SafetySignTemplate template : SafetySignTemplate.values()) {
                 items.add(new ItemStack(ModContent.SAFETY_SIGN, 1, template.ordinal()));
             }
+            // Reinforced Glass sits after the safety signs at the bottom of the tab.
+            items.add(new ItemStack(ModContent.BULLETPROOF_GLASS));
+            // Reinforced Glass Slab follows Reinforced Glass at the bottom of the tab.
+            items.add(new ItemStack(ModContent.REINFORCED_GLASS_SLAB));
         }
 
         @Override

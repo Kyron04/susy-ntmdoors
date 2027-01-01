@@ -1379,13 +1379,16 @@ public final class DoorDecls {
             // Just the 1x2 doorway: the retraction pocket is visual clipping, not a dummy cell.
             .footprint(0, 0, 0, 1, 0, 0).times(30, 30).strength(8F, 1200F)
             // Static casing jambs and head. The leaf itself follows its model translation.
-            .open(box(-0.5, 0, -0.212, -0.395, 2, 0.10),
-                    box(0.395, 0, -0.212, 0.5, 2, 0.10),
-                    box(-0.395, 1.89, -0.212, 0.395, 2, 0.10))
+            // Front of the casing (model -Z) sits flush with the cell boundary nearest the player
+            // like a vanilla door via modelOffset below; static boxes are shifted by -0.288.
+            .open(box(-0.5, 0, -0.5, -0.395, 2, -0.188),
+                    box(0.395, 0, -0.5, 0.5, 2, -0.188),
+                    box(-0.395, 1.89, -0.5, 0.395, 2, -0.188))
             // Model-space leaf bounds; the outline follows the leaf as it retracts and is clipped.
             .movingBox("Leaf_Front", box(-0.395, 0.01, -0.102, 0.395, 1.89, -0.028))
             .modelPath("models/doors/security_door.obj",
                     "textures/models/doors/security_door_face.png")
+            .modelOffset(0, 0, -0.288)
             // Leaf slides 0.83 blocks to local -X and disappears behind the right casing.
             .clipX(-0.415, Double.POSITIVE_INFINITY)
             .partTexture("Casing_Left", "textures/models/doors/security_door_casing.png")
@@ -1425,15 +1428,18 @@ public final class DoorDecls {
             .displayName("Security Door (Double)")
             // 2x2 doorway: core cell is the viewer's right column, the second column is +X.
             .footprint(0, 1, 0, 1, 0, 0).times(30, 30).strength(8F, 1200F)
-            // Static outer casing jambs and head; there is no centre mullion.
-            .open(box(-0.5, 0, -0.212, -0.395, 2, 0.10),
-                    box(1.395, 0, -0.212, 1.5, 2, 0.10),
-                    box(-0.395, 1.89, -0.212, 1.395, 2, 0.10))
+            // Static outer casing jambs and head; there is no centre mullion. Shifted with the
+            // model offset below so the front of the casing sits on the side of the block nearest
+            // the player, like a vanilla door.
+            .open(box(-0.5, 0, -0.5, -0.395, 2, -0.188),
+                    box(1.395, 0, -0.5, 1.5, 2, -0.188),
+                    box(-0.395, 1.89, -0.5, 1.395, 2, -0.188))
             // One collision box per leaf; each follows its own outward slide and clip.
             .movingBox("Leaf_Right_Front", box(-0.395, 0.01, -0.102, 0.5, 1.89, -0.028))
             .movingBox("Leaf_Left_Front", box(0.5, 0.01, -0.102, 1.395, 1.89, -0.028))
             .modelPath("models/doors/security_door_double.obj",
                     "textures/models/doors/security_door_face.png")
+            .modelOffset(0, 0, -0.288)
             // Leaves slide outwards and disappear behind both outer casings.
             .clipX(-0.415, 1.415)
             .partTexture("Casing_Left", "textures/models/doors/security_door_casing.png")
@@ -1480,15 +1486,18 @@ public final class DoorDecls {
             .displayName("Security Door (Double 3 by 3)")
             // 3x3 doorway: core cell is the viewer's right column, columns +1 and +2 continue left.
             .footprint(0, 2, 0, 2, 0, 0).times(30, 30).strength(8F, 1200F)
-            // Scaled outer casing jambs and head; there is no centre mullion.
-            .open(box(-0.5, 0, -0.318, -0.3425, 3, 0.15),
-                    box(2.3425, 0, -0.318, 2.5, 3, 0.15),
-                    box(-0.3425, 2.835, -0.318, 2.3425, 3, 0.15))
+            // Scaled outer casing jambs and head; there is no centre mullion. Shifted with the
+            // model offset below so the front of the casing sits on the side of the block nearest
+            // the player, like a vanilla door.
+            .open(box(-0.5, 0, -0.5, -0.3425, 3, -0.032),
+                    box(2.3425, 0, -0.5, 2.5, 3, -0.032),
+                    box(-0.3425, 2.835, -0.5, 2.3425, 3, -0.032))
             // Scaled one-box-per-leaf collision; each follows its own slide and outward clip.
             .movingBox("Leaf_Right_Front", box(-0.3425, 0.015, -0.153, 1.0, 2.835, -0.042))
             .movingBox("Leaf_Left_Front", box(1.0, 0.015, -0.153, 2.3425, 2.835, -0.042))
             .modelPath("models/doors/security_door_double_3x3.obj",
                     "textures/models/doors/security_door_face.png")
+            .modelOffset(0, 0, -0.182)
             // Leaves slide 1.3725 blocks outwards and disappear behind both outer casings.
             .clipX(-0.3725, 2.3725)
             .partTexture("Casing_Left", "textures/models/doors/security_door_casing.png")

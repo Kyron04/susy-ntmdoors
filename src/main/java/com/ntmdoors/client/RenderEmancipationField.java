@@ -369,7 +369,9 @@ public class RenderEmancipationField extends DeviceRenderer<TileEntityEmancipati
                     IBlockState state = world.getBlockState(pos);
                     Block block = state.getBlock();
                     if (block instanceof BlockEmancipationGrill) continue;
-                    if (block.getRenderLayer() != BlockRenderLayer.TRANSLUCENT) continue;
+                    // Some translucent blocks (GT tempered glass, Bulletproof Glass) report CUTOUT as
+                    // their nominal layer to keep held-item depth writes and admit TRANSLUCENT here.
+                    if (!block.canRenderInLayer(state, BlockRenderLayer.TRANSLUCENT)) continue;
                     if (block.getRenderType(state) != EnumBlockRenderType.MODEL) continue;
                     if (block.hasTileEntity(state)) continue;
 

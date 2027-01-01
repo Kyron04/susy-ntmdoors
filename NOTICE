@@ -138,6 +138,14 @@ Original NTM Doors material:
     runtime two-group OBJ model and two generated 16x16 textures (`source-art/razor-wire/`).
     Industrial Renewal was visual reference only; no Industrial Renewal files, geometry or
     textures are included.
+  * The Reinforced Glass and Reinforced Glass Slab block models (legacy registry name
+    `bulletproof_glass`; runtime dynamic `BulletproofGlassModel` / `ReinforcedGlassSlabModel`,
+    blockstates, placeholder/full item models and `BlockBulletproofGlass` /
+    `BlockReinforcedGlassSlab` classes), preview model source (`source-art/bulletproof-glass/`),
+    and the generated 64x64 RGBA wire-grid glass and 16x16 frame textures shared by both blocks.
+    GregTech's tempered-glass culling/CTM approach was a rendering reference and Black Mesa's
+    `glass/unbreakable` security-window texture was checked as a visual reference only; no
+    GregTech or Black Mesa files, geometry or textures are included.
   * The Safety Sign procedural generator, preview sheet, runtime single-quad flat Face OBJ,
     fourteen 260x200 printed face textures (rounded color rim/keyline faces plus the WARNING
     yellow/black face, DANGER white-card/black-header red-oval face, NOTICE framed-white-card/

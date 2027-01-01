@@ -7,6 +7,7 @@ import com.ntmdoors.block.BlockArmorCageRamp;
 import com.ntmdoors.block.BlockArmorCageWall;
 import com.ntmdoors.block.BlockBarredFence;
 import com.ntmdoors.block.BlockBiometricSafe;
+import com.ntmdoors.block.BlockBulletproofGlass;
 import com.ntmdoors.block.BlockChainLinkFence;
 import com.ntmdoors.block.BlockChainLinkFence2x2;
 import com.ntmdoors.block.BlockChainLinkFence3x3;
@@ -29,6 +30,7 @@ import com.ntmdoors.block.BlockMonitorSetup;
 import com.ntmdoors.block.BlockMotionSensor;
 import com.ntmdoors.block.MonitorDesk;
 import com.ntmdoors.block.BlockRazorWire;
+import com.ntmdoors.block.BlockReinforcedGlassSlab;
 import com.ntmdoors.block.BlockRedstoneGate;
 import com.ntmdoors.block.BlockSafetySign;
 import com.ntmdoors.block.BlockSafe;
@@ -324,6 +326,11 @@ public class ModContent {
     public static final BlockRazorWire RAZOR_WIRE = new BlockRazorWire();
     /** Wall-mounted ISO/ANSI safety sign with seven templates; appended after Razor Wire. */
     public static final BlockSafetySign SAFETY_SIGN = new BlockSafetySign();
+    /** Decorative 1x1x1 black-framed wire-grid security glass; appended after the latest doors. */
+    public static final BlockBulletproofGlass BULLETPROOF_GLASS = new BlockBulletproofGlass();
+    /** Full-height centered 8 px slab panel of Reinforced Glass; appended after Reinforced Glass. */
+    public static final BlockReinforcedGlassSlab REINFORCED_GLASS_SLAB =
+            new BlockReinforcedGlassSlab();
     public static final BlockSpeaker SPEAKER = new BlockSpeaker();
     /** Light-grey speaker cabinet; its tile entity applies the cognito-hazard effects in its chunk. */
     public static final BlockCognitiveDampener COGNITIVE_DAMPENER = new BlockCognitiveDampener();
@@ -820,6 +827,10 @@ public class ModContent {
         e.getRegistry().register(SAFETY_SIGN);
         // Porthole Window Doors follow the safety signs so every earlier block ID keeps its position.
         for (BlockDoorGeneric b : FINAL_SIGN_DOORS) e.getRegistry().register(b);
+        // Reinforced Glass follows the newest doors so every earlier numeric block ID stays put.
+        e.getRegistry().register(BULLETPROOF_GLASS);
+        // Reinforced Glass Slab follows Reinforced Glass so earlier numeric block IDs stay put.
+        e.getRegistry().register(REINFORCED_GLASS_SLAB);
     }
 
     @SubscribeEvent
@@ -1074,6 +1085,14 @@ public class ModContent {
         for (BlockDoorGeneric b : FINAL_SIGN_DOORS) {
             e.getRegistry().register(new ItemDoorBlock(b).setRegistryName(b.getRegistryName()));
         }
+        // Reinforced Glass follows every existing item so earlier numeric item IDs stay put.
+        e.getRegistry().register(new ItemBlock(BULLETPROOF_GLASS)
+                .setRegistryName(BULLETPROOF_GLASS.getRegistryName())
+                .setCreativeTab(NTMDoors.TAB));
+        // Reinforced Glass Slab follows Reinforced Glass so earlier numeric item IDs stay put.
+        e.getRegistry().register(new ItemBlock(REINFORCED_GLASS_SLAB)
+                .setRegistryName(REINFORCED_GLASS_SLAB.getRegistryName())
+                .setCreativeTab(NTMDoors.TAB));
     }
 
     /** Keeps existing worlds working after registry names moved. */

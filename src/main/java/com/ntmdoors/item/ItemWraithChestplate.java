@@ -12,6 +12,7 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.common.IRarity;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -33,6 +34,16 @@ public class ItemWraithChestplate extends ItemArmor {
     @Override
     public EnumRarity getRarity(ItemStack stack) {
         return EnumRarity.RARE;
+    }
+
+    @Override
+    public String getItemStackDisplayName(ItemStack stack) {
+        return WraithArmor.NAME_COLOUR + super.getItemStackDisplayName(stack);
+    }
+
+    @Override
+    public IRarity getForgeRarity(ItemStack stack) {
+        return WraithArmor.RARITY;
     }
 
     @Override

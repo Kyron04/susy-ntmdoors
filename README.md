@@ -119,7 +119,8 @@ file on first launch and removed; their values are preserved. The derived
   columns joining the stepped face fills to the wrap ring, an orange top front bar and a stepped
   orange top crest connected to the ring's rear bar. It shares the Security Shroud material's
   configured durability and helmet protection but has no Security Shroud tooltips, item-list
-  enrollment, or effects yet, and has no crafting recipe.
+  enrollment, or effects yet, and has no crafting recipe. All four Wraith armor pieces use orange
+  (gold) item names and tooltip titles matching their orange-and-dark sprites.
 * Wraith Chestplate (`ntmdoors:wraith_chestplate`): a creative-only chestplate rendered from its own
   blocky OBJ model with a supplied orange-and-dark 16x16 item icon and a baked armor-layer atlas.
   The model is a 1 px charcoal/orange shell with raised black torso panels (including a front
@@ -263,7 +264,10 @@ file on first launch and removed; their values are preserved. The derived
   into the outer casings, and the 3x3 double is the same layout scaled 1.5x with 1.3725-block
   travel; neither double has pocket cells either. Only the viewer's left leaf carries a keypad,
   on its left edge from the front and its right edge from behind, so each face has a single
-  keypad; the right leaf uses plain no-keypad faces. Their double face copies paint out the bolts
+  keypad; the right leaf uses plain no-keypad faces. The single and double doors are offset 0.288
+  blocks toward the player (0.182 for the 3x3) so the front of the casing sits on the side of the
+  block nearest the player like a vanilla door; static casing, moving-leaf collision and selection
+  boxes follow the same offset. Their double face copies paint out the bolts
   along the inner edges where the leaves meet, and the mirrored left-leaf back keeps the SECURITY
   wordmark readable. Opening swaps the keypad leaf from the red-LED closed face to the green-LED
   open face; the plain right-leaf faces do not change. The OBJs (12 groups / 60 quads single, 15
@@ -274,6 +278,75 @@ file on first launch and removed; their values are preserved. The derived
   and security forms are appended after Roller Curtin (single, double, 3x3 order) so every earlier
   block and item ID keeps its position; they reuse the shared sliding-door sound cues and have no
   crafting recipe yet.
+* Reinforced Glass (legacy registry name `ntmdoors:bulletproof_glass`): a basic static 1x1x1
+  decorative security-glass block. Its 64x64 RGBA glass texture has a clean cool blue-green tint with only fine per-pixel
+  grain (no baked blotches or glare that repeat per block) and a uniform 8x8 grid of opaque 1 px
+  metallic wire lines (`rgb(128, 158, 168)`) with no node squares; the grid line positions tile
+  seamlessly across block boundaries. The 1 px black frame
+  uses a 16x16 dark-grain texture and is drawn with six thin glass faces and 12 full-length frame
+  beams by a dynamic baked model (`BulletproofGlassModel`). The block passes face-neighbour and
+  edge-diagonal occupancy to the model through an unlisted extended-state property, so metadata
+  stays 0. Glass faces toward adjacent glass blocks are omitted, so connected glass is one
+  continuous sheet and a 3x3 wall keeps its black border only around the outer perimeter. Each
+  glass face is cropped 1 px inside every edge whose outer beam is present, so translucent glass
+  never sits over a black frame face in the same plane and the border stays visible regardless of
+  quad draw order. Frame
+  beams appear along outer creases, and concave vertical corners (two horizontal glass neighbours
+  with an open diagonal air cell, such as an L-shaped wall or the inside corner of a glass
+  enclosure) get one full-height inner post placed in that open diagonal cell so it is visible at
+  the corner and meets neighbouring outer rails; horizontal concave creases get no inner beam, so
+  stepped/offset corners do not sprout short stubs, and solid glass interiors stay beam-free. It
+  renders in the translucent layer with neighbour-brightness sampling like vanilla
+  glass, blocks no light and drops itself. `shouldSideBeRendered` always returns true so
+  neighbour-based face-list culling in renderers such as Celeritas cannot drop inset beam faces
+  whose quad direction points at an opaque neighbour. The held-item model draws the glass before the frame
+  beams and uses the same nominal `CUTOUT` / translucent `canRenderInLayer` setup as GregTech's
+  tempered glass, so the frame stays visible on the item in first person. Hardness
+  5.0 and base explosion resistance 30.0 (Forge resistance 18.0, enough to survive ordinary TNT)
+  are provisional defaults until the planned UHPC-style config section is added. Registered after
+  the newest door forms so every earlier block and item ID keeps its position, sits at the bottom
+  of the creative tab after the safety signs and has no crafting recipe yet. Black Mesa's
+  `glass/unbreakable` wire-mesh security window was checked as a visual reference only; no Black
+  Mesa files are included.
+* Reinforced Glass Slab (`ntmdoors:reinforced_glass_slab`): the fence/wall variant of Reinforced
+  Glass, a full-height 16x16 panel half a block thick (8 px) centered in the block footprint. It
+  has a four-way horizontal `facing` stored in metadata (0-3; faces the player when placed) and
+  collision/selection bounds matching the 8 px panel. The same wire-grid glass and dark-grain
+  frame textures are wrapped into an 8 px-thick edge frame by the dynamic
+  `ReinforcedGlassSlabModel`: two broad glass faces are always drawn; slab neighbours on the
+  panel's in-plane ends hide internal end posts and any slab directly above/below hides internal
+  top/bottom rails, so straight runs and stacked slabs form one continuous wall. Horizontally,
+  slabs also connect like fences to adjacent slabs in all four directions regardless of the
+  neighbour's facing: a slab on either thickness-axis side adds a full-height 8 px glass arm to
+  the panel and the receiving perpendicular slab hides its end post at the joint, so 90 degree
+  corners join without a junction post cutting across the glass. At an L corner the open end of
+  the panel is trimmed back to the arm's outer face; its trimmed corner face stays glass-only
+  (a full-height glass end face aligned with the arm's broad glass face plus top/bottom frame
+  caps, with no end post) so the corner side shows glass instead of a black post rim, the main
+  broad glass face is cut where a perpendicular
+  arm attaches so the two glass sheets meet cleanly at 90 degrees, and face UVs are derived from
+  model-space bounds so the wire grid stays aligned across trimmed panels, arms and joints. Broad
+  glass faces are cropped to the opening inside the frame border (1 px at end posts and
+  top/bottom rails, 4 px at a trimmed corner), leave concave-corner notches open for the filler
+  caps, and the trimmed corner end face and arm faces stop at their rails and caps, so
+  translucent glass never covers a frame border or cap in the same plane. A slab directly above
+  or below, whatever its thickness axis, marks a vertical seam: top/bottom rails,
+  trimmed-corner rail caps and arm rails are hidden there and the glass extends to the seam, so
+  stacked corners and junctions — including one where the corner slab is rotated 90 degrees
+  relative to the layer below — render as one continuous glass wall with borders only at the
+  exposed top and bottom. A diagonal cell occupied by any slab, whatever its facing, closes the
+  concave corner filler and its glass notch so rotated stacked corners sprout no seam caps.
+  Concave coplanar corners get thin 1 px frame caps on both broad faces and two full-depth reveal
+  faces toward the glass opening. Frame boxes
+  and corner reveal faces keep their faces toward the glass opening so the 8 px frame depth and
+  back stay visible through the translucent panel and continue around concave corners, while the
+  corner broad-face caps avoid a full solid filler box. `shouldSideBeRendered` always
+  returns true so renderers that cull a whole face direction against an opaque neighbour (such as
+  Celeritas) cannot drop the inner rail, post and corner faces. Full Reinforced Glass blocks
+  never connect to slabs. Same translucent layer, neighbour-brightness
+  sampling, provisional hardness 5.0 /
+  resistance 30.0 and no-recipe setup as Reinforced Glass; registered and appended to the creative
+  tab immediately after Reinforced Glass so earlier IDs keep their positions.
 * Razor Wire (`ntmdoors:razor_wire`): a static, fence-top razor wire coil block built as a
   continuous four-turn octagonal dark wire helix wound with bright silver two-sided razor clips
   and held by Y-shaped end supports. Adjacent same-facing blocks join into one continuous coil and
@@ -1207,7 +1280,7 @@ Locked and security door variants are upgrades from the normal door using two re
 ID Chips; office-door variants use full shaped recipes, while industrial and large-door upgrades
 are shapeless. The Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate,
 Vent, Deco Vent, QE Sliding Door (3x3), Porthole Window Doors (single, double and 3x3 double),
-Hangar Door, Roller Curtin, Security Door, Razor Wire and Safety Signs have no crafting or upgrade recipes yet, and the three
+Hangar Door, Roller Curtin, Security Door, Reinforced Glass, Reinforced Glass Slab, Razor Wire and Safety Signs have no crafting or upgrade recipes yet, and the three
 Barred Fence blocks and twenty-seven Chain Link Fence blocks (including the junction pieces) also
 have no crafting recipes yet.
 The Relay, Biometric Relay, Redstone, Energy, Motion, Terminal, Weapons, Breaker and Emancipation

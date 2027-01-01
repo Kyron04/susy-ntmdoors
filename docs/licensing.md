@@ -128,7 +128,14 @@ HBM-derived sliding door movement sounds, built by `source-art/armor-cage/audio/
 Door's pre-move lever sound, without the motor loop), built by `source-art/vent/audio/`. The Razor
 Wire model, Blockbench project, two generated 16x16 textures, preview image and conversion script
 (`source-art/razor-wire/`) are original NTM Doors work; Industrial Renewal was visual reference
-only and no Industrial Renewal files, geometry or textures are included. The Safety Sign procedural
+only and no Industrial Renewal files, geometry or textures are included. The Reinforced Glass
+(legacy registry name `bulletproof_glass`) and Reinforced Glass Slab block models, runtime dynamic
+`BulletproofGlassModel` / `ReinforcedGlassSlabModel`, blockstates/item models, 64x64 RGBA
+wire-grid glass texture, 16x16 frame texture and preview source
+(`source-art/bulletproof-glass/`) are original NTM Doors work; GregTech's tempered-glass
+culling/CTM approach and Black Mesa's `glass/unbreakable` security-window texture were visual and
+implementation references only, and no GregTech or Black Mesa files, geometry or textures are
+included. The Safety Sign procedural
 generator, preview sheet, runtime single-quad flat face OBJ, twenty-one 260x200 face textures
 (rounded keyline faces plus the WARNING yellow/black face, DANGER white-card/black-header red-oval
 face, NOTICE framed-white-card/blue-header face, EMERGENCY red caution-stripe plate, the seven

@@ -34,6 +34,7 @@ import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.statemap.StateMapperBase;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.fml.common.Mod;
@@ -47,9 +48,25 @@ public class ClientModels {
             new ModelResourceLocation(NTMDoors.MODID + ":door_empty", "normal");
     private static final ModelResourceLocation DOOR_ITEM =
             new ModelResourceLocation(NTMDoors.MODID + ":door_item", "inventory");
+    private static final ModelResourceLocation REINFORCED_GLASS_SLAB_MODEL =
+            new ModelResourceLocation(NTMDoors.MODID + ":reinforced_glass_slab", "normal");
+
+    @SubscribeEvent
+    public static void onModelBake(ModelBakeEvent e) {
+        BulletproofGlassModel.install(e);
+        ReinforcedGlassSlabModel.install(e);
+    }
 
     @SubscribeEvent
     public static void onModelRegistry(ModelRegistryEvent e) {
+        // The dynamic slab model reads the listed FACING from the blockstate itself, so route
+        // every facing variant to one placeholder/baked-model key.
+        ModelLoader.setCustomStateMapper(ModContent.REINFORCED_GLASS_SLAB, new StateMapperBase() {
+            @Override
+            protected ModelResourceLocation getModelResourceLocation(IBlockState state) {
+                return REINFORCED_GLASS_SLAB_MODEL;
+            }
+        });
         for (BlockDoorGeneric block : ModContent.DOORS) {
             invisible(block);
             // Like HBM's ItemRenderLibraryDoors: draw the OBJ in the inventory instead of a flat icon.

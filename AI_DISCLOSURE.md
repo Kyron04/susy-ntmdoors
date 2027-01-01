@@ -212,6 +212,9 @@ HL Blocks assets.
   `source-art/wraith-boots/generate_placeholder_layer.ps1`, completing the four Wraith armor
   items. A custom boots model is not made yet; the 16x16 item sprite was supplied by the
   repository owner.
+- All four Wraith armor items share `WraithArmor`: a custom `IRarity` (gold colour) returned from
+  `getForgeRarity` plus a gold `getItemStackDisplayName` prefix, so their item names and tooltip
+  titles render in orange.
 - The Vent door: the 1x1x1 vent blockout, Blockbench project, flat-grey grille and dark matte
   housing textures, runtime OBJ conversion (`Vent_Frame` static frame and `Vent_Grille` hinged
   seven-louver grille),
@@ -284,7 +287,10 @@ HL Blocks assets.
   the `security_door_face_double*.png` (keypad left, right-edge bolts removed),
   `security_door_face_double_mirror*.png` (mirrored, keypad right),
   `security_door_face_double_plain.png` (keypad removed, original orientation) and
-  `security_door_face_double_mirror_plain.png` (keypad removed, mirrored) files. Normal, locked
+  `security_door_face_double_mirror_plain.png` (keypad removed, mirrored) files. The single and
+  double models, static casing boxes and moving-leaf boxes are shifted -0.288 blocks in Z (0.182
+  for the 3x3) through `DoorDecl.modelOffset` and matching static box Z values, so the casing front
+  sits on the side of the cell nearest the player like a vanilla door. Normal, locked
   and security forms are appended after Roller Curtin through `DoorDecls.AFTER_SIGNS` in single,
   double, 3x3 order; shared sliding-door cues are placeholders and no crafting recipe is added.
   The closed and open 256x512 door-face textures are decoded Black Mesa game textures
@@ -292,6 +298,71 @@ HL Blocks assets.
   double/mirror/plain derivations are third-party assets documented in `NOTICE`, `CREDITS.md`
   and `docs/licensing.md`, not original GPL-3.0 assets. The Blockbench review project in
   `ntmdoors-preview/security-door-blockbench/` covers the single 1x2 template.
+- Reinforced Glass (legacy registry and asset name `bulletproof_glass`): the 1x1x1 decorative
+  security-glass model
+  from `ntmdoors-preview/model.js` (12 black frame beams and six transparent wire-grid preview
+  panes) ported to a basic static `BlockBulletproofGlass` with a 64x64 RGBA wire-grid glass
+  texture (uniform opaque 1 px grid lines, no node squares) and 16x16 dark-grain frame texture
+  generated from the preview canvases, with grid lines at cell starts so the pattern tiles
+  seamlessly. Rendering uses a dynamic client model (`BulletproofGlassModel`, installed on
+  `ModelBakeEvent`) that draws six thin glass faces and 12 full-length frame beams; the item uses
+  a separate full model (glass element first, then the 12 opaque beams). `BlockBulletproofGlass`
+  uses an `ExtendedBlockState` with one unlisted connection property (18 bits: six face neighbours
+  plus 12 edge diagonals marking non-air diagonal cells; metadata stays 0). Connected glass omits
+  shared glass faces so a wall is one continuous sheet with no internal faces; each glass face is
+  cropped 1 px inside the edges where outer beams are present so translucent glass never covers a
+  beam face in the same plane. Beams sit on
+  outer creases plus concave vertical corners (two horizontal glass neighbours and an open
+  diagonal cell). The inner vertical post sits in that open diagonal cell where only the block
+  diagonally opposite the open cell qualifies, so it is visible at the corner and meets
+  neighbouring outer rails; horizontal concave creases get no inner beam (avoiding short stubs at
+  stepped/offset corners) and solid glass interiors stay beam-free. Provisional hardness 5.0 and base blast
+  resistance 30.0,
+  light opacity 0, neighbour-brightness sampling enabled, and a nominal `CUTOUT` render layer whose
+  `canRenderInLayer` only admits `TRANSLUCENT` (the GregTech tempered-glass setup, which also keeps
+  held-item depth writes enabled); `shouldSideBeRendered` always returns true so neighbour-based
+  face-list culling (Celeritas/Sodium-style renderers) cannot drop the inset beam and post faces.
+  A UHPC-style config section is planned for later. Appended after the newest doors and items so earlier IDs stay put; no tile
+  entity, GUI or recipe. Source snapshot and textures are in `source-art/bulletproof-glass/`.
+  Black Mesa's `glass/unbreakable` security-office window was checked as a visual reference only;
+  no Black Mesa files are included.
+- Reinforced Glass Slab (`reinforced_glass_slab`): the fence/wall variant of Reinforced Glass, a
+  full-height 16x16 panel 8 px thick centered in the block footprint, with listed horizontal
+  `FACING` (metadata 0-3, opposite the placer's horizontal facing) stored in an
+  `ExtendedBlockState` whose unlisted connection property carries fence-style horizontal
+  neighbour bits, coplanar bits for same-axis horizontal and vertical neighbours, vertical seam
+  bits for any slab directly above/below whatever its facing, and plane-diagonal bits set by any
+  slab in each diagonal cell. `ReinforcedGlassSlabModel` (dynamic `IBakedModel`, installed on
+  `ModelBakeEvent`) draws two broad wire-grid glass faces, top/bottom rails, end posts, full-height
+  8 px-thick glass/rail arms toward thickness-axis slab neighbours, and at concave coplanar
+  corners thin 1 px caps on both broad faces plus two full-depth reveal faces looking into the
+  glass opening; slab neighbours on in-plane ends hide internal posts, perpendicular neighbours
+  hide their end post at the joint, and 90 degree L corners trim the open panel end back to the
+  arm's outer face; its trimmed corner face is glass-only (a full-height glass end face aligned
+  with the arm's broad glass face plus top/bottom frame caps, no end post rim), so no black
+  frame shows on the player's side of the formed corner. The
+  main broad glass face is cut where a perpendicular arm attaches so the two panes meet cleanly
+  at 90 degrees, and face UVs derive from model-space bounds so the wire grid aligns across
+  trimmed panels, arms and joints. Broad glass faces are cropped to the opening inside the frame
+  border (1 px at posts and rails, 4 px at a trimmed corner), leave concave-corner notches open
+  for the filler caps, and the trimmed corner end face and arm faces stop at their rails and caps
+  so translucent glass never covers a border or cap in the same plane. A slab directly above or
+  below, whatever its thickness axis, marks a vertical seam: top/bottom rails, trimmed-corner
+  rail caps and arm rails are hidden there and the glass extends to that seam, so stacked
+  corners and junctions — including one where the corner slab is rotated 90 degrees relative to
+  the layer below — read as one glass wall with borders only at the exposed top and bottom. A
+  diagonal cell occupied by any slab, whatever its facing, closes the concave corner filler and
+  its glass notch so rotated stacked corners sprout no seam caps.
+  Frame boxes and corner reveal faces keep their faces toward the glass
+  opening so the 8 px frame depth and back stay visible through the translucent panel and around
+  corners; only faces hidden at block
+  boundaries between connected pieces are omitted. Full Reinforced Glass blocks never connect to slabs. Collision/selection bounds match
+  the centered 8 px panel. `shouldSideBeRendered` always returns true so renderers that cull a
+  whole face direction against an opaque neighbour cannot drop the inner rail, post and corner faces. Same
+  light opacity 0, neighbour-brightness sampling and nominal `CUTOUT` / translucent
+  `canRenderInLayer` setup as Reinforced Glass; provisional hardness 5.0 and resistance 30.0; no tile entity, GUI or recipe.
+  Block and item are appended immediately after Reinforced Glass so earlier numeric IDs stay put;
+  the field texture/block model JSON uses the existing wire-grid glass and frame textures.
 - The Razor Wire (`razor_wire`): an original procedural continuous 4-turn octagonal helix /
   96-flat-clip / 2-Y-frame model and two generated 16x16 textures (`source-art/razor-wire/`), the
   runtime three-group OBJ conversion (`Coil_Loops` dark helical wire, `Razor_Detail` steel clips
@@ -479,7 +550,11 @@ HL Blocks assets.
   right-leaf copies, then flipping horizontally with the wordmark band kept readable) are
   deterministic outputs of the same script; the two 256x512 door-face textures
   (`security_door_face.png`, `security_door_face_open.png`) are decoded Black Mesa game textures
-  (third-party assets, not AI-generated). The single door's Blockbench review project is
+  (third-party assets, not AI-generated). The Reinforced Glass textures are deterministic canvas
+  outputs from the preview model (64x64 RGBA wire-grid glass, 16x16 opaque dark-grain frame) and
+  are shared by the Reinforced Glass Slab; Black Mesa's security-office window texture was a visual
+  reference only and no Black Mesa files
+  are included. The single door's Blockbench review project is
   `ntmdoors-preview/security-door-blockbench/security_door.bbmodel`. The Wraith Helmet's
   placeholder armor-layer atlas is a deterministic output of
   `source-art/wraith-helmet/generate_placeholder_textures.ps1`
