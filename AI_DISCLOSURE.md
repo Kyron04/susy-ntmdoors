@@ -19,7 +19,7 @@ HL Blocks assets.
 
 - The new, non-ported doors: Test Door, Blast Shutter, Office Doors (single, 2x2 double and 3x3
   double), Porthole Window Doors (single, 2x2 double and 3x3 double), Hangar Door, Roller Curtin,
-  Security Door, Bank Vault
+  Security Door, Facility Door, Bank Vault
   Door, Shroud Tech Artificial Gateway, Hidden Door and Barred Gate. The Porthole Window Door template was modeled
   in the standalone preview workspace, transferred to Blockbench for review
   (`ntmdoors-preview/kitchen-doors-blockbench/`), then converted to runtime assets by
@@ -298,6 +298,47 @@ HL Blocks assets.
   double/mirror/plain derivations are third-party assets documented in `NOTICE`, `CREDITS.md`
   and `docs/licensing.md`, not original GPL-3.0 assets. The Blockbench review project in
   `ntmdoors-preview/security-door-blockbench/` covers the single 1x2 template.
+- The Facility Door family (`facility_door`, `facility_door_double`,
+  `facility_door_double_3x3`): a single-leaf swing-door template modeled in the preview
+  workshop (`ntmdoors-preview/model.js`, snapshot in
+  `source-art/facility-door/preview_model.js` and preview capture in
+  `source-art/facility-door/preview.png`) from a corridor reference photo. Every material is a
+  16x16 procedural tile (painted door leaf, satin casing/lip/trim steel, smooth-noise kick
+  plate steel, rubber, clear cutout glass), packed by
+  `source-art/facility-door/build_facility_door.ps1` into eight 64x32 atlases with the 16x16
+  tile coordinates: the default `facility_door.png` keeps the warm off-white painted leaf
+  (RGB 245/242/233, seed `0x40a17e1`, subtle grain and faint vertical brush), and the
+  `_grey_blue`, `_red`, `_yellow`, `_blue`, `_green`, `_black` and `_orange` copies recolour only
+  the painted leaf tile to the seven Roller Curtin saddle-noise colours (seed `0xC051`, +/-2;
+  each alternate paint tile is pixel-identical to the matching `roller_curtin*_body.png`). The
+  painted tile swaps only its colours and noise; the model geometry is identical across the eight
+  atlases. The script emits the three runtime OBJs from the same generator: a 1x2 single leaf
+  (`Frame` + `Door`, 39 + 67 visible quads = 212 triangles), a 2x2 double (`Frame` + `DoorRight`
+  + `DoorLeft`, each leaf adding a 10-quad dark rubber meeting seal plus two thin glass rim
+  strips: 193 quads = 386 triangles) and a 3x3 double that
+  uniformly scales the 2x2 layout 1.5x. Model space matches the office doors (origin at the
+  bottom centre of the core cell, front facing -Z); leaves use the standard right/left hinge
+  pivots (+0.395, +/-0.90, +/-1.35) and y bounds (0.02..1.88, or 0.03..2.82 at 3x3) so they plug
+  into the existing `officeDoorSingle` / `officeDoorDouble` / `officeDoorScaled` helpers for
+  footprint, collision, 30-tick swing timing, `door_latch` cues and the seven alternate atlas
+  variants passed through `applySkins` (skin 0 stays the default off-white atlas; the Screwdriver
+  cycles all eight atlases through the existing door skin code). Hand opens swing away from the
+  player's side through `DoorDecl.swingAwayFromOpener` / `TileEntityDoorGeneric.isSwingReversed()`:
+  collision, selection, rendering and the placement guard negate the animated rotation for the
+  active stroke, non-player controls keep the default direction, and the 3x3 footprint reserves
+  one extra back clearance cell (legacy 3x3 doors fill missing air back cells on load).
+  The stainless casing carries a stepped inner lip and dark rubber gasket around the leaf gap;
+  each leaf has a painted face cut around the vision panel, smooth-noise steel kick plates with
+  folded top lips (seed `0x5ee1a11`, +/-3, no row bands), a narrow clear glass vision panel near
+  the latch edge with satin trim and rubber gasket, and no handles or screws. The clear glass
+  tile is a binary cutout with a fully transparent field and opaque pale side columns only; two
+  thin model rim strips at the top and bottom of the pane (one-sixteenth of the pane width tall,
+  sampling the left column) make all four rims the same world thickness so the runtime door
+  renderer's cutout-alpha pass shows the room through the pane and both mirrored leaves read
+  identically. Normal, locked and
+  security forms are appended after the Security Door family through `DoorDecls.AFTER_SIGNS` in
+  single, double, 3x3 order; no crafting recipe is added. The original reference image was used
+  for visual guidance only; all geometry and textures are original NTM Doors work.
 - Reinforced Glass (legacy registry and asset name `bulletproof_glass`): the 1x1x1 decorative
   security-glass model
   from `ntmdoors-preview/model.js` (12 black frame beams and six transparent wire-grid preview
@@ -548,7 +589,11 @@ HL Blocks assets.
   `security_door_face_double_plain.png`, `security_door_face_double_mirror_plain.png`, built by
   patching clean metal over the six right-edge bolts, removing the keypad recess for the plain
   right-leaf copies, then flipping horizontally with the wordmark band kept readable) are
-  deterministic outputs of the same script; the two 256x512 door-face textures
+  deterministic outputs of the same script; the Facility Door family's three runtime OBJs and
+  eight 64x32 seven-tile atlases (default off-white plus seven paint-tile recolours matching the
+  Roller Curtin finishes) are deterministic outputs of
+  `source-art/facility-door/build_facility_door.ps1` from the preview-workshop template snapshot
+  `source-art/facility-door/preview_model.js`; the two 256x512 door-face textures
   (`security_door_face.png`, `security_door_face_open.png`) are decoded Black Mesa game textures
   (third-party assets, not AI-generated). The Reinforced Glass textures are deterministic canvas
   outputs from the preview model (64x64 RGBA wire-grid glass, 16x16 opaque dark-grain frame) and

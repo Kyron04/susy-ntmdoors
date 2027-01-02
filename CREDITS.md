@@ -66,7 +66,7 @@ the audit note.
 
 - The Test Door, Blast Shutter, Office Doors (including the double and 3x3
   variants), Porthole Window Doors (single, double and 3x3 double), Hangar Door, Roller Curtin,
-  Security Door, Bank Vault Door,
+  Security Door, Facility Door, Bank Vault Door,
   Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
   Fence Gate, Barred Fence set, Chain Link Fence set (including the T junctions and four-way
   junctions), Razor Wire, Safety Signs and Shroud Tech Artificial Gateway models and
@@ -92,7 +92,11 @@ the audit note.
   double 3x3 models, preview template, Blockbench review source, conversion script and four
   generated 16x16 noise tiles are original NTM Doors work (`source-art/security-door/`); its two
   decoded Black Mesa door-face textures and the six double-door derivations of them are
-  third-party and documented below. The Reinforced Glass (legacy registry name
+  third-party and documented below. The Facility Door family's single 1x2, double 2x2 and double
+  3x3 swing-door models, preview-workshop template, conversion script and eight shared 64x32
+  atlases of seven generated 16x16 tiles each (default off-white plus seven paint-tile recolours
+  matching the Roller Curtin finishes) are original NTM Doors work (`source-art/facility-door/`);
+  the corridor photo used as a visual reference is not included. The Reinforced Glass (legacy registry name
   `bulletproof_glass`) and Reinforced Glass Slab block models, runtime dynamic
   `BulletproofGlassModel` / `ReinforcedGlassSlabModel`, blockstates and item models, generated
   64x64 wire-grid glass and 16x16 frame textures are original NTM Doors work

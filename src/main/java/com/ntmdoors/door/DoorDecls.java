@@ -751,10 +751,13 @@ public final class DoorDecls {
                                              String texturePath, boolean thresholdSelection,
                                              String... textureVariants) {
         DoorDecl d = new DoorDecl(id)
+                // Front clearance cell as before; when a front-side player opens the door it
+                // swings toward +Z and stays inside the doorway cells, so no back cell is needed.
                 .footprint(0, 0, 0, 1, -1, 0).times(30, 30).strength(8F, 1200F)
+                .swingAwayFromOpener()
                 .displayName(displayName)
                 // The leaf follows its hinge rotation. Eight slices keep the moving AABB close to
-                // the panel as it sweeps through the front clearance cell.
+                // the panel as it sweeps through the front clearance cell or the doorway.
                 .movingBox("Door", box(-0.40, 0.02, -0.04, 0.40, 1.88, 0.04), 8)
                 // Fixed jambs, head and rear stops, flush against the front edge of the cell.
                 .open(box(-0.50, 0.00, -0.50, -0.40, 2.00, -0.30),
@@ -784,7 +787,9 @@ public final class DoorDecls {
     /**
      * Common base for an office double door spanning {@code cellsX x cellsY} cells. The model is
      * authored for the 2x2 door; {@code scale} enlarges it for the 3x3 version. {@code frontDepth}
-     * is the number of cells reserved in front for the open leaves.
+     * is the number of cells reserved in front for the default front swing. The 3x3 leaves are
+     * long enough to poke one cell past the doorway when opened away from a front-side player, so
+     * larger doors also reserve one back clearance cell; the 2x2 leaves stay inside the doorway.
      */
     private static DoorDecl officeDoorScaled(String id, String displayName, String modelPath,
                                              String texturePath, boolean thresholdSelection,
@@ -800,9 +805,11 @@ public final class DoorDecls {
         double leafHalfDepth = 0.04 * scale;
         double rightEdge = cellsX - 0.5;
         double topEdge = cellsY;
+        int backDepth = frontDepth > 1 ? frontDepth - 1 : 0;
         DoorDecl d = new DoorDecl(id)
-                .footprint(0, cellsX - 1, 0, cellsY - 1, -frontDepth, 0)
+                .footprint(0, cellsX - 1, 0, cellsY - 1, -frontDepth, backDepth)
                 .times(30, 30).strength(8F, 1200F)
+                .swingAwayFromOpener()
                 .displayName(displayName)
                 // The leaves meet at the centre of the opening and are hinged at the outer edges.
                 .movingBox("DoorRight", box(0.00, leafBottom, -leafHalfDepth,
@@ -846,9 +853,10 @@ public final class DoorDecls {
     }
 
     /**
-     * 1x2 office door. The leaf is hinged on the left and swings toward the
-     * front of the door. The footprint is two cells deep so the open leaf has a real cell to
-     * occupy; the cell in front of the closed door is clear and can be walked through.
+     * 1x2 office door. The leaf is hinged on the left and swings away from the player's side
+     * when opened by hand (toward the model back from the front, toward the front from the
+     * back). The footprint reserves one front clearance cell for the default swing, like the
+     * other office doors; a reversed swing stays inside the doorway cells.
      */
     public static final DoorDecl OFFICE_DOOR_1 = officeDoorSingle(
             "office_door_1", "Office door 1",
@@ -1528,6 +1536,64 @@ public final class DoorDecls {
             .anim("Leaf_Right_Core", PartAnim.translate(-1.3725, 0, 0, 0F, 1F))
             .anim("Leaf_Right_Front", PartAnim.translate(-1.3725, 0, 0, 0F, 1F))
             .anim("Leaf_Right_Back", PartAnim.translate(-1.3725, 0, 0, 0F, 1F)));
+
+    /**
+     * Screwdriver skin variants shared by the Facility Door family. The default
+     * facility_door.png keeps the warm off-white painted leaf; each alternate atlas recolours
+     * only that tile to a Roller Curtin finish, in the Roller Curtin order: grey-blue (0x85949E),
+     * red, yellow, blue, green, black and orange. The steel casing, kick plates, trim, rubber
+     * gasket and glass stay the same on every finish.
+     */
+    private static final String[] FACILITY_DOOR_SKIN_VARIANTS = {
+            "textures/models/doors/facility_door_grey_blue.png",
+            "textures/models/doors/facility_door_red.png",
+            "textures/models/doors/facility_door_yellow.png",
+            "textures/models/doors/facility_door_blue.png",
+            "textures/models/doors/facility_door_green.png",
+            "textures/models/doors/facility_door_black.png",
+            "textures/models/doors/facility_door_orange.png"
+    };
+
+    /**
+     * 1x2 Facility Door. A painted single-leaf swing door in the default warm off-white finish,
+     * in a brushed stainless frame with a stepped inner lip and dark gasket, a smooth-noise steel
+     * kick plate with folded top lip on both faces, and a narrow vertical clear glass vision panel
+     * beside the latch edge. Built on the standard office-door helper: right-jamb hinge, 30-tick
+     * swing toward the front, latch sounds, normal/locked/security forms and clickable threshold
+     * selection. The screwdriver cycles eight finishes: default off-white plus the seven Roller
+     * Curtin paint colours (grey-blue, red, yellow, blue, green, black and orange).
+     */
+    public static final DoorDecl FACILITY_DOOR = regAfterSigns(officeDoorSingle(
+            "facility_door", "Facility Door",
+            "models/doors/facility_door.obj",
+            "textures/models/doors/facility_door.png", true,
+            FACILITY_DOOR_SKIN_VARIANTS));
+
+    /**
+     * 2x2 Facility Door (Double). Two mirrored painted leaves with their vision panels near the
+     * centre meeting edge, meeting dark rubber seals, matching kick plates and the same stainless
+     * frame around the full opening; uses the standard double office-door swing and collision.
+     * The screwdriver cycles eight finishes: default off-white plus the seven Roller Curtin paint
+     * colours (grey-blue, red, yellow, blue, green, black and orange).
+     */
+    public static final DoorDecl FACILITY_DOOR_DOUBLE = regAfterSigns(officeDoorDouble(
+            "facility_door_double", "Facility Door (Double)",
+            "models/doors/facility_door_double.obj",
+            "textures/models/doors/facility_door.png", true,
+            FACILITY_DOOR_SKIN_VARIANTS));
+
+    /**
+     * 3x3 Facility Door (Double 3 by 3). The 2x2 double layout scaled 1.5x to a three-wide,
+     * three-high footprint, matching the 3x3 office-door frame, swing timing and latch sounds.
+     * The screwdriver cycles eight finishes: default off-white plus the seven Roller Curtin paint
+     * colours (grey-blue, red, yellow, blue, green, black and orange).
+     */
+    public static final DoorDecl FACILITY_DOOR_DOUBLE_3X3 = regAfterSigns(officeDoorScaled(
+            "facility_door_double_3x3", "Facility Door (Double 3 by 3)",
+            "models/doors/facility_door_double_3x3.obj",
+            "textures/models/doors/facility_door.png",
+            true, 3, 3, 2, 1.5,
+            FACILITY_DOOR_SKIN_VARIANTS));
 
     /** Largest supported Roller Curtin width and height in blocks. */
     public static final int ROLLER_CURTIN_MAX_WIDTH = RollerCurtinGeometry.MAX_WIDTH;

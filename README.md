@@ -23,7 +23,7 @@ to the CurseForge release and the SHA-256 recorded in `CURSEFORGE-CHANGELOG-1.0.
 
 ## Overview
 
-NTM Doors adds 43 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
+NTM Doors adds 46 multiblock doors, keycard and biometric access control, keypads, safes, monitors,
 motion sensors, speakers, the Emancipation Grill, the concrete and HL Blocks building sets and the
 configurable Security Shroud armor set. It is a standalone port: no NTM installation is required, and
 every model, texture and sound is bundled.
@@ -142,6 +142,12 @@ file on first launch and removed; their values are preserved. The derived
 * Multiblock doors of any footprint, placed in one click, rotate with the player, removed as one piece
 * Core tile entity with state machine CLOSED / OPENING / OPEN / CLOSING, synced to clients
 * Redstone from any cell of the door (edge triggered), right click toggle
+* Swing-away office, Porthole Window and Facility doors: a hand open (including the Creative
+  Keycard) swings the leaf away from the player's side, so a player on the front opens toward the
+  back and a player on the back opens toward the front. Redstone, keypad, scanner, system and
+  terminal opens keep the default front swing. Single and 2x2 leaves pivot inside their doorway
+  cells; the 3x3 versions reserve one extra back clearance cell in their footprint for the away
+  swing.
 * Every door is also registered as a locked copy named `<door>_locked`, and as a `<door>_security`
   copy that opens only to a keycard scanner, the Creative Keycard directly, a Security terminal's
   linked door controls, or an owner-enabled redstone/gate link. Normal and locked doors respond to
@@ -149,10 +155,11 @@ file on first launch and removed; their values are preserved. The derived
   security door records the player who placed it as its owner; that owner can sneak + right-click
   it with the Redstone Monocle to opt it in to redstone and Redstone Gate links. Security doors
   placed before this owner tracking was added have no recorded owner and cannot be enabled until
-  they are replaced. All 43 doors, including both silo hatches, the office-door family, the
+  they are replaced. All 46 doors, including both silo hatches, the office-door family, the
   Porthole Window Door family, the Hangar Door, the Roller Curtin, the Security Door family
-  (single, double and 3 by 3), the Test Door, the Hidden Door, the Barred Gate, the Chain Link
-  Fence Gates, the Vent and the 3x3 QE Sliding Door, now have normal, locked and security forms.
+  (single, double and 3 by 3), the Facility Door family (single, double and 3 by 3; see below),
+  the Test Door, the Hidden Door, the Barred Gate, the Chain Link Fence Gates, the Vent and the
+  3x3 QE Sliding Door, now have normal, locked and security forms.
   Security doors take three real hours to mine with any tool, and keypads may bind and drive locked
   doors exactly like normal ones; security doors are off limits to keypads.
 * Hidden Door (`ntmdoors:hidden_door`): a 1x2x1 hinged door with a thin, 1-block-deep brown frame,
@@ -211,7 +218,8 @@ file on first launch and removed; their values are preserved. The derived
   `porthole_window_door_double_3x3`): the Porthole Window Door (1x2 single), Porthole Window Door
   (Double) (2x2 double) and Porthole Window Door (Double 3 by 3) (3x3 double) are new doors that
   reuse the office-door frame geometry, collision, 30-tick swing animation and `door_latch` opening
-  and closing sounds. Each dark grey leaf has a circular steel-ring porthole with six hex bolts
+  and closing sounds; hand opens swing away from the player's side (the 3x3 reserves one back
+  clearance cell for that swing). Each dark grey leaf has a circular steel-ring porthole with six hex bolts
   around the ring, dark glass over a black backing disc, a light grey steel kick plate near the
   base and two simple outer-edge hinges, with no handle. The single is hinged on the right jamb,
   the double pair hinges on the two outer jambs, and the 3x3 is the 2x2 double scaled 1.5x. Models
@@ -278,6 +286,33 @@ file on first launch and removed; their values are preserved. The derived
   and security forms are appended after Roller Curtin (single, double, 3x3 order) so every earlier
   block and item ID keeps its position; they reuse the shared sliding-door sound cues and have no
   crafting recipe yet.
+* Facility Door family (`ntmdoors:facility_door`, `facility_door_double`,
+  `facility_door_double_3x3`): painted single-leaf swing doors in a brushed stainless steel casing,
+  styled after corridor double doors. The painted leaf panel keeps its default warm off-white
+  finish; the Screwdriver (sneak + right click) cycles it through seven alternate Roller Curtin
+  finishes — grey-blue (`0x85949E`), red, yellow, blue, green, black and orange — using the same
+  saddle-noise texture as the Roller Curtin body. The stainless casing, kick plates, trim, gasket
+  and glass stay the same on every finish. Each leaf also has a smooth-noise
+  stainless kick plate with folded top lip on both faces and a narrow vertical clear glass vision
+  panel with satin steel trim and a dark rubber gasket beside the latch edge; there are no handles
+  or screws. The stainless casing carries a stepped inner lip and dark rubber gasket lining the
+  leaf gap. The 1x2 single, 2x2 double and 3x3 double use the standard office-door swing helpers
+  (`officeDoorSingle`, `officeDoorDouble`, `officeDoorScaled`) for footprint, collision, 30-tick
+  swing timing, hinge pivots and `door_latch` sounds; hand opens swing away from the player's side
+  (the 3x3 reserves one back clearance cell for that swing), while other controls keep the default
+  front swing. The double leaves are mirrored with their
+  vision panels near the centre meeting edge and a narrow dark rubber meeting seal along the seam;
+  the 3x3 double is the 2x2 layout scaled 1.5x. The three runtime OBJs (2 groups / 106 faces / 212
+  triangles single; 3 groups / 193 faces / 386 triangles per double) and the eight shared 64x32
+  atlases (seven 16x16 material tiles each; the default atlas keeps the off-white leaf tile and
+  the seven alternate atlases recolour only that tile) are generated by
+  `source-art/facility-door/build_facility_door.ps1`. The window glass tile is a clear cutout with
+  opaque pale side columns only; thin top and bottom rim strips in the model sample that column and
+  are one-sixteenth of the pane width tall, the same world thickness as the side rims, so all four
+  rims match and both mirrored leaves read the same through the runtime door renderer's binary
+  cutout alpha. Normal, locked and
+  security forms are appended after the Security Door family so every earlier block and item ID
+  keeps its position; no crafting recipe yet.
 * Reinforced Glass (legacy registry name `ntmdoors:bulletproof_glass`): a basic static 1x1x1
   decorative security-glass block. Its 64x64 RGBA glass texture has a clean cool blue-green tint with only fine per-pixel
   grain (no baked blotches or glare that repeat per block) and a uniform 8x8 grid of opaque 1 px
@@ -538,11 +573,11 @@ file on first launch and removed; their values are preserved. The derived
   (walk through when open, click-through gaps)
 * OBJ renderer (TESR) with per-group translate/rotate animations, X/Y/Z clipping and sounds
 * 3D door item rendering (inventory, hand, ground) from the same OBJ model, matching HBM's door item renderer
-* 43 multiblock OBJ doors: 16 HBM-ported classic doors, the 3x3 scaled QE Sliding Door, the
+* 46 multiblock OBJ doors: 16 HBM-ported classic doors, the 3x3 scaled QE Sliding Door, the
   original `test_door` 3x3 containment door, the original Blast Shutter, Bank Vault Door, Shroud
   Tech Artificial Gateway, Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link
   Fence Gate, Vent, Porthole Window Doors (single, 2x2 double and 3x3 double), Hangar Door,
-  Security Door and the
+  Security Door, Facility Door and the
   runtime-generated Roller Curtin tile door, and
   Office Doors 1-3 in single, 2x2 double and 3x3 double forms. Every door also has a `_locked` and `_security` copy. See
   [Included door assets](#included-door-assets) for the full door list, the ported/original split
@@ -1272,7 +1307,7 @@ All HUD and minimap changes are gated on dimension `1000`, so the overworld disp
 
 Most content has a crafting recipe, registered in `ModRecipes`: the six components, craftable
 keycards, craftable utility keys, Keycard Holder, Documents Folder, security machines, monitor
-desks, decorative desks, monitor-only blocks and 29 of the 43 doors. Office doors use framed vanilla
+desks, decorative desks, monitor-only blocks and 29 of the 46 doors. Office doors use framed vanilla
 doors; the other doors use iron doors, iron bars, ingots, glass, iron blocks and pistons. Both
 Silo Hatches replace the iron-door core with iron blocks and an empty center (the smaller hatch
 also uses iron bars), and the Fire Door uses iron ingots instead of glass.
@@ -1280,7 +1315,7 @@ Locked and security door variants are upgrades from the normal door using two re
 ID Chips; office-door variants use full shaped recipes, while industrial and large-door upgrades
 are shapeless. The Hidden Door, Barred Gate, Chain Link Fence Gate, 3 by 1 Chain Link Fence Gate,
 Vent, Deco Vent, QE Sliding Door (3x3), Porthole Window Doors (single, double and 3x3 double),
-Hangar Door, Roller Curtin, Security Door, Reinforced Glass, Reinforced Glass Slab, Razor Wire and Safety Signs have no crafting or upgrade recipes yet, and the three
+Hangar Door, Roller Curtin, Security Door, Facility Door, Reinforced Glass, Reinforced Glass Slab, Razor Wire and Safety Signs have no crafting or upgrade recipes yet, and the three
 Barred Fence blocks and twenty-seven Chain Link Fence blocks (including the junction pieces) also
 have no crafting recipes yet.
 The Relay, Biometric Relay, Redstone, Energy, Motion, Terminal, Weapons, Breaker and Emancipation
@@ -1617,17 +1652,20 @@ icon while its placed block is a 3D model.
 | `office_door_1_double` | `DoorLeft`, `DoorRight`, `HandleLeft`, `HandleRight` | 2x2 double office door with mirrored leaves and front/back handles |
 | `office_door_2_double` | `DoorLeft`, `DoorRight` | 2x2 red double office door with mirrored leaves |
 | `office_door_3_double` | `DoorLeft`, `DoorRight` | 2x2 brown double office door with mirrored leaves |
-| `office_door_1_double_3x3` | `DoorLeft`, `DoorRight`, `HandleLeft`, `HandleRight` | 3x3 scaled white double office door; two-cell front footprint for the open leaves |
-| `office_door_2_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled red double office door; two-cell front footprint for the open leaves |
-| `office_door_3_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled brown double office door; two-cell front footprint for the open leaves |
-| `porthole_window_door` | `Door` | 1x2 Porthole Window Door: dark grey panel, circular steel-ring porthole with six hex bolts and dark glass, light grey lower kick plate, two outer-edge hinges, no handle; office-door frame, swing, collision and latch cues; normal/locked/security forms appended after the safety signs; no crafting recipe |
-| `porthole_window_door_double` | `DoorLeft`, `DoorRight` | 2x2 Porthole Window Door (Double): two mirrored handleless porthole leaves in the office-door frame, one circular window and kick plate per leaf; office-door swing, collision and latch cues; normal/locked/security forms appended after the safety signs; no crafting recipe |
-| `porthole_window_door_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 Porthole Window Door (Double 3 by 3): the 2x2 porthole double scaled 1.5x with a two-cell front footprint for the open leaves; normal/locked/security forms appended after the safety signs; no crafting recipe |
+| `office_door_1_double_3x3` | `DoorLeft`, `DoorRight`, `HandleLeft`, `HandleRight` | 3x3 scaled white double office door; two-cell front footprint for the open leaves plus one back clearance cell for the away-from-player hand swing |
+| `office_door_2_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled red double office door; two-cell front footprint for the open leaves plus one back clearance cell for the away-from-player hand swing |
+| `office_door_3_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 scaled brown double office door; two-cell front footprint for the open leaves plus one back clearance cell for the away-from-player hand swing |
+| `porthole_window_door` | `Door` | 1x2 Porthole Window Door: dark grey panel, circular steel-ring porthole with six hex bolts and dark glass, light grey lower kick plate, two outer-edge hinges, no handle; office-door frame, swing (hand opens swing away from the player's side), collision and latch cues; normal/locked/security forms appended after the safety signs; no crafting recipe |
+| `porthole_window_door_double` | `DoorLeft`, `DoorRight` | 2x2 Porthole Window Door (Double): two mirrored handleless porthole leaves in the office-door frame, one circular window and kick plate per leaf; office-door swing (hand opens swing away from the player's side), collision and latch cues; normal/locked/security forms appended after the safety signs; no crafting recipe |
+| `porthole_window_door_double_3x3` | `DoorLeft`, `DoorRight` | 3x3 Porthole Window Door (Double 3 by 3): the 2x2 porthole double scaled 1.5x with a two-cell front footprint for the open leaves plus one back clearance cell for the away-from-player hand swing; normal/locked/security forms appended after the safety signs; no crafting recipe |
 | `hangar_door` | `Leaf_L_Center_*`, `Leaf_R_Center_*`, `Leaf_L_Mid_*`, `Leaf_R_Mid_*` (16 groups: `Sheet`, `Frame`, `Hardware`, `Axles` per moving leaf) | 27x14x1 telescoping Hangar Door: grey steel portal frame with raised darker top/side trim (no bottom trim) around a 25x12 opening, fixed overhead and floor tracks, and six light warm-grey ribbed leaves with 2x2 grids (three per side on three depth tracks); outer pair stationary, middle pair slides one leaf width and centre pair two leaf widths, centre pair opening first then middle pair (reversed on close) over 120 ticks with every parked leaf inside the frame; static frame/outer-leaf boxes plus four moving-leaf boxes, per-group textures from `source-art/hangar-door/build_hangar_door.ps1`, placeholder shared garage move/stop cues; normal/locked/security forms appended after the Porthole Window Doors; no extra hangar control logic, custom audio or crafting recipe yet |
 | `roller_curtin` | `Frame`, `Fascia`, `Seal`, `Curtain_Core`, `Curtain_Slats`, `Curtain_Lips`, `Curtain_Rail`, `Curtain_Handle` | 3x3 Roller Curtin tile door (0x85949E grey-blue): slim header with inset trim, two-sided slats with rolled lips, dark gap core, bent bottom rail with a centred pull handle and 1 px guide channels with dark seals; extends by one block across and above up to 12x12 by using another Roller Curtin on the outer half-block band of the left, right or top edge, with a modular frame, re-centred handle (middle block for odd widths, block seam for even widths) and uniform rescaled slats (model generated per footprint by `RollerCurtinGeometry`); the curtain rolls up into the header over 70 ticks and stops with the bottom rail and pull handle directly under the header (clipped at the header underside); static frame boxes plus one moving curtain box; generated 16x16 saddle-noise textures from `source-art/roller-curtin/build_roller_curtin.ps1` with screwdriver skins default grey-blue, red, yellow, blue, green, black and orange, placeholder shared garage move/stop cues; normal/locked/security forms appended after the Hangar Door; no crafting recipe yet |
 | `security_door` | `Leaf_Core`, `Leaf_Front`, `Leaf_Back` | 1x2 single-leaf sliding Security Door: flat black steel casing with thin inner lips and dark reveal strips around a leaf carrying the 256x512 Black Mesa SECURITY face (flat keypad on the viewer's left, flat bolts, flat bottom louver; no hinges or modelled relief); the leaf slides 0.83 blocks to the viewer's right (local -X) over 30 ticks, clipped at the inner right casing edge, with three static casing boxes and one moving clipped leaf box; the footprint is only the 1x2 doorway (no pocket cells), so blocks can be placed directly on the right; generated 16x16 casing, lip, reveal and leaf-rim noise tiles plus decoded Black Mesa closed/open door-face textures (`partTextures` per group; the green-LED open face swaps in through `openPartTextures` once opening); placeholder shared sliding-door cues; normal/locked/security forms appended after Roller Curtin so earlier IDs stay put; no crafting recipe yet |
 | `security_door_double` | `Leaf_Left_Core`, `Leaf_Left_Front`, `Leaf_Left_Back`, `Leaf_Right_Core`, `Leaf_Right_Front`, `Leaf_Right_Back` | 2x2 double sliding Security Door: the same flat black steel casing with outer lips and reveals around two mirrored leaves that meet at the centre and slide apart 0.915 blocks each into the outer casings over 30 ticks (clipped at both outer casing inner edges), with three static casing boxes and one moving clipped box per leaf; no pocket cells, so blocks can be placed beside both jambs; only the viewer's left leaf carries a keypad, on its outer left edge from the front and outer right edge from behind, so each face has a single keypad, while the right leaf uses plain no-keypad copies; the inner-edge bolts along the centre seam are painted out and the mirrored copies keep the SECURITY wordmark readable; shared generated noise tiles plus decoded Black Mesa closed/open faces and their seam-cleaned keypad/plain/mirror derivatives, with red-to-green LED swaps on the keypad leaf through `openPartTextures`; placeholder shared sliding-door cues; normal/locked/security forms appended after the single door; no crafting recipe yet |
 | `security_door_double_3x3` | `Leaf_Left_Core`, `Leaf_Left_Front`, `Leaf_Left_Back`, `Leaf_Right_Core`, `Leaf_Right_Front`, `Leaf_Right_Back` | 3x3 double sliding Security Door: the 2x2 double layout scaled 1.5x to a three-wide, three-high footprint, with 1.3725-block outward leaf travel over 30 ticks, scaled outer casing boxes and clipping, one moving clipped box per leaf, the left-leaf-only keypad and the same seam-cleaned closed/open double face pairs with plain no-keypad right-leaf copies; no pocket cells; normal/locked/security forms appended after the 2x2 double; no crafting recipe yet |
+| `facility_door` | `Door` | 1x2 single-leaf swing Facility Door: default warm off-white painted leaf in a brushed stainless casing with stepped inner lip and dark rubber gasket, smooth-noise stainless kick plate with folded top lip on both faces, and a narrow vertical clear cutout-glass vision panel with satin trim and rubber gasket beside the latch edge; the Screwdriver cycles eight finishes — default off-white plus seven alternate atlases using the Roller Curtin leaf colours and saddle noise (`_grey_blue` `0x85949E`, `_red`, `_yellow`, `_blue`, `_green`, `_black`, `_orange`; steel, gasket and glass are shared); the glass tile has opaque pale side columns only and thin model rim strips (one-sixteenth of the pane width) sampled from that column so all four rims have the same world thickness and mirrored panes read the same; standard office-door footprint/collision, hand opens swing away from the player's side, 30-tick swing around the right hinge pivot and `door_latch` cues; 2 groups / 106 visible faces / 212 triangles with eight 64x32 atlases (seven 16x16 material tiles each, paint tile recoloured on the seven alternates) generated by `source-art/facility-door/build_facility_door.ps1`; normal/locked/security forms appended after the Security Door family; no crafting recipe yet |
+| `facility_door_double` | `DoorRight`, `DoorLeft` | 2x2 double swing Facility Door: two mirrored painted leaves with vision panels near the centre meeting edge, dark rubber meeting seals, matching smooth-noise kick plates and the same stainless frame around the full opening; the Screwdriver cycles eight finishes — default off-white plus the seven Roller Curtin leaf colours (grey-blue, red, yellow, blue, green, black and orange); glass with side-column tile and thin equal-thickness top/bottom rim strips; standard double office-door footprint/collision, hand opens swing away from the player's side, 30-tick outward swings around the outer hinges and `door_latch` cues; 3 groups / 193 visible faces / 386 triangles with the same eight shared atlases; normal/locked/security forms appended after the single door; no crafting recipe yet |
+| `facility_door_double_3x3` | `DoorRight`, `DoorLeft` | 3x3 double swing Facility Door: the 2x2 double layout scaled 1.5x to a three-wide, three-high footprint with matching scaled frame, leaves, vision panels, smooth-noise kick plates, collision, pivots and 30-tick swings, plus one extra back clearance cell for the away-from-player hand swing; the Screwdriver cycles eight finishes — default off-white plus the seven Roller Curtin leaf colours (grey-blue, red, yellow, blue, green, black and orange); glass with side-column tile and thin equal-thickness top/bottom rim strips; 3 groups / 193 visible faces / 386 triangles with the same eight shared atlases; normal/locked/security forms appended after the 2x2 double; no crafting recipe yet |
 | `shroud_gateway` | `Frame`, `Hazard`, `Steel`, `SteelDark`, `Glass`, `InjectorLeftBody/Panel/Core/Cap`, `InjectorRightBody/Panel/Core/Cap`, `EnergyRight/Left0…23`, `Field` | 3x3 Shroud Tech artificial gateway with a clear 1x2 centre; normal, locked and security forms; right-click runs the ring energy fill, injector seat, top-down doorway field and the beep/charge/bass-drop/portal/hum audio sequence; stepping into the fully open portal sends the player to their Stasis plot with the Void Door fade, and the white Void Exit Door returns them outside the gateway; ring energy is segmented model geometry behind the glass and the portal is an opaque black plane with a pure white outline |
 | `hidden_door` | `Door`, `DoorHinges`, `DoorFrontTop`, `DoorFrontBottom` | 1x2x1 hinged door with a thin 1-block-deep brown frame, dark-grey subtle-noise front faces and flush door leaf, and silver rear hinges; normal, locked and security forms; leaf, hinges and front overlay swing 90 degrees inward around the left-side hinge axis; sneak + right-clicking the closed front face with a block item camouflages the clicked top/bottom half with that block's texture (saved in NBT and synced); frame front strips stay static and the moving leaf front rotates with the leaf; no crafting recipe yet |
 | `barred_gate` | `Leaf`, `Keyhole` | 1x2x1 swinging barred gate with a thin near-black leaf: 1 px perimeter frame, 4x4 lattice of intersecting bars, solid right-side plate with four bolts and a small recessed keyhole, and two left-side hinge barrels; normal, locked and security forms registered after the Hidden Door so existing numeric IDs stay put; the whole leaf swings 90 degrees inward around the left hinge axis with its dedicated `door_barred_gate` open/close cue; the recessed keyhole uses its own solid near-black texture via `partTexture`; no crafting recipe yet |
@@ -1648,6 +1686,8 @@ used by every door, including the original doors; `door_latch.ogg` is project-su
 `security_door`, `security_door_double`, `security_door_double_3x3` (the Security Door family:
 original models and generated noise tiles; their decoded Black Mesa door-face textures and the
 six seam-cleaned double/mirror/plain derivations are listed under third-party exceptions below),
+`facility_door`, `facility_door_double`, `facility_door_double_3x3` (the Facility Door family:
+original swing-door models, eight 64x32 tile atlases and template; no third-party assets),
 `shroud_gateway`, `circular_vault_door`
 (the Bank Vault Door), `hidden_door`
 (the Hidden Door), `barred_gate` (the Barred Gate), `chain_link_fence_gate` (the Chain Link Fence

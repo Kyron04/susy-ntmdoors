@@ -42,12 +42,15 @@ public final class DoorGeometry {
      * @param clip   clip volume in raw model space (before the model offset), or null
      * @param mirrored true for a leaf whose model is reflected across the YZ plane before the
      *                 animation, as used by the right-hand leaf of a mirrored double-door pair
+     * @param reversed true to swing rotating parts the opposite way (mirrored across Z = 0), as
+     *                 used when a swing door opens away from the player
      * @return boxes in door-local space, relative to the core cell's bottom centre
      */
     public static AxisAlignedBB[] transform(List<PartAnim> steps, float open, AxisAlignedBB box,
                                             int splits, float yaw,
                                             double ox, double oy, double oz,
-                                            @Nullable AxisAlignedBB clip, boolean mirrored) {
+                                            @Nullable AxisAlignedBB clip, boolean mirrored,
+                                            boolean reversed) {
         if (box == null) return EMPTY;
 
         boolean rotates = false;
@@ -76,7 +79,7 @@ public final class DoorGeometry {
                     mat.translate(a.x * p, a.y * p, a.z * p);
                 } else {
                     mat.translate(a.px, a.py, a.pz);
-                    mat.rotate(a.angle * p, a.x, a.y, a.z);
+                    mat.rotate((reversed ? -a.angle : a.angle) * p, a.x, a.y, a.z);
                     mat.translate(-a.px, -a.py, -a.pz);
                 }
             }

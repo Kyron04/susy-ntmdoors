@@ -244,7 +244,7 @@ public final class GuardEvents {
         TileEntityDoorGeneric core = door.getCore(world, pos, state);
         if (core == null) return true;
         float open = core.isBreached() ? 1F : core.getOpenFraction(1F);
-        return door.getMountedBoxes(state, open, true, true, !core.isBreached(),
+        return door.getMountedBoxes(state, core, open, true, true, !core.isBreached(),
                 core.isMirroredLeaf()).length > 0;
     }
 

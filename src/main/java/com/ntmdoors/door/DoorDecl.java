@@ -121,6 +121,14 @@ public class DoorDecl {
      * doors opens like double doors. Only meaningful together with {@link #linkAdjacent}.
      */
     public boolean mirrorLinkedHinges;
+    /**
+     * When true, a hand open swings the leaf away from the player's side: a player on the front
+     * (local -Z) side opens toward local +Z, and a player on the back side opens toward local -Z
+     * (the default direction). Redstone, keypad, scanner and system opens keep the default
+     * direction. A reversed swing pivots inside the doorway; larger leaves that reach past the
+     * doorway in that direction reserve an extra back clearance cell in their footprint.
+     */
+    public boolean swingAwayFromOpener;
 
     /**
      * Whole-door skin list. Index 0 is the default texture. A door with more than one entry can be
@@ -281,6 +289,12 @@ public class DoorDecl {
      */
     public DoorDecl mirrorLinkedHinges() {
         this.mirrorLinkedHinges = true;
+        return this;
+    }
+
+    /** Hand opens swing away from the player's side; other controls keep the default direction. */
+    public DoorDecl swingAwayFromOpener() {
+        this.swingAwayFromOpener = true;
         return this;
     }
 
@@ -655,7 +669,7 @@ public class DoorDecl {
      */
     public synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
                                                  boolean includeMoving) {
-        return getBoxes(f, openFraction, collision, true, includeMoving, false);
+        return getBoxes(f, openFraction, collision, true, includeMoving, false, false);
     }
 
     /**
@@ -665,18 +679,24 @@ public class DoorDecl {
      */
     public synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
                                                  boolean includeMoving, boolean mirrored) {
-        return getBoxes(f, openFraction, collision, true, includeMoving, mirrored);
+        return getBoxes(f, openFraction, collision, true, includeMoving, mirrored, false);
     }
 
     /** Only the animated moving-part boxes, with no static frame geometry. */
     public synchronized AxisAlignedBB[] getMovingBoxes(EnumFacing f, float openFraction, boolean collision) {
-        return getBoxes(f, openFraction, collision, false, true, false);
+        return getBoxes(f, openFraction, collision, false, true, false, false);
     }
 
     /** Only the animated moving-part boxes, optionally with a mirrored hinge. */
     public synchronized AxisAlignedBB[] getMovingBoxes(EnumFacing f, float openFraction, boolean collision,
                                                        boolean mirrored) {
-        return getBoxes(f, openFraction, collision, false, true, mirrored);
+        return getBoxes(f, openFraction, collision, false, true, mirrored, false);
+    }
+
+    /** Only the animated moving-part boxes, optionally mirrored and/or swung the opposite way. */
+    public synchronized AxisAlignedBB[] getMovingBoxes(EnumFacing f, float openFraction, boolean collision,
+                                                       boolean mirrored, boolean reversed) {
+        return getBoxes(f, openFraction, collision, false, true, mirrored, reversed);
     }
 
     /**
@@ -686,6 +706,17 @@ public class DoorDecl {
     public synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
                                                   boolean includeStatic, boolean includeMoving,
                                                   boolean mirrored) {
+        return getBoxes(f, openFraction, collision, includeStatic, includeMoving, mirrored, false);
+    }
+
+    /**
+     * Full box query with an optional opposite swing direction. {@code reversed} mirrors the
+     * rotation of animated parts across the door plane for doors with
+     * {@link #swingAwayFromOpener}; other doors ignore it.
+     */
+    public synchronized AxisAlignedBB[] getBoxes(EnumFacing f, float openFraction, boolean collision,
+                                                  boolean includeStatic, boolean includeMoving,
+                                                  boolean mirrored, boolean reversed) {
         int i = f.getHorizontalIndex();
         if (rotBoxes[i] == null) {
             List<BoxDef> out = new ArrayList<>(boxDefs.size());
@@ -718,7 +749,7 @@ public class DoorDecl {
                 int splits = b.splits > 0 ? b.splits : collisionSplits;
                 AxisAlignedBB[] boxes = DoorGeometry.transform(
                         anims.get(b.anim != null ? b.anim : b.group), t, src, splits,
-                        yaw, modelX, modelY, modelZ, clip, mirrored);
+                        yaw, modelX, modelY, modelZ, clip, mirrored, reversed && swingAwayFromOpener);
                 for (AxisAlignedBB box : boxes) active.add(box);
             }
         }

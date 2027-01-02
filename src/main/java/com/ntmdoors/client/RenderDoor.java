@@ -138,7 +138,8 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
                 drawParts(d, model, open, RenderShroudGateway.GLASS_GROUPS, true,
                         te.getSkinIndex(), te.isBreached(), mirrored);
             } else {
-                drawParts(d, model, open, null, true, te.getSkinIndex(), te.isBreached(), mirrored);
+                drawParts(d, model, open, null, true, te.getSkinIndex(), te.isBreached(), mirrored,
+                        te.isSwingReversed());
             }
             GlStateManager.popMatrix();
         }
@@ -195,6 +196,16 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
      */
     static void drawParts(DoorDecl d, ObjModel model, float open, Collection<String> only, boolean clip,
                           int skin, boolean hideAnimated, boolean mirrored) {
+        drawParts(d, model, open, only, clip, skin, hideAnimated, mirrored, false);
+    }
+
+    /**
+     * Draws the requested groups. {@code reversed} negates the rotation of animated groups so a
+     * swing-away door opens toward the opposite side of its plane; it is only honoured for decls
+     * with {@code swingAwayFromOpener}.
+     */
+    static void drawParts(DoorDecl d, ObjModel model, float open, Collection<String> only, boolean clip,
+                          int skin, boolean hideAnimated, boolean mirrored, boolean reversed) {
         ClipPlane[] planes = clip ? clipPlanes(d) : NO_PLANES;
         // These planes are fixed in model space. They must be specified before the animated
         // group matrix is pushed, otherwise they would follow the sliding panel instead of the frame.
@@ -237,7 +248,7 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
             if (keyframe != null) {
                 keyframe.apply(open);
             } else {
-                applySteps(steps, open);
+                applySteps(steps, open, reversed && d.swingAwayFromOpener);
             }
             model.draw(group);
             GlStateManager.popMatrix();
@@ -281,7 +292,7 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
         }
     }
 
-    private static void applySteps(@Nullable List<PartAnim> steps, float open) {
+    private static void applySteps(@Nullable List<PartAnim> steps, float open, boolean reversed) {
         if (steps == null) return;
         for (PartAnim a : steps) {
             float p = a.progress(open);
@@ -289,7 +300,8 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
                 GlStateManager.translate(a.x * p, a.y * p, a.z * p);
             } else {
                 GlStateManager.translate(a.px, a.py, a.pz);
-                GlStateManager.rotate((float) (a.angle * p), (float) a.x, (float) a.y, (float) a.z);
+                double angle = reversed ? -a.angle : a.angle;
+                GlStateManager.rotate((float) (angle * p), (float) a.x, (float) a.y, (float) a.z);
                 GlStateManager.translate(-a.px, -a.py, -a.pz);
             }
         }
@@ -319,7 +331,7 @@ public class RenderDoor extends DeviceRenderer<TileEntityDoorGeneric> {
             if (hideAnimated && steps != null) continue;
             mc.getTextureManager().bindTexture(d.textureForPart(skin, group));
             GlStateManager.pushMatrix();
-            applySteps(steps, open);
+            applySteps(steps, open, false);
             model.draw(group);
             GlStateManager.popMatrix();
         }

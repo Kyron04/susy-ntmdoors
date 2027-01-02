@@ -367,7 +367,10 @@ public class BlockDoorGeneric extends Block {
                 mirrored);
     }
 
-    /** Mount-aware boxes for the given core, using its current Roller Curtin size when it has grown. */
+    /**
+     * Mount-aware boxes for the given core, using its current Roller Curtin size when it has
+     * grown and the core's current swing direction for swing-away doors.
+     */
     public AxisAlignedBB[] getMountedBoxes(IBlockState state, @Nullable TileEntityDoorGeneric core,
                                            float open, boolean collision, boolean includeStatic,
                                            boolean includeMoving, boolean mirrored) {
@@ -376,6 +379,13 @@ public class BlockDoorGeneric extends Block {
             if (active != null) {
                 return active.getBoxes(state.getValue(FACING), open, collision, includeStatic,
                         includeMoving, mirrored);
+            }
+        }
+        if (core != null && core.isSwingReversed()) {
+            DoorDecl active = core.getDecl();
+            if (active != null) {
+                return active.getBoxes(state.getValue(FACING), open, collision, includeStatic,
+                        includeMoving, mirrored, true);
             }
         }
         return getMountedBoxes(state, open, collision, includeStatic, includeMoving, mirrored);
@@ -392,7 +402,9 @@ public class BlockDoorGeneric extends Block {
                                                      EnumFacing facing, float open, boolean includeMoving,
                                                      boolean mirrored) {
         DoorDecl active = core == null ? null : core.getDecl();
-        return (active == null ? decl : active).getBoxes(facing, open, false, includeMoving, mirrored);
+        boolean reversed = core != null && core.isSwingReversed();
+        return (active == null ? decl : active).getBoxes(facing, open, false, true, includeMoving,
+                mirrored, reversed);
     }
 
     @Override

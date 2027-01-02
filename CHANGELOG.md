@@ -116,6 +116,38 @@ iterations (1.0.84 through 1.0.111):
   block and item ID keeps its position. The decoded Black Mesa door-face textures and their
   double/mirror/plain derivations are third-party assets (see `NOTICE`); shared sliding-door cues
   are placeholders and a crafting recipe is not added yet.
+- Facility Door family (`ntmdoors:facility_door`, `ntmdoors:facility_door_double`,
+  `ntmdoors:facility_door_double_3x3`): painted single-leaf swing doors in a brushed stainless
+  casing with a stepped inner lip and dark rubber gasket lining the leaf gap. The painted leaf
+  keeps its default warm off-white finish; the Screwdriver (sneak + right click) cycles it through
+  seven alternate Roller Curtin finishes — grey-blue (`0x85949E`), red, yellow, blue, green,
+  black and orange — using the same saddle-noise texture as the Roller Curtin body. The stainless
+  casing, kick plates, trim, gasket and glass stay the same on every finish. Each leaf also
+  carries a smooth-noise stainless kick plate with folded top lip on both faces and a narrow
+  vertical clear glass vision panel with satin steel trim and rubber gasket beside the latch
+  edge; there are no handles or screws, and all material textures are 16x16 tiles packed in eight
+  shared 64x32 atlases (the default plus seven alternates that recolour only the painted leaf
+  tile). The 1x2 single, 2x2 double and 3x3 double use the standard office-door swing helpers
+  for footprint, collision, 30-tick timing, hinge pivots and latch sounds; the double leaves are
+  mirrored with their vision panels near the centre meeting edge and a dark rubber meeting seal
+  along the seam, and the 3x3 is the 2x2 layout scaled 1.5x. The models are built from visible
+  outward faces only (2 groups / 106 faces / 212 triangles single, 3 groups / 193 faces / 386
+  triangles per double) and generated with the atlases by
+  `source-art/facility-door/build_facility_door.ps1`; the clear glass tile keeps opaque pale side
+  columns only, and the model adds thin top and bottom rim strips (one-sixteenth of the pane width
+  tall, sampled from the side column) so all four rims have the same world thickness, the runtime
+  door renderer shows the room through the pane and both mirrored leaves read the same. Normal,
+  locked and security forms are appended after the Security Door family so earlier block and item
+  IDs keep their positions; no crafting recipe yet.
+- Office Doors 1-3, Porthole Window Doors and Facility Doors now swing away from the player's side
+  on hand opens (including the Creative Keycard): a front-side player opens toward the back and a
+  back-side player opens toward the front. Redstone, keypad, scanner, Security terminal and system
+  opens keep the default front swing. Reversed leaves pivot inside the doorway cells; the 3x3
+  versions reserve one extra back clearance cell in their footprint, and legacy 3x3 doors fill
+  missing back clearance cells with dummies on load when those cells are air (single and 2x2
+  footprints are unchanged). Door NBT adds optional `reverseSwing` and `queuedReverseSwing`
+  booleans that default to false for old saves; the full reversed collision, selection, render and
+  placement-guard paths follow the active swing.
 - Reinforced Glass (legacy registry and asset name `bulletproof_glass`; displayed as
   "Reinforced Glass"): a basic 1x1x1 decorative security-glass block
   with a 64x64 RGBA blue-green glass texture carrying a clean tint with fine per-pixel grain (no

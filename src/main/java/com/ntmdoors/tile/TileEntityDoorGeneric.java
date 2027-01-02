@@ -56,6 +56,10 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     private boolean powered;
     /** Opposite request received while moving; null when nothing is queued. */
     private Boolean queuedOpen;
+    /** Swing direction queued with {@link #queuedOpen} for the next opening. */
+    private boolean queuedReverseSwing;
+    /** See {@link #isSwingReversed()}. Synced to clients and saved with the door. */
+    private boolean reverseSwing;
     private int skinIndex;
     /**
      * Hidden Door front-panel camouflage: block registry name and item metadata for the top and
@@ -117,6 +121,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
     private EnumFacing boxCacheFacing;
     private boolean boxCacheBreached;
     private boolean boxCacheMirrored;
+    private boolean boxCacheReversed;
     private AxisAlignedBB[] boxCache = EMPTY_BOXES;
 
     /*
@@ -282,6 +287,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         state = DoorState.CLOSED;
         timer = 0;
         queuedOpen = null;
+        queuedReverseSwing = false;
+        reverseSwing = false;
         powered = false;
         autoCloseTicks = 0;
         security.clear();
@@ -347,21 +354,34 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
      */
     public AxisAlignedBB[] getCollisionBoxes(EnumFacing facing) {
         boolean mirrored = isMirroredLeaf();
+        boolean reversed = isSwingReversed();
         if (boxCacheTimer == timer && boxCacheState == state && boxCacheFacing == facing
-                && boxCacheBreached == breached && boxCacheMirrored == mirrored) {
+                && boxCacheBreached == breached && boxCacheMirrored == mirrored
+                && boxCacheReversed == reversed) {
             return boxCache;
         }
         DoorDecl d = getDecl();
         if (d == null) return EMPTY_BOXES;
         // A breached door keeps the open-state residual frame boxes. The closed-only boxes are
         // the removed panel, and the moving boxes are already excluded.
-        boxCache = d.getBoxes(facing, breached ? 1F : getOpenFraction(1F), true, !breached, mirrored);
+        boxCache = d.getBoxes(facing, breached ? 1F : getOpenFraction(1F), true, true, !breached,
+                mirrored, reversed);
         boxCacheTimer = timer;
         boxCacheState = state;
         boxCacheFacing = facing;
         boxCacheBreached = breached;
         boxCacheMirrored = mirrored;
+        boxCacheReversed = reversed;
         return boxCache;
+    }
+
+    /**
+     * True while the current stroke swings the leaf toward model-local +Z instead of the default
+     * front (-Z): set when a player on the front side hand-opens a decl with
+     * {@code swingAwayFromOpener}. Synced to clients for rendering and used by collision.
+     */
+    public boolean isSwingReversed() {
+        return reverseSwing;
     }
 
     /**
@@ -472,7 +492,9 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         sync();
         Boolean queued = queuedOpen;
         queuedOpen = null;
-        if (queued != null) requestSelf(queued);
+        boolean queuedReverse = queuedReverseSwing;
+        queuedReverseSwing = false;
+        if (queued != null) requestSelf(queued, queuedReverse);
     }
 
     private void startMove(DoorState moving) {
@@ -601,6 +623,15 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
      * and a scanner with Override Door Locks use the override path; closing always works.
      */
     public void request(boolean wantOpen, boolean override) {
+        request(wantOpen, override, false);
+    }
+
+    /**
+     * Full request. {@code reverse} asks a {@code swingAwayFromOpener} door to open toward
+     * model-local +Z, away from a player standing on the front side; it is only passed for hand
+     * opens and is ignored by other doors and by closing requests.
+     */
+    private void request(boolean wantOpen, boolean override, boolean reverse) {
         if (world == null || world.isRemote) return;
         if (breached || isThermiteFused()) return;
         // Net-wide events outrank every local control, including a scanner's override.
@@ -612,10 +643,10 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         if (wantOpen && !override && isLockedDown()) return;
         DoorDecl d = getDecl();
         if (d == null || !d.linkAdjacent) {
-            requestSelf(wantOpen);
+            requestSelf(wantOpen, reverse);
             return;
         }
-        for (TileEntityDoorGeneric door : linkedGroup()) door.requestSelf(wantOpen);
+        for (TileEntityDoorGeneric door : linkedGroup()) door.requestSelf(wantOpen, reverse);
     }
 
     /**
@@ -634,11 +665,11 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         if (wantOpen && isLockedDown()) return;
         DoorDecl d = getDecl();
         if (d == null || !d.linkAdjacent) {
-            requestSelf(wantOpen);
+            requestSelf(wantOpen, false);
             return;
         }
         for (TileEntityDoorGeneric door : linkedGroup()) {
-            if (door.acceptsRedstone()) door.requestSelf(wantOpen);
+            if (door.acceptsRedstone()) door.requestSelf(wantOpen, false);
         }
     }
 
@@ -672,6 +703,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
 
     private void closeNow() {
         queuedOpen = null;
+        queuedReverseSwing = false;
         if (state == DoorState.OPEN || state == DoorState.OPENING) {
             startMove(DoorState.CLOSING);
         }
@@ -679,8 +711,10 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
 
     private void openNow() {
         queuedOpen = null;
+        queuedReverseSwing = false;
         autoCloseTicks = 0;
         if (state == DoorState.CLOSED || state == DoorState.CLOSING) {
+            reverseSwing = false;
             startMove(DoorState.OPENING);
         }
     }
@@ -689,22 +723,37 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
      * Applies the request to one door. A movement in the opposite direction is queued so a
      * redstone pulse in the middle of a stroke reverses cleanly instead of being dropped.
      */
-    private void requestSelf(boolean wantOpen) {
-        if (state == DoorState.CLOSED && wantOpen) startMove(DoorState.OPENING);
-        else if (state == DoorState.OPEN && !wantOpen) startMove(DoorState.CLOSING);
-        else if (state.isMoving() && (state == DoorState.OPENING) != wantOpen) {
+    private void requestSelf(boolean wantOpen, boolean reverse) {
+        DoorDecl d = getDecl();
+        boolean away = reverse && d != null && d.swingAwayFromOpener;
+        if (state == DoorState.CLOSED && wantOpen) {
+            reverseSwing = away;
+            startMove(DoorState.OPENING);
+        } else if (state == DoorState.OPEN && !wantOpen) {
+            startMove(DoorState.CLOSING);
+        } else if (state.isMoving() && (state == DoorState.OPENING) != wantOpen) {
             queuedOpen = wantOpen;
+            queuedReverseSwing = away;
         }
     }
 
     public void toggle() {
-        if (state == DoorState.CLOSED) request(true);
+        toggle(false);
+    }
+
+    /** Toggles a settled door; {@code reverse} swings a swing-away door toward local +Z. */
+    private void toggle(boolean reverse) {
+        if (state == DoorState.CLOSED) request(true, false, reverse);
         else if (state == DoorState.OPEN) request(false);
     }
 
     /** The Creative Keycard's toggle: ignores a scanner lockdown. */
     public void toggleOverride() {
-        if (state == DoorState.CLOSED) request(true, true);
+        toggleOverride(false);
+    }
+
+    private void toggleOverride(boolean reverse) {
+        if (state == DoorState.CLOSED) request(true, true, reverse);
         else if (state == DoorState.OPEN) request(false, true);
     }
 
@@ -960,6 +1009,22 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
 
     // ------------------------------------------------------------ player interaction
 
+    /**
+     * True when a hand open should swing a {@code swingAwayFromOpener} door toward local +Z:
+     * the player stands on the door's front side (local -Z). A player on the back side opens
+     * toward the front (the default direction), so the leaf always swings away from the opener.
+     */
+    private boolean shouldSwingAway(EntityPlayer player) {
+        DoorDecl d = getDecl();
+        if (d == null || !d.swingAwayFromOpener || world == null || player == null) return false;
+        IBlockState state = world.getBlockState(pos);
+        if (!(state.getBlock() instanceof BlockDoorGeneric)) return false;
+        EnumFacing facing = state.getValue(BlockDoorGeneric.FACING);
+        double rx = player.posX - (pos.getX() + 0.5D);
+        double rz = player.posZ - (pos.getZ() + 0.5D);
+        return Facings.localZ(rx, rz, facing) < 0.0D;
+    }
+
     public void onPlayerUse(EntityPlayer player) {
         if (getDecl() == null) return;
         if (breached) {
@@ -985,7 +1050,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         // Debug card: bypasses ordinary locks, security, keypad bindings and redstone alike.
         if (ItemCreativeKeycard.isHeldBy(player)) {
             boolean opening = state == DoorState.CLOSED;
-            toggleOverride();
+            toggleOverride(shouldSwingAway(player));
             if (opening) {
                 TextComponentTranslation text = new TextComponentTranslation("ntmdoors.msg.door_overridden");
                 text.getStyle().setColor(TextFormatting.LIGHT_PURPLE);
@@ -1016,7 +1081,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
             return;
         }
 
-        toggle();
+        toggle(shouldSwingAway(player));
     }
 
     /**
@@ -1092,7 +1157,7 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
 
     void requestCloseIfMovable() {
         if (!breached && !isThermiteFused() && state != DoorState.CLOSED) {
-            requestSelf(false);
+            requestSelf(false, false);
         }
     }
 
@@ -1114,6 +1179,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         tag.setInteger("timer", timer);
         tag.setBoolean("powered", powered);
         tag.setInteger("queued", queuedOpen == null ? -1 : queuedOpen ? 1 : 0);
+        tag.setBoolean("queuedReverseSwing", queuedReverseSwing);
+        tag.setBoolean("reverseSwing", reverseSwing);
         tag.setInteger("skin", skinIndex);
         tag.setString("hiddenTopBlock", hiddenTopBlock);
         tag.setInteger("hiddenTopMeta", hiddenTopMeta);
@@ -1158,6 +1225,8 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
         powered = tag.getBoolean("powered");
         int queued = tag.hasKey("queued") ? tag.getInteger("queued") : -1;
         queuedOpen = queued < 0 ? null : queued == 1;
+        queuedReverseSwing = tag.getBoolean("queuedReverseSwing");
+        reverseSwing = tag.getBoolean("reverseSwing");
         skinIndex = tag.hasKey("skin") ? tag.getInteger("skin") : 0;
         hiddenTopBlock = tag.getString("hiddenTopBlock");
         hiddenTopMeta = tag.getInteger("hiddenTopMeta");
@@ -1226,7 +1295,21 @@ public class TileEntityDoorGeneric extends TileEntitySynced implements ITickable
             BlockPos p = pos.add(off);
             if (p.equals(pos) || !world.isBlockLoaded(p)) continue;
             IBlockState partState = world.getBlockState(p);
-            if (!(partState.getBlock() instanceof BlockDoorGeneric)) continue;
+            if (!(partState.getBlock() instanceof BlockDoorGeneric)) {
+                // Legacy saves and partial copies of swing-away doors predate the symmetric
+                // clearance cells. Fill only empty footprint cells; never overwrite a block.
+                if (d.swingAwayFromOpener && partState.getBlock().isAir(partState, world, p)) {
+                    IBlockState dummy = door.getDefaultState()
+                            .withProperty(BlockDoorGeneric.FACING, facing)
+                            .withProperty(BlockDoorGeneric.PART, BlockDoorGeneric.Part.DUMMY);
+                    world.setBlockState(p, dummy, 2);
+                    TileEntity partTe = world.getTileEntity(p);
+                    if (partTe instanceof TileEntityDoorPart) {
+                        ((TileEntityDoorPart) partTe).setCorePos(pos.toImmutable());
+                    }
+                }
+                continue;
+            }
             BlockDoorGeneric partBlock = (BlockDoorGeneric) partState.getBlock();
             // sameFamily also matches the grown Roller Curtin sizes, whose decl is derived per footprint.
             if (!partBlock.decl.sameFamily(d)
